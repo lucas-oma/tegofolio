@@ -14,6 +14,9 @@
     },
     "test": {
       "outputs": []
+    },
+    "test:int": {
+      "cache": false
     }
   }
 }

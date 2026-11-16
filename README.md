@@ -32,11 +32,27 @@ Coming with the Phase 0 Docker setup (`docker compose up`).
 
 ## Development
 
-Setup instructions arrive with the monorepo scaffold. Until then, see:
+Requirements: Node 26 LTS (`.nvmrc`; ≥ 22.13 works), pnpm via corepack (`corepack enable`), Docker.
+
+```sh
+pnpm install
+cp .env.example .env
+pnpm db:up          # local Postgres 18
+pnpm db:migrate     # apply migrations
+pnpm db:seed        # load jurisdiction packs into reference tables
+pnpm test           # unit tests
+pnpm test:int       # integration tests (start their own Postgres via Docker)
+pnpm lint && pnpm typecheck
+pnpm packs:validate # validate jurisdiction packs
+```
+
+More reading:
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): engineering practices and naming conventions
 - [`AGENTS.md`](AGENTS.md): instructions for AI coding agents
 - [`docs/design-system.md`](docs/design-system.md): visual language and design tokens
+- [`docs/adding-a-jurisdiction.md`](docs/adding-a-jurisdiction.md): how to add a country
+- [`docs/verification.md`](docs/verification.md): regulatory values still to be confirmed
 - [`docs/adr/`](docs/adr/): architecture decision records
 
 ## License

@@ -17,7 +17,13 @@
     "format:check": "prettier --check .",
     "packs:validate": "tsx packages/jurisdictions/loader/src/cli/validate-packs.ts",
     "verification:generate": "tsx packages/jurisdictions/loader/src/cli/generate-verification.ts",
-    "verification:check": "tsx packages/jurisdictions/loader/src/cli/generate-verification.ts --check"
+    "verification:check": "tsx packages/jurisdictions/loader/src/cli/generate-verification.ts --check",
+    "test:int": "turbo run test:int",
+    "db:up": "docker compose -f docker/docker-compose.dev.yml up -d --wait",
+    "db:down": "docker compose -f docker/docker-compose.dev.yml down",
+    "db:generate": "pnpm --filter @tego/db db:generate",
+    "db:migrate": "tsx --env-file-if-exists=.env packages/db/src/cli/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env packages/db/src/cli/seed.ts"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

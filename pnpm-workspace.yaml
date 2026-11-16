@@ -3,6 +3,11 @@ packages:
   - packages/*
   - packages/jurisdictions/*
 
-# Dependency install scripts are opt-in. esbuild's only re-verifies its prebuilt binary.
+# Dependency install scripts are opt-in. None of these are needed:
+# - esbuild only re-verifies its prebuilt binary;
+# - cpu-features, ssh2, protobufjs are optional native extras of the Docker client used in tests.
 allowBuilds:
   esbuild: false
+  cpu-features: false
+  ssh2: false
+  protobufjs: false

@@ -100,5 +100,13 @@ meet WCAG AA.
 
 ## Commands
 
-Commands are added here once Phase 0 scaffolds the monorepo (expected: `pnpm install`, `pnpm dev`,
-`pnpm test`, `pnpm lint`, `pnpm typecheck`, `docker compose -f docker/docker-compose.yml up`).
+```sh
+pnpm install                     # dependencies (pnpm via corepack)
+pnpm lint && pnpm typecheck      # must pass with zero warnings
+pnpm test                        # unit tests; core coverage >= 90%
+pnpm test:int                    # integration tests against real Postgres (Docker)
+pnpm packs:validate              # jurisdiction packs
+pnpm verification:generate       # after changing any todo_verify / source
+pnpm db:up && pnpm db:migrate && pnpm db:seed   # local database
+pnpm db:generate                 # new migration after a schema change (never edit merged ones)
+```
