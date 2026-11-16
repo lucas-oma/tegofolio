@@ -8,6 +8,16 @@ const serverEnvSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32, { message: "Use at least 32 random characters" }),
   BETTER_AUTH_URL: z.url(),
   APP_URL: z.url(),
+  /** Shared secret that scheduled jobs send as `Authorization: Bearer <secret>`. */
+  CRON_SECRET: z.string().min(32, { message: "Use at least 32 random characters" }),
+  /** IANA time zone that defines "today" for scheduled jobs (business dates). */
+  BUSINESS_TIME_ZONE: z
+    .string()
+    .default("America/Asuncion")
+    .refine((zone) => Intl.supportedValuesOf("timeZone").includes(zone), {
+      message: "Unknown IANA time zone",
+    }),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   ENABLED_JURISDICTIONS: z
     .string()
     .default("py,us")

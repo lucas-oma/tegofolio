@@ -3,6 +3,8 @@ import { assertNever, type DomainError } from "@tego/core";
 
 /** Every expected error code the app can return. Each has a message under `errors.<code>`. */
 export type AppErrorCode =
+  | "invalid_request"
+  | "not_found"
   | "unauthenticated"
   | "forbidden"
   | "no_active_tenant"
@@ -18,6 +20,10 @@ export type AppError = DomainError<AppErrorCode>;
 /** The single place that maps error codes to HTTP status codes (CONTRIBUTING §3). */
 export function toHttpStatus(code: AppErrorCode): number {
   switch (code) {
+    case "invalid_request":
+      return 400;
+    case "not_found":
+      return 404;
     case "unauthenticated":
     case "invalid_credentials":
       return 401;

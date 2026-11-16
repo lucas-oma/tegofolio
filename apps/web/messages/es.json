@@ -37,6 +37,8 @@
     "pending": "Un momento…"
   },
   "errors": {
+    "invalid_request": "Algunos datos no son válidos. Revisalos y probá de nuevo.",
+    "not_found": "No encontramos lo que buscabas.",
     "unauthenticated": "Tu sesión terminó. Ingresá de nuevo.",
     "forbidden": "No tenés acceso a esto.",
     "no_active_tenant": "No encontramos tu hogar. Volvé a ingresar.",
