@@ -7,6 +7,7 @@
     "title": "Tu patrimonio.",
     "greeting": "Hola, {name}.",
     "household": "Hogar: {name}",
+    "netWorthLabel": "Patrimonio neto",
     "emptyState": "Todavía no cargaste cuentas. Pronto vas a poder agregar tus depósitos e inversiones."
   },
   "localeSwitcher": {
@@ -44,5 +45,67 @@
     "weak_password": "La contraseña es muy corta.",
     "rate_limited": "Demasiados intentos. Esperá un momento y probá de nuevo.",
     "unexpected": "Algo salió mal. Probá de nuevo en un rato."
+  },
+  "shell": {
+    "navigation": "Navegación principal",
+    "home": "Inicio",
+    "privacy": {
+      "hide": "Ocultar montos",
+      "show": "Mostrar montos",
+      "hidden": "Monto oculto"
+    },
+    "theme": {
+      "toLight": "Usar tema claro",
+      "toDark": "Usar tema oscuro"
+    }
+  },
+  "status": {
+    "covered": "Cubierto",
+    "uncovered": "Sin cobertura",
+    "atRisk": "Intervenido",
+    "upToDate": "Al día",
+    "missedCoupon": "Cupón vencido"
+  },
+  "ranges": {
+    "label": "Período",
+    "oneMonth": "1M",
+    "threeMonths": "3M",
+    "sixMonths": "6M",
+    "oneYear": "1A",
+    "all": "Todo"
+  },
+  "design": {
+    "title": "Sistema de diseño",
+    "lead": "Tokens, componentes y verificación de contraste. Solo visible en desarrollo.",
+    "colors": "Colores",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "contrast": "Contraste (WCAG 2.2 AA)",
+    "pair": "Par",
+    "minimum": "Mínimo",
+    "passes": "Cumple",
+    "fails": "No cumple",
+    "typography": "Tipografía",
+    "pageTitle": "Hacé crecer tu patrimonio.",
+    "insight": "Tenés <highlight>{amount}</highlight> sin cobertura en {institution}.",
+    "sampleInstitution": "Banco X",
+    "body": "Texto de cuerpo para explicar una cifra con frases cortas y claras.",
+    "glyphs": "Signos de moneda en cada fuente",
+    "fontSans": "Sans (Inter)",
+    "fontSerif": "Serif (Noto Serif Display)",
+    "fontMono": "Mono (IBM Plex Mono)",
+    "numbers": "Números",
+    "components": "Componentes",
+    "buttons": {
+      "primary": "Principal",
+      "secondary": "Secundario",
+      "outline": "Contorno",
+      "ghost": "Fantasma"
+    },
+    "inputPlaceholder": "Ejemplo de campo",
+    "categories": "Paleta de categorías",
+    "categoryName": "Categoría {index}",
+    "hexPair": "{light} · {dark}",
+    "pairName": "{foreground} / {background}"
   }
 }

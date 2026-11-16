@@ -23,7 +23,8 @@
     "db:down": "docker compose -f docker/docker-compose.dev.yml down",
     "db:generate": "pnpm --filter @tego/db db:generate",
     "db:migrate": "tsx --env-file-if-exists=.env packages/db/src/cli/migrate.ts",
-    "db:seed": "tsx --env-file-if-exists=.env packages/db/src/cli/seed.ts"
+    "db:seed": "tsx --env-file-if-exists=.env packages/db/src/cli/seed.ts",
+    "tokens:generate": "pnpm --filter @tego/ui tokens:generate"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

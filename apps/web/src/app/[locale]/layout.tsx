@@ -1,9 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+// Self-hosted fonts, all subsets: the guaraní sign (₲) lives in the latin-ext files (ADR-0011).
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/noto-serif-display/wght.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "../globals.css";
+
+import { TooltipProvider } from "@tego/ui";
 import { type Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { type ReactNode } from "react";
 
+import { PrivacyProvider } from "../../features/privacy/privacy-provider";
+import { ThemeProvider } from "../../features/theme/theme-provider";
 import { routing } from "../../i18n/routing";
 
 type LocaleLayoutProps = {
@@ -22,9 +31,16 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LocaleLayout({ children }: LocaleLayoutProps) {
   const locale = await getLocale();
   return (
-    <html lang={locale}>
-      <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+    // The theme class is set before hydration, so the server and client markup differ on purpose.
+    <html lang={locale} suppressHydrationWarning>
+      <body className="min-h-dvh">
+        <NextIntlClientProvider>
+          <ThemeProvider>
+            <PrivacyProvider>
+              <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
+            </PrivacyProvider>
+          </ThemeProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,0 +1,7 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+@import "tailwindcss";
+@import "@tego/ui/styles/tokens.css";
+@import "@tego/ui/styles/theme.css";
+
+/* Shared components ship TypeScript source; scan them for class names. */
+@source "../../../../packages/ui/src";

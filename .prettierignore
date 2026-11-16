@@ -4,3 +4,4 @@ LICENSE
 **/.next/**
 coverage
 docs/verification.md
+packages/ui/src/styles/tokens.css

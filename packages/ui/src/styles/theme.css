@@ -1,0 +1,124 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/*
+ * Maps the design tokens (tokens.css, generated) to Tailwind utilities, and sets the type scale, radii,
+ * depth, focus and motion rules from docs/design-system.md. Apps import tailwindcss, tokens.css, then
+ * this file.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --card-shadow:
+    0 0 0 1px rgb(55 53 52 / 0.06), 0 1px 2px rgb(55 53 52 / 0.04), 0 8px 24px -12px rgb(55 53 52 / 0.08);
+}
+
+.dark {
+  /* Black shadows plus the border token: never a light glow in dark mode. */
+  --card-shadow: 0 0 0 1px var(--border), 0 8px 24px -12px rgb(0 0 0 / 0.4);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-ring: var(--ring);
+  --color-gain: var(--gain);
+  --color-gain-foreground: var(--gain-foreground);
+  --color-gain-soft: var(--gain-soft);
+  --color-loss: var(--loss);
+  --color-loss-foreground: var(--loss-foreground);
+  --color-loss-soft: var(--loss-soft);
+  --color-uncovered: var(--uncovered);
+  --color-uncovered-foreground: var(--uncovered-foreground);
+  --color-uncovered-soft: var(--uncovered-soft);
+  --color-neutral-data: var(--neutral-data);
+  --color-covered: var(--gain);
+  --color-covered-foreground: var(--gain-foreground);
+  --color-covered-soft: var(--gain-soft);
+  --color-at-risk: var(--loss);
+  --color-at-risk-foreground: var(--loss-foreground);
+  --color-at-risk-soft: var(--loss-soft);
+  --color-category-1: var(--category-1);
+  --color-category-2: var(--category-2);
+  --color-category-3: var(--category-3);
+  --color-category-4: var(--category-4);
+  --color-category-5: var(--category-5);
+  --color-category-6: var(--category-6);
+  --color-category-7: var(--category-7);
+  --color-category-8: var(--category-8);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Noto Serif Display Variable", ui-serif, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+
+  --shadow-card: var(--card-shadow);
+
+  /* Type scale (§3.2). */
+  --text-hero: 3.75rem;
+  --text-hero--line-height: 3.75rem;
+  --text-hero--letter-spacing: -1.5px;
+  --text-page-title: 2.25rem;
+  --text-page-title--line-height: 2.5rem;
+  --text-page-title--letter-spacing: -0.5px;
+  --text-insight: 1.5rem;
+  --text-insight--line-height: 2rem;
+  --text-insight--letter-spacing: -0.25px;
+  --text-balance: 2.5rem;
+  --text-balance--line-height: 2.75rem;
+  --text-balance--letter-spacing: -0.5px;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.875rem;
+  --text-row-title: 0.9375rem;
+  --text-row-title--line-height: 1.375rem;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.125rem;
+  --text-overline: 0.6875rem;
+  --text-overline--line-height: 1rem;
+  --text-overline--letter-spacing: 0.06em;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Focus is always visible: brass ring, 2px, offset 2px (§11). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

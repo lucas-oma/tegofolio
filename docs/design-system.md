@@ -44,7 +44,7 @@ meaningful graphics.
 | `--secondary`          | #F2E3D2 | Secondary buttons, soft highlights (sand)                    |
 | `--accent`             | #EDEDED | Hover and selected backgrounds                               |
 | `--brand`              | #B9914A | Brass: logo and decorative accents only                      |
-| `--brand-foreground`   | #8D6E36 | Brass as text (links, highlighted words)                     |
+| `--brand-foreground`   | #876A34 | Brass as text (links, highlighted words)                     |
 | `--brand-soft`         | #EFD3AC | Brass tint backgrounds (onboarding, empty states)            |
 | `--ring`               | #A17D3E | Focus ring (brass, ≥ 3:1 on every light surface)             |
 
@@ -138,14 +138,16 @@ category colors are below 3:1 on light backgrounds, so a category color never ca
 
 - **Sans-serif (UI and data): Inter** (variable). Everything functional uses it: navigation, labels,
   tables, numbers, buttons, forms.
-- **Serif (display and statements): Playfair Display**, or a similar high-contrast transitional serif. Use
+- **Serif (display and statements): Noto Serif Display** (variable), a high-contrast display serif. Use
   it for page titles, hero headlines, and the plain-language insight sentences inside the app ("Tenés
   ₲71.700.000 sin cobertura en Banco X."). Never use it for data tables or form labels, or below 20px.
-- **Monospace: JetBrains Mono**, only for code (self-host docs, API keys).
-- **Self-host every font.** No external font CDN.
+- **Monospace: IBM Plex Mono**, only for code (self-host docs, API keys).
+- **Self-host every font**, from npm packages (Fontsource). No external font CDN, and no download at build
+  time.
 - **Glyph coverage:** every typeface must render the currency signs of every enabled jurisdiction
-  (₲, $, R$, €…) natively, with no fallback-font substitution. A visual check on the `/design` page
-  verifies this.
+  (₲, $, R$, €…) natively, with no fallback-font substitution. Load **all** subsets, not just `latin`: the
+  guaraní sign ₲ lives in the `latin-ext` files. Before adopting a typeface, check its font files for the
+  glyphs (ADR-0011); the `/design` page shows every sign in every font for a visual check.
 
 ### 3.2 Scale
 

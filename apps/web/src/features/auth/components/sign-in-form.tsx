@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use client";
 
+import { Button, Card, Input } from "@tego/ui";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -34,23 +35,35 @@ export function SignInForm() {
   }
 
   return (
-    <form action={handleSubmit}>
-      <h1>{t("auth.signIn.title")}</h1>
-      <label>
-        {t("auth.fields.email")}
-        <input name="email" type="email" autoComplete="email" required />
-      </label>
-      <label>
-        {t("auth.fields.password")}
-        <input name="password" type="password" autoComplete="current-password" required />
-      </label>
-      {errorCode === undefined ? null : <p role="alert">{t(`errors.${errorCode}`)}</p>}
-      <button type="submit" disabled={isPending}>
-        {isPending ? t("auth.pending") : t("auth.signIn.submit")}
-      </button>
-      <p>
-        {t("auth.signIn.noAccount")} <Link href="/sign-up">{t("auth.signIn.toSignUp")}</Link>
-      </p>
-    </form>
+    <Card className="mx-auto w-full max-w-md">
+      <form action={handleSubmit} className="flex flex-col gap-5">
+        <h1 className="font-serif text-page-title font-bold">{t("auth.signIn.title")}</h1>
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
+          {t("auth.fields.email")}
+          <Input name="email" type="email" autoComplete="email" required />
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
+          {t("auth.fields.password")}
+          <Input name="password" type="password" autoComplete="current-password" required />
+        </label>
+        {errorCode === undefined ? null : (
+          <p role="alert" className="rounded-md bg-loss-soft px-3 py-2 text-sm text-loss-foreground">
+            {t(`errors.${errorCode}`)}
+          </p>
+        )}
+        <Button type="submit" disabled={isPending} className="w-full">
+          {isPending ? t("auth.pending") : t("auth.signIn.submit")}
+        </Button>
+        <p className="text-center text-sm text-muted-foreground">
+          {t("auth.signIn.noAccount")}{" "}
+          <Link
+            href="/sign-up"
+            className="font-medium text-brand-foreground underline-offset-4 hover:underline"
+          >
+            {t("auth.signIn.toSignUp")}
+          </Link>
+        </p>
+      </form>
+    </Card>
   );
 }
