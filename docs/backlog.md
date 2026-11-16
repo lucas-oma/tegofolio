@@ -19,6 +19,11 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
 
 ## Later
 
+- **Cloud deploy (was Phase 0 step 9; moved 2026-11-16):** do it during Phase 2, right before the public
+  coverage calculator, so it's online for launch and platform issues surface early. Needs: a Supabase
+  project (São Paulo, Postgres only), a Vercel project from the repo (root `apps/web`), environment
+  variables per `.env.example`, and decisions on custom domain and preview environments.
+
 - **User-defined coverages (Phase 2, ADR-0007):** households define their own coverage with the scheme
   rule format, assign it to accounts or institutions, and see it separately from official coverage.
 - **Co-insurance in the coverage engine (Phase 2):** the format supports it (ADR-0007); implement both
