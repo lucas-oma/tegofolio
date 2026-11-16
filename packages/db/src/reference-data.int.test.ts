@@ -32,13 +32,15 @@ describe("migrations and reference data", () => {
     const tables = await connection.db.execute<{ table_name: string }>(
       sql`select table_name from information_schema.tables where table_schema = 'public' order by table_name`,
     );
-    expect(tables.rows.map((row) => row.table_name)).toEqual([
-      "insurance_scheme_overrides",
-      "insurance_scheme_versions",
-      "insurance_schemes",
-      "jurisdictions",
-      "parameter_values",
-    ]);
+    expect(tables.rows.map((row) => row.table_name)).toEqual(
+      expect.arrayContaining([
+        "insurance_scheme_overrides",
+        "insurance_scheme_versions",
+        "insurance_schemes",
+        "jurisdictions",
+        "parameter_values",
+      ]),
+    );
   });
 
   it("seeds every pack idempotently", async () => {

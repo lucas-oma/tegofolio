@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { type TenantId } from "@tego/core";
+import { tenantMembers, tenants, type Database } from "@tego/db";
+import { and, eq } from "drizzle-orm";
+
+/** A household as the app sees it. */
+export type Household = {
+  readonly tenantId: TenantId;
+  readonly name: string;
+};
+
+/** Role of a user inside a household. */
+export type HouseholdRole = "owner" | "admin" | "member";
+
+/**
+ * Household data access. Every function takes `tenantId` first and only ever touches that tenant's rows
+ * (ADR-0008).
+ */
+export function createHouseholdRepository(db: Database) {
+  return {
+    async findHousehold(tenantId: TenantId): Promise<Household | undefined> {
+      const [row] = await db
+        .select({ name: tenants.name })
+        .from(tenants)
+        .where(eq(tenants.id, tenantId))
+        .limit(1);
+      return row === undefined ? undefined : { tenantId, name: row.name };
+    },
+
+    async findMemberRole(tenantId: TenantId, userId: string): Promise<HouseholdRole | undefined> {
+      const [row] = await db
+        .select({ role: tenantMembers.role })
+        .from(tenantMembers)
+        .where(and(eq(tenantMembers.organizationId, tenantId), eq(tenantMembers.userId, userId)))
+        .limit(1);
+      return row === undefined ? undefined : toHouseholdRole(row.role);
+    },
+  };
+}
+
+/** The household repository, as passed to services. */
+export type HouseholdRepository = ReturnType<typeof createHouseholdRepository>;
+
+function toHouseholdRole(role: string): HouseholdRole {
+  return role === "owner" || role === "admin" ? role : "member";
+}

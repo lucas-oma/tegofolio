@@ -8,6 +8,13 @@
       "when": 1794798612580,
       "tag": "0000_initial_reference_data",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794807341220,
+      "tag": "0001_auth_and_audit",
+      "breakpoints": true
     }
   ]
 }

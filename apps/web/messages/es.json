@@ -6,7 +6,7 @@
   "home": {
     "title": "Tu patrimonio.",
     "greeting": "Hola, {name}.",
-    "householdLabel": "Hogar",
+    "household": "Hogar: {name}",
     "emptyState": "Todavía no cargaste cuentas. Pronto vas a poder agregar tus depósitos e inversiones."
   },
   "localeSwitcher": {

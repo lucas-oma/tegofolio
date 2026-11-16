@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+export { authSchema } from "./auth-schema";
 export {
   businessDateColumn,
   currencyCheck,

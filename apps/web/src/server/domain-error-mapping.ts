@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { assertNever, type DomainError } from "@tego/core";
+
+/** Every expected error code the app can return. Each has a message under `errors.<code>`. */
+export type AppErrorCode =
+  | "unauthenticated"
+  | "forbidden"
+  | "no_active_tenant"
+  | "invalid_credentials"
+  | "email_taken"
+  | "weak_password"
+  | "rate_limited"
+  | "unexpected";
+
+/** An expected failure returned by services. */
+export type AppError = DomainError<AppErrorCode>;
+
+/** The single place that maps error codes to HTTP status codes (CONTRIBUTING §3). */
+export function toHttpStatus(code: AppErrorCode): number {
+  switch (code) {
+    case "unauthenticated":
+    case "invalid_credentials":
+      return 401;
+    case "forbidden":
+    case "no_active_tenant":
+      return 403;
+    case "email_taken":
+      return 409;
+    case "weak_password":
+      return 422;
+    case "rate_limited":
+      return 429;
+    case "unexpected":
+      return 500;
+    default:
+      return assertNever(code);
+  }
+}
+
+/** The single place that maps error codes to message keys (`errors.<code>`). */
+export function toMessageKey(code: AppErrorCode): `errors.${AppErrorCode}` {
+  return `errors.${code}`;
+}
+
+/** Error body for the public API (CONTRIBUTING §16.9). */
+export function toErrorBody(error: AppError): {
+  readonly error: { readonly code: AppErrorCode; readonly message: string; readonly details: unknown };
+} {
+  return { error: { code: error.code, message: toMessageKey(error.code), details: error.details ?? {} } };
+}
