@@ -311,6 +311,13 @@ category colors are below 3:1 on light backgrounds, so a category color never ca
   "Hacé crecer tu patrimonio. _Sabé qué está cubierto._"
 - **Plain language over jargon.** Jargon appears only in tooltips and the glossary ("Tope de cobertura: el
   máximo que garantiza el fondo por persona y por entidad.").
+- **Every technical term explains itself.** Wherever a term like XIRR, TWR, devengado, tope, CDA, cupón,
+  base de cálculo or tipo de cambio de referencia appears, render it with the `GlossaryTerm` component:
+  - a dotted underline marks it as explainable;
+  - a short plain-language definition shows on hover, on keyboard focus, and on tap (mobile has no
+    hover);
+  - definitions live in the message catalog under `glossary.<termKey>`, so they're translated, and the
+    same keys feed a glossary page.
 - **Insights are sentences with one key number:** "Tenés ₲71,7 M sin cobertura en Banco X."
 - **Reassuring, never alarmist,** even for bad news: state the fact, the number, and the next step.
 - **Use the user's locale variant.** Voseo ("tenés", "sabé") is right for Paraguay and the Río de la
