@@ -1,6 +1,6 @@
 # ADR-0009: Valuation model and account tracking modes
 
-- **Status:** proposed (tables are built in Phase 1)
+- **Status:** accepted (tables are built in Phase 1)
 - **Date:** 2026-11-16
 
 ## Context
@@ -37,8 +37,9 @@ at institution Y" and see their coverage.
 - Holdings mode lets launch users get coverage answers with almost no data entry, and it can still
   upgrade to full tracking.
 - Two data paths (activities vs snapshots) feed the same valuation function, which needs careful tests.
-- When this ADR is accepted, `tracking_mode` and the holdings-snapshot table join the core data model in
-  Phase 1. The timing of the holdings-mode UI is still a backlog decision.
+- `tracking_mode` and the holdings-snapshot table join the core data model in Phase 1.
+- Build order (decided 2026-11-16): the `holdings` (balances-only) screens come first in Phase 1, before
+  the full-history screens, because they're the fastest path to a coverage answer at launch.
 
 ## Alternatives considered
 

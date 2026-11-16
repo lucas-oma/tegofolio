@@ -17,12 +17,6 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
   lawyer review `CLA.md` and `TRADEMARKS.md` before merging the first outside PR.
 - **If no:** state in `CONTRIBUTING.md` that we accept issues and data, not code. No CLA needed.
 
-### Account `holdings` tracking mode: timing
-
-- The brief plans it for Phase 3. Proposal: move it to Phase 1–2, since many launch users only want to
-  enter "balance X at institution Y" and see their coverage. Either way, the Phase 0 valuation ADR should
-  include `tracking_mode` and a holdings-snapshot table in the data model.
-
 ## Later
 
 - **User-defined coverages (Phase 2, ADR-0007):** households define their own coverage with the scheme
