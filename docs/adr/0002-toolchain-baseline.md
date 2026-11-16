@@ -35,5 +35,5 @@ majors (for example, a TypeScript version the linter can't parse) lead to silent
 
 - **TypeScript 7 without typed linting.** We'd lose the strict type-aware rules that the engineering
   practices rely on.
-- **A per-package build (tsup/tsc emit).** It adds a build graph and watch complexity, with no benefit
+- **A per-package build step (bundling or `tsc` emit).** It adds a build graph and watch complexity, with no benefit
   while every consumer is in this repo.

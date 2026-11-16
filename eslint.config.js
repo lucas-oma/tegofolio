@@ -7,23 +7,32 @@ import globals from "globals";
 import { config as defineTsConfig, configs as tsConfigs } from "typescript-eslint";
 
 /**
+ * Low-level libraries that are wrapped once in packages/core, so every module shares the same
+ * configuration (40-digit half-even decimals; calendar-date semantics).
+ */
+const wrappedLibraryPatterns = [
+  {
+    group: ["decimal.js"],
+    message: "Import { Decimal } from @tego/core (configured precision and rounding).",
+  },
+  { group: ["temporal-polyfill"], message: "Use the IsoDate helpers from @tego/core." },
+];
+
+const pureCorePatterns = [
+  { group: ["@tego/*"], message: "packages/core must not depend on other internal packages." },
+  {
+    group: ["node:*", "fs", "path", "http", "https", "child_process"],
+    message: "packages/core is pure: no I/O.",
+  },
+  { group: ["react", "react-dom", "next", "next/*"], message: "packages/core is framework-free." },
+];
+
+/**
  * Restrictions that keep the financial engine pure (CONTRIBUTING §2–3): no internal
  * packages, no I/O, no frameworks, no ambient time or randomness.
  */
 const pureCoreRules = {
-  "no-restricted-imports": [
-    "error",
-    {
-      patterns: [
-        { group: ["@tego/*"], message: "packages/core must not depend on other internal packages." },
-        {
-          group: ["node:*", "fs", "path", "http", "https", "child_process"],
-          message: "packages/core is pure: no I/O.",
-        },
-        { group: ["react", "react-dom", "next", "next/*"], message: "packages/core is framework-free." },
-      ],
-    },
-  ],
+  "no-restricted-imports": ["error", { patterns: [...pureCorePatterns, ...wrappedLibraryPatterns] }],
   "no-restricted-syntax": [
     "error",
     { selector: "TSEnumDeclaration", message: "Use string-literal unions or `as const` objects, not enums." },
@@ -100,6 +109,7 @@ export default defineTsConfig(
           alphabetize: { order: "asc", caseInsensitive: true },
         },
       ],
+      "no-restricted-imports": ["error", { patterns: wrappedLibraryPatterns }],
       eqeqeq: ["error", "always"],
       "no-console": "error",
     },
@@ -108,6 +118,11 @@ export default defineTsConfig(
     files: ["packages/core/**/*.ts"],
     ignores: ["packages/core/**/*.test.ts"],
     rules: pureCoreRules,
+  },
+  {
+    // The single modules that wrap the low-level libraries.
+    files: ["packages/core/src/decimal.ts", "packages/core/src/iso-date.ts"],
+    rules: { "no-restricted-imports": ["error", { patterns: pureCorePatterns }] },
   },
   {
     files: ["packages/jurisdictions/**/*.ts"],
@@ -120,6 +135,7 @@ export default defineTsConfig(
               group: ["@tego/db", "@tego/db/*", "@tego/web", "@tego/web/*"],
               message: "Packs and the pack toolchain must not depend on the DB or the web app.",
             },
+            ...wrappedLibraryPatterns,
           ],
         },
       ],
