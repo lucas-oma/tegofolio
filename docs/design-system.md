@@ -173,7 +173,7 @@ category colors are below 3:1 on light backgrounds, so a category color never ca
   divider: `+16,376.07 | +2.53%`. They're colored with `--gain-foreground` / `--loss-foreground` and
   followed by the period in muted text ("últimos 3 meses").
 - **Percent pills in lists** are small, rounded-full badges on `--gain-soft` / `--loss-soft`.
-- **Compact notation** (`₲1,57 mil M`, `$1.57M`) is allowed in charts and summary tiles, always with the
+- **Compact notation** (`₲71,7 M`, `$1.57M`) is allowed in charts and summary tiles, always with the
   full value in a tooltip.
 - **Formatting is always locale-aware.** Spanish uses `.` for thousands and `,` for decimals.
   Grouping is **always on**, so `₲5.000` never renders as `₲5000` (some locales skip grouping for

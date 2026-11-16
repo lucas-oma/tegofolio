@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import js from "@eslint/js";
+import nextPlugin from "@next/eslint-plugin-next";
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
 import { importX } from "eslint-plugin-import-x";
 import react from "eslint-plugin-react";
@@ -149,9 +150,30 @@ export default defineTsConfig(
     rules: {
       ...react.configs.flat.recommended.rules,
       ...react.configs.flat["jsx-runtime"].rules,
-      // All user-facing text goes through next-intl message catalogs (CONTRIBUTING §9).
-      "react/jsx-no-literals": ["error", { noStrings: true, ignoreProps: false, noAttributeStrings: false }],
+      // All user-facing text goes through next-intl message catalogs (CONTRIBUTING §9): no literal text
+      // children, and no literal strings in attributes that people read or hear.
+      "react/jsx-no-literals": ["error", { noStrings: true, ignoreProps: true }],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "TSEnumDeclaration",
+          message: "Use string-literal unions or `as const` objects, not enums.",
+        },
+        {
+          selector:
+            "JSXAttribute[name.name=/^(placeholder|title|alt|aria-label|aria-description|aria-placeholder|aria-valuetext)$/] > Literal",
+          message: "User-facing attribute text must come from the message catalog.",
+        },
+      ],
     },
+  },
+  {
+    files: ["apps/web/**/*.{ts,tsx}"],
+    plugins: { "@next/next": nextPlugin },
+    settings: { next: { rootDir: "apps/web/" } },
+    // The plugin is CommonJS: `configs` exists only on its default export.
+    // eslint-disable-next-line import-x/no-named-as-default-member
+    rules: { ...nextPlugin.configs.recommended.rules, ...nextPlugin.configs["core-web-vitals"].rules },
   },
   {
     // Framework entry points that must use default exports.
@@ -159,6 +181,8 @@ export default defineTsConfig(
       "apps/web/src/app/**/{page,layout,loading,error,not-found,global-error,template,default,route}.tsx",
       "apps/web/src/app/**/{opengraph-image,icon,manifest,sitemap,robots}.ts",
       "apps/web/src/i18n/request.ts",
+      "apps/web/src/proxy.ts",
+      "apps/web/next.config.ts",
       "**/*.config.{js,ts,mjs}",
     ],
     rules: { "import-x/no-default-export": "off" },

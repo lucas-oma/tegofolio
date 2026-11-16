@@ -10,7 +10,5 @@ export {
 } from "./columns";
 export { createDatabaseConnection, type Database, type DatabaseConnection } from "./database";
 export { getDatabaseUrl } from "./env";
-export { MIGRATIONS_DIRECTORY, runMigrations } from "./run-migrations";
 export * from "./schema";
-export { seedReferenceData, type SeedReferenceDataSummary } from "./seed-reference-data";
 export { calculateJsonHash, toJsonValue, type JsonValue } from "./to-json-value";

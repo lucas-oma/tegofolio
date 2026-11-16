@@ -6,7 +6,8 @@
   "description": "Drizzle schema, migrations and seed loader.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./tooling": "./src/tooling.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

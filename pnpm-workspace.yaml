@@ -5,9 +5,12 @@ packages:
 
 # Dependency install scripts are opt-in. None of these are needed:
 # - esbuild only re-verifies its prebuilt binary;
-# - cpu-features, ssh2, protobufjs are optional native extras of the Docker client used in tests.
+# - cpu-features, ssh2, protobufjs are optional native extras of the Docker client used in tests;
+# - @swc/core and @parcel/watcher ship prebuilt platform binaries.
 allowBuilds:
   esbuild: false
   cpu-features: false
   ssh2: false
   protobufjs: false
+  "@swc/core": false
+  "@parcel/watcher": false

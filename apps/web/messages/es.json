@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "title": "Tego",
+    "description": "Tu plata, cubierta. Sabé cuánto de tu patrimonio está protegido y dónde."
+  },
+  "home": {
+    "title": "Tu patrimonio.",
+    "greeting": "Hola, {name}.",
+    "householdLabel": "Hogar",
+    "emptyState": "Todavía no cargaste cuentas. Pronto vas a poder agregar tus depósitos e inversiones."
+  },
+  "localeSwitcher": {
+    "label": "Idioma",
+    "localeName": "{locale, select, es {Español} en {English} other {{locale}}}"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Ingresá a Tego.",
+      "submit": "Ingresar",
+      "noAccount": "¿No tenés cuenta?",
+      "toSignUp": "Creá una"
+    },
+    "signUp": {
+      "title": "Creá tu cuenta.",
+      "submit": "Crear cuenta",
+      "hasAccount": "¿Ya tenés cuenta?",
+      "toSignIn": "Ingresá"
+    },
+    "signOut": "Salir",
+    "fields": {
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "passwordHint": "Al menos {minLength} caracteres."
+    },
+    "pending": "Un momento…"
+  },
+  "errors": {
+    "unauthenticated": "Tu sesión terminó. Ingresá de nuevo.",
+    "forbidden": "No tenés acceso a esto.",
+    "no_active_tenant": "No encontramos tu hogar. Volvé a ingresar.",
+    "invalid_credentials": "El correo o la contraseña no coinciden.",
+    "email_taken": "Ya existe una cuenta con ese correo.",
+    "weak_password": "La contraseña es muy corta.",
+    "rate_limited": "Demasiados intentos. Esperá un momento y probá de nuevo.",
+    "unexpected": "Algo salió mal. Probá de nuevo en un rato."
+  }
+}
