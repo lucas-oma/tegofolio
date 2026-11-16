@@ -3,6 +3,8 @@ import { type TenantId } from "@tego/core";
 import { tenantMembers, tenants, type Database } from "@tego/db";
 import { and, eq } from "drizzle-orm";
 
+import { findFirstTenantIdForUser } from "../../server/auth/membership-repository";
+
 /** A household as the app sees it. */
 export type Household = {
   readonly tenantId: TenantId;
@@ -18,6 +20,14 @@ export type HouseholdRole = "owner" | "admin" | "member";
  */
 export function createHouseholdRepository(db: Database) {
   return {
+    /**
+     * The user's default household (their oldest membership), for sessions that don't name one yet, such
+     * as the session created by sign-up. The only lookup keyed by user rather than tenant.
+     */
+    async findDefaultTenantId(userId: string): Promise<string | undefined> {
+      return findFirstTenantIdForUser(db, userId);
+    },
+
     async findHousehold(tenantId: TenantId): Promise<Household | undefined> {
       const [row] = await db
         .select({ name: tenants.name })

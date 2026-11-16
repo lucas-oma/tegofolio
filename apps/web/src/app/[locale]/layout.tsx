@@ -8,7 +8,7 @@ import "../globals.css";
 import { TooltipProvider } from "@tego/ui";
 import { type Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { type ReactNode } from "react";
 
 import { PrivacyProvider } from "../../features/privacy/privacy-provider";
@@ -28,13 +28,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title"), description: t("description") };
 }
 
+/** Message namespaces used by client components; the rest is rendered on the server and never shipped. */
+const CLIENT_NAMESPACES = ["auth", "errors", "localeSwitcher", "ranges", "shell"] as const;
+
 export default async function LocaleLayout({ children }: LocaleLayoutProps) {
   const locale = await getLocale();
+  const messages = await getMessages();
+  const clientMessages = Object.fromEntries(
+    CLIENT_NAMESPACES.map((namespace) => [namespace, messages[namespace]]),
+  );
   return (
     // The theme class is set before hydration, so the server and client markup differ on purpose.
     <html lang={locale} suppressHydrationWarning>
       <body className="min-h-dvh">
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={clientMessages}>
           <ThemeProvider>
             <PrivacyProvider>
               <TooltipProvider delayDuration={300}>{children}</TooltipProvider>

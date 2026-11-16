@@ -24,7 +24,10 @@
     "db:generate": "pnpm --filter @tego/db db:generate",
     "db:migrate": "tsx --env-file-if-exists=.env packages/db/src/cli/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env packages/db/src/cli/seed.ts",
-    "tokens:generate": "pnpm --filter @tego/ui tokens:generate"
+    "tokens:generate": "pnpm --filter @tego/ui tokens:generate",
+    "licenses:check": "node scripts/check-licenses.mjs",
+    "spdx:check": "node scripts/check-spdx-headers.mjs",
+    "messages:check": "node scripts/check-message-catalogs.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

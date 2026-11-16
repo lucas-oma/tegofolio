@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "auth:generate": "auth generate --config auth-schema.config.ts --output ../../packages/db/src/schema/auth.ts --yes",
-    "test:int": "vitest run --config vitest.int.config.ts"
+    "test:int": "vitest run --config vitest.int.config.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@better-auth/api-key": "1.7.25",
@@ -39,6 +40,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@tego/jurisdictions-loader": "workspace:*",
     "@testcontainers/postgresql": "12.2.1",
     "@types/react": "19.3.0",

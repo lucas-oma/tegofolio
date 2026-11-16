@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { fileURLToPath } from "node:url";
+
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -15,6 +17,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Trace files from the monorepo root so workspace packages are included in the standalone output.
+  outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
   poweredByHeader: false,
   // Internal packages ship TypeScript source (ADR-0002).
   transpilePackages: ["@tego/core", "@tego/db", "@tego/jurisdictions-loader", "@tego/jurisdictions-schema"],

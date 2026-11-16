@@ -1,0 +1,62 @@
+# Self-hosted Tego: app + database + scheduler.
+#   cp docker/.env.example docker/.env      # then set the secrets
+#   docker compose -f docker/docker-compose.yml up -d --build
+name: tego
+
+x-app-environment: &app-environment
+  DATABASE_URL: postgres://tego:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}@postgres:5432/tego
+  ENABLED_JURISDICTIONS: ${ENABLED_JURISDICTIONS:-py,us}
+
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tego
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}
+      POSTGRES_DB: tego
+    volumes:
+      - tego-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tego -d tego"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Applies migrations and loads the jurisdiction packs, then exits.
+  migrate:
+    build: { context: .., dockerfile: docker/Dockerfile, target: tooling }
+    environment: *app-environment
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  web:
+    build: { context: .., dockerfile: docker/Dockerfile, target: runner }
+    restart: unless-stopped
+    environment:
+      <<: *app-environment
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in docker/.env}
+      BETTER_AUTH_URL: ${APP_URL:-http://localhost:3000}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      CRON_SECRET: ${CRON_SECRET:?set CRON_SECRET in docker/.env}
+      BUSINESS_TIME_ZONE: ${BUSINESS_TIME_ZONE:-America/Asuncion}
+      DEFAULT_BASE_CURRENCY: ${DEFAULT_BASE_CURRENCY:-PYG}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # Calls /api/cron/* on the schedules in apps/web/vercel.json.
+  cron:
+    build: { context: .., dockerfile: docker/Dockerfile, target: cron }
+    restart: unless-stopped
+    environment:
+      TEGO_URL: http://web:3000
+      CRON_SECRET: ${CRON_SECRET:?set CRON_SECRET in docker/.env}
+    depends_on:
+      web: { condition: service_healthy }
+
+volumes:
+  tego-postgres-data:

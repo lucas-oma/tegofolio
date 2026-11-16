@@ -109,4 +109,8 @@ pnpm packs:validate              # jurisdiction packs
 pnpm verification:generate       # after changing any todo_verify / source
 pnpm db:up && pnpm db:migrate && pnpm db:seed   # local database
 pnpm db:generate                 # new migration after a schema change (never edit merged ones)
+pnpm tokens:generate             # after changing packages/ui/src/tokens.ts
+pnpm messages:check && pnpm spdx:check && pnpm licenses:check
+pnpm --filter @tego/web build && pnpm --filter @tego/web test:e2e   # browser tests (needs DB + .env)
+docker compose -f docker/docker-compose.yml up -d --build --wait     # self-host stack
 ```

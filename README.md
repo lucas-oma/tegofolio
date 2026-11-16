@@ -28,11 +28,27 @@ countries and currencies.
 
 ## Quickstart (self-host)
 
-Coming with the Phase 0 Docker setup (`docker compose up`).
+Requirements: Docker with Compose.
+
+```sh
+git clone <this repository> tegofolio && cd tegofolio
+cp docker/.env.example docker/.env
+# Edit docker/.env: replace POSTGRES_PASSWORD, BETTER_AUTH_SECRET and CRON_SECRET
+# (generate each with: openssl rand -base64 32)
+docker compose -f docker/docker-compose.yml up -d --build --wait
+```
+
+Open http://localhost:3000 and create your account; your household is created automatically. The stack
+runs the app, Postgres, a one-shot migration and data-pack loader, and a small scheduler for daily jobs.
+Data lives in the `tego-postgres-data` volume. To update: pull, then run the same `up` command again
+(migrations run automatically).
+
+For production, put it behind HTTPS and set `APP_URL=https://your-domain` in `docker/.env`.
 
 ## Development
 
-Requirements: Node 26 LTS (`.nvmrc`; ≥ 22.13 works), pnpm via corepack (`corepack enable`), Docker.
+Requirements: Node 26 LTS (`.nvmrc`; ≥ 22.13 works), pnpm 11 (`corepack enable` on Node ≤ 24, or
+`npm install -g pnpm@11`), Docker.
 
 ```sh
 pnpm install
@@ -44,6 +60,7 @@ pnpm test           # unit tests
 pnpm test:int       # integration tests (start their own Postgres via Docker)
 pnpm lint && pnpm typecheck
 pnpm packs:validate # validate jurisdiction packs
+pnpm --filter @tego/web build && pnpm --filter @tego/web test:e2e   # browser tests
 ```
 
 More reading:

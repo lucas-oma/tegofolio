@@ -86,6 +86,18 @@ describe("sign-up and households", () => {
     expect(household.ok && household.value.name).toBe("Bruno");
   });
 
+  it("resolves the household straight after sign-up, without a second sign-in", async () => {
+    const signUp = await auth.api.signUpEmail({
+      body: { name: "Fresh", email: "fresh@example.org", password: "correct horse battery staple" },
+      returnHeaders: true,
+    });
+    const cookie = signUp.headers.get("set-cookie")?.split(";")[0];
+    if (cookie === undefined) throw new Error("no session cookie after sign-up");
+    const households = createHouseholdRepository(connection.db);
+    const context = await resolveTenantContext({ auth, households, headers: new Headers({ cookie }) });
+    expect(context.ok && context.value.role).toBe("owner");
+  });
+
   it("rejects requests without a session", async () => {
     const households = createHouseholdRepository(connection.db);
     const context = await resolveTenantContext({ auth, households, headers: new Headers() });

@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: Lint, typecheck, test
+  checks:
+    name: Lint, types, tests, packs, licenses
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -28,6 +28,91 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      # Integration tests start their own Postgres containers (Docker is available on the runner).
       - run: pnpm test:int
       - run: pnpm packs:validate
       - run: pnpm verification:check
+      - run: pnpm messages:check
+      - run: pnpm spdx:check
+      - run: pnpm licenses:check
+      - run: node --test docker/cron/*.test.mjs
+
+  e2e:
+    name: Browser tests (sign-up flow)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: tego
+          POSTGRES_PASSWORD: tego
+          POSTGRES_DB: tego
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tego -d tego" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://tego:tego@localhost:5432/tego
+      BETTER_AUTH_SECRET: ci-only-secret-0123456789abcdefghijklmnopqrstuv
+      BETTER_AUTH_URL: http://localhost:3200
+      APP_URL: http://localhost:3200
+      CRON_SECRET: ci-only-cron-secret-0123456789abcdefghijklmnop
+      ENABLED_JURISDICTIONS: py,us
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
+      - run: pnpm db:seed
+      - run: pnpm --filter @tego/web build
+      - run: pnpm --filter @tego/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @tego/web test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
+  docker:
+    name: Self-host Docker smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Write self-host settings
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)"
+            echo "CRON_SECRET=$(openssl rand -hex 32)"
+          } > docker/.env
+      - run: docker compose -f docker/docker-compose.yml up -d --build --wait --wait-timeout 300
+      - name: Health and cron endpoints answer
+        run: |
+          set -a; . docker/.env; set +a
+          curl --fail --silent http://localhost:3000/api/health
+          curl --fail --silent -H "authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/fx
+          test "$(curl --silent -o /dev/null -w '%{http_code}' http://localhost:3000/api/cron/fx)" = "401"
+      - name: Containers run as non-root
+        run: test "$(docker compose -f docker/docker-compose.yml exec -T web id -u)" != "0"
+      - if: failure()
+        run: docker compose -f docker/docker-compose.yml logs
+      - if: always()
+        run: docker compose -f docker/docker-compose.yml down -v
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          allow-licenses: >-
+            MIT, MIT-0, ISC, 0BSD, BSD-2-Clause, BSD-3-Clause, Apache-2.0, BlueOak-1.0.0, Unlicense, CC0-1.0,
+            MPL-2.0, LGPL-2.1-or-later, LGPL-3.0-or-later, GPL-3.0-or-later, AGPL-3.0-only, AGPL-3.0-or-later,
+            CC-BY-4.0, OFL-1.1

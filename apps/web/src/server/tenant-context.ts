@@ -27,9 +27,12 @@ export async function resolveTenantContext(options: {
   if (session === null) {
     return err({ code: "unauthenticated" });
   }
-  const activeTenant = session.session.activeOrganizationId;
-  const parsedTenantId =
-    activeTenant === null || activeTenant === undefined ? undefined : parseEntityId("tenant", activeTenant);
+  // A session may not name a household yet (e.g. the one created by sign-up, which starts before the
+  // household exists); it then falls back to the user's default household. Membership is checked below
+  // either way.
+  const activeTenant =
+    session.session.activeOrganizationId ?? (await options.households.findDefaultTenantId(session.user.id));
+  const parsedTenantId = activeTenant === undefined ? undefined : parseEntityId("tenant", activeTenant);
   if (!parsedTenantId?.ok) {
     return err({ code: "no_active_tenant" });
   }
