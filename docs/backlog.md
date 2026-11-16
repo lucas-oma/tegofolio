@@ -19,6 +19,15 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
 
 ## Later
 
+- **Golden tests (Phase 2) must follow the confirmed PY rules,** not the original brief: accrued interest
+  up to the resolution date **is covered** (subject to the cap and netting), and **all payouts are in
+  guaraníes**, converting USD at the BCP rate of the resolution date (ueno bank: ₲6,060 on 2026-11-03).
+  Source: FGD director, Agenda Legal, 6 Nov 2026 (still awaiting an official publication).
+- **Tradable CDAs (Phase 1 model, Phase 2 payouts):** CDAs can be sold on the secondary market, and the
+  FGD pays the current holder, so payouts for traded CDAs may be delayed while holders are verified. The
+  instrument model should record whether a CDA was bought on the secondary market (and from when it's
+  held), and the failure simulator should show a possible delay for those.
+
 - **Cloud deploy (was Phase 0 step 9; moved 2026-11-16):** do it during Phase 2, right before the public
   coverage calculator, so it's online for launch and platform issues surface early. Needs: a Supabase
   project (São Paulo, Postgres only), a Vercel project from the repo (root `apps/web`), environment

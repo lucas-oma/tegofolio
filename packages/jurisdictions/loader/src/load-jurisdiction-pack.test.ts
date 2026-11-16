@@ -54,7 +54,11 @@ describe("committed packs", () => {
     ).toBe(true);
 
     expect(current.netsDebts).toBe(true);
-    expect(current.coveredBase).toBe("principal_only");
+    // Per the FGD director (ueno bank, Nov 2026): capital plus interest accrued to the resolution date,
+    // paid in guaraníes at the BCP rate of that date.
+    expect(current.coveredBase).toBe("principal_plus_accrued");
+    expect(current.payoutCurrency).toBe("scheme_currency");
+    expect(current.capFxConversion).toEqual({ rateSource: "bcp_reference_rate", at: "resolution_date" });
     expect(current.jointAccounts.method).toBe("equal_shares");
     expect(current.payoutOrdering).toBe("linear_increment");
     expect(current.excludedInstrumentTypes).toContain("bank_subordinated_bond");
@@ -68,9 +72,9 @@ describe("committed packs", () => {
       .flatMap((pack) => pack.verificationItems.map(({ question }) => question))
       .join("\n");
     expect(questions).toMatch(/start date/);
-    expect(questions).toMatch(/USD balance is tested against the PYG cap/);
+    expect(questions).toMatch(/official BCP or FGD publication/);
     expect(questions).toMatch(/BNF/);
-    expect(questions).toMatch(/accrued interest/);
+    expect(questions).toMatch(/BNF/);
   });
 });
 

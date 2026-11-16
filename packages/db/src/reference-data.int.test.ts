@@ -88,7 +88,7 @@ describe("migrations and reference data", () => {
         currency: "PYG",
       },
       netsDebts: true,
-      coveredBase: "principal_only",
+      coveredBase: "principal_plus_accrued",
     });
   });
 

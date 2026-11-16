@@ -14,14 +14,14 @@ Regulatory values that aren't confirmed yet. A pack can't become `stable` while 
 | `py/parameters/minimum_wage_py.yaml` | `values.0.source` | Confirm the start date (believed 2025-07-01) and the decree that set ₲2,899,048. |
 | `py/parameters/minimum_wage_py.yaml` | `values.1.source` | Link the decree text itself (Presidencia or Gaceta Oficial) instead of the official news report. |
 | `py/schemes/PY-FGD.yaml` | `source` | Article references were checked against the official text with an automated reading; have a person confirm them once. |
-| `py/schemes/PY-FGD.yaml` | `versions.0.sources.capFxConversion` | How a USD balance is tested against the PYG cap (rate source and date). Assumed BCP reference rate at the resolution date. |
-| `py/schemes/PY-FGD.yaml` | `versions.0.sources.coveredBase` | Ley 2334/03 doesn't say whether accrued interest is covered; find the BCP regulation or guidance that does. |
+| `py/schemes/PY-FGD.yaml` | `versions.0.sources.capFxConversion` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
+| `py/schemes/PY-FGD.yaml` | `versions.0.sources.coveredBase` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 | `py/schemes/PY-FGD.yaml` | `versions.0.sources.memberOverrides` | Art. 1 a literally covers private entities only; confirm BNF's legal treatment. |
-| `py/schemes/PY-FGD.yaml` | `versions.0.sources.payoutCurrency` | Ley 2334/03 doesn't say which currency foreign-currency deposits are paid in; find the BCP rule. |
-| `py/schemes/PY-FGD.yaml` | `versions.1.sources.capFxConversion` | How a USD balance is tested against the PYG cap (rate source and date). Assumed BCP reference rate at the resolution date. |
-| `py/schemes/PY-FGD.yaml` | `versions.1.sources.coveredBase` | Ley 2334/03 doesn't say whether accrued interest is covered; find the BCP regulation or guidance that does. |
+| `py/schemes/PY-FGD.yaml` | `versions.0.sources.payoutCurrency` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
+| `py/schemes/PY-FGD.yaml` | `versions.1.sources.capFxConversion` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
+| `py/schemes/PY-FGD.yaml` | `versions.1.sources.coveredBase` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 | `py/schemes/PY-FGD.yaml` | `versions.1.sources.memberOverrides` | Art. 1 a literally covers private entities only; confirm BNF's legal treatment. |
-| `py/schemes/PY-FGD.yaml` | `versions.1.sources.payoutCurrency` | Ley 2334/03 doesn't say which currency foreign-currency deposits are paid in; find the BCP rule. |
+| `py/schemes/PY-FGD.yaml` | `versions.1.sources.payoutCurrency` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 
 ## `us` (34 open)
 

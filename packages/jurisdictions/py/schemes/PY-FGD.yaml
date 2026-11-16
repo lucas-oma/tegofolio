@@ -19,7 +19,7 @@ versions:
     scope: per_person_per_institution
     aggregation: sum_all_eligible
     nets_debts: true
-    covered_base: principal_only
+    covered_base: principal_plus_accrued
     joint_accounts:
       method: equal_shares
     covered_instrument_types:
@@ -41,7 +41,7 @@ versions:
     full_coverage_exceptions:
       - foreign_trade_guarantee
       - judicial_deposit
-    payout_currency: deposit_currency
+    payout_currency: scheme_currency
     cap_fx_conversion:
       rate_source: bcp_reference_rate
       at: resolution_date
@@ -76,9 +76,11 @@ versions:
         article: Art. 1 e
         note: Deposits are offset against the depositor's debts with the institution, deemed due.
       covered_base:
-        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
-        note: Principal only; accrued interest is not covered and becomes part of the claim.
-        todo_verify: Ley 2334/03 doesn't say whether accrued interest is covered; find the BCP regulation or guidance that does.
+        url: https://www.agendalegal.com.py/articulo/cda-de-ueno-bank-el-fgd-verifica-quienes-son-sus-titulares-antes-de-avanzar-con-los-pagos-mw6u4t6h
+        note: >-
+          FGD director (6 Nov 2026, ueno bank): the recognized amount is capital plus interest accrued up to
+          the resolution date; interest after that date isn't recognized. Ley 2334/03 itself is silent.
+        todo_verify: Confirm in an official BCP or FGD publication (resolution, regulation or FAQ).
       joint_accounts:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
         article: Art. 1 e
@@ -96,12 +98,17 @@ versions:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
         article: Art. 1 g
       payout_currency:
-        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
-        note: Foreign-currency deposits are paid in that currency.
-        todo_verify: Ley 2334/03 doesn't say which currency foreign-currency deposits are paid in; find the BCP rule.
+        url: https://www.agendalegal.com.py/articulo/cda-de-ueno-bank-el-fgd-verifica-quienes-son-sus-titulares-antes-de-avanzar-con-los-pagos-mw6u4t6h
+        note: >-
+          FGD director (6 Nov 2026, ueno bank): every payout is in guaraníes, including for USD deposits.
+          Ley 2334/03 itself is silent.
+        todo_verify: Confirm in an official BCP or FGD publication (resolution, regulation or FAQ).
       cap_fx_conversion:
-        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
-        todo_verify: How a USD balance is tested against the PYG cap (rate source and date). Assumed BCP reference rate at the resolution date.
+        url: https://www.agendalegal.com.py/articulo/cda-de-ueno-bank-el-fgd-verifica-quienes-son-sus-titulares-antes-de-avanzar-con-los-pagos-mw6u4t6h
+        note: >-
+          FGD director (6 Nov 2026, ueno bank): USD deposits are converted at the BCP exchange rate of the
+          resolution date (₲6,060 per USD on 2026-11-03 for ueno bank).
+        todo_verify: Confirm in an official BCP or FGD publication (resolution, regulation or FAQ).
       payout_deadline_days:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
         article: Art. 1 h
@@ -132,7 +139,7 @@ versions:
     scope: per_person_per_institution
     aggregation: sum_all_eligible
     nets_debts: true
-    covered_base: principal_only
+    covered_base: principal_plus_accrued
     joint_accounts:
       method: equal_shares
     covered_instrument_types:
@@ -154,7 +161,7 @@ versions:
     full_coverage_exceptions:
       - foreign_trade_guarantee
       - judicial_deposit
-    payout_currency: deposit_currency
+    payout_currency: scheme_currency
     cap_fx_conversion:
       rate_source: bcp_reference_rate
       at: resolution_date
@@ -189,9 +196,11 @@ versions:
         article: Art. 1 e
         note: Deposits are offset against the depositor's debts with the institution, deemed due.
       covered_base:
-        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
-        note: Principal only; accrued interest is not covered and becomes part of the claim.
-        todo_verify: Ley 2334/03 doesn't say whether accrued interest is covered; find the BCP regulation or guidance that does.
+        url: https://www.agendalegal.com.py/articulo/cda-de-ueno-bank-el-fgd-verifica-quienes-son-sus-titulares-antes-de-avanzar-con-los-pagos-mw6u4t6h
+        note: >-
+          FGD director (6 Nov 2026, ueno bank): the recognized amount is capital plus interest accrued up to
+          the resolution date; interest after that date isn't recognized. Ley 2334/03 itself is silent.
+        todo_verify: Confirm in an official BCP or FGD publication (resolution, regulation or FAQ).
       joint_accounts:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
         article: Art. 1 e
@@ -209,12 +218,17 @@ versions:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
         article: Art. 1 g
       payout_currency:
-        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
-        note: Foreign-currency deposits are paid in that currency.
-        todo_verify: Ley 2334/03 doesn't say which currency foreign-currency deposits are paid in; find the BCP rule.
+        url: https://www.agendalegal.com.py/articulo/cda-de-ueno-bank-el-fgd-verifica-quienes-son-sus-titulares-antes-de-avanzar-con-los-pagos-mw6u4t6h
+        note: >-
+          FGD director (6 Nov 2026, ueno bank): every payout is in guaraníes, including for USD deposits.
+          Ley 2334/03 itself is silent.
+        todo_verify: Confirm in an official BCP or FGD publication (resolution, regulation or FAQ).
       cap_fx_conversion:
-        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
-        todo_verify: How a USD balance is tested against the PYG cap (rate source and date). Assumed BCP reference rate at the resolution date.
+        url: https://www.agendalegal.com.py/articulo/cda-de-ueno-bank-el-fgd-verifica-quienes-son-sus-titulares-antes-de-avanzar-con-los-pagos-mw6u4t6h
+        note: >-
+          FGD director (6 Nov 2026, ueno bank): USD deposits are converted at the BCP exchange rate of the
+          resolution date (₲6,060 per USD on 2026-11-03 for ueno bank).
+        todo_verify: Confirm in an official BCP or FGD publication (resolution, regulation or FAQ).
       payout_deadline_days:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
         article: Art. 1 h
