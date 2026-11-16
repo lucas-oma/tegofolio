@@ -14,7 +14,10 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "packs:validate": "tsx packages/jurisdictions/loader/src/cli/validate-packs.ts",
+    "verification:generate": "tsx packages/jurisdictions/loader/src/cli/generate-verification.ts",
+    "verification:check": "tsx packages/jurisdictions/loader/src/cli/generate-verification.ts --check"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
@@ -27,6 +30,7 @@
     "fast-check": "4.10.2",
     "globals": "17.14.0",
     "prettier": "3.10.1",
+    "tsx": "4.23.15",
     "turbo": "2.11.11",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",

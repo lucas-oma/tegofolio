@@ -1,0 +1,239 @@
+id: PY-FGD
+jurisdiction: py
+name: Fondo de Garantía de Depósitos
+law: Ley 2334/03 (Art. 1 amended by Ley 2723/05)
+administrator: Banco Central del Paraguay
+source:
+  url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+  todo_verify: Article references were checked against the official text with an automated reading; have a person confirm them once.
+versions:
+  # Each version restates every rule (no inheritance). The two differ only in the minimum wage
+  # value in force; the rules of Ley 2334/03 are the same.
+  - effective_from: "2025-07-01"
+    effective_to: "2026-06-30"
+    cap:
+      type: parameter_multiple
+      multiplier: "75"
+      parameter_series_id: minimum_wage_py
+      currency: PYG
+    scope: per_person_per_institution
+    aggregation: sum_all_eligible
+    nets_debts: true
+    covered_base: principal_only
+    joint_accounts:
+      method: equal_shares
+    covered_instrument_types:
+      - savings_account
+      - checking_account
+      - time_deposit
+    excluded_instrument_types:
+      - bank_senior_bond
+      - bank_subordinated_bond
+      - corporate_bond
+      - government_bond
+      - zero_coupon_bond
+      - investment_fund
+      - cooperative_deposit
+    excluded_parties:
+      - managers_and_directors
+      - related_parties
+      - simulated_or_fraudulent
+    full_coverage_exceptions:
+      - foreign_trade_guarantee
+      - judicial_deposit
+    payout_currency: deposit_currency
+    cap_fx_conversion:
+      rate_source: bcp_reference_rate
+      at: resolution_date
+    payout_deadline_days: 15
+    payout_deadline_extension_days: 15
+    resolution_mechanisms:
+      - transfer_to_acquirer
+      - cash_payout
+    payout_ordering: linear_increment
+    member_institution_types:
+      - bank
+      - finance_company
+      - housing_savings_and_loan
+    member_overrides:
+      - institution_id: banco_nacional_de_fomento
+        is_member: true
+    sources:
+      cap:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 c, g
+        note: 75 monthly minimum wages per person per institution.
+      scope:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 g
+        note: The fund's payout can't exceed the cap per natural or legal person in each institution.
+      aggregation:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 c, g
+        note: All of a person's deposits ("conjunto de imposiciones de dinero") in one institution count together.
+      nets_debts:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 e
+        note: Deposits are offset against the depositor's debts with the institution, deemed due.
+      covered_base:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        note: Principal only; accrued interest is not covered and becomes part of the claim.
+        todo_verify: Ley 2334/03 doesn't say whether accrued interest is covered; find the BCP regulation or guidance that does.
+      joint_accounts:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 e
+      covered_instrument_types:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1
+      excluded_instrument_types:
+        url: https://www.bcp.gov.py/preguntas-frecuentes-fgd
+        note: Securities issued on the stock exchange and cooperatives aren't covered by the fund; bonds and investment funds aren't deposits.
+      excluded_parties:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 f
+        note: Employees in managerial or directive roles; related parties per Ley 861/96 Arts. 46–47; simulated, indirect, fraudulent or illegal deposits.
+      full_coverage_exceptions:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 g
+      payout_currency:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        note: Foreign-currency deposits are paid in that currency.
+        todo_verify: Ley 2334/03 doesn't say which currency foreign-currency deposits are paid in; find the BCP rule.
+      cap_fx_conversion:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        todo_verify: How a USD balance is tested against the PYG cap (rate source and date). Assumed BCP reference rate at the resolution date.
+      payout_deadline_days:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 h
+      payout_deadline_extension_days:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 h
+      resolution_mechanisms:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 18
+      payout_ordering:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 20 a
+        note: After each depositor's minimum is covered, further payments follow a linear increment, not proportions of the amounts deposited.
+      member_institution_types:
+        url: https://www.bacn.gov.py/leyes-paraguayas/4278/ley-n-2723-modifica-el-inciso-a-del-art-culo-1-de-la-ley-n-2-334-03-de-garant-a-de-dep-sitos-y-resoluci-n-de-entidades-de-intermediaci-n-financiera-sujetos-de-la-ley-general-de-bancos-financieras-y-otras-entidades-de-cr-dito-y-el-art-culo-2-de-la-ley-n-1-896-02-que-ampl-a-las-funciones-de-las-sociedades-de-ahorro-y-pr-stamo-para-la-vivienda-y-modifica-y-deroga-art-culos-de-la-ley-n-325-7i-que-crea-el-banco-nacional-de-ahorro-y-pr-stamo-para-la-vivienda-y-el-sistema-nacional-de-ahorro-y-pr-stamo-y-otras-leyes-conexas-br
+        article: Art. 1 a (as amended by Ley 2723/05)
+      member_overrides:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 a
+        note: Product decision to treat the state-owned BNF like any member bank.
+        todo_verify: Art. 1 a literally covers private entities only; confirm BNF's legal treatment.
+  - effective_from: "2026-07-01"
+    cap:
+      type: parameter_multiple
+      multiplier: "75"
+      parameter_series_id: minimum_wage_py
+      currency: PYG
+    scope: per_person_per_institution
+    aggregation: sum_all_eligible
+    nets_debts: true
+    covered_base: principal_only
+    joint_accounts:
+      method: equal_shares
+    covered_instrument_types:
+      - savings_account
+      - checking_account
+      - time_deposit
+    excluded_instrument_types:
+      - bank_senior_bond
+      - bank_subordinated_bond
+      - corporate_bond
+      - government_bond
+      - zero_coupon_bond
+      - investment_fund
+      - cooperative_deposit
+    excluded_parties:
+      - managers_and_directors
+      - related_parties
+      - simulated_or_fraudulent
+    full_coverage_exceptions:
+      - foreign_trade_guarantee
+      - judicial_deposit
+    payout_currency: deposit_currency
+    cap_fx_conversion:
+      rate_source: bcp_reference_rate
+      at: resolution_date
+    payout_deadline_days: 15
+    payout_deadline_extension_days: 15
+    resolution_mechanisms:
+      - transfer_to_acquirer
+      - cash_payout
+    payout_ordering: linear_increment
+    member_institution_types:
+      - bank
+      - finance_company
+      - housing_savings_and_loan
+    member_overrides:
+      - institution_id: banco_nacional_de_fomento
+        is_member: true
+    sources:
+      cap:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 c, g
+        note: 75 monthly minimum wages per person per institution.
+      scope:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 g
+        note: The fund's payout can't exceed the cap per natural or legal person in each institution.
+      aggregation:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 c, g
+        note: All of a person's deposits ("conjunto de imposiciones de dinero") in one institution count together.
+      nets_debts:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 e
+        note: Deposits are offset against the depositor's debts with the institution, deemed due.
+      covered_base:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        note: Principal only; accrued interest is not covered and becomes part of the claim.
+        todo_verify: Ley 2334/03 doesn't say whether accrued interest is covered; find the BCP regulation or guidance that does.
+      joint_accounts:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 e
+      covered_instrument_types:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1
+      excluded_instrument_types:
+        url: https://www.bcp.gov.py/preguntas-frecuentes-fgd
+        note: Securities issued on the stock exchange and cooperatives aren't covered by the fund; bonds and investment funds aren't deposits.
+      excluded_parties:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 f
+        note: Employees in managerial or directive roles; related parties per Ley 861/96 Arts. 46–47; simulated, indirect, fraudulent or illegal deposits.
+      full_coverage_exceptions:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 g
+      payout_currency:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        note: Foreign-currency deposits are paid in that currency.
+        todo_verify: Ley 2334/03 doesn't say which currency foreign-currency deposits are paid in; find the BCP rule.
+      cap_fx_conversion:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        todo_verify: How a USD balance is tested against the PYG cap (rate source and date). Assumed BCP reference rate at the resolution date.
+      payout_deadline_days:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 h
+      payout_deadline_extension_days:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 h
+      resolution_mechanisms:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 18
+      payout_ordering:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 20 a
+        note: After each depositor's minimum is covered, further payments follow a linear increment, not proportions of the amounts deposited.
+      member_institution_types:
+        url: https://www.bacn.gov.py/leyes-paraguayas/4278/ley-n-2723-modifica-el-inciso-a-del-art-culo-1-de-la-ley-n-2-334-03-de-garant-a-de-dep-sitos-y-resoluci-n-de-entidades-de-intermediaci-n-financiera-sujetos-de-la-ley-general-de-bancos-financieras-y-otras-entidades-de-cr-dito-y-el-art-culo-2-de-la-ley-n-1-896-02-que-ampl-a-las-funciones-de-las-sociedades-de-ahorro-y-pr-stamo-para-la-vivienda-y-modifica-y-deroga-art-culos-de-la-ley-n-325-7i-que-crea-el-banco-nacional-de-ahorro-y-pr-stamo-para-la-vivienda-y-el-sistema-nacional-de-ahorro-y-pr-stamo-y-otras-leyes-conexas-br
+        article: Art. 1 a (as amended by Ley 2723/05)
+      member_overrides:
+        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
+        article: Art. 1 a
+        note: Product decision to treat the state-owned BNF like any member bank.
+        todo_verify: Art. 1 a literally covers private entities only; confirm BNF's legal treatment.
+overrides: []

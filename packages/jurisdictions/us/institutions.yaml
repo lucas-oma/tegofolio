@@ -1,0 +1,4 @@
+source:
+  url: https://www.fdic.gov/resources/deposit-insurance
+  note: Seeding US institutions is out of scope for the launch; users add their own banks and brokers.
+institutions: []

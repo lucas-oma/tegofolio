@@ -2,3 +2,7 @@ packages:
   - apps/*
   - packages/*
   - packages/jurisdictions/*
+
+# Dependency install scripts are opt-in. esbuild's only re-verifies its prebuilt binary.
+allowBuilds:
+  esbuild: false

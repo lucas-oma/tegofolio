@@ -4,5 +4,14 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "description": "United States jurisdiction pack (data).",
-  "type": "module"
+  "type": "module",
+  "files": [
+    "pack.yaml",
+    "schemes",
+    "parameters",
+    "institutions.yaml",
+    "instrument-aliases.yaml",
+    "calendars",
+    "i18n"
+  ]
 }

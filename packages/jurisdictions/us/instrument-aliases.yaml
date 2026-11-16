@@ -1,0 +1,15 @@
+aliases:
+  - id: certificate_of_deposit
+    instrument_type: time_deposit
+  - id: savings_account
+    instrument_type: savings_account
+  - id: money_market_deposit_account
+    instrument_type: savings_account
+  - id: checking_account
+    instrument_type: checking_account
+  - id: treasury_security
+    instrument_type: government_bond
+  - id: mutual_fund
+    instrument_type: investment_fund
+  - id: brokerage_cash
+    instrument_type: cash

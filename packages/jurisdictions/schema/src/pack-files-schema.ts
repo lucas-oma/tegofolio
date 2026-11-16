@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { createMoney, INSTITUTION_TYPES, INSTRUMENT_TYPES, type ParameterSeries } from "@tego/core";
+import { z } from "zod";
+
+import {
+  currencyCodeSchema,
+  decimalStringSchema,
+  isoDateSchema,
+  jurisdictionCodeSchema,
+  snakeCaseIdSchema,
+  sourceReferenceSchema,
+} from "./common";
+
+/** `pack.yaml`: identity and metadata of a jurisdiction pack. */
+export const packManifestSchema = z.strictObject({
+  code: jurisdictionCodeSchema,
+  currency: currencyCodeSchema,
+  /** BCP 47 locale used for the pack's own default wording, e.g. `es-PY`. */
+  defaultLocale: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/, { message: "Expected a locale like es-PY" }),
+  version: z.string().regex(/^\d+\.\d+\.\d+$/, { message: "Expected a semantic version" }),
+  status: z.enum(["draft", "beta", "stable"]),
+  maintainers: z.array(z.string().min(1)),
+});
+export type PackManifest = z.infer<typeof packManifestSchema>;
+
+/** `parameters/<series-id>.yaml`: an effective-dated series (amounts in one currency). */
+export const parameterSeriesSchema = z
+  .strictObject({
+    id: snakeCaseIdSchema,
+    jurisdiction: jurisdictionCodeSchema,
+    description: z.string().min(1),
+    currency: currencyCodeSchema,
+    values: z
+      .array(
+        z.strictObject({
+          effectiveFrom: isoDateSchema,
+          effectiveTo: isoDateSchema.optional(),
+          amount: decimalStringSchema,
+          source: sourceReferenceSchema,
+        }),
+      )
+      .min(1),
+  })
+  .superRefine((series, context) => {
+    series.values.forEach((value, index) => {
+      if (value.effectiveTo !== undefined && value.effectiveTo < value.effectiveFrom) {
+        context.addIssue({
+          code: "custom",
+          path: ["values", index, "effectiveTo"],
+          message: "effectiveTo is before effectiveFrom",
+        });
+      }
+      const previous = index > 0 ? series.values[index - 1] : undefined;
+      if (
+        previous !== undefined &&
+        (previous.effectiveTo === undefined || previous.effectiveTo >= value.effectiveFrom)
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["values", index, "effectiveFrom"],
+          message: "Values must be sorted and must not overlap",
+        });
+      }
+    });
+  })
+  .transform((series) => ({
+    ...series,
+    values: series.values.map(({ amount, ...rest }) => ({
+      ...rest,
+      amount: createMoney(amount, series.currency),
+    })),
+  })) satisfies z.ZodType<ParameterSeries>;
+
+/** `institutions.yaml`: seed list of institutions in the jurisdiction. */
+export const institutionsFileSchema = z.strictObject({
+  source: sourceReferenceSchema,
+  institutions: z.array(
+    z.strictObject({
+      id: snakeCaseIdSchema,
+      name: z.string().min(1),
+      type: z.enum(INSTITUTION_TYPES),
+      regulator: z.string().min(1).optional(),
+      groupId: snakeCaseIdSchema.optional(),
+      source: sourceReferenceSchema.optional(),
+    }),
+  ),
+});
+export type InstitutionsFile = z.infer<typeof institutionsFileSchema>;
+
+/** `instrument-aliases.yaml`: local product names mapped to core instrument types. */
+export const instrumentAliasesFileSchema = z.strictObject({
+  aliases: z
+    .array(
+      z.strictObject({
+        id: snakeCaseIdSchema,
+        instrumentType: z.enum(INSTRUMENT_TYPES),
+        source: sourceReferenceSchema.optional(),
+      }),
+    )
+    .min(1),
+});
+export type InstrumentAliasesFile = z.infer<typeof instrumentAliasesFileSchema>;
+
+/** `calendars/<calendar-id>.yaml`: non-business days for business-day adjustment. */
+export const holidayCalendarSchema = z.strictObject({
+  id: snakeCaseIdSchema,
+  description: z.string().min(1),
+  source: sourceReferenceSchema,
+  /** Saturdays and Sundays are weekend days in every calendar unless listed otherwise here. */
+  weekendDays: z.array(z.number().int().min(1).max(7)).default([6, 7]),
+  holidays: z.array(z.strictObject({ date: isoDateSchema, label: z.string().min(1) })),
+});
+export type HolidayCalendar = z.infer<typeof holidayCalendarSchema>;
+
+/** `contribution-limits.yaml`: annual limits for tax-advantaged account types. */
+export const contributionLimitsFileSchema = z.strictObject({
+  limits: z.array(
+    z
+      .strictObject({
+        id: snakeCaseIdSchema,
+        accountType: snakeCaseIdSchema,
+        effectiveFrom: isoDateSchema,
+        effectiveTo: isoDateSchema.optional(),
+        amount: decimalStringSchema,
+        currency: currencyCodeSchema,
+        source: sourceReferenceSchema,
+      })
+      .transform(({ amount, currency, ...rest }) => ({ ...rest, amount: createMoney(amount, currency) })),
+  ),
+});
+export type ContributionLimitsFile = z.infer<typeof contributionLimitsFileSchema>;
+
+/**
+ * `i18n/<locale>.json`: the pack's translatable labels. Keys are pack ids (aliases, institution types,
+ * schemes); they're data, so they keep their original `snake_case`/`UPPER-CASE` form.
+ */
+export const packMessagesSchema = z.strictObject({
+  instrumentAliases: z.record(snakeCaseIdSchema, z.string().min(1)),
+  schemes: z.record(z.string(), z.strictObject({ name: z.string().min(1), shortName: z.string().min(1) })),
+});
+export type PackMessages = z.infer<typeof packMessagesSchema>;

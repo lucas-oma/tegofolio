@@ -1,0 +1,103 @@
+id: US-SIPC
+jurisdiction: us
+name: Securities Investor Protection Corporation
+law: Securities Investor Protection Act of 1970
+administrator: Securities Investor Protection Corporation
+source:
+  url: https://www.sipc.org/for-investors/what-sipc-protects
+  todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+versions:
+  # Start date: the cash limit was raised to $250,000 by the Dodd-Frank Act (verify the exact date).
+  - effective_from: "2010-07-22"
+    cap:
+      type: fixed
+      amount: "500000"
+      currency: USD
+    scope: per_person_per_institution
+    aggregation: sum_all_eligible
+    nets_debts: true
+    covered_base: market_value
+    joint_accounts:
+      method: per_account
+    covered_instrument_types:
+      - stock
+      - etf
+      - corporate_bond
+      - government_bond
+      - zero_coupon_bond
+      - investment_fund
+      - cash
+    excluded_instrument_types:
+      - crypto
+    sub_caps:
+      - id: cash
+        instrument_types:
+          - cash
+        cap:
+          type: fixed
+          amount: "250000"
+          currency: USD
+    excluded_parties: []
+    full_coverage_exceptions: []
+    payout_currency: scheme_currency
+    resolution_mechanisms:
+      - transfer_to_acquirer
+      - cash_payout
+    member_institution_types:
+      - broker
+    member_overrides: []
+    sources:
+      cap:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        note: Up to $500,000 per customer, including a $250,000 limit for cash.
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      scope:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        note: Per customer per member broker, by separate capacity.
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      aggregation:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      nets_debts:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        note: Claims are based on the customer's net equity (what the broker owes minus what the customer owes).
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      covered_base:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        note: Protects the custody of securities and cash at their value on the filing date, not market losses.
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      joint_accounts:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        note: Joint accounts are a separate capacity.
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      covered_instrument_types:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      excluded_instrument_types:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        note: Assets not registered as securities (e.g. most crypto assets) aren't protected.
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      sub_caps:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        note: Cash is protected up to $250,000 within the overall limit.
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      excluded_parties:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      full_coverage_exceptions:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      payout_currency:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      resolution_mechanisms:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        note: Customer accounts are usually transferred to another broker; otherwise securities and cash are returned directly.
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      member_institution_types:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+      member_overrides:
+        url: https://www.sipc.org/for-investors/what-sipc-protects
+        todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
+overrides: []

@@ -25,6 +25,11 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
 
 ## Later
 
+- **User-defined coverages (Phase 2, ADR-0007):** households define their own coverage with the scheme
+  rule format, assign it to accounts or institutions, and see it separately from official coverage.
+- **Co-insurance in the coverage engine (Phase 2):** the format supports it (ADR-0007); implement both
+  `applies_to` variants with golden tests.
+
 - **Add-on / plugin system ADR (Phase 4+):** add-ons that run inside Tego must be AGPL. Our own private
   cloud modules are fine only because we own all the copyright (see CLA). Decide how add-ons are isolated
   (separate process or WASM) if we ever allow untrusted ones.

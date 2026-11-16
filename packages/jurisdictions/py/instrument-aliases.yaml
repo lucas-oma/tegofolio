@@ -1,0 +1,19 @@
+aliases:
+  - id: cda
+    instrument_type: time_deposit
+  - id: caja_de_ahorro
+    instrument_type: savings_account
+  - id: cuenta_corriente
+    instrument_type: checking_account
+  - id: bono_financiero
+    instrument_type: bank_senior_bond
+  - id: bono_subordinado
+    instrument_type: bank_subordinated_bond
+  - id: bonos_del_tesoro
+    instrument_type: government_bond
+  - id: fondo_mutuo
+    instrument_type: investment_fund
+  - id: fondo_de_inversion
+    instrument_type: investment_fund
+  - id: ahorro_en_cooperativa
+    instrument_type: cooperative_deposit

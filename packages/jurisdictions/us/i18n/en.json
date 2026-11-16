@@ -1,0 +1,15 @@
+{
+  "instrumentAliases": {
+    "certificate_of_deposit": "Certificate of deposit (CD)",
+    "savings_account": "Savings account",
+    "money_market_deposit_account": "Money market deposit account",
+    "checking_account": "Checking account",
+    "treasury_security": "US Treasury security",
+    "mutual_fund": "Mutual fund",
+    "brokerage_cash": "Brokerage cash"
+  },
+  "schemes": {
+    "US-FDIC": { "name": "Federal Deposit Insurance Corporation", "shortName": "FDIC" },
+    "US-SIPC": { "name": "Securities Investor Protection Corporation", "shortName": "SIPC" }
+  }
+}

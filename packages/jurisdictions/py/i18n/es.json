@@ -1,0 +1,16 @@
+{
+  "instrumentAliases": {
+    "cda": "CDA (Certificado de Depósito de Ahorro)",
+    "caja_de_ahorro": "Caja de ahorro",
+    "cuenta_corriente": "Cuenta corriente",
+    "bono_financiero": "Bono financiero",
+    "bono_subordinado": "Bono subordinado",
+    "bonos_del_tesoro": "Bonos del Tesoro",
+    "fondo_mutuo": "Fondo mutuo",
+    "fondo_de_inversion": "Fondo de inversión",
+    "ahorro_en_cooperativa": "Ahorro en cooperativa"
+  },
+  "schemes": {
+    "PY-FGD": { "name": "Fondo de Garantía de Depósitos", "shortName": "FGD" }
+  }
+}

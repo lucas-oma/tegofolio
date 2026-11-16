@@ -1,0 +1,147 @@
+id: US-FDIC
+jurisdiction: us
+name: Federal Deposit Insurance Corporation
+law: Federal Deposit Insurance Act; 12 CFR Part 330
+administrator: Federal Deposit Insurance Corporation
+source:
+  url: https://www.fdic.gov/resources/deposit-insurance
+  todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+versions:
+  # Start date: the simplified ownership-category rules for trust accounts (verify the exact date).
+  - effective_from: "2024-04-01"
+    cap:
+      type: fixed
+      amount: "250000"
+      currency: USD
+    scope: per_person_per_ownership_category
+    aggregation: sum_all_eligible
+    nets_debts: false
+    covered_base: principal_plus_accrued
+    joint_accounts:
+      method: equal_shares
+    ownership_categories:
+      - id: single_accounts
+        cap:
+          type: fixed
+          amount: "250000"
+          currency: USD
+      - id: joint_accounts
+        cap:
+          type: fixed
+          amount: "250000"
+          currency: USD
+      - id: certain_retirement_accounts
+        cap:
+          type: fixed
+          amount: "250000"
+          currency: USD
+      - id: trust_accounts
+        cap:
+          type: fixed
+          amount: "250000"
+          currency: USD
+      - id: business_accounts
+        cap:
+          type: fixed
+          amount: "250000"
+          currency: USD
+      - id: government_accounts
+        cap:
+          type: fixed
+          amount: "250000"
+          currency: USD
+      - id: employee_benefit_plan_accounts
+        cap:
+          type: fixed
+          amount: "250000"
+          currency: USD
+    covered_instrument_types:
+      - checking_account
+      - savings_account
+      - time_deposit
+    excluded_instrument_types:
+      - stock
+      - etf
+      - investment_fund
+      - corporate_bond
+      - government_bond
+      - zero_coupon_bond
+      - bank_senior_bond
+      - bank_subordinated_bond
+      - crypto
+    excluded_parties: []
+    full_coverage_exceptions: []
+    payout_currency: scheme_currency
+    cap_fx_conversion:
+      rate_source: failure_date_reference_rate
+      at: resolution_date
+    resolution_mechanisms:
+      - transfer_to_acquirer
+      - cash_payout
+    member_institution_types:
+      - bank
+      - savings_association
+    member_overrides: []
+    sources:
+      cap:
+        url: https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-330
+        article: § 330.1
+        note: Standard maximum deposit insurance amount of $250,000.
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      scope:
+        url: https://www.fdic.gov/resources/deposit-insurance
+        note: Per depositor, per insured bank, per ownership category.
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      aggregation:
+        url: https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-330
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      nets_debts:
+        url: https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-330
+        todo_verify: Confirm whether and when the FDIC offsets a depositor's matured debts against insured deposits.
+      covered_base:
+        url: https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-330
+        article: § 330.3
+        note: Principal plus interest accrued through the failure date.
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      joint_accounts:
+        url: https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-330
+        article: § 330.9
+        note: Co-owners' interests are presumed equal unless stated otherwise.
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      ownership_categories:
+        url: https://www.fdic.gov/resources/deposit-insurance
+        note: Trust accounts are insured per beneficiary (up to a limit per owner); the engine models a single cap per category for now.
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      covered_instrument_types:
+        url: https://www.fdic.gov/resources/deposit-insurance
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      excluded_instrument_types:
+        url: https://www.fdic.gov/resources/deposit-insurance
+        note: Securities, mutual funds, annuities and crypto assets are not deposits.
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      excluded_parties:
+        url: https://www.fdic.gov/resources/deposit-insurance
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      full_coverage_exceptions:
+        url: https://www.fdic.gov/resources/deposit-insurance
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      payout_currency:
+        url: https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-330
+        article: § 330.3
+        note: Foreign-currency deposits are paid in US dollars.
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      cap_fx_conversion:
+        url: https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-330
+        article: § 330.3
+        todo_verify: Confirm which exchange rate and date the FDIC uses for foreign-currency deposits.
+      resolution_mechanisms:
+        url: https://www.fdic.gov/resources/deposit-insurance
+        note: Usually a transfer to an acquiring bank within days; otherwise a direct payout.
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      member_institution_types:
+        url: https://www.fdic.gov/resources/deposit-insurance
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+      member_overrides:
+        url: https://www.fdic.gov/resources/deposit-insurance
+        todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
+overrides: []

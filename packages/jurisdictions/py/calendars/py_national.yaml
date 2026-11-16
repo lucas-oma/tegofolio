@@ -1,0 +1,5 @@
+id: py_national
+description: Paraguayan national non-business days.
+source:
+  todo_verify: Add the national holidays (fixed and movable) from the official holiday law and yearly decrees.
+holidays: []

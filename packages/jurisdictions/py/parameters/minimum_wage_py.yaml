@@ -1,0 +1,17 @@
+id: minimum_wage_py
+jurisdiction: py
+description: Monthly minimum wage for diverse unspecified activities (salario mínimo mensual).
+currency: PYG
+values:
+  - effective_from: "2025-07-01"
+    effective_to: "2026-06-30"
+    amount: "2899048"
+    source:
+      note: Previous yearly minimum-wage adjustment.
+      todo_verify: Confirm the start date (believed 2025-07-01) and the decree that set ₲2,899,048.
+  - effective_from: "2026-07-01"
+    amount: "3044000"
+    source:
+      url: https://www.ip.gov.py/ip/2026/07/09/mtess-reglamenta-reajuste-de-salarios-para-trabajadores-del-sector-privado-y-rige-desde-el-1-de-julio/
+      article: Decreto N° 6225/2026 (17 June 2026), in force from 2026-07-01
+      todo_verify: Link the decree text itself (Presidencia or Gaceta Oficial) instead of the official news report.

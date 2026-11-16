@@ -1,0 +1,7 @@
+source:
+  todo_verify: Seed the full list of banks, finance companies and cooperatives from the Superintendencia de Bancos and INCOOP registries.
+institutions:
+  - id: banco_nacional_de_fomento
+    name: Banco Nacional de Fomento
+    type: state_owned_bank
+    regulator: Superintendencia de Bancos
