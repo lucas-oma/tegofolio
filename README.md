@@ -4,6 +4,7 @@
 
 Tego is an open-source, self-hostable portfolio and net-worth tracker. Its focus is fixed income and bank
 deposits:
+
 - **Instruments are defined by their terms, not by a ticker.** Tego generates the coupon and maturity
   schedule and reconciles it against the payments you actually receive.
 - **It shows how much deposit insurance covers.** For each institution, Tego shows how much of your money
@@ -17,6 +18,7 @@ countries and currencies.
 > **Status:** early development (Phase 0, foundations). Not ready for use yet.
 
 ## Principles
+
 - **Global core, local packs.** The engine knows nothing about any one country. Country rules
   (deposit-insurance schemes, institutions, local product names, holidays, FX sources) live in
   jurisdiction packs, as data with sources. Paraguay is the first pack, with the United States alongside.
@@ -25,14 +27,18 @@ countries and currencies.
 - **Private by default.** Self-hostable, no third-party analytics, all data exportable.
 
 ## Quickstart (self-host)
+
 Coming with the Phase 0 Docker setup (`docker compose up`).
 
 ## Development
+
 Setup instructions arrive with the monorepo scaffold. Until then, see:
+
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): engineering practices and naming conventions
 - [`AGENTS.md`](AGENTS.md): instructions for AI coding agents
 - [`docs/design-system.md`](docs/design-system.md): visual language and design tokens
 - [`docs/adr/`](docs/adr/): architecture decision records
 
 ## License
+
 [AGPL-3.0](LICENSE). "Tego" is a trademark; see [`TRADEMARKS.md`](TRADEMARKS.md).

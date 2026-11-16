@@ -4,6 +4,7 @@ Instructions for AI coding agents working in this repository. Read them at the s
 **`CONTRIBUTING.md` is the full rulebook.** This file covers what matters most and how to work.
 
 ## What this is
+
 **Tego** (repo `tegofolio`, package scope `@tego/*`) is an open-source (AGPL-3.0), self-hostable portfolio
 and net-worth tracker. Fixed income and bank deposits are first-class citizens, and it knows how much of
 your money **deposit insurance covers** at each institution, and what happens when an institution fails.
@@ -11,12 +12,14 @@ For classic portfolio and planning features, Wealthfolio is the product referenc
 Paraguay is the launch market (`py` pack). The `us` pack ships alongside it to prove the core is generic.
 
 ## Stack (decided; deviations need an ADR and the owner's approval)
+
 pnpm + Turborepo · Next.js App Router (`apps/web`; route handlers = public REST `/api/v1/*`, cron routes
 `/api/cron/*`) · PostgreSQL via Drizzle · Better Auth (organizations = tenants/households) · Zod ·
 decimal.js · Tailwind + shadcn/ui · Recharts · next-intl · Vitest + fast-check + Playwright.
 Supabase is **only a Postgres host**: no Supabase Auth, Storage, Edge Functions, Realtime, or RLS logic.
 
 ## Layout
+
 ```
 apps/web/                      Next.js UI + API; services in src/server/services/* and src/features/<feature>/
 packages/core/                 pure TS financial engine, no I/O, country-agnostic
@@ -29,6 +32,7 @@ docs/adr/                      architecture decision records
 ```
 
 ## Hard rules (don't break these without asking)
+
 1. **No floats for money.** Use `Money { amount: Decimal, currency }`, `NUMERIC` in the DB, and minor units
    from ISO 4217 (PYG = 0). Round only at explicit boundaries, half-even.
 2. **`packages/core` is pure and country-agnostic.** No I/O, env, DB, React, or `Date.now()`; pass
@@ -52,7 +56,7 @@ docs/adr/                      architecture decision records
    idea came from. (This file and `CONTRIBUTING.md` are the only places such names appear.)
 10. **Licenses.** Only AGPL-compatible dependencies. New source files get
     `// SPDX-License-Identifier: AGPL-3.0-only`.
-11. **No investment advice.** Show data and math, never *where* to move money.
+11. **No investment advice.** Show data and math, never _where_ to move money.
 12. **Self-host parity and privacy.** No Vercel or Supabase SDKs in core or services. No third-party
     analytics in self-host, and error tracking is opt-in. The app works offline except for optional
     price and FX providers.
@@ -60,12 +64,14 @@ docs/adr/                      architecture decision records
     `Math.random()`, the same way time comes in as `asOf`.
 
 ## TypeScript essentials
+
 Strict mode plus `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. No `any`, no `!`, no `as`
 except after Zod parsing. Use branded ids and value types (`AccountId`, `IsoDate`, `Rate` as a fraction).
 Use discriminated unions, not `enum`, with `assertNever` in switches. Named exports only, except where
 Next.js requires a default export.
 
 ## Naming
+
 Follow `CONTRIBUTING.md` §16, especially the **domain glossary** (`institution`, not bank/entity;
 `position`, not holding; `activity`, not transaction; `covered`/`uncovered`, not insured; `cap`, not
 limit; `asOf`, not now/today). Use verb-first function names (`calculate*`, `generate*`, `evaluate*`,
@@ -73,11 +79,13 @@ limit; `asOf`, not now/today). Use verb-first function names (`calculate*`, `gen
 API. If you introduce a new domain term, add it to the glossary in the same change.
 
 ## UI work
+
 Read `docs/design-system.md` before building any screen or component. Use tokens only (no hex values in
 components). Fill colors are for graphics, and `*-foreground` colors are for text. Every color pair must
 meet WCAG AA.
 
 ## How to work
+
 - Work in the phases from the project brief. The brief is private and not in the repo; ask the owner for
   it if you don't have it. Before writing code in a phase, write a short ADR-style design note.
 - **Stop and ask** at CHECKPOINTs, and before any change that touches the core data model, the scheme rule
@@ -91,5 +99,6 @@ meet WCAG AA.
   of breaking it quietly.
 
 ## Commands
+
 Commands are added here once Phase 0 scaffolds the monorepo (expected: `pnpm install`, `pnpm dev`,
 `pnpm test`, `pnpm lint`, `pnpm typecheck`, `docker compose -f docker/docker-compose.yml up`).

@@ -1,0 +1,8 @@
+{
+  "name": "@tego/jurisdictions-py",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "Paraguay jurisdiction pack (data).",
+  "type": "module"
+}

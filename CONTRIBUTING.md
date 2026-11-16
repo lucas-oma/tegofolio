@@ -11,6 +11,7 @@ change in an ADR (`docs/adr/`) or explain the exception in the PR description. D
 ## 0. Before you contribute
 
 ### License and CLA
+
 - The core repository is licensed under **AGPL-3.0** (`LICENSE`).
 - Every external contribution needs a signed **Contributor License Agreement** (`CLA.md`). The CLA bot
   asks you to sign it on your first PR. We use a CLA and not a DCO because the project has to keep the
@@ -22,6 +23,7 @@ change in an ADR (`docs/adr/`) or explain the exception in the PR description. D
 - "Tego" and its logo are trademarks (`TRADEMARKS.md`). Forks must rebrand.
 
 ### Clean-room rule
+
 Wealthfolio (our main product reference), Ghostfolio, and any other AGPL tracker: we take **product and UX
 inspiration only** (features, flows, concepts). **Never copy their code, schemas, migrations, tests, or
 assets**, and don't paste their source into an AI assistant as a reference to reproduce.
@@ -32,18 +34,21 @@ behavior itself ("holdings-only tracking mode"), not where the idea came from. E
 integrate with (e.g. a price provider) are named only inside their own provider module.
 
 ### Dependencies
+
 Use only AGPL-compatible licenses: MIT, BSD, ISC, Apache-2.0, LGPL, MPL-2.0, (A)GPL. CI runs a license
 scan. Before you add a dependency, check its license, how well it's maintained, and its size. Don't add a
 dependency for something that takes about 20 lines of code to write yourself.
 
 ### Non-goals
+
 We show data, exposure, and math. We never give **investment advice** or recommend specific instruments or
-institutions. That includes the rebalancing helper, which says *how much* to move but never *where*.
+institutions. That includes the rebalancing helper, which says _how much_ to move but never _where_.
 There's no custody, no trading, no moving money, and the MVP stores no bank credentials.
 
 ---
 
 ## 1. TypeScript
+
 - `strict: true`, plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`.
 - No `any`. Use `unknown` and narrow it. No non-null assertions (`!`) outside tests.
 - No `as` casts except at validated boundaries (after Zod parsing).
@@ -55,6 +60,7 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
 - Named exports only. Default exports only where Next.js requires them (pages, layouts, routes).
 
 ## 2. Money, dates and numbers (domain-critical)
+
 - **Never use floating point for money.** Use `decimal.js` in TS and `NUMERIC` in Postgres.
 - **`Money` is a value object:** `{ amount: Decimal, currency: CurrencyCode }`, never a bare number. Do
   arithmetic only through `Money` helpers, which reject mixed currencies.
@@ -78,6 +84,7 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
 - XIRR uses a robust solver (Newton with a bisection fallback) and handles "no solution" explicitly.
 
 ## 3. Architecture and boundaries
+
 - **Global core, local packs.** Nothing in `packages/core`, the data model, or the UI is specific to one
   country. All country-specific material (insurance rules, institutions, local product names, FX sources,
   holidays, legal texts, demo data) lives in a jurisdiction pack. Core code never contains identifiers
@@ -101,6 +108,7 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
   technical layer.
 
 ## 4. Database (Drizzle + Postgres)
+
 - Money columns are `numeric(28, 10)` for the amount plus `char(3)` for the currency. Never use `float`,
   `real`, or `double`.
 - Every tenant-owned table has `tenant_id NOT NULL` and an index that starts with `tenant_id`. Every
@@ -120,6 +128,7 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
   RLS-only business logic. The app knows only `DATABASE_URL`.
 
 ## 5. Next.js
+
 - Server Components by default. Add `"use client"` only for interactivity, and keep client bundles small.
 - Server actions validate input with Zod, check auth and tenant, call a service, and return a typed result.
   Never trust form data.
@@ -132,6 +141,7 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
 - Validate env vars with Zod at startup (`env.ts`). The app must fail fast when config is missing.
 
 ## 6. Security
+
 - Authentication goes through Better Auth. **Every service call checks authorization** (tenant membership
   and role). Never rely on the UI hiding something.
 - No secrets in code, logs, or client bundles. Only `NEXT_PUBLIC_*` variables reach the browser.
@@ -143,6 +153,7 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
 - Minimize PII: don't store what we don't need. No national ID numbers, no bank credentials.
 
 ## 7. Testing
+
 - **Write tests first for all financial logic.** Every formula has reference cases with known answers:
   spreadsheet XIRR, published day-count examples, and legal examples from jurisdiction packs.
 - **Test pyramid:** many unit tests in `core`, fewer integration tests (services against a real Postgres),
@@ -160,6 +171,7 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
 - **Never weaken a test to make it pass.** If a test is wrong, explain why in the PR.
 
 ## 8. Error handling and observability
+
 - Write structured JSON logs (pino) with `requestId` and `tenantId`. Keep PII and plain amounts out of
   logs.
 - Use error tracking (Sentry or similar; self-hosting it is optional). Errors carry codes, not just
@@ -169,6 +181,7 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
 - Cron jobs log their start and end, items processed, failures, and duration.
 
 ## 9. Localization
+
 - **Code is 100% English.** Spanish (or any other language) never appears in identifiers. Local product
   names (CDA, caja de ahorro…) exist only as pack data and translations.
 - No user-facing string literals in code, and a lint rule enforces it. That covers every UI string, email,
@@ -185,6 +198,7 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
 - CI fails on keys missing from the default locale and on hard-coded JSX strings.
 
 ## 10. Code style and tooling
+
 - ESLint (typescript-eslint strict, import rules, boundaries) and Prettier. CI allows zero warnings.
 - Comments explain **why**, not what. For any non-obvious rule, link the source: law article, ADR, or
   spec.
@@ -194,6 +208,7 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
   the function in two.
 
 ## 11. Git and PR workflow
+
 - Trunk-based development: short-lived branches and small PRs (ideally under 400 changed lines), merged
   with squash.
 - Branch names follow `<type>/<short-kebab>`: `feat/coverage-engine`, `fix/xirr-no-solution`.
@@ -207,28 +222,33 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
   scheme rule schema, and anything that deviates from the project brief.
 
 ## 12. Performance
+
 - Compute heavy aggregates (exposure, valuations) on write or in cron and store snapshots. Render from the
   snapshots, and recompute on demand when inputs change.
 - Every list endpoint has pagination and limits.
 - Measure before you optimize. Keep a benchmark for XIRR and schedule generation on large portfolios.
 
 ## 13. Self-host parity
+
 - Every feature works in the self-hosted Docker setup unless it's explicitly a cloud-only module.
 - Core and services never import vendor SDKs (Vercel, Supabase). Platform-specific code sits behind an
   interface that has a self-host implementation.
 - CI builds and smoke-tests the Docker image on every merge to `main`.
 
 ### Privacy-first defaults
+
 - Self-host ships with **no third-party analytics or telemetry**. Error tracking (Sentry or similar) is
   opt-in through config.
 - Tego works fully offline from external services, except for optional price and FX providers.
 - All user data can be exported.
 
 ### Extensibility
+
 - Design provider and importer interfaces so a future add-on/plugin system can implement them without
   refactors. Keep them typed, small, and stable, with no framework types in their signatures.
 
 ## 14. Documentation
+
 - The README covers what Tego is, a self-host quickstart (5 minutes), dev setup, and an architecture
   diagram.
 - Decisions go in `docs/adr/`. See also `docs/adding-a-jurisdiction.md` and `docs/verification.md`
@@ -240,6 +260,7 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
 ## 15. Jurisdiction packs and regulatory data
 
 ### Adding a jurisdiction pack
+
 A pack lives in `packages/jurisdictions/<cc>/`, where `<cc>` is a lowercase ISO 3166-1 alpha-2 code:
 
 ```
@@ -272,6 +293,7 @@ packages/jurisdictions/<cc>/
 The full guide is in `docs/adding-a-jurisdiction.md`.
 
 ### Regulatory values: never guess
+
 - Never invent a cap, a date, a percentage, or a rule. If a value isn't confirmed, mark it `TODO_verify`
   and give the source you need.
 - `docs/verification.md` is generated from all `TODO_verify` markers. Keep it current.
@@ -281,6 +303,7 @@ The full guide is in `docs/adding-a-jurisdiction.md`.
 ## 16. Naming conventions (enforced)
 
 ### 16.1 General
+
 - **English only**, US spelling (`color`, `normalize`, `canceled`).
 - Use the **domain glossary (§16.10)**. One concept gets one word everywhere: DB, code, API, i18n keys.
 - No abbreviations except: `id`, `url`, `api`, `fx`, `db`, `iso`, `xirr`, `twr`, `cron`, `env`, `i18n`,
@@ -290,43 +313,45 @@ The full guide is in `docs/adding-a-jurisdiction.md`.
 - No Hungarian notation or type prefixes (`strName`, `IUser`, `TProps`, `EStatus`).
 
 ### 16.2 Casing by artifact
-| Artifact | Convention | Example |
-|---|---|---|
-| Variables, functions, methods, object keys | `camelCase` | `accruedInterest`, `calculateCoverage` |
-| Types, interfaces, classes, React components | `PascalCase` | `TimeDeposit`, `CoverageSummary` |
-| True compile-time constants | `SCREAMING_SNAKE_CASE` | `MAX_IMPORT_ROWS` |
-| String-literal union / enum-like values | `snake_case` | `'time_deposit'`, `'in_liquidation'` |
-| File and folder names | `kebab-case` | `coverage-summary.tsx`, `day-count.ts` |
-| DB tables (plural) and columns | `snake_case` | `insurance_payouts`, `tenant_id` |
-| DB indexes / constraints | `<table>_<cols>_<kind>` | `positions_tenant_id_idx` |
-| REST paths | `kebab-case`, plural nouns | `/api/v1/insurance-schemes/{schemeId}` |
-| JSON API fields and query params | `camelCase` | `{ "maturityDate": "2027-01-15" }` |
-| Env vars | `SCREAMING_SNAKE_CASE` | `DATABASE_URL`, `CRON_SECRET` |
-| i18n message keys | `camelCase` segments, dot-namespaced | `coverage.summary.uncoveredAmount` |
-| YAML keys in jurisdiction packs | `snake_case` | `covered_base`, `payout_deadline_days` |
-| Jurisdiction codes | lowercase ISO 3166-1 alpha-2 | `py`, `us`, `br` |
-| Scheme ids | `UPPERCASE-COUNTRY-ACRONYM` | `PY-FGD`, `US-FDIC`, `BR-FGC` |
-| Currency codes | uppercase ISO 4217 | `PYG`, `USD` |
-| Packages | `@tego/<kebab-name>` | `@tego/core`, `@tego/jurisdictions` |
-| Git branches | `<type>/<short-kebab>` | `feat/coverage-engine` |
+
+| Artifact                                     | Convention                           | Example                                |
+| -------------------------------------------- | ------------------------------------ | -------------------------------------- |
+| Variables, functions, methods, object keys   | `camelCase`                          | `accruedInterest`, `calculateCoverage` |
+| Types, interfaces, classes, React components | `PascalCase`                         | `TimeDeposit`, `CoverageSummary`       |
+| True compile-time constants                  | `SCREAMING_SNAKE_CASE`               | `MAX_IMPORT_ROWS`                      |
+| String-literal union / enum-like values      | `snake_case`                         | `'time_deposit'`, `'in_liquidation'`   |
+| File and folder names                        | `kebab-case`                         | `coverage-summary.tsx`, `day-count.ts` |
+| DB tables (plural) and columns               | `snake_case`                         | `insurance_payouts`, `tenant_id`       |
+| DB indexes / constraints                     | `<table>_<cols>_<kind>`              | `positions_tenant_id_idx`              |
+| REST paths                                   | `kebab-case`, plural nouns           | `/api/v1/insurance-schemes/{schemeId}` |
+| JSON API fields and query params             | `camelCase`                          | `{ "maturityDate": "2027-01-15" }`     |
+| Env vars                                     | `SCREAMING_SNAKE_CASE`               | `DATABASE_URL`, `CRON_SECRET`          |
+| i18n message keys                            | `camelCase` segments, dot-namespaced | `coverage.summary.uncoveredAmount`     |
+| YAML keys in jurisdiction packs              | `snake_case`                         | `covered_base`, `payout_deadline_days` |
+| Jurisdiction codes                           | lowercase ISO 3166-1 alpha-2         | `py`, `us`, `br`                       |
+| Scheme ids                                   | `UPPERCASE-COUNTRY-ACRONYM`          | `PY-FGD`, `US-FDIC`, `BR-FGC`          |
+| Currency codes                               | uppercase ISO 4217                   | `PYG`, `USD`                           |
+| Packages                                     | `@tego/<kebab-name>`                 | `@tego/core`, `@tego/jurisdictions`    |
+| Git branches                                 | `<type>/<short-kebab>`               | `feat/coverage-engine`                 |
 
 Drizzle maps `snake_case` columns to `camelCase` TS fields. Never let `snake_case` leak into TS code or the
 API.
 
 ### 16.3 Functions
+
 Start every function name with a verb that states its intent:
 
-| Prefix | Meaning | Example |
-|---|---|---|
-| `calculate*` | pure math returning a value | `calculateAccruedInterest`, `calculateXirr` |
-| `generate*` | produces collections or schedules | `generateCashflowSchedule` |
-| `evaluate*` | applies rules to inputs | `evaluateSchemeCoverage` |
-| `get*` | cheap, synchronous, no I/O | `getCapAt` |
-| `find*` / `list*` | repository reads (async; nullable / arrays) | `findPositionById` |
-| `create*` / `update*` / `delete*` / `record*` | writes | `recordInsurancePayout` |
-| `parse*` / `format*` / `to*` / `from*` | conversion | `parseCsvRow`, `formatMoney` |
-| `is*` / `has*` / `can*` / `should*` | booleans | `isCovered`, `hasMatured` |
-| `assert*` | throws on violation | `assertSameCurrency` |
+| Prefix                                        | Meaning                                     | Example                                     |
+| --------------------------------------------- | ------------------------------------------- | ------------------------------------------- |
+| `calculate*`                                  | pure math returning a value                 | `calculateAccruedInterest`, `calculateXirr` |
+| `generate*`                                   | produces collections or schedules           | `generateCashflowSchedule`                  |
+| `evaluate*`                                   | applies rules to inputs                     | `evaluateSchemeCoverage`                    |
+| `get*`                                        | cheap, synchronous, no I/O                  | `getCapAt`                                  |
+| `find*` / `list*`                             | repository reads (async; nullable / arrays) | `findPositionById`                          |
+| `create*` / `update*` / `delete*` / `record*` | writes                                      | `recordInsurancePayout`                     |
+| `parse*` / `format*` / `to*` / `from*`        | conversion                                  | `parseCsvRow`, `formatMoney`                |
+| `is*` / `has*` / `can*` / `should*`           | booleans                                    | `isCovered`, `hasMatured`                   |
+| `assert*`                                     | throws on violation                         | `assertSameCurrency`                        |
 
 - Async functions don't get an `Async` suffix; the return type says it.
 - When a function needs more than 2–3 parameters, take one options object:
@@ -334,6 +359,7 @@ Start every function name with a verb that states its intent:
 - No boolean flag parameters.
 
 ### 16.4 Variables
+
 - Booleans use an `is`/`has`/`can`/`should` prefix (`isFrozen`, `hasDebtNetting`).
 - Collections are plural nouns (`positions`). Maps are named `<value>By<Key>` (`positionsById`,
   `capByDate`).
@@ -347,6 +373,7 @@ Start every function name with a verb that states its intent:
   `handle`, `manager`, `util`, `helper`.
 
 ### 16.5 Types
+
 - Domain types are nouns: `Position`, `InsuranceScheme`, `ResolutionEvent`.
 - Inputs and outputs: `<Action><Entity>Input` / `<Action><Entity>Output`. Results: `<Name>Result`.
 - Zod schemas are named `<typeName>Schema` in camelCase (`createPositionInputSchema`), with types inferred
@@ -356,6 +383,7 @@ Start every function name with a verb that states its intent:
 - React props: `<ComponentName>Props`.
 
 ### 16.6 React / Next.js
+
 - Components have `PascalCase` names in `kebab-case` files (`coverage-summary.tsx` exports
   `CoverageSummary`).
 - Hooks: `use<Thing>`. Server actions: `<verb><Entity>Action`, in an `actions.ts` per feature.
@@ -363,6 +391,7 @@ Start every function name with a verb that states its intent:
 - Event handlers are named `handle<Event>`; callback props are named `on<Event>`.
 
 ### 16.7 Files and folders
+
 - One main export per file, with the file named after it in kebab-case.
 - Feature folders live in `apps/web/src/features/<feature>/` and contain `components/`, `actions.ts`,
   `<feature>-service.ts`, `<feature>-repository.ts`, `schemas.ts`, and `<feature>.test.ts`.
@@ -371,6 +400,7 @@ Start every function name with a verb that states its intent:
 - `index.ts` barrels exist only at package boundaries.
 
 ### 16.8 Database
+
 - Tables are plural `snake_case`. The primary key is `id` (UUIDv7 or ULID). Foreign keys are named
   `<singular_table>_id`.
 - Timestamps: `created_at`, `updated_at`, `deleted_at` (`timestamptz`). Business dates are
@@ -381,6 +411,7 @@ Start every function name with a verb that states its intent:
 - Join tables are named `<table_a>_<table_b>`, in alphabetical order.
 
 ### 16.9 API
+
 - Resources are plural nouns. Actions that aren't CRUD are sub-resources:
   `POST /api/v1/positions/{positionId}/rollover`.
 - Error body: `{ "error": { "code": "currency_mismatch", "message": "...", "details": {} } }`.
@@ -389,24 +420,25 @@ Start every function name with a verb that states its intent:
   `{ "amount": "1234.50", "currency": "USD" }` (the amount is a string to keep its precision).
 
 ### 16.10 Domain glossary (canonical English terms)
-| Concept | Canonical term in code | Not |
-|---|---|---|
-| Bank / financiera / cooperative / broker | `institution` | bank, entity, provider |
-| Deposit-insurance fund rules | `insuranceScheme` / `scheme` | guarantee, fund, fgd |
-| Term deposit (CDA, CDT, CDB, CD…) | `timeDeposit` / `'time_deposit'` | cda, fixedDeposit, plazoFijo |
-| A holding of an instrument in an account | `position` | holding, investment |
-| Product definition (terms) | `instrument` | product, asset (asset = broader category) |
-| Ledger entry | `activity` | transaction, movement, operation |
-| Expected coupon/principal payment | `expectedCashflow` | payment, schedule item |
-| Amount protected by the scheme | `covered` / `coveredAmount` | insured, guaranteed |
-| Amount not protected | `uncovered` / `uncoveredAmount` | uninsured, exposed |
-| Coverage maximum | `cap` | limit, ceiling, tope |
-| Offset of debts against deposits | `netting` (`netsDebts`) | compensation, offset |
-| Failure handling process | `resolution` / `resolutionEvent` | bankruptcy, intervention (status only) |
-| Insurance payment to a depositor | `insurancePayout` | refund, reimbursement |
-| Uncovered amount owed by the failed institution | `claim` / `claimAsset` | debt, receivable |
-| Country rule bundle | `jurisdiction` / `jurisdictionPack` | country, locale (locale = language) |
-| Household / workspace | `tenant` (DB) / "household" (UI copy) | org, family, workspace |
-| Point-in-time of a calculation | `asOf` | date, now, today |
+
+| Concept                                         | Canonical term in code                | Not                                       |
+| ----------------------------------------------- | ------------------------------------- | ----------------------------------------- |
+| Bank / financiera / cooperative / broker        | `institution`                         | bank, entity, provider                    |
+| Deposit-insurance fund rules                    | `insuranceScheme` / `scheme`          | guarantee, fund, fgd                      |
+| Term deposit (CDA, CDT, CDB, CD…)               | `timeDeposit` / `'time_deposit'`      | cda, fixedDeposit, plazoFijo              |
+| A holding of an instrument in an account        | `position`                            | holding, investment                       |
+| Product definition (terms)                      | `instrument`                          | product, asset (asset = broader category) |
+| Ledger entry                                    | `activity`                            | transaction, movement, operation          |
+| Expected coupon/principal payment               | `expectedCashflow`                    | payment, schedule item                    |
+| Amount protected by the scheme                  | `covered` / `coveredAmount`           | insured, guaranteed                       |
+| Amount not protected                            | `uncovered` / `uncoveredAmount`       | uninsured, exposed                        |
+| Coverage maximum                                | `cap`                                 | limit, ceiling, tope                      |
+| Offset of debts against deposits                | `netting` (`netsDebts`)               | compensation, offset                      |
+| Failure handling process                        | `resolution` / `resolutionEvent`      | bankruptcy, intervention (status only)    |
+| Insurance payment to a depositor                | `insurancePayout`                     | refund, reimbursement                     |
+| Uncovered amount owed by the failed institution | `claim` / `claimAsset`                | debt, receivable                          |
+| Country rule bundle                             | `jurisdiction` / `jurisdictionPack`   | country, locale (locale = language)       |
+| Household / workspace                           | `tenant` (DB) / "household" (UI copy) | org, family, workspace                    |
+| Point-in-time of a calculation                  | `asOf`                                | date, now, today                          |
 
 Add new terms to this table in the same PR that introduces them.

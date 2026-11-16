@@ -28,44 +28,44 @@ meaningful graphics.
 
 ### 2.1 Light theme (default)
 
-| Token | Hex | Use |
-|---|---|---|
-| `--background` | #FAFAFA | App and page background |
-| `--foreground` | #373534 | Primary text (warm charcoal, never pure black) |
-| `--card` | #FFFFFF | Cards, list rows, popovers |
-| `--surface` | #F5F2EE | Large section containers ("trays") behind cards (warm stone) |
-| `--muted` | #EBEBEB | Subtle fills, segmented-control track |
-| `--muted-foreground` | #5A5653 | Secondary text, labels |
-| `--subtle-foreground` | #726E6B | Tertiary text, table headers, de-emphasized decimals |
-| `--border` | #EBEBEB | Hairlines, dividers |
-| `--input` | #F6ECE1 | Input backgrounds (warm sand tint) |
-| `--primary` | #373534 | Primary buttons (charcoal) |
-| `--primary-foreground` | #FAFAFA | Text on primary |
-| `--secondary` | #F2E3D2 | Secondary buttons, soft highlights (sand) |
-| `--accent` | #EDEDED | Hover and selected backgrounds |
-| `--brand` | #B9914A | Brass: logo and decorative accents only |
-| `--brand-foreground` | #8D6E36 | Brass as text (links, highlighted words) |
-| `--brand-soft` | #EFD3AC | Brass tint backgrounds (onboarding, empty states) |
-| `--ring` | #A17D3E | Focus ring (brass, ≥ 3:1 on every light surface) |
+| Token                  | Hex     | Use                                                          |
+| ---------------------- | ------- | ------------------------------------------------------------ |
+| `--background`         | #FAFAFA | App and page background                                      |
+| `--foreground`         | #373534 | Primary text (warm charcoal, never pure black)               |
+| `--card`               | #FFFFFF | Cards, list rows, popovers                                   |
+| `--surface`            | #F5F2EE | Large section containers ("trays") behind cards (warm stone) |
+| `--muted`              | #EBEBEB | Subtle fills, segmented-control track                        |
+| `--muted-foreground`   | #5A5653 | Secondary text, labels                                       |
+| `--subtle-foreground`  | #726E6B | Tertiary text, table headers, de-emphasized decimals         |
+| `--border`             | #EBEBEB | Hairlines, dividers                                          |
+| `--input`              | #F6ECE1 | Input backgrounds (warm sand tint)                           |
+| `--primary`            | #373534 | Primary buttons (charcoal)                                   |
+| `--primary-foreground` | #FAFAFA | Text on primary                                              |
+| `--secondary`          | #F2E3D2 | Secondary buttons, soft highlights (sand)                    |
+| `--accent`             | #EDEDED | Hover and selected backgrounds                               |
+| `--brand`              | #B9914A | Brass: logo and decorative accents only                      |
+| `--brand-foreground`   | #8D6E36 | Brass as text (links, highlighted words)                     |
+| `--brand-soft`         | #EFD3AC | Brass tint backgrounds (onboarding, empty states)            |
+| `--ring`               | #A17D3E | Focus ring (brass, ≥ 3:1 on every light surface)             |
 
 ### 2.2 Dark theme
 
-| Token | Hex |
-|---|---|
-| `--background` | #0A0A0A |
-| `--foreground` | #EDEDED |
-| `--card` | #121212 |
-| `--surface` | #0F0F0F |
-| `--muted` | #1F1F1F |
-| `--muted-foreground` | #B3B3B3 |
-| `--subtle-foreground` | #808080 |
-| `--border` | #1F1F1F |
-| `--input` | #1F1F1F |
-| `--primary` | #EDEDED |
-| `--primary-foreground` | #171717 |
-| `--secondary` / `--accent` | #242424 |
+| Token                                       | Hex     |
+| ------------------------------------------- | ------- |
+| `--background`                              | #0A0A0A |
+| `--foreground`                              | #EDEDED |
+| `--card`                                    | #121212 |
+| `--surface`                                 | #0F0F0F |
+| `--muted`                                   | #1F1F1F |
+| `--muted-foreground`                        | #B3B3B3 |
+| `--subtle-foreground`                       | #808080 |
+| `--border`                                  | #1F1F1F |
+| `--input`                                   | #1F1F1F |
+| `--primary`                                 | #EDEDED |
+| `--primary-foreground`                      | #171717 |
+| `--secondary` / `--accent`                  | #242424 |
 | `--brand` / `--brand-foreground` / `--ring` | #C9A160 |
-| `--brand-soft` | #2A2114 |
+| `--brand-soft`                              | #2A2114 |
 
 Dark mode is near-black and neutral. Its warmth comes only from a very faint brass glow (a radial
 gradient at about 6% opacity) behind hero areas, never behind data.
@@ -73,6 +73,7 @@ gradient at about 6% opacity) behind hero areas, never behind data.
 ### 2.3 Semantic colors (financial meaning)
 
 These tones are muted and desaturated, never pure #00FF00 or #FF0000. Each meaning has three tokens:
+
 - a **fill**, for bars, dots, chart lines, and the gauge;
 - a **foreground**, for text and icons;
 - a **soft** background, for badges.
@@ -81,22 +82,23 @@ The fills meet 3:1 as graphics on `--background` and `--card`, so data graphics 
 always sit on a card, never directly on a `--surface` tray. The foregrounds meet 4.5:1 as text, on the
 background, the card, and their own soft badge background.
 
-| Meaning | Token | Light | Dark |
-|---|---|---|---|
-| Gain, income | `--gain` (fill) | #3E8A4F | #6FBF7F |
-| | `--gain-foreground` (text) | #377A46 | #6FBF7F |
-| | `--gain-soft` (badge bg) | #E6F2E8 | #16301C |
-| Loss | `--loss` (fill) | #C2453D | #E2746C |
-| | `--loss-foreground` (text) | #BA423B | #E2746C |
-| | `--loss-soft` (badge bg) | #FBE9E7 | #3A1714 |
-| Not covered | `--uncovered` (fill) | #C18429 | #E0A54A |
-| | `--uncovered-foreground` (text) | #92651F | #E0A54A |
-| | `--uncovered-soft` (badge bg) | #FBF0DC | #33240C |
-| Covered by deposit insurance | `--covered*` | = `--gain*` | = `--gain*` |
-| Institution intervened, missed coupon, claim | `--at-risk*` | = `--loss*` | = `--loss*` |
-| Unchanged, N/A | `--neutral-data` | #726E6B | #8A8A8A |
+| Meaning                                      | Token                           | Light       | Dark        |
+| -------------------------------------------- | ------------------------------- | ----------- | ----------- |
+| Gain, income                                 | `--gain` (fill)                 | #3E8A4F     | #6FBF7F     |
+|                                              | `--gain-foreground` (text)      | #377A46     | #6FBF7F     |
+|                                              | `--gain-soft` (badge bg)        | #E6F2E8     | #16301C     |
+| Loss                                         | `--loss` (fill)                 | #C2453D     | #E2746C     |
+|                                              | `--loss-foreground` (text)      | #BA423B     | #E2746C     |
+|                                              | `--loss-soft` (badge bg)        | #FBE9E7     | #3A1714     |
+| Not covered                                  | `--uncovered` (fill)            | #C18429     | #E0A54A     |
+|                                              | `--uncovered-foreground` (text) | #92651F     | #E0A54A     |
+|                                              | `--uncovered-soft` (badge bg)   | #FBF0DC     | #33240C     |
+| Covered by deposit insurance                 | `--covered*`                    | = `--gain*` | = `--gain*` |
+| Institution intervened, missed coupon, claim | `--at-risk*`                    | = `--loss*` | = `--loss*` |
+| Unchanged, N/A                               | `--neutral-data`                | #726E6B     | #8A8A8A     |
 
 Rules:
+
 - **Uncovered is amber, not red.** Being over the cap is a risk to manage, not a failure. Red is reserved
   for real losses and failed institutions.
 - **Color is never the only signal.** Always pair it with a sign (+/−), an icon, or a label.
@@ -117,10 +119,12 @@ Muted, distinguishable, and warm-leaning. Use the colors in this order:
 
 A category (asset class, institution, currency) keeps the **same color everywhere in the app**. Some
 category colors are below 3:1 on light backgrounds, so a category color never carries meaning alone:
+
 - Every chart or bar that uses them has a legend or direct labels.
 - Adjacent segments are separated by a 2px gap in the background color.
 
 ### 2.5 Contrast rules of thumb
+
 - `--subtle-foreground` is used only on `--background`, `--card`, or `--surface`. On `--muted`,
   `--input`, or `--secondary`, use `--muted-foreground` instead (including input placeholders).
 - Any new color pair is checked for contrast before merging. The dev-only `/design` page shows the ratio
@@ -131,6 +135,7 @@ category colors are below 3:1 on light backgrounds, so a category color never ca
 ## 3. Typography
 
 ### 3.1 Typefaces
+
 - **Sans-serif (UI and data): Inter** (variable). Everything functional uses it: navigation, labels,
   tables, numbers, buttons, forms.
 - **Serif (display and statements): Playfair Display**, or a similar high-contrast transitional serif. Use
@@ -144,21 +149,22 @@ category colors are below 3:1 on light backgrounds, so a category color never ca
 
 ### 3.2 Scale
 
-| Role | Font | Size / line-height (px) | Weight | Tracking |
-|---|---|---|---|---|
-| Hero headline (marketing) | Serif | 60/60 (mobile 40/44) | 700 | −1.5px |
-| Page title | Serif | 36/40 | 700 | −0.5px |
-| Insight sentence | Serif | 24/32 | 500 | −0.25px |
-| Big balance (net worth, total) | Sans | 40/44 (mobile 32) | 400 | −0.5px |
-| Lead / subhead | Sans | 20/30 | 400 | 0, `--muted-foreground` |
-| Section heading | Sans | 16/24 | 600 | 0 |
-| Body | Sans | 16/24 | 400 | 0 |
-| Row title | Sans | 15/22 | 600 | 0 |
-| Button | Sans | 15/20 | 600 | 0 |
-| Secondary / meta | Sans | 13/18 | 400 | 0, `--muted-foreground` |
-| Table header / overline | Sans | 11/16 | 500 | +0.06em, UPPERCASE, `--subtle-foreground` |
+| Role                           | Font  | Size / line-height (px) | Weight | Tracking                                  |
+| ------------------------------ | ----- | ----------------------- | ------ | ----------------------------------------- |
+| Hero headline (marketing)      | Serif | 60/60 (mobile 40/44)    | 700    | −1.5px                                    |
+| Page title                     | Serif | 36/40                   | 700    | −0.5px                                    |
+| Insight sentence               | Serif | 24/32                   | 500    | −0.25px                                   |
+| Big balance (net worth, total) | Sans  | 40/44 (mobile 32)       | 400    | −0.5px                                    |
+| Lead / subhead                 | Sans  | 20/30                   | 400    | 0, `--muted-foreground`                   |
+| Section heading                | Sans  | 16/24                   | 600    | 0                                         |
+| Body                           | Sans  | 16/24                   | 400    | 0                                         |
+| Row title                      | Sans  | 15/22                   | 600    | 0                                         |
+| Button                         | Sans  | 15/20                   | 600    | 0                                         |
+| Secondary / meta               | Sans  | 13/18                   | 400    | 0, `--muted-foreground`                   |
+| Table header / overline        | Sans  | 11/16                   | 500    | +0.06em, UPPERCASE, `--subtle-foreground` |
 
 ### 3.3 Numbers (critical for a finance app)
+
 - **Tabular figures** wherever numbers align or update: `font-variant-numeric: tabular-nums`.
 - **Big balances de-emphasize the minor part.** The integer part uses `--foreground` and the decimals use
   `--subtle-foreground` (e.g. `$668,933` + a lighter `.81`). Zero-decimal currencies (PYG) show the full
@@ -195,14 +201,14 @@ category colors are below 3:1 on light backgrounds, so a category color never ca
 ## 5. Shape, depth, borders
 
 - **Radius scale:**
-  | Token | Size | Used for |
-  |---|---|---|
-  | `sm` | 6px | inputs, small badges |
-  | `md` | 10px | |
-  | `lg` | 12px | cards, list rows |
-  | `xl` | 16px | panels, dialogs |
-  | `2xl` | 24px | trays, marketing cards |
-  | `full` | | buttons, pills, segmented controls, tags, avatars |
+  | Token  | Size | Used for                                          |
+  | ------ | ---- | ------------------------------------------------- |
+  | `sm`   | 6px  | inputs, small badges                              |
+  | `md`   | 10px |                                                   |
+  | `lg`   | 12px | cards, list rows                                  |
+  | `xl`   | 16px | panels, dialogs                                   |
+  | `2xl`  | 24px | trays, marketing cards                            |
+  | `full` |      | buttons, pills, segmented controls, tags, avatars |
 - **Buttons and toggles are pill-shaped.**
 - **Depth is subtle:** cards get a hairline ring plus a soft shadow, not heavy borders.
   - Light:
@@ -300,7 +306,7 @@ category colors are below 3:1 on light backgrounds, so a category color never ca
 ## 10. Voice and microcopy (Spanish first)
 
 - **Short, declarative, calm.** Headlines end with a period. Use serif italics for emphasis:
-  "Hacé crecer tu patrimonio. *Sabé qué está cubierto.*"
+  "Hacé crecer tu patrimonio. _Sabé qué está cubierto._"
 - **Plain language over jargon.** Jargon appears only in tooltips and the glossary ("Tope de cobertura: el
   máximo que garantiza el fondo por persona y por entidad.").
 - **Insights are sentences with one key number:** "Tenés ₲71,7 M sin cobertura en Banco X."
