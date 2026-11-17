@@ -83,11 +83,12 @@ export const sourceReferenceSchema = z
     { message: "A source needs a document, a url, or a todo_verify saying what's missing" },
   ) satisfies z.ZodType<SourceReference>;
 
-/** Coverage cap: a fixed amount or a multiple of a parameter series. */
+/** Coverage cap: a fixed amount, a multiple of a parameter series, or unlimited (ADR-0017). */
 export const capRuleSchema = z.discriminatedUnion("type", [
   z
     .strictObject({ type: z.literal("fixed"), amount: decimalStringSchema, currency: currencyCodeSchema })
     .transform(({ amount, currency }) => ({ type: "fixed" as const, amount: createMoney(amount, currency) })),
+  z.strictObject({ type: z.literal("unlimited") }),
   z.strictObject({
     type: z.literal("parameter_multiple"),
     multiplier: decimalStringSchema,

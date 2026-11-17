@@ -62,6 +62,10 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
           "PY-FGD": {
             "name": "Fondo de Garantía de Depósitos",
             "shortName": "FGD"
+          },
+          "PY-BNF": {
+            "name": "Garantía del Estado (Banco Nacional de Fomento)",
+            "shortName": "Garantía del Estado"
           }
         }
       }

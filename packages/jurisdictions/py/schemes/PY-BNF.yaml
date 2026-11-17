@@ -1,0 +1,83 @@
+id: PY-BNF
+jurisdiction: py
+name: Garantía del Estado al Banco Nacional de Fomento
+law: Carta Orgánica del Banco Nacional de Fomento, Art. 1
+administrator: Estado paraguayo
+source:
+  url: https://www.bcp.gov.py/entidades-supervisadas
+  note: >-
+    The SB's list of supervised entities states that deposits at banks and financieras fall under the FGD
+    except at the BNF, whose obligations are guaranteed by the State (ADR-0017).
+  todo_verify: Confirm in the BNF charter (Carta Orgánica, Art. 1) and link its official text.
+versions:
+  - effective_from: "2025-07-01"
+    cap:
+      type: unlimited
+    scope: per_person_per_institution
+    aggregation: sum_all_eligible
+    nets_debts: false
+    covered_base: principal_plus_accrued
+    joint_accounts:
+      method: equal_shares
+    covered_instrument_types:
+      - savings_account
+      - checking_account
+      - time_deposit
+    excluded_instrument_types:
+      - investment_fund
+    excluded_parties: []
+    full_coverage_exceptions: []
+    payout_currency: deposit_currency
+    resolution_mechanisms:
+      - cash_payout
+    member_institution_types: []
+    member_overrides:
+      - institution_id: banco_nacional_de_fomento
+        is_member: true
+    sources:
+      cap:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        article: BNF charter, Art. 1 (as cited by the SB)
+        note: The State guarantees the obligations of the Banco Nacional de Fomento (SB list of supervised entities, 20 Mar 2026).
+      scope:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        todo_verify: Confirm in the BNF charter (Carta Orgánica, Art. 1) and link its official text.
+      aggregation:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        todo_verify: Confirm in the BNF charter (Carta Orgánica, Art. 1) and link its official text.
+      nets_debts:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        todo_verify: Whether the State guarantee is applied after netting the depositor's debts with the BNF.
+      covered_base:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        note: Assumed to cover principal and accrued interest, as obligations of the bank.
+        todo_verify: Confirm in the BNF charter (Carta Orgánica, Art. 1) and link its official text.
+      joint_accounts:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        note: With no cap, how joint accounts are split doesn't change coverage.
+      covered_instrument_types:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        note: Deposits; the guarantee covers the bank's obligations.
+        todo_verify: Confirm whether BNF bonds or other obligations are also covered.
+      excluded_instrument_types:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        note: Investment funds aren't obligations of the bank.
+      excluded_parties:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        todo_verify: Confirm in the BNF charter (Carta Orgánica, Art. 1) and link its official text.
+      full_coverage_exceptions:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        note: Not applicable, since coverage is already full.
+      payout_currency:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        todo_verify: Confirm the payout currency for foreign-currency deposits under the State guarantee.
+      resolution_mechanisms:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        todo_verify: Confirm how the State would honor the guarantee if the BNF failed.
+      member_institution_types:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        note: No institution type is covered by default; only the BNF, through the override below.
+      member_overrides:
+        url: https://www.bcp.gov.py/entidades-supervisadas
+        note: Applies to the Banco Nacional de Fomento only.
+overrides: []

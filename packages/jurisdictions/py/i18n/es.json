@@ -11,6 +11,13 @@
     "ahorro_en_cooperativa": "Ahorro en cooperativa"
   },
   "schemes": {
-    "PY-FGD": { "name": "Fondo de Garantía de Depósitos", "shortName": "FGD" }
+    "PY-FGD": {
+      "name": "Fondo de Garantía de Depósitos",
+      "shortName": "FGD"
+    },
+    "PY-BNF": {
+      "name": "Garantía del Estado (Banco Nacional de Fomento)",
+      "shortName": "Garantía del Estado"
+    }
   }
 }

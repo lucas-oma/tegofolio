@@ -20,6 +20,7 @@ function isoDate(value: string): IsoDate {
 /** Test-only cap resolution (the real evaluator arrives with the coverage engine). */
 function resolveCap(cap: CapRule, series: readonly ParameterSeries[], onDate: IsoDate): Decimal {
   if (cap.type === "fixed") return cap.amount.amount;
+  if (cap.type === "unlimited") throw new Error("unlimited cap has no amount");
   const value = series
     .find(({ id }) => id === cap.parameterSeriesId)
     ?.values.find(
@@ -63,6 +64,22 @@ describe("committed packs", () => {
     expect(current.payoutOrdering).toBe("linear_increment");
     expect(current.excludedInstrumentTypes).toContain("bank_subordinated_bond");
     expect(current.excludedInstrumentTypes).toContain("cooperative_deposit");
+  });
+
+  it("keeps the BNF outside the FGD, under an unlimited State guarantee (ADR-0017)", async () => {
+    const loaded = await loadJurisdictionRegistry({ codes: ["py"] });
+    if (!loaded.ok) throw new Error(JSON.stringify(loaded.error));
+    const schemes = loaded.value[0]?.schemes ?? [];
+    const fgd = schemes.find(({ id }) => id === "PY-FGD");
+    const bnf = schemes.find(({ id }) => id === "PY-BNF");
+    for (const version of fgd?.versions ?? []) {
+      expect(version.memberOverrides).toEqual([]);
+      expect(version.memberInstitutionTypes).not.toContain("state_owned_bank");
+    }
+    expect(bnf?.versions[0]?.cap).toEqual({ type: "unlimited" });
+    expect(bnf?.versions[0]?.memberOverrides).toEqual([
+      { institutionId: "banco_nacional_de_fomento", isMember: true },
+    ]);
   });
 
   it("lists the brief's open PY verification items", async () => {
@@ -175,6 +192,18 @@ describe("invalid packs", () => {
     const extra = '\n    coinsurance: { ratio: "1.5", applies_to: capped_amount }';
     const issues = await issuesFor({ "schemes/ZZ-DIS.yaml": schemeYaml(versionYaml({ extra })) });
     expect(issues.join("\n")).toMatch(/coinsurance\.ratio.*fraction/);
+  });
+
+  it("accepts an unlimited cap and rejects one with an amount", async () => {
+    expect(
+      await issuesFor({ "schemes/ZZ-DIS.yaml": schemeYaml(versionYaml({ cap: "{ type: unlimited }" })) }),
+    ).toEqual([]);
+    const issues = await issuesFor({
+      "schemes/ZZ-DIS.yaml": schemeYaml(
+        versionYaml({ cap: '{ type: unlimited, amount: "1", currency: USD }' }),
+      ),
+    });
+    expect(issues.join("\n")).toMatch(/versions\.0\.cap/);
   });
 
   it("rejects overlapping versions", async () => {

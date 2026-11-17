@@ -93,9 +93,13 @@ export type SourceReference = {
   readonly todoVerify?: string | undefined;
 };
 
-/** A coverage cap: a fixed amount, or a multiple of an effective-dated parameter series. */
+/**
+ * A coverage cap: a fixed amount, a multiple of an effective-dated parameter series, or `unlimited` for
+ * guarantees that cover eligible balances in full (e.g. a State guarantee of a public bank, ADR-0017).
+ */
 export type CapRule =
   | { readonly type: "fixed"; readonly amount: Money }
+  | { readonly type: "unlimited" }
   | {
       readonly type: "parameter_multiple";
       /** Plain decimal factor (e.g. `75` minimum wages). */

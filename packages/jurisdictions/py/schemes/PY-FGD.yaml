@@ -55,9 +55,7 @@ versions:
       - bank
       - finance_company
       - housing_savings_and_loan
-    member_overrides:
-      - institution_id: banco_nacional_de_fomento
-        is_member: true
+    member_overrides: []
     sources:
       cap:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
@@ -126,13 +124,10 @@ versions:
         url: https://www.bacn.gov.py/leyes-paraguayas/4278/ley-n-2723-modifica-el-inciso-a-del-art-culo-1-de-la-ley-n-2-334-03-de-garant-a-de-dep-sitos-y-resoluci-n-de-entidades-de-intermediaci-n-financiera-sujetos-de-la-ley-general-de-bancos-financieras-y-otras-entidades-de-cr-dito-y-el-art-culo-2-de-la-ley-n-1-896-02-que-ampl-a-las-funciones-de-las-sociedades-de-ahorro-y-pr-stamo-para-la-vivienda-y-modifica-y-deroga-art-culos-de-la-ley-n-325-7i-que-crea-el-banco-nacional-de-ahorro-y-pr-stamo-para-la-vivienda-y-el-sistema-nacional-de-ahorro-y-pr-stamo-y-otras-leyes-conexas-br
         article: Art. 1 a (as amended by Ley 2723/05)
       member_overrides:
-        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
-        article: Art. 1 a
+        url: https://www.bcp.gov.py/entidades-supervisadas
         note: >-
-          Product decision (brief) to treat the state-owned BNF like a member bank. The SB's list of
-          supervised entities (20 Mar 2026) says the opposite: BNF deposits are outside the FGD and are
-          guaranteed by the State under Art. 1 of its charter.
-        todo_verify: Owner decision pending — model BNF as a non-member with a State guarantee instead.
+          No overrides. The state-owned BNF is outside the FGD; its deposits are guaranteed by the State
+          (see PY-BNF, ADR-0017).
   - effective_from: "2026-07-01"
     cap:
       type: parameter_multiple
@@ -178,9 +173,7 @@ versions:
       - bank
       - finance_company
       - housing_savings_and_loan
-    member_overrides:
-      - institution_id: banco_nacional_de_fomento
-        is_member: true
+    member_overrides: []
     sources:
       cap:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
@@ -249,11 +242,8 @@ versions:
         url: https://www.bacn.gov.py/leyes-paraguayas/4278/ley-n-2723-modifica-el-inciso-a-del-art-culo-1-de-la-ley-n-2-334-03-de-garant-a-de-dep-sitos-y-resoluci-n-de-entidades-de-intermediaci-n-financiera-sujetos-de-la-ley-general-de-bancos-financieras-y-otras-entidades-de-cr-dito-y-el-art-culo-2-de-la-ley-n-1-896-02-que-ampl-a-las-funciones-de-las-sociedades-de-ahorro-y-pr-stamo-para-la-vivienda-y-modifica-y-deroga-art-culos-de-la-ley-n-325-7i-que-crea-el-banco-nacional-de-ahorro-y-pr-stamo-para-la-vivienda-y-el-sistema-nacional-de-ahorro-y-pr-stamo-y-otras-leyes-conexas-br
         article: Art. 1 a (as amended by Ley 2723/05)
       member_overrides:
-        url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
-        article: Art. 1 a
+        url: https://www.bcp.gov.py/entidades-supervisadas
         note: >-
-          Product decision (brief) to treat the state-owned BNF like a member bank. The SB's list of
-          supervised entities (20 Mar 2026) says the opposite: BNF deposits are outside the FGD and are
-          guaranteed by the State under Art. 1 of its charter.
-        todo_verify: Owner decision pending — model BNF as a non-member with a State guarantee instead.
+          No overrides. The state-owned BNF is outside the FGD; its deposits are guaranteed by the State
+          (see PY-BNF, ADR-0017).
 overrides: []
