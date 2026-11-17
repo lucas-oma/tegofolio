@@ -28,6 +28,9 @@ import { syncPositionCashflows, type CalendarLoader } from "./cashflow-service";
 import { createDepositRepository } from "./deposit-repository";
 import { addDepositInputSchema } from "./deposit-schemas";
 import { addDeposit } from "./deposit-service";
+import { createReceiptRepository } from "./receipt-repository";
+import { recordReceiptInputSchema } from "./receipt-schemas";
+import { recordPaymentReceived, undoPaymentReceived } from "./receipt-service";
 import { createReconcileBatch } from "./reconcile-job";
 
 let container: StartedPostgreSqlContainer;
@@ -347,5 +350,72 @@ describe("adding a deposit with terms", () => {
       error: { code: "product_not_available" },
     });
     expect(await add(bruno, input())).toEqual({ ok: false, error: { code: "account_not_found" } });
+  });
+});
+
+describe("recording payments received", () => {
+  const receiptDependencies = () => ({
+    receipts: createReceiptRepository(connection.db),
+    cashflows,
+    loadCalendar,
+    asOf: d("2026-03-01"),
+  });
+  const record = (context: TenantContext, values: Record<string, string>) =>
+    recordPaymentReceived(context, recordReceiptInputSchema.parse(values), receiptDependencies());
+
+  it("marks a payment paid (tax withheld counts), partial, and back again on undo", async () => {
+    const positionId = await addPosition(monthlyCdaTerms);
+    await sync(ana, positionId, "2026-03-01");
+    const [february] = await rows(positionId);
+    if (february === undefined) throw new Error("february");
+    expect(february.status).toBe("late");
+
+    // 766,507 received + 40,342 withheld = 806,849 expected.
+    expect(
+      await record(ana, {
+        cashflowId: february.id,
+        receivedOn: "2026-02-17",
+        amount: "766507",
+        taxWithheld: "40342",
+      }),
+    ).toEqual({ ok: true, value: { positionId } });
+    expect((await rows(positionId))[0]?.status).toBe("paid");
+
+    // Undo appends reversals: nothing is deleted, and the payment is late again.
+    expect(await undoPaymentReceived(ana, { cashflowId: february.id }, receiptDependencies())).toEqual({
+      ok: true,
+      value: { positionId },
+    });
+    expect((await rows(positionId))[0]?.status).toBe("late");
+    const entries = await connection.db
+      .select({ type: activities.type, reverses: activities.reversesActivityId })
+      .from(activities)
+      .where(eq(activities.positionId, positionId));
+    expect(entries).toHaveLength(4);
+    expect(entries.filter(({ reverses }) => reverses !== null)).toHaveLength(2);
+
+    await record(ana, { cashflowId: february.id, receivedOn: "2026-02-20", amount: "500000" });
+    expect((await rows(positionId))[0]?.status).toBe("partial");
+    await record(ana, { cashflowId: february.id, receivedOn: "2026-02-21", amount: "306849" });
+    expect((await rows(positionId))[0]?.status).toBe("paid");
+  });
+
+  it("refuses future dates and other households' payments", async () => {
+    const positionId = await addPosition(monthlyCdaTerms);
+    await sync(ana, positionId, "2026-03-01");
+    const [february] = await rows(positionId);
+    if (february === undefined) throw new Error("february");
+    expect(await record(ana, { cashflowId: february.id, receivedOn: "2026-03-02", amount: "1" })).toEqual({
+      ok: false,
+      error: { code: "receipt_in_future" },
+    });
+    expect(await record(bruno, { cashflowId: february.id, receivedOn: "2026-02-17", amount: "1" })).toEqual({
+      ok: false,
+      error: { code: "payment_not_found" },
+    });
+    expect(await undoPaymentReceived(bruno, { cashflowId: february.id }, receiptDependencies())).toEqual({
+      ok: false,
+      error: { code: "payment_not_found" },
+    });
   });
 });

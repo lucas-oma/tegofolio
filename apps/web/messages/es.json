@@ -55,7 +55,10 @@
     "position_not_found": "No encontramos esa inversión.",
     "invalid_stored_terms": "Las condiciones guardadas de esta inversión no son válidas. Revisalas y guardalas de nuevo.",
     "calendar_not_found": "No encontramos el calendario de feriados de esta inversión.",
-    "invalid_terms": "Revisá las condiciones: el vencimiento tiene que ser posterior al inicio y el capital mayor a cero. La capitalización compuesta solo aplica si los intereses se pagan al vencimiento."
+    "invalid_terms": "Revisá las condiciones: el vencimiento tiene que ser posterior al inicio y el capital mayor a cero. La capitalización compuesta solo aplica si los intereses se pagan al vencimiento.",
+    "payment_not_found": "No encontramos ese pago.",
+    "payment_cancelled": "Ese pago ya no corresponde según las condiciones actuales.",
+    "receipt_in_future": "La fecha del cobro no puede ser posterior a hoy."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -327,6 +330,13 @@
     },
     "movedFrom": "Corrido desde el {date}",
     "terms": "Condiciones",
-    "lateNotice": "{count, plural, one {Tenés # pago atrasado.} other {Tenés # pagos atrasados.}}"
+    "lateNotice": "{count, plural, one {Tenés # pago atrasado.} other {Tenés # pagos atrasados.}}",
+    "recordReceipt": "Registrar cobro",
+    "receivedOn": "Fecha del cobro",
+    "receivedAmount": "Monto recibido",
+    "taxWithheld": "Impuesto retenido (opcional)",
+    "saveReceipt": "Guardar cobro",
+    "undoReceipt": "Deshacer cobro",
+    "undoReceiptHint": "Queda registrado en el historial como una corrección."
   }
 }

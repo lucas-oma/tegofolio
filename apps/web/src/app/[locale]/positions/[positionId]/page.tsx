@@ -11,8 +11,10 @@ import { getServerEnv } from "../../../../env";
 import { getProductLabel } from "../../../../features/balances/product-labels";
 import { calculateDepositValue } from "../../../../features/fixed-income/calculate-deposit-value";
 import { createCashflowRepository } from "../../../../features/fixed-income/cashflow-repository";
+import { PaymentReceiptControls } from "../../../../features/fixed-income/components/payment-receipt-controls";
 import { createDepositRepository } from "../../../../features/fixed-income/deposit-repository";
 import { PrivateValue } from "../../../../features/privacy/private-value";
+import { formatDecimal } from "../../../../i18n/format-decimal";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
 import { formatMoney } from "../../../../i18n/format-money";
 import { formatPercent } from "../../../../i18n/format-percent";
@@ -168,6 +170,14 @@ export default async function PositionPage({ params }: PositionPageProps) {
                   {t(`deposits.statuses.${payment.status}`)}
                 </StatusPill>
               </div>
+              <PaymentReceiptControls
+                cashflowId={payment.id}
+                hasReceipt={payment.status === "paid" || payment.status === "partial"}
+                canRecord={payment.status !== "paid"}
+                defaultAmount={formatDecimal(payment.amount.amount, { locale: formatLocale })}
+                defaultDate={payment.dueDate <= today ? payment.dueDate : today}
+                today={today}
+              />
             </Card>
           ))}
         </Tray>

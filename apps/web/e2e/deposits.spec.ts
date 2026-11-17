@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 
 /**
  * A deposit with full terms: the product prefills the advanced conditions, saving opens the deposit's page
- * with its payment calendar (dates moved off weekends), and overdue payments are flagged on the home page.
+ * with its payment calendar (dates moved off weekends), a payment can be recorded as received and undone, and
+ * overdue payments are flagged on the home page.
  */
 test("deposit with terms up to its payment calendar", async ({ page }, testInfo) => {
   await page.goto("/sign-up");
@@ -42,6 +43,14 @@ test("deposit with terms up to its payment calendar", async ({ page }, testInfo)
   await expect(page.getByText("₲ 806.849").first()).toBeVisible();
   // Nothing was recorded as received for payments long past due.
   await expect(page.getByText("No cobrado").first()).toBeVisible();
+
+  // Record the first coupon as received (amount prefilled), then undo it.
+  await page.getByText("Registrar cobro").first().click();
+  await expect(page.getByLabel("Monto recibido").first()).toHaveValue("806.849");
+  await page.getByRole("button", { name: "Guardar cobro" }).first().click();
+  await expect(page.getByText("Cobrado", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Deshacer cobro" }).click();
+  await expect(page.getByText("Cobrado", { exact: true })).toHaveCount(0);
 
   await page.getByRole("link", { name: "Volver a Cuenta principal" }).click();
   await page.getByRole("link", { name: "Volver al inicio" }).first().click();

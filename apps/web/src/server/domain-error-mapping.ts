@@ -13,6 +13,9 @@ export type AppErrorCode =
   | "invalid_stored_terms"
   | "calendar_not_found"
   | "invalid_terms"
+  | "payment_not_found"
+  | "payment_cancelled"
+  | "receipt_in_future"
   | "unauthenticated"
   | "forbidden"
   | "no_active_tenant"
@@ -34,10 +37,14 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "account_not_found":
     case "institution_not_found":
     case "position_not_found":
+    case "payment_not_found":
       return 404;
+    case "payment_cancelled":
+      return 409;
     case "invalid_stored_terms":
     case "calendar_not_found":
     case "invalid_terms":
+    case "receipt_in_future":
       return 422;
     case "product_not_available":
       return 422;

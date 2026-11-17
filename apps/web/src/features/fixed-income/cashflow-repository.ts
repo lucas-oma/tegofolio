@@ -16,8 +16,7 @@ import {
 import { activities, expectedCashflows, instruments, positions, type Database } from "@tego/db";
 import { and, asc, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 
-/** Activity types whose amounts count as received against an expected payment (tax withheld counts too). */
-const RECEIPT_ACTIVITY_TYPES = ["interest", "redemption", "tax_withholding"] as const;
+import { RECEIPT_ACTIVITY_TYPES } from "./receipt-activity-types";
 
 /** A position whose value comes from its terms (`valuation_mode = accrual`). */
 export type AccrualPosition = {
