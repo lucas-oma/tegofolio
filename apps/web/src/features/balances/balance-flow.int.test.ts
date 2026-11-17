@@ -1,0 +1,262 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { parseCurrencyCode, parseEntityId, type CurrencyCode } from "@tego/core";
+import { createDatabaseConnection, institutions, tenants, users, type DatabaseConnection } from "@tego/db";
+import { runMigrations, seedReferenceData } from "@tego/db/tooling";
+import { loadJurisdictionRegistry } from "@tego/jurisdictions-loader";
+import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
+import { eq } from "drizzle-orm";
+import { v7 as uuidv7 } from "uuid";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { type TenantContext } from "../../server/tenant-context";
+import { createAccountRepository } from "../accounts/account-repository";
+import { createAccount, listAccounts } from "../accounts/account-service";
+import { createFxRateRepository } from "../fx/fx-rate-repository";
+import { setManualRateInputSchema } from "../fx/fx-schemas";
+import { setManualRate } from "../fx/fx-service";
+import { createInstitutionRepository } from "../institutions/institution-repository";
+import { addInstitution, listInstitutions } from "../institutions/institution-service";
+import { getNetWorth } from "../net-worth/net-worth-service";
+import { createBalanceRepository } from "./balance-repository";
+import { addBalanceInputSchema } from "./balance-schemas";
+import { addBalance, recordBalance } from "./balance-service";
+
+let container: StartedPostgreSqlContainer;
+let connection: DatabaseConnection;
+let repositories: {
+  accounts: ReturnType<typeof createAccountRepository>;
+  institutions: ReturnType<typeof createInstitutionRepository>;
+  balances: ReturnType<typeof createBalanceRepository>;
+  fxRates: ReturnType<typeof createFxRateRepository>;
+};
+let ana: TenantContext;
+let bruno: TenantContext;
+let bnfId: string;
+
+function pyg(): CurrencyCode {
+  const parsed = parseCurrencyCode("PYG");
+  if (!parsed.ok) throw new Error("PYG");
+  return parsed.value;
+}
+
+async function createHousehold(name: string): Promise<TenantContext> {
+  const userId = uuidv7();
+  const tenantId = parseEntityId("tenant", uuidv7());
+  if (!tenantId.ok) throw new Error("id");
+  await connection.db.insert(users).values({ id: userId, name, email: `${name.toLowerCase()}@example.org` });
+  await connection.db
+    .insert(tenants)
+    .values({ id: tenantId.value, name, slug: name.toLowerCase(), createdAt: new Date() });
+  return { userId, userName: name, tenantId: tenantId.value, role: "owner" };
+}
+
+beforeAll(async () => {
+  container = await new PostgreSqlContainer("postgres:18").start();
+  connection = createDatabaseConnection({
+    connectionString: container.getConnectionUri(),
+    maxConnections: 4,
+  });
+  await runMigrations(connection.db);
+  const packs = await loadJurisdictionRegistry({});
+  if (!packs.ok) throw new Error("invalid packs");
+  await seedReferenceData(connection.db, packs.value);
+  repositories = {
+    accounts: createAccountRepository(connection.db),
+    institutions: createInstitutionRepository(connection.db),
+    balances: createBalanceRepository(connection.db),
+    fxRates: createFxRateRepository(connection.db),
+  };
+  ana = await createHousehold("Ana");
+  bruno = await createHousehold("Bruno");
+  const [bnf] = await connection.db
+    .select()
+    .from(institutions)
+    .where(eq(institutions.packKey, "banco_nacional_de_fomento"));
+  if (bnf === undefined) throw new Error("BNF not seeded");
+  bnfId = bnf.id;
+});
+
+afterAll(async () => {
+  await connection.close();
+  await container.stop();
+});
+
+describe("balances-only flow", () => {
+  it("adds balances with local product names and computes net worth in the base currency", async () => {
+    const account = await createAccount(
+      ana,
+      { name: "BNF", kind: "bank", institutionId: bnfId },
+      repositories,
+    );
+    if (!account.ok) throw new Error(account.error.code);
+    const accountId = account.value.accountId;
+
+    const cda = await addBalance(
+      ana,
+      addBalanceInputSchema.parse({
+        accountId,
+        instrumentType: "time_deposit",
+        aliasKey: "cda",
+        name: "CDA 360 días",
+        currency: "PYG",
+        asOfDate: "2026-11-16",
+        principalAmount: "300000000",
+        accruedInterestAmount: "8000000",
+        maturityDate: "2027-07-01",
+        annualRatePercent: "9.5",
+      }),
+      repositories,
+    );
+    expect(cda.ok).toBe(true);
+    await addBalance(
+      ana,
+      addBalanceInputSchema.parse({
+        accountId,
+        instrumentType: "savings_account",
+        aliasKey: "caja_de_ahorro",
+        name: "Caja de ahorro USD",
+        currency: "USD",
+        asOfDate: "2026-11-16",
+        principalAmount: "50000",
+      }),
+      repositories,
+    );
+
+    // No USD rate yet: Tego refuses to guess.
+    const withoutRate = await getNetWorth(ana, pyg(), repositories);
+    expect(withoutRate).toEqual({
+      ok: false,
+      error: { code: "missing_fx_rate", details: { currencies: ["USD"] } },
+    });
+
+    await setManualRate(
+      ana,
+      setManualRateInputSchema.parse({ base: "USD", quote: "PYG", rateDate: "2026-11-16", rate: "6060.86" }),
+      repositories.fxRates,
+    );
+    const netWorth = await getNetWorth(ana, pyg(), repositories);
+    if (!netWorth.ok) throw new Error(netWorth.error.code);
+    // 300,000,000 + 8,000,000 + 50,000 × 6,060.86
+    expect(netWorth.value.total.amount.toString()).toBe("611043000");
+    expect(netWorth.value.rates[0]).toMatchObject({
+      origin: "manual",
+      rate: "6060.8600000000",
+      rateDate: "2026-11-16",
+    });
+  });
+
+  it("rejects a local product name that doesn't match its type or the institution's country", async () => {
+    const account = await createAccount(ana, { name: "Efectivo", kind: "cash" }, repositories);
+    if (!account.ok) throw new Error(account.error.code);
+    const wrongType = await addBalance(
+      ana,
+      addBalanceInputSchema.parse({
+        accountId: account.value.accountId,
+        instrumentType: "savings_account",
+        aliasKey: "cda",
+        name: "X",
+        currency: "PYG",
+        asOfDate: "2026-11-16",
+        principalAmount: "1",
+      }),
+      repositories,
+    );
+    expect(wrongType).toEqual({ ok: false, error: { code: "product_not_available" } });
+  });
+
+  it("updates a balance with a new snapshot", async () => {
+    const [position] = await repositories.balances.listPositionsWithLatestBalance(ana.tenantId);
+    if (position === undefined) throw new Error("no position");
+    expect(
+      await recordBalance(
+        ana,
+        {
+          positionId: position.positionId,
+          asOfDate: "2026-11-30",
+          principalAmount: "300000000",
+          accruedInterestAmount: "9200000",
+        },
+        repositories.balances,
+      ),
+    ).toEqual({ ok: true, value: undefined });
+    const [updated] = await repositories.balances.listPositionsWithLatestBalance(ana.tenantId);
+    expect(updated?.latest).toMatchObject({
+      asOfDate: "2026-11-30",
+      accruedInterestAmount: "9200000.0000000000",
+    });
+  });
+});
+
+describe("household isolation (ADR-0008)", () => {
+  it("never shows or changes another household's accounts, balances, institutions or rates", async () => {
+    const own = await addInstitution(
+      ana,
+      { name: "Mi cooperativa", type: "cooperative", jurisdictionCode: "py" },
+      repositories.institutions,
+    );
+    if (!own.ok) throw new Error(own.error.code);
+
+    const brunoInstitutions = await listInstitutions(bruno, repositories.institutions);
+    const visibleNames = brunoInstitutions.ok ? brunoInstitutions.value.map(({ name }) => name) : [];
+    expect(visibleNames).toContain("Banco Nacional de Fomento");
+    expect(visibleNames).not.toContain("Mi cooperativa");
+
+    expect(await listAccounts(bruno, repositories.accounts)).toEqual({ ok: true, value: [] });
+    expect(
+      await createAccount(
+        bruno,
+        { name: "X", kind: "cooperative", institutionId: own.value.id },
+        repositories,
+      ),
+    ).toEqual({
+      ok: false,
+      error: { code: "institution_not_found" },
+    });
+
+    const [anaAccount] = await repositories.accounts.listAccounts(ana.tenantId);
+    const [anaPosition] = await repositories.balances.listPositionsWithLatestBalance(ana.tenantId);
+    if (anaAccount === undefined || anaPosition === undefined) throw new Error("setup");
+    expect(
+      await addBalance(
+        bruno,
+        addBalanceInputSchema.parse({
+          accountId: anaAccount.id,
+          instrumentType: "savings_account",
+          name: "X",
+          currency: "PYG",
+          asOfDate: "2026-11-16",
+          principalAmount: "1",
+        }),
+        repositories,
+      ),
+    ).toEqual({ ok: false, error: { code: "account_not_found" } });
+    expect(
+      await recordBalance(
+        bruno,
+        { positionId: anaPosition.positionId, asOfDate: "2026-11-16", principalAmount: "0" },
+        repositories.balances,
+      ),
+    ).toEqual({ ok: false, error: { code: "not_found" } });
+
+    // Ana's manual USD rate is private: Bruno's USD balance still has no rate.
+    const brunoAccount = await createAccount(
+      bruno,
+      { name: "BNF", kind: "bank", institutionId: bnfId },
+      repositories,
+    );
+    if (!brunoAccount.ok) throw new Error("setup");
+    await addBalance(
+      bruno,
+      addBalanceInputSchema.parse({
+        accountId: brunoAccount.value.accountId,
+        instrumentType: "savings_account",
+        name: "USD",
+        currency: "USD",
+        asOfDate: "2026-11-16",
+        principalAmount: "10",
+      }),
+      repositories,
+    );
+    expect((await getNetWorth(bruno, pyg(), repositories)).ok).toBe(false);
+  });
+});

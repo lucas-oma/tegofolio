@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { type CurrencyCode, type InstrumentType, type IsoDate, type TenantId } from "@tego/core";
+import { accounts, holdingsSnapshots, instruments, positions, type Database } from "@tego/db";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
+
+/** A position with its most recent balance snapshot (balances-only tracking). */
+export type PositionWithBalance = {
+  readonly positionId: string;
+  readonly accountId: string;
+  readonly instrument: {
+    readonly name: string;
+    readonly instrumentType: string;
+    readonly aliasKey: string | null;
+    readonly aliasJurisdictionCode: string | null;
+    readonly currency: string;
+    readonly maturityDate: string | null;
+  };
+  readonly latest: {
+    readonly asOfDate: string;
+    readonly principalAmount: string;
+    readonly accruedInterestAmount: string | null;
+  } | null;
+};
+
+/** New balance: a product at an account, with its value on a date. */
+export type NewBalanceInput = {
+  readonly accountId: string;
+  readonly instrumentType: InstrumentType;
+  readonly alias: { readonly key: string; readonly jurisdictionCode: string } | null;
+  readonly name: string;
+  readonly currency: CurrencyCode;
+  readonly asOfDate: IsoDate;
+  /** Decimal strings, never floats. */
+  readonly principalAmount: string;
+  readonly accruedInterestAmount: string | null;
+  readonly maturityDate: IsoDate | null;
+  /** Nominal annual rate as a fraction ("0.095"), if known. */
+  readonly annualRate: string | null;
+};
+
+/** Balance data access, scoped to one household. */
+export function createBalanceRepository(db: Database) {
+  return {
+    /** Creates the instrument, the position and its first snapshot in one transaction. */
+    async addBalance(tenantId: TenantId, input: NewBalanceInput): Promise<string> {
+      return db.transaction(async (transaction) => {
+        const [account] = await transaction
+          .select({ id: accounts.id })
+          .from(accounts)
+          .where(
+            and(
+              eq(accounts.tenantId, tenantId),
+              eq(accounts.id, input.accountId),
+              isNull(accounts.deletedAt),
+            ),
+          )
+          .limit(1);
+        if (account === undefined) throw new Error("Account not found in this household");
+        const [instrument] = await transaction
+          .insert(instruments)
+          .values({
+            tenantId,
+            instrumentType: input.instrumentType,
+            aliasKey: input.alias?.key ?? null,
+            aliasJurisdictionCode: input.alias?.jurisdictionCode ?? null,
+            name: input.name,
+            currency: input.currency,
+            valuationMode: "manual_price",
+            terms: input.annualRate === null ? {} : { nominalAnnualRate: input.annualRate },
+            maturityDate: input.maturityDate,
+          })
+          .returning({ id: instruments.id });
+        if (instrument === undefined) throw new Error("Instrument insert returned no row");
+        const [position] = await transaction
+          .insert(positions)
+          .values({ tenantId, accountId: account.id, instrumentId: instrument.id, openedOn: input.asOfDate })
+          .returning({ id: positions.id });
+        if (position === undefined) throw new Error("Position insert returned no row");
+        await transaction.insert(holdingsSnapshots).values({
+          tenantId,
+          positionId: position.id,
+          asOfDate: input.asOfDate,
+          principalAmount: input.principalAmount,
+          accruedInterestAmount: input.accruedInterestAmount,
+          currency: input.currency,
+        });
+        return position.id;
+      });
+    },
+
+    /** Records a new balance for an existing position; a second entry on the same date replaces the first. */
+    async recordSnapshot(
+      tenantId: TenantId,
+      positionId: string,
+      snapshot: {
+        readonly asOfDate: IsoDate;
+        readonly principalAmount: string;
+        readonly accruedInterestAmount: string | null;
+      },
+    ): Promise<boolean> {
+      const [position] = await db
+        .select({ id: positions.id, currency: instruments.currency })
+        .from(positions)
+        .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+        .where(
+          and(eq(positions.tenantId, tenantId), eq(positions.id, positionId), isNull(positions.deletedAt)),
+        )
+        .limit(1);
+      if (position === undefined) return false;
+      await db
+        .insert(holdingsSnapshots)
+        .values({ tenantId, positionId, currency: position.currency, ...snapshot })
+        .onConflictDoUpdate({
+          target: [holdingsSnapshots.positionId, holdingsSnapshots.asOfDate],
+          set: {
+            principalAmount: sql`excluded.principal_amount`,
+            accruedInterestAmount: sql`excluded.accrued_interest_amount`,
+          },
+        });
+      return true;
+    },
+
+    /** Open positions of the household with their latest snapshot, in one query. */
+    async listPositionsWithLatestBalance(tenantId: TenantId): Promise<PositionWithBalance[]> {
+      const rows = await db
+        .select({ position: positions, instrument: instruments, snapshot: holdingsSnapshots })
+        .from(positions)
+        .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+        .leftJoin(holdingsSnapshots, eq(holdingsSnapshots.positionId, positions.id))
+        .where(and(eq(positions.tenantId, tenantId), isNull(positions.deletedAt), isNull(positions.closedOn)))
+        .orderBy(positions.createdAt, desc(holdingsSnapshots.asOfDate));
+      const byPosition = new Map<string, PositionWithBalance>();
+      for (const { position, instrument, snapshot } of rows) {
+        if (byPosition.has(position.id)) continue; // rows are newest-snapshot first per position
+        byPosition.set(position.id, {
+          positionId: position.id,
+          accountId: position.accountId,
+          instrument: {
+            name: instrument.name,
+            instrumentType: instrument.instrumentType,
+            aliasKey: instrument.aliasKey,
+            aliasJurisdictionCode: instrument.aliasJurisdictionCode,
+            currency: instrument.currency,
+            maturityDate: instrument.maturityDate,
+          },
+          latest:
+            snapshot === null
+              ? null
+              : {
+                  asOfDate: snapshot.asOfDate,
+                  principalAmount: snapshot.principalAmount,
+                  accruedInterestAmount: snapshot.accruedInterestAmount,
+                },
+        });
+      }
+      return [...byPosition.values()];
+    },
+  };
+}
+
+export type BalanceRepository = ReturnType<typeof createBalanceRepository>;

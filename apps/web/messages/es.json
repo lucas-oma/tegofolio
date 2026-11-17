@@ -46,7 +46,11 @@
     "email_taken": "Ya existe una cuenta con ese correo.",
     "weak_password": "La contraseña es muy corta.",
     "rate_limited": "Demasiados intentos. Esperá un momento y probá de nuevo.",
-    "unexpected": "Algo salió mal. Probá de nuevo en un rato."
+    "unexpected": "Algo salió mal. Probá de nuevo en un rato.",
+    "account_not_found": "No encontramos esa cuenta.",
+    "institution_not_found": "No encontramos esa entidad.",
+    "product_not_available": "Ese producto no está disponible para esa entidad.",
+    "missing_fx_rate": "Falta el tipo de cambio para {currencies}. Cargalo para ver tu patrimonio total."
   },
   "shell": {
     "navigation": "Navegación principal",

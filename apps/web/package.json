@@ -23,6 +23,7 @@
     "@tailwindcss/postcss": "4.3.5",
     "@tego/core": "workspace:*",
     "@tego/db": "workspace:*",
+    "@tego/jurisdictions-loader": "workspace:*",
     "@tego/providers": "workspace:*",
     "@tego/ui": "workspace:*",
     "better-auth": "1.7.25",
@@ -41,7 +42,6 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
-    "@tego/jurisdictions-loader": "workspace:*",
     "@testcontainers/postgresql": "12.2.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",

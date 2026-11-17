@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { type AccountKind, type TenantId } from "@tego/core";
+import { accountOwners, accounts, householdMembers, institutions, type Database } from "@tego/db";
+import { and, asc, eq, isNull } from "drizzle-orm";
+
+/** An account as listed to its household. */
+export type AccountSummary = {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: string;
+  readonly trackingMode: string;
+  readonly institution: {
+    readonly id: string;
+    readonly name: string;
+    readonly jurisdictionCode: string;
+  } | null;
+};
+
+/** Account data access, scoped to one household. */
+export function createAccountRepository(db: Database) {
+  return {
+    /** The household member linked to a user, created on first use (members predating sign-up hooks). */
+    async findOrCreateMemberForUser(
+      tenantId: TenantId,
+      user: { readonly id: string; readonly name: string },
+    ): Promise<string> {
+      const [existing] = await db
+        .select({ id: householdMembers.id })
+        .from(householdMembers)
+        .where(and(eq(householdMembers.tenantId, tenantId), eq(householdMembers.userId, user.id)))
+        .limit(1);
+      if (existing !== undefined) return existing.id;
+      const [created] = await db
+        .insert(householdMembers)
+        .values({ tenantId, displayName: user.name, userId: user.id })
+        .onConflictDoNothing()
+        .returning({ id: householdMembers.id });
+      if (created !== undefined) return created.id;
+      return this.findOrCreateMemberForUser(tenantId, user);
+    },
+
+    /** Creates an account owned by one member, in a single transaction. */
+    async createAccount(
+      tenantId: TenantId,
+      input: {
+        readonly name: string;
+        readonly kind: AccountKind;
+        readonly institutionId: string | null;
+        readonly ownerMemberId: string;
+      },
+    ): Promise<string> {
+      return db.transaction(async (transaction) => {
+        const [account] = await transaction
+          .insert(accounts)
+          .values({
+            tenantId,
+            name: input.name,
+            kind: input.kind,
+            institutionId: input.institutionId,
+            trackingMode: "holdings",
+          })
+          .returning({ id: accounts.id });
+        if (account === undefined) throw new Error("Account insert returned no row");
+        await transaction.insert(accountOwners).values({
+          tenantId,
+          accountId: account.id,
+          householdMemberId: input.ownerMemberId,
+          shareType: "equal",
+        });
+        return account.id;
+      });
+    },
+
+    async listAccounts(tenantId: TenantId): Promise<AccountSummary[]> {
+      const rows = await db
+        .select({ account: accounts, institution: institutions })
+        .from(accounts)
+        .leftJoin(institutions, eq(accounts.institutionId, institutions.id))
+        .where(and(eq(accounts.tenantId, tenantId), isNull(accounts.deletedAt)))
+        .orderBy(asc(accounts.createdAt));
+      return rows.map(({ account, institution }) => ({
+        id: account.id,
+        name: account.name,
+        kind: account.kind,
+        trackingMode: account.trackingMode,
+        institution:
+          institution === null
+            ? null
+            : { id: institution.id, name: institution.name, jurisdictionCode: institution.jurisdictionCode },
+      }));
+    },
+
+    async findAccount(tenantId: TenantId, accountId: string): Promise<AccountSummary | undefined> {
+      const all = await this.listAccounts(tenantId);
+      return all.find((account) => account.id === accountId);
+    },
+  };
+}
+
+export type AccountRepository = ReturnType<typeof createAccountRepository>;

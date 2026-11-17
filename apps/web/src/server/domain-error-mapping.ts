@@ -5,6 +5,10 @@ import { assertNever, type DomainError } from "@tego/core";
 export type AppErrorCode =
   | "invalid_request"
   | "not_found"
+  | "account_not_found"
+  | "institution_not_found"
+  | "product_not_available"
+  | "missing_fx_rate"
   | "unauthenticated"
   | "forbidden"
   | "no_active_tenant"
@@ -23,7 +27,13 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "invalid_request":
       return 400;
     case "not_found":
+    case "account_not_found":
+    case "institution_not_found":
       return 404;
+    case "product_not_available":
+      return 422;
+    case "missing_fx_rate":
+      return 409;
     case "unauthenticated":
     case "invalid_credentials":
       return 401;

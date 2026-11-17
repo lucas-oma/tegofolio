@@ -80,6 +80,9 @@ importers:
       '@tego/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@tego/jurisdictions-loader':
+        specifier: workspace:*
+        version: link:../../packages/jurisdictions/loader
       '@tego/providers':
         specifier: workspace:*
         version: link:../../packages/providers
@@ -129,9 +132,6 @@ importers:
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
-      '@tego/jurisdictions-loader':
-        specifier: workspace:*
-        version: link:../../packages/jurisdictions/loader
       '@testcontainers/postgresql':
         specifier: 12.2.1
         version: 12.2.1(bare-buffer@3.7.2)(supports-color@7.2.0)
