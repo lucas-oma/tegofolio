@@ -3,7 +3,15 @@ import { TermHint } from "@tego/ui";
 import { getTranslations } from "next-intl/server";
 
 /** Glossary entries with a term and a definition in `glossary.<key>`. */
-export type GlossaryKey = "netWorth" | "accruedInterest" | "exchangeRate";
+export type GlossaryKey =
+  | "netWorth"
+  | "accruedInterest"
+  | "exchangeRate"
+  | "coupon"
+  | "dayCount"
+  | "businessDay"
+  | "compounding"
+  | "earlyRedemption";
 
 /** A technical term with its plain-language definition from the message catalog. */
 export async function GlossaryTerm({ termKey }: { readonly termKey: GlossaryKey }) {

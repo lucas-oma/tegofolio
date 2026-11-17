@@ -158,6 +158,20 @@ export function createCashflowRepository(db: Database) {
       return received;
     },
 
+    /** Late or missed expected payments across the household, for the home notice. */
+    async countOverdueCashflows(tenantId: TenantId): Promise<number> {
+      const [row] = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(expectedCashflows)
+        .where(
+          and(
+            eq(expectedCashflows.tenantId, tenantId),
+            inArray(expectedCashflows.status, ["late", "missed"]),
+          ),
+        );
+      return row?.count ?? 0;
+    },
+
     /** Saves new statuses and marks the position reconciled for `asOf`. */
     async saveReconciliation(
       tenantId: TenantId,

@@ -21,7 +21,8 @@ test("balances-only flow up to net worth", async ({ page }, testInfo) => {
   await page.getByRole("button", { name: "Crear cuenta" }).click();
   await expect(page.getByRole("heading", { name: "Cuenta principal" })).toBeVisible();
 
-  // A term deposit under its local name, amounts typed the Paraguayan way.
+  // A term deposit under its local name, amounts typed the Paraguayan way, balance only.
+  await page.getByRole("radio", { name: "Solo el saldo" }).click();
   await page.getByLabel("Producto").selectOption({ label: "CDA (Certificado de Depósito de Ahorro)" });
   await page.getByLabel("Nombre", { exact: true }).fill("CDA 360 días");
   await page.getByLabel("Capital").fill("300.000.000");
@@ -62,6 +63,7 @@ test("a wrongly written amount shows a translated hint", async ({ page }, testIn
   await page.getByLabel("Nombre de la cuenta").fill("Efectivo");
   await page.getByLabel("Tipo de cuenta").selectOption({ label: "Efectivo en casa" });
   await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await page.getByRole("radio", { name: "Solo el saldo" }).click();
   await page.getByLabel("Producto").selectOption({ label: "Efectivo" });
   await page.getByLabel("Nombre", { exact: true }).fill("Caja fuerte");
   await page.getByLabel("Capital").fill("un millón");

@@ -25,6 +25,9 @@ import { createAccount } from "../accounts/account-service";
 import { createInstitutionRepository } from "../institutions/institution-repository";
 import { createCashflowRepository, type CashflowRepository } from "./cashflow-repository";
 import { syncPositionCashflows, type CalendarLoader } from "./cashflow-service";
+import { createDepositRepository } from "./deposit-repository";
+import { addDepositInputSchema } from "./deposit-schemas";
+import { addDeposit } from "./deposit-service";
 import { createReconcileBatch } from "./reconcile-job";
 
 let container: StartedPostgreSqlContainer;
@@ -275,5 +278,74 @@ describe("expected cashflow sync and reconciliation (ADR-0020)", () => {
       .from(positions)
       .where(eq(positions.id, invalidId));
     expect(invalid?.reconciledOn).toBe("2026-03-01");
+  });
+});
+
+describe("adding a deposit with terms", () => {
+  const input = (overrides: Record<string, unknown> = {}) =>
+    addDepositInputSchema.parse({
+      accountId: anaAccountId,
+      instrumentType: "time_deposit",
+      aliasKey: "cda",
+      name: "CDA casa",
+      currency: "PYG",
+      principalAmount: "100000000",
+      annualRatePercent: "9.5",
+      startDate: "2026-01-15",
+      maturityDate: "2026-07-15",
+      couponFrequency: "monthly",
+      dayCount: "act_365_fixed",
+      compounding: "simple",
+      businessDayConvention: "following",
+      earlyRedemption: { type: "not_allowed" },
+      ...overrides,
+    });
+  const add = (context: TenantContext, value: ReturnType<typeof input>) =>
+    addDeposit(context, value, {
+      accounts: createAccountRepository(connection.db),
+      deposits: createDepositRepository(connection.db),
+      cashflows,
+      loadCalendar,
+      asOf: d("2026-01-20"),
+    });
+
+  it("stores the terms with the product's calendar and creates the payments", async () => {
+    const added = await add(ana, input());
+    if (!added.ok) throw new Error(added.error.code);
+    const deposit = await createDepositRepository(connection.db).findDeposit(
+      ana.tenantId,
+      added.value.positionId,
+    );
+    expect(deposit?.instrument.terms).toMatchObject({
+      rate: "0.095",
+      calendar: { jurisdictionCode: "py", calendarKey: "py_national" },
+    });
+    const created = await rows(added.value.positionId);
+    expect(created).toHaveLength(7);
+    expect(created[0]).toMatchObject({ dueDate: "2026-02-16", status: "expected" });
+  });
+
+  it("converts early-redemption percentages to fractions", async () => {
+    const added = await add(ana, input({ earlyRedemption: { type: "reduced_rate", ratePercent: "2" } }));
+    if (!added.ok) throw new Error(added.error.code);
+    const deposit = await createDepositRepository(connection.db).findDeposit(
+      ana.tenantId,
+      added.value.positionId,
+    );
+    expect(deposit?.instrument.terms).toMatchObject({
+      earlyRedemption: { type: "reduced_rate", rate: "0.02" },
+    });
+  });
+
+  it("rejects impossible terms, foreign products and other households' accounts", async () => {
+    expect(await add(ana, input({ maturityDate: "2026-01-01" }))).toEqual({
+      ok: false,
+      error: { code: "invalid_terms", details: { reason: "maturity_not_after_start" } },
+    });
+    expect(await add(ana, input({ aliasKey: "certificate_of_deposit" }))).toEqual({
+      ok: false,
+      error: { code: "product_not_available" },
+    });
+    expect(await add(bruno, input())).toEqual({ ok: false, error: { code: "account_not_found" } });
   });
 });

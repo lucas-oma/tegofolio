@@ -12,6 +12,7 @@ export type AppErrorCode =
   | "position_not_found"
   | "invalid_stored_terms"
   | "calendar_not_found"
+  | "invalid_terms"
   | "unauthenticated"
   | "forbidden"
   | "no_active_tenant"
@@ -36,6 +37,7 @@ export function toHttpStatus(code: AppErrorCode): number {
       return 404;
     case "invalid_stored_terms":
     case "calendar_not_found":
+    case "invalid_terms":
       return 422;
     case "product_not_available":
       return 422;

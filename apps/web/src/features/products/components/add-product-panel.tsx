@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+"use client";
+
+import { SegmentedControl } from "@tego/ui";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+import { AddBalanceForm, type ProductOption } from "../../balances/components/add-balance-form";
+import { AddDepositForm, type DepositProductOption } from "../../fixed-income/components/add-deposit-form";
+
+type AddProductPanelProps = {
+  readonly accountId: string;
+  readonly depositProducts: readonly DepositProductOption[];
+  readonly balanceProducts: readonly ProductOption[];
+  readonly currencies: readonly string[];
+  readonly defaultCurrency: string;
+  readonly today: string;
+};
+
+/** Adds a product either with its full terms (payments are calculated) or with just its balance. */
+export function AddProductPanel(props: AddProductPanelProps) {
+  const t = useTranslations("deposits");
+  const [mode, setMode] = useState("terms");
+  const shared = {
+    accountId: props.accountId,
+    currencies: props.currencies,
+    defaultCurrency: props.defaultCurrency,
+    today: props.today,
+  };
+  return (
+    <div className="flex flex-col gap-4">
+      <SegmentedControl
+        label={t("modeLabel")}
+        value={mode}
+        onValueChange={setMode}
+        options={[
+          { value: "terms", label: t("modeTerms") },
+          { value: "balance", label: t("modeBalance") },
+        ]}
+        className="self-start"
+      />
+      {mode === "terms" ? (
+        <AddDepositForm {...shared} products={props.depositProducts} />
+      ) : (
+        <AddBalanceForm {...shared} products={props.balanceProducts} />
+      )}
+    </div>
+  );
+}

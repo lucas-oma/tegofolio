@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { parseCurrencyCode, parseEntityId, type CurrencyCode } from "@tego/core";
-import { createDatabaseConnection, institutions, tenants, users, type DatabaseConnection } from "@tego/db";
+import { parseCurrencyCode, parseEntityId, parseIsoDate, type CurrencyCode } from "@tego/core";
+import {
+  createDatabaseConnection,
+  findBusinessDayCalendar,
+  institutions,
+  tenants,
+  users,
+  type CalendarReference,
+  type DatabaseConnection,
+} from "@tego/db";
 import { runMigrations, seedReferenceData } from "@tego/db/tooling";
 import { loadJurisdictionRegistry } from "@tego/jurisdictions-loader";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
@@ -32,6 +40,16 @@ let repositories: {
 let ana: TenantContext;
 let bruno: TenantContext;
 let bnfId: string;
+
+function netWorthDependencies() {
+  const asOf = parseIsoDate("2026-11-16");
+  if (!asOf.ok) throw new Error("date");
+  return {
+    ...repositories,
+    loadCalendar: (reference: CalendarReference) => findBusinessDayCalendar(connection.db, reference),
+    asOf: asOf.value,
+  };
+}
 
 function pyg(): CurrencyCode {
   const parsed = parseCurrencyCode("PYG");
@@ -123,7 +141,7 @@ describe("balances-only flow", () => {
     );
 
     // No USD rate yet: Tego refuses to guess.
-    const withoutRate = await getNetWorth(ana, pyg(), repositories);
+    const withoutRate = await getNetWorth(ana, pyg(), netWorthDependencies());
     expect(withoutRate).toEqual({
       ok: false,
       error: { code: "missing_fx_rate", details: { currencies: ["USD"] } },
@@ -134,7 +152,7 @@ describe("balances-only flow", () => {
       setManualRateInputSchema.parse({ base: "USD", quote: "PYG", rateDate: "2026-11-16", rate: "6060.86" }),
       repositories.fxRates,
     );
-    const netWorth = await getNetWorth(ana, pyg(), repositories);
+    const netWorth = await getNetWorth(ana, pyg(), netWorthDependencies());
     if (!netWorth.ok) throw new Error(netWorth.error.code);
     // 300,000,000 + 8,000,000 + 50,000 × 6,060.86
     expect(netWorth.value.total.amount.toString()).toBe("611043000");
@@ -257,6 +275,6 @@ describe("household isolation (ADR-0008)", () => {
       }),
       repositories,
     );
-    expect((await getNetWorth(bruno, pyg(), repositories)).ok).toBe(false);
+    expect((await getNetWorth(bruno, pyg(), netWorthDependencies())).ok).toBe(false);
   });
 });

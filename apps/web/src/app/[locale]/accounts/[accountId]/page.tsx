@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createMoney, parseCurrencyCode, parseIsoDate, type InstrumentType } from "@tego/core";
+import { findBusinessDayCalendar } from "@tego/db";
 import { findPackCatalogEntry } from "@tego/jurisdictions-loader/catalog";
 import { buttonVariants, Card, Tray } from "@tego/ui";
 import { notFound } from "next/navigation";
@@ -10,9 +11,12 @@ import { AppShell } from "../../../../components/shell/app-shell";
 import { getServerEnv } from "../../../../env";
 import { createAccountRepository } from "../../../../features/accounts/account-repository";
 import { createBalanceRepository } from "../../../../features/balances/balance-repository";
-import { AddBalanceForm } from "../../../../features/balances/components/add-balance-form";
+import { getPositionPrincipal } from "../../../../features/balances/position-principal";
 import { getProductLabel, listProductOptions } from "../../../../features/balances/product-labels";
+import { calculateDepositValue } from "../../../../features/fixed-income/calculate-deposit-value";
+import { listDepositProductOptions } from "../../../../features/fixed-income/deposit-product-options";
 import { PrivateValue } from "../../../../features/privacy/private-value";
+import { AddProductPanel } from "../../../../features/products/components/add-product-panel";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
 import { formatMoney } from "../../../../i18n/format-money";
 import { Link, redirect } from "../../../../i18n/navigation";
@@ -49,9 +53,23 @@ export default async function AccountPage({ params }: AccountPageProps) {
   ];
   const translateType = (type: InstrumentType) => t(`instrumentTypes.${type}`);
 
-  const positions = (
-    await createBalanceRepository(db).listPositionsWithLatestBalance(context.value.tenantId)
-  ).filter((position) => position.accountId === account.id);
+  const positions = await Promise.all(
+    (await createBalanceRepository(db).listPositionsWithLatestBalance(context.value.tenantId))
+      .filter((position) => position.accountId === account.id)
+      .map(async (position) => {
+        const currency = parseCurrencyCode(position.instrument.currency);
+        const value =
+          position.instrument.valuationMode === "accrual" && currency.ok
+            ? await calculateDepositValue({
+                terms: position.instrument.terms,
+                currency: currency.value,
+                asOf: today,
+                loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
+              })
+            : undefined;
+        return { ...position, value };
+      }),
+  );
 
   return (
     <AppShell>
@@ -74,17 +92,24 @@ export default async function AccountPage({ params }: AccountPageProps) {
           positions.map((position) => {
             const currency = parseCurrencyCode(position.instrument.currency);
             const latest = position.latest;
+            const principalMoney = getPositionPrincipal(position);
             const principal =
-              currency.ok && latest !== null
-                ? formatMoney(createMoney(latest.principalAmount, currency.value), { locale: formatLocale })
-                : undefined;
+              principalMoney === undefined
+                ? undefined
+                : formatMoney(principalMoney, { locale: formatLocale });
+            const accruedMoney =
+              position.value?.accruedInterest ??
+              (currency.ok && latest !== null && latest.accruedInterestAmount !== null
+                ? createMoney(latest.accruedInterestAmount, currency.value)
+                : undefined);
             const accrued =
-              currency.ok && latest !== null && latest.accruedInterestAmount !== null
-                ? formatMoney(createMoney(latest.accruedInterestAmount, currency.value), {
-                    locale: formatLocale,
-                  })
-                : undefined;
-            const asOf = latest === null ? undefined : parseIsoDate(latest.asOfDate);
+              accruedMoney === undefined ? undefined : formatMoney(accruedMoney, { locale: formatLocale });
+            const isDeposit = position.instrument.valuationMode === "accrual";
+            const asOf = isDeposit
+              ? parseIsoDate(today)
+              : latest === null
+                ? undefined
+                : parseIsoDate(latest.asOfDate);
             const maturity =
               position.instrument.maturityDate === null
                 ? undefined
@@ -92,7 +117,16 @@ export default async function AccountPage({ params }: AccountPageProps) {
             return (
               <Card key={position.positionId} className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-row-title font-semibold">{position.instrument.name}</span>
+                  {isDeposit ? (
+                    <Link
+                      href={`/positions/${position.positionId}`}
+                      className="text-row-title font-semibold underline-offset-4 hover:underline"
+                    >
+                      {position.instrument.name}
+                    </Link>
+                  ) : (
+                    <span className="text-row-title font-semibold">{position.instrument.name}</span>
+                  )}
                   <span className="text-meta text-muted-foreground">
                     {getProductLabel({ ...position.instrument, language: locale, translateType })}
                   </span>
@@ -131,9 +165,10 @@ export default async function AccountPage({ params }: AccountPageProps) {
       </Tray>
 
       <section className="mt-8">
-        <AddBalanceForm
+        <AddProductPanel
           accountId={account.id}
-          products={listProductOptions({ jurisdictionCode, language: locale, translateType })}
+          depositProducts={listDepositProductOptions({ jurisdictionCode, language: locale, translateType })}
+          balanceProducts={listProductOptions({ jurisdictionCode, language: locale, translateType })}
           currencies={currencies}
           defaultCurrency={currencies[0] ?? "USD"}
           today={today}

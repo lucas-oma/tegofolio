@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
   calculateDaysBetween,
-  createMoney,
   Decimal,
   parseCurrencyCode,
   parseIsoDate,
   type InstrumentType,
 } from "@tego/core";
+import { findBusinessDayCalendar } from "@tego/db";
 import { buttonVariants, Card, StatusPill, Tray } from "@tego/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -16,7 +16,9 @@ import { getServerEnv } from "../../env";
 import { createAccountRepository } from "../../features/accounts/account-repository";
 import { SignOutButton } from "../../features/auth/components/sign-out-button";
 import { createBalanceRepository } from "../../features/balances/balance-repository";
+import { getPositionPrincipal } from "../../features/balances/position-principal";
 import { getProductLabel } from "../../features/balances/product-labels";
+import { createCashflowRepository } from "../../features/fixed-income/cashflow-repository";
 import { SetRateForm } from "../../features/fx/components/set-rate-form";
 import { createFxRateRepository } from "../../features/fx/fx-rate-repository";
 import { createHouseholdRepository } from "../../features/households/household-repository";
@@ -69,8 +71,14 @@ export default async function HomePage() {
   const balances = createBalanceRepository(db);
   const positions = await balances.listPositionsWithLatestBalance(context.value.tenantId);
   const netWorth = baseCurrency.ok
-    ? await getNetWorth(context.value, baseCurrency.value, { balances, fxRates: createFxRateRepository(db) })
+    ? await getNetWorth(context.value, baseCurrency.value, {
+        balances,
+        fxRates: createFxRateRepository(db),
+        loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
+        asOf: today,
+      })
     : undefined;
+  const overdueCount = await createCashflowRepository(db).countOverdueCashflows(context.value.tenantId);
 
   const missingCurrencies =
     netWorth !== undefined && !netWorth.ok && netWorth.error.code === "missing_fx_rate"
@@ -147,6 +155,11 @@ export default async function HomePage() {
             })}
           </>
         ) : null}
+        {overdueCount > 0 ? (
+          <Card className="mt-2 flex flex-wrap items-center justify-between gap-3 bg-uncovered-soft shadow-none">
+            <p className="text-uncovered-foreground">{t("deposits.lateNotice", { count: overdueCount })}</p>
+          </Card>
+        ) : null}
         {missingCurrencies.length > 0 ? (
           <Card className="mt-2 flex flex-col gap-3 bg-uncovered-soft shadow-none">
             <p className="text-uncovered-foreground">
@@ -195,7 +208,7 @@ export default async function HomePage() {
                     ) : (
                       <ul className="flex flex-col gap-1">
                         {accountPositions.map((position) => {
-                          const currency = parseCurrencyCode(position.instrument.currency);
+                          const principal = getPositionPrincipal(position);
                           return (
                             <li
                               key={position.positionId}
@@ -204,17 +217,12 @@ export default async function HomePage() {
                               <span className="text-muted-foreground">
                                 {getProductLabel({ ...position.instrument, language: locale, translateType })}
                               </span>
-                              {currency.ok && position.latest !== null ? (
+                              {principal === undefined ? null : (
                                 <PrivateValue
-                                  value={formatMoney(
-                                    createMoney(position.latest.principalAmount, currency.value),
-                                    {
-                                      locale: formatLocale,
-                                    },
-                                  )}
+                                  value={formatMoney(principal, { locale: formatLocale })}
                                   className="font-semibold tabular-nums"
                                 />
-                              ) : null}
+                              )}
                             </li>
                           );
                         })}

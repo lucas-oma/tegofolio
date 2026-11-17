@@ -54,7 +54,8 @@
     "invalid_amount": "Escribí un número, por ejemplo 1.250.000 o 1.250,50.",
     "position_not_found": "No encontramos esa inversión.",
     "invalid_stored_terms": "Las condiciones guardadas de esta inversión no son válidas. Revisalas y guardalas de nuevo.",
-    "calendar_not_found": "No encontramos el calendario de feriados de esta inversión."
+    "calendar_not_found": "No encontramos el calendario de feriados de esta inversión.",
+    "invalid_terms": "Revisá las condiciones: el vencimiento tiene que ser posterior al inicio y el capital mayor a cero. La capitalización compuesta solo aplica si los intereses se pagan al vencimiento."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -130,6 +131,26 @@
     "exchangeRate": {
       "term": "Tipo de cambio",
       "definition": "Cuánto vale una moneda en otra. Lo usamos para sumar cuentas en distintas monedas."
+    },
+    "coupon": {
+      "term": "Cupón",
+      "definition": "Cada pago de intereses que te hace la inversión, por ejemplo una vez por mes."
+    },
+    "dayCount": {
+      "term": "Base de cálculo",
+      "definition": "Cómo se cuentan los días para calcular los intereses: por ejemplo, días reales sobre un año de 365 días."
+    },
+    "businessDay": {
+      "term": "Día hábil",
+      "definition": "Un día en que los bancos abren. Si un pago cae en fin de semana o feriado, se corre según las condiciones."
+    },
+    "compounding": {
+      "term": "Capitalización",
+      "definition": "Si los intereses se suman al capital y generan más intereses (compuesto) o no (simple)."
+    },
+    "earlyRedemption": {
+      "term": "Cancelación anticipada",
+      "definition": "Retirar la plata antes del vencimiento. Muchos productos no lo permiten o cobran una penalidad."
     },
     "showDefinition": "Ver qué significa {term}"
   },
@@ -212,7 +233,7 @@
     "latest": "Saldo al {date}",
     "maturesOn": "Vence el {date}",
     "noBalance": "Sin saldo cargado",
-    "empty": "Esta cuenta todavía no tiene productos. Agregá uno con su saldo."
+    "empty": "Esta cuenta todavía no tiene productos. Agregá uno abajo, con sus condiciones o solo con el saldo."
   },
   "netWorth": {
     "byCurrency": "Por moneda",
@@ -228,5 +249,84 @@
   },
   "forms": {
     "saving": "Guardando…"
+  },
+  "deposits": {
+    "add": "Agregar plazo fijo o bono",
+    "intro": "Cargá las condiciones de tu certificado. Calculamos cada pago y te avisamos si alguno se atrasa.",
+    "modeLabel": "Cómo querés cargarlo",
+    "modeTerms": "Con condiciones",
+    "modeBalance": "Solo el saldo",
+    "product": "Producto",
+    "productPlaceholder": "Elegí el producto",
+    "name": "Nombre",
+    "namePlaceholder": "Ej.: CDA para la casa",
+    "currency": "Moneda",
+    "principal": "Capital",
+    "rate": "Tasa nominal anual (%)",
+    "startDate": "Fecha de inicio",
+    "maturityDate": "Vencimiento",
+    "couponFrequency": "Pago de intereses",
+    "frequencies": {
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "semiannual": "Semestral",
+      "annual": "Anual",
+      "at_maturity": "Al vencimiento"
+    },
+    "advanced": "Condiciones avanzadas",
+    "advancedHint": "Las completamos con lo habitual para este producto. Cambialas si tu certificado dice otra cosa.",
+    "dayCounts": {
+      "act_365_fixed": "Días reales / 365",
+      "act_360": "Días reales / 360",
+      "thirty_360": "30/360",
+      "thirty_e_360": "30E/360",
+      "act_act_isda": "Días reales / días del año",
+      "bus_252": "Días hábiles / 252"
+    },
+    "businessDayConventionLabel": "Si el pago cae en un día no hábil",
+    "businessDayConventions": {
+      "none": "Se paga ese mismo día",
+      "following": "Se paga el día hábil siguiente",
+      "modified_following": "El día hábil siguiente, sin pasar de mes",
+      "preceding": "Se paga el día hábil anterior",
+      "modified_preceding": "El día hábil anterior, sin pasar de mes"
+    },
+    "compoundingMethods": {
+      "simple": "Interés simple",
+      "compound": "Interés compuesto (solo si se paga al vencimiento)"
+    },
+    "earlyRedemptionRules": {
+      "not_allowed": "No se puede cancelar antes",
+      "forfeit_interest_days": "Se pierden días de interés",
+      "reduced_rate": "Se paga una tasa menor",
+      "forfeit_accrued_fraction": "Se pierde parte de los intereses devengados"
+    },
+    "penaltyDays": "Días de interés que se pierden",
+    "penaltyRate": "Tasa si se cancela (%)",
+    "penaltyFraction": "Parte de los intereses que se pierde (%)",
+    "submit": "Guardar inversión",
+    "back": "Volver a {account}",
+    "rateLine": "{rate} anual · vence el {date}",
+    "totalInterest": "Hasta el vencimiento, esta inversión paga <amount></amount> en intereses.",
+    "accruedToday": "al {date}",
+    "nextPayment": "Próximo pago",
+    "nextPaymentValue": "<amount></amount> el {date}",
+    "noNextPayment": "No quedan pagos pendientes.",
+    "payments": "Calendario de pagos",
+    "kinds": {
+      "coupon": "Intereses",
+      "principal": "Devolución del capital"
+    },
+    "statuses": {
+      "expected": "Pendiente",
+      "paid": "Cobrado",
+      "partial": "Parcial",
+      "late": "Atrasado",
+      "missed": "No cobrado",
+      "cancelled": "Anulado"
+    },
+    "movedFrom": "Corrido desde el {date}",
+    "terms": "Condiciones",
+    "lateNotice": "{count, plural, one {Tenés # pago atrasado.} other {Tenés # pagos atrasados.}}"
   }
 }

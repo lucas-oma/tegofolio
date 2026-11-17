@@ -14,6 +14,9 @@ export type PositionWithBalance = {
     readonly aliasJurisdictionCode: string | null;
     readonly currency: string;
     readonly maturityDate: string | null;
+    /** `accrual`: valued from its terms; otherwise from its latest snapshot (ADR-0009). */
+    readonly valuationMode: string;
+    readonly terms: unknown;
   };
   readonly latest: {
     readonly asOfDate: string;
@@ -142,6 +145,8 @@ export function createBalanceRepository(db: Database) {
             aliasJurisdictionCode: instrument.aliasJurisdictionCode,
             currency: instrument.currency,
             maturityDate: instrument.maturityDate,
+            valuationMode: instrument.valuationMode,
+            terms: instrument.terms,
           },
           latest:
             snapshot === null
