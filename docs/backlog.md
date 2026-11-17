@@ -19,6 +19,12 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
 
 ## Later
 
+- **Notify households of official institution status changes (Phase 2, ADR-0016 rule 2):** when an
+  official event (operator or feed) marks an institution as intervened, in resolution, merged…, notify
+  every household holding a position there (in-app, plus email if configured). Explain the impact on their
+  accounts and the next steps, and say whether it confirms or differs from their own marking. Delivered
+  once per household and event.
+
 - **BCP exchange-rate source (Phase 1.5; researched 2026-11-16):**
   - **No public API.** The BCP publishes reference rates only as server-rendered HTML pages, plus PDF
     sheets per day.

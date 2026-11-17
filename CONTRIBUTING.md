@@ -421,24 +421,28 @@ Start every function name with a verb that states its intent:
 
 ### 16.10 Domain glossary (canonical English terms)
 
-| Concept                                         | Canonical term in code                | Not                                       |
-| ----------------------------------------------- | ------------------------------------- | ----------------------------------------- |
-| Bank / financiera / cooperative / broker        | `institution`                         | bank, entity, provider                    |
-| Deposit-insurance fund rules                    | `insuranceScheme` / `scheme`          | guarantee, fund, fgd                      |
-| Term deposit (CDA, CDT, CDB, CD…)               | `timeDeposit` / `'time_deposit'`      | cda, fixedDeposit, plazoFijo              |
-| A holding of an instrument in an account        | `position`                            | holding, investment                       |
-| Product definition (terms)                      | `instrument`                          | product, asset (asset = broader category) |
-| Ledger entry                                    | `activity`                            | transaction, movement, operation          |
-| Expected coupon/principal payment               | `expectedCashflow`                    | payment, schedule item                    |
-| Amount protected by the scheme                  | `covered` / `coveredAmount`           | insured, guaranteed                       |
-| Amount not protected                            | `uncovered` / `uncoveredAmount`       | uninsured, exposed                        |
-| Coverage maximum                                | `cap`                                 | limit, ceiling, tope                      |
-| Offset of debts against deposits                | `netting` (`netsDebts`)               | compensation, offset                      |
-| Failure handling process                        | `resolution` / `resolutionEvent`      | bankruptcy, intervention (status only)    |
-| Insurance payment to a depositor                | `insurancePayout`                     | refund, reimbursement                     |
-| Uncovered amount owed by the failed institution | `claim` / `claimAsset`                | debt, receivable                          |
-| Country rule bundle                             | `jurisdiction` / `jurisdictionPack`   | country, locale (locale = language)       |
-| Household / workspace                           | `tenant` (DB) / "household" (UI copy) | org, family, workspace                    |
-| Point-in-time of a calculation                  | `asOf`                                | date, now, today                          |
+| Concept                                             | Canonical term in code                | Not                                       |
+| --------------------------------------------------- | ------------------------------------- | ----------------------------------------- |
+| Bank / financiera / cooperative / broker            | `institution`                         | bank, entity, provider                    |
+| Deposit-insurance fund rules                        | `insuranceScheme` / `scheme`          | guarantee, fund, fgd                      |
+| Term deposit (CDA, CDT, CDB, CD…)                   | `timeDeposit` / `'time_deposit'`      | cda, fixedDeposit, plazoFijo              |
+| A holding of an instrument in an account            | `position`                            | holding, investment                       |
+| Product definition (terms)                          | `instrument`                          | product, asset (asset = broader category) |
+| Ledger entry                                        | `activity`                            | transaction, movement, operation          |
+| Expected coupon/principal payment                   | `expectedCashflow`                    | payment, schedule item                    |
+| Amount protected by the scheme                      | `covered` / `coveredAmount`           | insured, guaranteed                       |
+| Amount not protected                                | `uncovered` / `uncoveredAmount`       | uninsured, exposed                        |
+| Coverage maximum                                    | `cap`                                 | limit, ceiling, tope                      |
+| Offset of debts against deposits                    | `netting` (`netsDebts`)               | compensation, offset                      |
+| Failure handling process                            | `resolution` / `resolutionEvent`      | bankruptcy, intervention (status only)    |
+| Insurance payment to a depositor                    | `insurancePayout`                     | refund, reimbursement                     |
+| Uncovered amount owed by the failed institution     | `claim` / `claimAsset`                | debt, receivable                          |
+| Country rule bundle                                 | `jurisdiction` / `jurisdictionPack`   | country, locale (locale = language)       |
+| Household / workspace                               | `tenant` (DB) / "household" (UI copy) | org, family, workspace                    |
+| Point-in-time of a calculation                      | `asOf`                                | date, now, today                          |
+| A person whose assets are tracked (may not sign in) | `householdMember`                     | user (user = login), person               |
+| An owner of an account and their share              | `accountOwner`                        | holder, titular                           |
+| Balance recorded on a date without history          | `holdingsSnapshot`                    | balance entry, statement                  |
+| Renewal of a term deposit into a new one            | `rollover`                            | renewal, renovación                       |
 
 Add new terms to this table in the same PR that introduces them.
