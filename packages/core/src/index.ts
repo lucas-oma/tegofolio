@@ -167,3 +167,12 @@ export {
   type EarlyRedemptionError,
   type EarlyRedemptionEstimate,
 } from "./early-redemption";
+export {
+  classifyCashflowStatus,
+  DEFAULT_MISSED_AFTER_DAYS,
+  diffExpectedCashflows,
+  planExpectedCashflows,
+  type CashflowDiff,
+  type PlannedCashflow,
+  type StoredCashflow,
+} from "./expected-cashflows";
