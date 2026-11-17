@@ -27,7 +27,9 @@
     "tokens:generate": "pnpm --filter @tego/ui tokens:generate",
     "licenses:check": "node scripts/check-licenses.mjs",
     "spdx:check": "node scripts/check-spdx-headers.mjs",
-    "messages:check": "node scripts/check-message-catalogs.mjs"
+    "messages:check": "node scripts/check-message-catalogs.mjs",
+    "packs:compile": "tsx packages/jurisdictions/loader/src/cli/generate-catalog.ts",
+    "packs:compile:check": "tsx packages/jurisdictions/loader/src/cli/generate-catalog.ts --check"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
