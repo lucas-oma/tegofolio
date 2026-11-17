@@ -5,12 +5,14 @@ open-source `holidays` library (https://github.com/vacanza/holidays, MIT license
 country's holiday laws and decrees. Run through `pnpm calendars:generate`, which pins Python and the library
 version with uv. Re-run once a year, or when a library release adds new decrees.
 
-Usage: generate-calendars.py <first_year> <last_year> <confirmed_through_year>
-Dates after <confirmed_through_year> follow each country's default rules and are flagged todo_verify, because
-governments move holidays by decree during the year.
+Usage: generate-calendars.py [<first_year> <last_year> <confirmed_through_year>]
+Without arguments: 2015 through ten years from now, confirmed through next year. Dates after
+<confirmed_through_year> follow each country's default rules and are flagged todo_verify, because governments
+move holidays by decree during the year.
 """
 
 import sys
+from datetime import date
 from pathlib import Path
 
 import holidays
@@ -72,18 +74,22 @@ def render(calendar: dict, first_year: int, last_year: int, confirmed_through: i
         "weekend_days: [6, 7]",
         "holidays:",
     ]
-    for date, name in sorted(entries.items()):
+    for holiday_date, name in sorted(entries.items()):
         for label in name.split("; "):
-            lines.append(f'  - date: "{date.isoformat()}"')
+            lines.append(f'  - date: "{holiday_date.isoformat()}"')
             lines.append(f"    label: {quote(label)}")
             break  # one entry per date; the first name is enough as a label
     return "\n".join(lines) + "\n"
 
 
 def main() -> None:
-    if len(sys.argv) != 4:
+    if len(sys.argv) == 1:
+        this_year = date.today().year
+        first_year, last_year, confirmed_through = 2015, this_year + 9, this_year + 1
+    elif len(sys.argv) == 4:
+        first_year, last_year, confirmed_through = (int(value) for value in sys.argv[1:4])
+    else:
         sys.exit(__doc__)
-    first_year, last_year, confirmed_through = (int(value) for value in sys.argv[1:4])
     for calendar in CALENDARS:
         path = REPOSITORY / "packages" / "jurisdictions" / calendar["pack"] / "calendars" / f"{calendar['id']}.yaml"
         path.write_text(render(calendar, first_year, last_year, confirmed_through), encoding="utf-8")

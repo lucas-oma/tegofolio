@@ -1,0 +1,44 @@
+# Monthly: regenerate the packs' holiday calendars from the latest `holidays` release (MIT) and open a pull
+# request if anything changed (new decrees, moved holidays). Maintainers review and merge; self-hosted
+# instances pick the data up on their next update (the migrate container re-seeds). See ADR-0018.
+name: Refresh holiday calendars
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Use the latest holidays release
+        run: |
+          latest="$(curl -fsSL https://pypi.org/pypi/holidays/json | jq -r .info.version)"
+          sed -i -E "s/holidays==[0-9.]+/holidays==${latest}/" package.json
+          echo "HOLIDAYS_VERSION=${latest}" >> "$GITHUB_ENV"
+      - run: pnpm calendars:generate
+      - run: pnpm packs:validate
+      - run: pnpm verification:generate
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/refresh-holiday-calendars
+          delete-branch: true
+          commit-message: "chore(jurisdictions): refresh holiday calendars (holidays ${{ env.HOLIDAYS_VERSION }})"
+          title: "chore(jurisdictions): refresh holiday calendars (holidays ${{ env.HOLIDAYS_VERSION }})"
+          body: |
+            Regenerated the packs' holiday calendars with `holidays` ${{ env.HOLIDAYS_VERSION }}.
+
+            Review the date changes against official announcements before merging.

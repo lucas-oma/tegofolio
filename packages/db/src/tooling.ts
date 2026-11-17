@@ -5,3 +5,9 @@
  */
 export { MIGRATIONS_DIRECTORY, runMigrations } from "./run-migrations";
 export { seedReferenceData, type SeedReferenceDataSummary } from "./seed-reference-data";
+export {
+  addOperatorHoliday,
+  type AddOperatorHolidayResult,
+  type OperatorHolidayInput,
+} from "./add-operator-holiday";
+export { seedHolidayCalendars, type HolidaySeedCounts } from "./seed-holiday-calendars";

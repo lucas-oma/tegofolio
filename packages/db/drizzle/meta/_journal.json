@@ -29,6 +29,13 @@
       "when": 1794881803855,
       "tag": "0003_activities_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794885286529,
+      "tag": "0004_holiday_calendars",
+      "breakpoints": true
     }
   ]
 }

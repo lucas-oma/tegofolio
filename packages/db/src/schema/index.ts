@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 export { auditEvents } from "./audit";
 export * from "./auth";
+export { holidayCalendars, holidays } from "./calendars";
 export {
   accountOwners,
   accounts,

@@ -19,6 +19,9 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
 
 ## Later
 
+- **Opt-in automatic data updates for self-hosted instances (ADR-0018):** download signed data bundles
+  (holidays, packs) between releases. Off by default (privacy-first, works offline); needs a signing scheme.
+
 - **Notify households of official institution status changes (Phase 2, ADR-0016 rule 2):** when an
   official event (operator or feed) marks an institution as intervened, in resolution, merged…, notify
   every household holding a position there (in-app, plus email if configured). Explain the impact on their

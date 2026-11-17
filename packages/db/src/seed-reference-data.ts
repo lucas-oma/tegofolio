@@ -11,6 +11,7 @@ import {
   jurisdictions,
   parameterValues,
 } from "./schema";
+import { seedHolidayCalendars } from "./seed-holiday-calendars";
 import { calculateJsonHash, toJsonValue } from "./to-json-value";
 
 /** Counts of reference rows written by {@link seedReferenceData}. */
@@ -21,6 +22,8 @@ export type SeedReferenceDataSummary = {
   readonly schemeVersionCount: number;
   readonly schemeOverrideCount: number;
   readonly parameterValueCount: number;
+  readonly holidayCount: number;
+  readonly removedHolidayCount: number;
 };
 
 /**
@@ -40,6 +43,8 @@ export async function seedReferenceData(
     schemeVersionCount: 0,
     schemeOverrideCount: 0,
     parameterValueCount: 0,
+    holidayCount: 0,
+    removedHolidayCount: 0,
   };
 
   await db.transaction(async (transaction) => {
@@ -64,6 +69,10 @@ export async function seedReferenceData(
           },
         });
       summary.jurisdictionCount += 1;
+
+      const calendarCounts = await seedHolidayCalendars(transaction, pack);
+      summary.holidayCount += calendarCounts.holidayCount;
+      summary.removedHolidayCount += calendarCounts.removedHolidayCount;
 
       // Official institutions are shared rows (origin = 'pack', no tenant), keyed by their pack id.
       for (const institution of pack.institutions) {
