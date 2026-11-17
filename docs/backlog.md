@@ -19,6 +19,30 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
 
 ## Later
 
+- **BCP exchange-rate source (Phase 1.5; researched 2026-11-16):**
+  - **No public API.** The BCP publishes reference rates only as server-rendered HTML pages, plus PDF
+    sheets per day.
+  - **Daily page** `https://www.bcp.gov.py/webapps/web/cotizacion/monedas` (date chosen by form POST): one
+    table "Planilla de cotizaciones al <fecha>", one row per currency with `ME/USD` and `₲/ME`
+    (e.g. USD ₲6.215,89 on 2026-11-13), about 30 currencies.
+  - **Historical page** `…/cotizacion/monedas-historica?anho=<year>&moneda=USD`: a year grid (rows = day,
+    columns = month) of the USD reference rate, with `ND` for days without a rate. It's good for
+    backfills. It shows ₲6.060,86 on 2026-11-03, matching the "₲6,060" the FGD used for ueno bank.
+  - **Method (BCP):** the weighted average of interbank spot trades from 8:30 to 13:00 on each business
+    day. Published figures may be revised when banks correct their reports.
+  - **Access risk:** the site is behind Cloudflare bot protection. `robots.txt` returned a JavaScript
+    challenge, while the rate pages loaded normally. Automated requests from cloud IPs may be challenged,
+    and **we never bypass a challenge**: the provider returns `unavailable` instead.
+  - **Plan:**
+    1. Read the daily table once per business day (decimal comma; record the planilla date as the rate
+       date). Backfill from the historical page.
+    2. A rate for a date with no publication (`ND`: weekends, holidays) is the latest one published on or
+       before that date, and it's recorded as such.
+    3. Re-fetch recent days so revisions are upserted.
+    4. If the source is unavailable: alert the operator, and let users enter or override a rate by hand.
+  - **Ask the BCP** (owner): request an official data feed or permission for automated daily reads
+    (info@bcp.gov.py). That would remove the bot-protection risk.
+
 - **Golden tests (Phase 2) must follow the confirmed PY rules,** not the original brief: accrued interest
   up to the resolution date **is covered** (subject to the cap and netting), and **all payouts are in
   guaraníes**, converting USD at the BCP rate of the resolution date (ueno bank: ₲6,060 on 2026-11-03).
