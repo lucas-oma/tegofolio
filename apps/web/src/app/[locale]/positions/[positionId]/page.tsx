@@ -12,7 +12,10 @@ import { getProductLabel } from "../../../../features/balances/product-labels";
 import { calculateDepositValue } from "../../../../features/fixed-income/calculate-deposit-value";
 import { createCashflowRepository } from "../../../../features/fixed-income/cashflow-repository";
 import { PaymentReceiptControls } from "../../../../features/fixed-income/components/payment-receipt-controls";
+import { ReturnsSummary } from "../../../../features/fixed-income/components/returns-summary";
 import { createDepositRepository } from "../../../../features/fixed-income/deposit-repository";
+import { createReturnsRepository } from "../../../../features/fixed-income/returns-repository";
+import { calculateReturnsByCurrency } from "../../../../features/fixed-income/returns-service";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { formatDecimal } from "../../../../i18n/format-decimal";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
@@ -75,6 +78,13 @@ export default async function PositionPage({ params }: PositionPageProps) {
   const totalInterest = sumMoney(
     payments.filter(({ kind }) => kind === "coupon").map(({ amount }) => amount),
     currency.value,
+  );
+  const returns = await calculateReturnsByCurrency(
+    { tenantId: context.value.tenantId, asOf: today, positionId },
+    {
+      returns: createReturnsRepository(db),
+      loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
+    },
   );
   const next = payments.find(({ status }) => status === "expected" || status === "late");
 
@@ -140,6 +150,13 @@ export default async function PositionPage({ params }: PositionPageProps) {
           amount: () => <PrivateValue value={money(totalInterest)} className="text-gain-foreground" />,
         })}
       </p>
+
+      {returns.length === 0 ? null : (
+        <section className="mt-8 flex flex-col gap-4">
+          <h2 className="font-serif text-insight font-medium">{t("deposits.returns")}</h2>
+          <ReturnsSummary returns={returns} formatLocale={formatLocale} showCurrency={false} />
+        </section>
+      )}
 
       <section className="mt-8 flex flex-col gap-4">
         <h2 className="font-serif text-insight font-medium">{t("deposits.payments")}</h2>

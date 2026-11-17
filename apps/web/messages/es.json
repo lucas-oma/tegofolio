@@ -155,6 +155,14 @@
       "term": "Cancelación anticipada",
       "definition": "Retirar la plata antes del vencimiento. Muchos productos no lo permiten o cobran una penalidad."
     },
+    "xirr": {
+      "term": "XIRR",
+      "definition": "Tu rendimiento anual real: tiene en cuenta cuándo pusiste y cuándo cobraste cada monto. Es el número para comparar con la tasa anunciada."
+    },
+    "twr": {
+      "term": "TWR",
+      "definition": "El rendimiento de la inversión sin el efecto de cuándo agregaste o retiraste plata. Sirve para comparar inversiones entre sí."
+    },
     "showDefinition": "Ver qué significa {term}"
   },
   "instrumentTypes": {
@@ -337,6 +345,13 @@
     "taxWithheld": "Impuesto retenido (opcional)",
     "saveReceipt": "Guardar cobro",
     "undoReceipt": "Deshacer cobro",
-    "undoReceiptHint": "Queda registrado en el historial como una corrección."
+    "undoReceiptHint": "Queda registrado en el historial como una corrección.",
+    "returns": "Rendimiento",
+    "returnsCurrency": "En {currency}",
+    "xirrValue": "{rate} anual, neto de impuestos",
+    "twrValue": "{rate} en total",
+    "twrValueAnnualized": "{rate} en total ({annualized} anual)",
+    "notEnoughData": "Todavía no hay datos suficientes para calcularlo.",
+    "returnsNote": "Solo incluye inversiones cargadas con sus condiciones. Cada moneda se calcula por separado."
   }
 }

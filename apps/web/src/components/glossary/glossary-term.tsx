@@ -11,7 +11,9 @@ export type GlossaryKey =
   | "dayCount"
   | "businessDay"
   | "compounding"
-  | "earlyRedemption";
+  | "earlyRedemption"
+  | "xirr"
+  | "twr";
 
 /** A technical term with its plain-language definition from the message catalog. */
 export async function GlossaryTerm({ termKey }: { readonly termKey: GlossaryKey }) {

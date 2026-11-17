@@ -19,6 +19,9 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
 
 ## Later
 
+- **Returns across currencies (ADR-0023):** backfill official rates for past flow dates (Frankfurter has
+  BCP history back to 2001), then show one portfolio XIRR/TWR in the base currency, including FX effects.
+
 - **Rollovers in the UI** (engine done in step 1.3, ADR-0019): a "Renovar" action on a matured deposit
   that creates the renewed position (`rollover_of_position_id`) from the receipt's new rate and maturity,
   reinvesting the final interest or not. Build it when deposits start maturing in real use, or with the

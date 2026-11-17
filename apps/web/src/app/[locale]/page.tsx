@@ -20,6 +20,9 @@ import { createBalanceRepository } from "../../features/balances/balance-reposit
 import { getPositionPrincipal } from "../../features/balances/position-principal";
 import { getProductLabel } from "../../features/balances/product-labels";
 import { createCashflowRepository } from "../../features/fixed-income/cashflow-repository";
+import { ReturnsSummary } from "../../features/fixed-income/components/returns-summary";
+import { createReturnsRepository } from "../../features/fixed-income/returns-repository";
+import { calculateReturnsByCurrency } from "../../features/fixed-income/returns-service";
 import { SetRateForm } from "../../features/fx/components/set-rate-form";
 import { createFxRateRepository } from "../../features/fx/fx-rate-repository";
 import { createHouseholdRepository } from "../../features/households/household-repository";
@@ -80,6 +83,13 @@ export default async function HomePage() {
       })
     : undefined;
   const overdueCount = await createCashflowRepository(db).countOverdueCashflows(context.value.tenantId);
+  const returns = await calculateReturnsByCurrency(
+    { tenantId: context.value.tenantId, asOf: today },
+    {
+      returns: createReturnsRepository(db),
+      loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
+    },
+  );
 
   const missingCurrencies =
     netWorth !== undefined && !netWorth.ok && netWorth.error.code === "missing_fx_rate"
@@ -178,6 +188,14 @@ export default async function HomePage() {
           </Card>
         ) : null}
       </section>
+
+      {returns.length === 0 ? null : (
+        <section className="mt-10 flex flex-col gap-4">
+          <h2 className="font-serif text-insight font-medium">{t("deposits.returns")}</h2>
+          <ReturnsSummary returns={returns} formatLocale={formatLocale} showCurrency />
+          <p className="text-meta text-muted-foreground">{t("deposits.returnsNote")}</p>
+        </section>
+      )}
 
       <section className="mt-10 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">

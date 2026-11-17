@@ -14,7 +14,10 @@ import { createBalanceRepository } from "../../../../features/balances/balance-r
 import { getPositionPrincipal } from "../../../../features/balances/position-principal";
 import { getProductLabel, listProductOptions } from "../../../../features/balances/product-labels";
 import { calculateDepositValue } from "../../../../features/fixed-income/calculate-deposit-value";
+import { ReturnsSummary } from "../../../../features/fixed-income/components/returns-summary";
 import { listDepositProductOptions } from "../../../../features/fixed-income/deposit-product-options";
+import { createReturnsRepository } from "../../../../features/fixed-income/returns-repository";
+import { calculateReturnsByCurrency } from "../../../../features/fixed-income/returns-service";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { AddProductPanel } from "../../../../features/products/components/add-product-panel";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
@@ -69,6 +72,14 @@ export default async function AccountPage({ params }: AccountPageProps) {
             : undefined;
         return { ...position, value };
       }),
+  );
+
+  const returns = await calculateReturnsByCurrency(
+    { tenantId: context.value.tenantId, asOf: today, accountId: account.id },
+    {
+      returns: createReturnsRepository(db),
+      loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
+    },
   );
 
   return (
@@ -163,6 +174,14 @@ export default async function AccountPage({ params }: AccountPageProps) {
           })
         )}
       </Tray>
+
+      {returns.length === 0 ? null : (
+        <section className="mt-8 flex flex-col gap-4">
+          <h2 className="font-serif text-insight font-medium">{t("deposits.returns")}</h2>
+          <ReturnsSummary returns={returns} formatLocale={formatLocale} showCurrency />
+          <p className="text-meta text-muted-foreground">{t("deposits.returnsNote")}</p>
+        </section>
+      )}
 
       <section className="mt-8">
         <AddProductPanel

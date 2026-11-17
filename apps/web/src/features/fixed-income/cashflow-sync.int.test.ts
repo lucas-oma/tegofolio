@@ -32,6 +32,8 @@ import { createReceiptRepository } from "./receipt-repository";
 import { recordReceiptInputSchema } from "./receipt-schemas";
 import { recordPaymentReceived, undoPaymentReceived } from "./receipt-service";
 import { createReconcileBatch } from "./reconcile-job";
+import { createReturnsRepository } from "./returns-repository";
+import { calculateReturnsByCurrency } from "./returns-service";
 
 let container: StartedPostgreSqlContainer;
 let connection: DatabaseConnection;
@@ -417,5 +419,66 @@ describe("recording payments received", () => {
       ok: false,
       error: { code: "payment_not_found" },
     });
+  });
+});
+
+describe("returns (ADR-0023)", () => {
+  it("are the contract rate net of tax for a deposit held to maturity and paid in full", async () => {
+    const positionId = await addPosition({
+      ...monthlyCdaTerms,
+      startDate: "2025-01-02",
+      maturityDate: "2026-01-02",
+      couponFrequency: "at_maturity",
+      businessDayConvention: "none",
+      calendar: null,
+    });
+    await sync(ana, positionId, "2026-01-05");
+    const [coupon, principal] = await rows(positionId);
+    if (coupon === undefined || principal === undefined) throw new Error("rows");
+    // 9.5% for 365 days: 9,500,000 of interest, 10% withheld.
+    const dependencies = {
+      receipts: createReceiptRepository(connection.db),
+      cashflows,
+      loadCalendar,
+      asOf: d("2026-01-05"),
+    };
+    await recordPaymentReceived(
+      ana,
+      recordReceiptInputSchema.parse({
+        cashflowId: coupon.id,
+        receivedOn: "2026-01-02",
+        amount: "8550000",
+        taxWithheld: "950000",
+      }),
+      dependencies,
+    );
+    await recordPaymentReceived(
+      ana,
+      recordReceiptInputSchema.parse({
+        cashflowId: principal.id,
+        receivedOn: "2026-01-02",
+        amount: "100000000",
+      }),
+      dependencies,
+    );
+
+    const [returns] = await calculateReturnsByCurrency(
+      { tenantId: ana.tenantId, asOf: d("2026-01-05"), positionId },
+      { returns: createReturnsRepository(connection.db), loadCalendar },
+    );
+    expect(returns?.currency).toBe("PYG");
+    expect(returns?.xirr.ok && returns.xirr.value.minus("0.0855").abs().lessThan("1e-10")).toBe(true);
+    expect(returns?.twr.ok && returns.twr.value.cumulative.minus("0.0855").abs().lessThan("1e-20")).toBe(
+      true,
+    );
+    expect(returns?.value.amount.isZero()).toBe(true);
+
+    // Another household sees nothing.
+    expect(
+      await calculateReturnsByCurrency(
+        { tenantId: bruno.tenantId, asOf: d("2026-01-05"), positionId },
+        { returns: createReturnsRepository(connection.db), loadCalendar },
+      ),
+    ).toEqual([]);
   });
 });

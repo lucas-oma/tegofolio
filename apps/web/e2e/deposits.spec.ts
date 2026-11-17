@@ -44,6 +44,11 @@ test("deposit with terms up to its payment calendar", async ({ page }, testInfo)
   // Nothing was recorded as received for payments long past due.
   await expect(page.getByText("No cobrado").first()).toBeVisible();
 
+  // Its return, net of taxes, with the technical terms explained.
+  await expect(page.getByRole("heading", { name: "Rendimiento" })).toBeVisible();
+  await expect(page.getByText(/anual, neto de impuestos/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ver qué significa XIRR" })).toBeVisible();
+
   // Record the first coupon as received (amount prefilled), then undo it.
   await page.getByText("Registrar cobro").first().click();
   await expect(page.getByLabel("Monto recibido").first()).toHaveValue("806.849");
