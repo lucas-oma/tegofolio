@@ -444,5 +444,10 @@ Start every function name with a verb that states its intent:
 | An owner of an account and their share              | `accountOwner`                        | holder, titular                           |
 | Balance recorded on a date without history          | `holdingsSnapshot`                    | balance entry, statement                  |
 | Renewal of a term deposit into a new one            | `rollover`                            | renewal, renovación                       |
+| Interest earned but not yet paid                    | `accruedInterest`                     | devengado, accumulated                    |
+| A scheduled interest payment                        | `coupon`                              | cupón, interest payment                   |
+| The period one coupon covers                        | `accrualStart` / `accrualEnd`         | interest period                           |
+| How days become a year fraction                     | `dayCount`                            | base de cálculo, basis                    |
+| A day banks are open                                | `businessDay`                         | working day, día hábil                    |
 
 Add new terms to this table in the same PR that introduces them.

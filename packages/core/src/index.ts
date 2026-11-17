@@ -136,3 +136,26 @@ export {
   type FxRateMismatchError,
 } from "./fx";
 export { calculateNetWorth, type MissingFxRateError, type NetWorth, type PositionBalance } from "./net-worth";
+export {
+  addBusinessDays,
+  adjustDate,
+  BUSINESS_DAY_CONVENTIONS,
+  countBusinessDays,
+  createBusinessDayCalendar,
+  isBusinessDay,
+  NO_HOLIDAYS_CALENDAR,
+  type BusinessDayCalendar,
+  type BusinessDayConvention,
+} from "./business-day-calendar";
+export { calculateYearFraction, DAY_COUNT_CONVENTIONS, type DayCountConvention } from "./day-count";
+export {
+  calculateAccruedInterest,
+  COMPOUNDING_METHODS,
+  COUPON_FREQUENCIES,
+  generateCashflowSchedule,
+  type CashflowPeriod,
+  type CompoundingMethod,
+  type CouponFrequency,
+  type FixedRateTerms,
+  type InvalidTermsError,
+} from "./fixed-income";
