@@ -21,6 +21,28 @@ export type CouponFrequency = (typeof COUPON_FREQUENCIES)[number];
 export const COMPOUNDING_METHODS = ["simple", "compound"] as const;
 export type CompoundingMethod = (typeof COMPOUNDING_METHODS)[number];
 
+/**
+ * What happens if the holder cancels before maturity (ADR-0019). An estimate only: the amount actually
+ * received, once recorded, is what counts.
+ * - `not_allowed`: can't be cancelled (it may still be sold to someone else);
+ * - `forfeit_interest_days`: loses `days` of interest at the contract rate, even if that reaches principal;
+ * - `reduced_rate`: interest for the time held is recalculated at `rate`; coupons already paid above it are
+ *   taken back;
+ * - `forfeit_accrued_fraction`: loses `fraction` (0–1) of the interest accrued since the last coupon.
+ */
+export type EarlyRedemptionRule =
+  | { readonly type: "not_allowed" }
+  | { readonly type: "forfeit_interest_days"; readonly days: number }
+  | { readonly type: "reduced_rate"; readonly rate: Rate }
+  | { readonly type: "forfeit_accrued_fraction"; readonly fraction: Decimal };
+
+export const EARLY_REDEMPTION_RULE_TYPES = [
+  "not_allowed",
+  "forfeit_interest_days",
+  "reduced_rate",
+  "forfeit_accrued_fraction",
+] as const satisfies readonly EarlyRedemptionRule["type"][];
+
 /** Terms of a fixed-rate instrument (a time deposit, a bond held to maturity). */
 export type FixedRateTerms = {
   readonly principal: Money;
@@ -33,6 +55,7 @@ export type FixedRateTerms = {
   readonly compounding: CompoundingMethod;
   /** How payment dates move when they fall on a non-business day. Accrual uses the unadjusted dates. */
   readonly businessDayConvention: BusinessDayConvention;
+  readonly earlyRedemption: EarlyRedemptionRule;
 };
 
 /** One interest period and what's paid at its end. Amounts are exact; round only when recording. */
@@ -96,11 +119,11 @@ function generateAccrualDates(terms: FixedRateTerms): IsoDate[] {
   return dates;
 }
 
-function validateTerms(terms: FixedRateTerms): InvalidTermsError | undefined {
+export function validateTerms(terms: FixedRateTerms): InvalidTermsError | undefined {
   if (terms.maturityDate <= terms.startDate) {
     return { code: "invalid_terms", details: { reason: "maturity_not_after_start" } };
   }
-  if (!terms.principal.amount.isPositive() || terms.principal.amount.isZero()) {
+  if (terms.principal.amount.lessThanOrEqualTo(0)) {
     return { code: "invalid_terms", details: { reason: "principal_not_positive" } };
   }
   if (terms.compounding === "compound" && terms.couponFrequency !== "at_maturity") {
@@ -109,7 +132,7 @@ function validateTerms(terms: FixedRateTerms): InvalidTermsError | undefined {
   return undefined;
 }
 
-function calculateInterest(
+export function calculateInterest(
   terms: FixedRateTerms,
   start: IsoDate,
   end: IsoDate,
@@ -140,19 +163,18 @@ export function generateCashflowSchedule(options: {
 
   const dates = generateAccrualDates(terms);
   const zero = createMoney("0", terms.principal.currency);
-  const periods: CashflowPeriod[] = [];
-  for (let index = 1; index < dates.length; index += 1) {
-    const accrualStart = dates[index - 1];
-    const accrualEnd = dates[index];
-    if (accrualStart === undefined || accrualEnd === undefined) continue;
-    periods.push({
+  let accrualStart = terms.startDate;
+  const periods = dates.slice(1).map((accrualEnd, index, ends): CashflowPeriod => {
+    const period = {
       accrualStart,
       accrualEnd,
       paymentDate: adjustDate(accrualEnd, terms.businessDayConvention, calendar),
       interest: calculateInterest(terms, accrualStart, accrualEnd, calendar),
-      principal: index === dates.length - 1 ? terms.principal : zero,
-    });
-  }
+      principal: index === ends.length - 1 ? terms.principal : zero,
+    };
+    accrualStart = accrualEnd;
+    return period;
+  });
   return ok(periods);
 }
 

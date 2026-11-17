@@ -59,6 +59,12 @@ describe("business days", () => {
     expect(countBusinessDays(d("2026-06-15"), d("2026-06-08"), paraguay2026)).toBe(-4);
   });
 
+  it("rejects a weekend day outside 1–7", () => {
+    expect(() => createBusinessDayCalendar({ weekendDays: [0], holidays: [] })).toThrow(
+      InvariantViolationError,
+    );
+  });
+
   it("rejects a calendar without business days", () => {
     expect(() => createBusinessDayCalendar({ weekendDays: [1, 2, 3, 4, 5, 6, 7], holidays: [] })).toThrow(
       InvariantViolationError,

@@ -152,10 +152,18 @@ export {
   calculateAccruedInterest,
   COMPOUNDING_METHODS,
   COUPON_FREQUENCIES,
+  EARLY_REDEMPTION_RULE_TYPES,
   generateCashflowSchedule,
   type CashflowPeriod,
   type CompoundingMethod,
   type CouponFrequency,
+  type EarlyRedemptionRule,
   type FixedRateTerms,
   type InvalidTermsError,
 } from "./fixed-income";
+export {
+  estimateEarlyRedemption,
+  generateRolloverTerms,
+  type EarlyRedemptionError,
+  type EarlyRedemptionEstimate,
+} from "./early-redemption";

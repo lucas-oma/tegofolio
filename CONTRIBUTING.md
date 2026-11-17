@@ -449,5 +449,6 @@ Start every function name with a verb that states its intent:
 | The period one coupon covers                        | `accrualStart` / `accrualEnd`         | interest period                           |
 | How days become a year fraction                     | `dayCount`                            | base de cálculo, basis                    |
 | A day banks are open                                | `businessDay`                         | working day, día hábil                    |
+| Cancelling before maturity                          | `earlyRedemption`                     | cancelación anticipada, withdrawal        |
 
 Add new terms to this table in the same PR that introduces them.

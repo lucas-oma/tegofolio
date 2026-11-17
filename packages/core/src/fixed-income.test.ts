@@ -38,6 +38,7 @@ const cda: FixedRateTerms = {
   dayCount: "act_365_fixed",
   compounding: "simple",
   businessDayConvention: "following",
+  earlyRedemption: { type: "not_allowed" },
 };
 
 /**
@@ -154,6 +155,12 @@ describe("generateCashflowSchedule", () => {
       ok: false,
       error: { code: "invalid_terms", details: { reason: "compound_needs_single_payment" } },
     });
+    expect(
+      generateCashflowSchedule({
+        terms: { ...cda, principal: createMoney("0", PYG) },
+        calendar: paraguay2026,
+      }),
+    ).toEqual({ ok: false, error: { code: "invalid_terms", details: { reason: "principal_not_positive" } } });
   });
 
   it("simple-interest coupons add up to the interest of the whole term (property)", () => {
@@ -190,6 +197,23 @@ describe("calculateAccruedInterest", () => {
     if (!accrued.ok) throw new Error(accrued.error.code);
     // 181 days of 9.5% on 100,000,000 (unrounded)
     expectAmount(accrued.value.amount, new Decimal("100000000").times("0.095").times(181).dividedBy(365));
+  });
+
+  it("compounds accrued interest on a compound deposit", () => {
+    const compound = {
+      ...cda,
+      startDate: d("2026-01-01"),
+      maturityDate: d("2028-01-01"),
+      compounding: "compound" as const,
+    };
+    const accrued = calculateAccruedInterest({
+      terms: compound,
+      calendar: NO_HOLIDAYS_CALENDAR,
+      asOf: d("2027-01-01"),
+    });
+    if (!accrued.ok) throw new Error(accrued.error.code);
+    // One full year: 100,000,000 × (1.095¹ − 1)
+    expectAmount(accrued.value.amount, new Decimal("9500000"));
   });
 
   it("restarts after each coupon date", () => {

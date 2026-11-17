@@ -13,3 +13,10 @@ export { createDatabaseConnection, type Database, type DatabaseConnection } from
 export { getDatabaseUrl } from "./env";
 export * from "./schema";
 export { calculateJsonHash, toJsonValue, type JsonValue } from "./to-json-value";
+export {
+  parseFixedRateTerms,
+  serializeFixedRateTerms,
+  storedFixedRateTermsSchema,
+  type CalendarReference,
+  type StoredTermsError,
+} from "./instrument-terms/fixed-rate-terms";
