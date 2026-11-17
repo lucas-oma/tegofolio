@@ -10,17 +10,17 @@ Regulatory values that aren't confirmed yet. A pack can't become `stable` while 
 | File | Field | What to verify |
 |---|---|---|
 | `py/calendars/py_national.yaml` | `source` | Add the national holidays (fixed and movable) from the official holiday law and yearly decrees. |
-| `py/institutions.yaml` | `source` | Seed the full list of banks, finance companies and cooperatives from the Superintendencia de Bancos and INCOOP registries. |
+| `py/institutions.yaml` | `source` | Re-check against the SB list after every update (mergers, new licences, interventions). |
 | `py/parameters/minimum_wage_py.yaml` | `values.0.source` | Confirm the start date (believed 2025-07-01) and the decree that set ₲2,899,048. |
 | `py/parameters/minimum_wage_py.yaml` | `values.1.source` | Link the decree text itself (Presidencia or Gaceta Oficial) instead of the official news report. |
 | `py/schemes/PY-FGD.yaml` | `source` | Article references were checked against the official text with an automated reading; have a person confirm them once. |
 | `py/schemes/PY-FGD.yaml` | `versions.0.sources.capFxConversion` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 | `py/schemes/PY-FGD.yaml` | `versions.0.sources.coveredBase` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
-| `py/schemes/PY-FGD.yaml` | `versions.0.sources.memberOverrides` | Art. 1 a literally covers private entities only; confirm BNF's legal treatment. |
+| `py/schemes/PY-FGD.yaml` | `versions.0.sources.memberOverrides` | Owner decision pending — model BNF as a non-member with a State guarantee instead. |
 | `py/schemes/PY-FGD.yaml` | `versions.0.sources.payoutCurrency` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 | `py/schemes/PY-FGD.yaml` | `versions.1.sources.capFxConversion` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 | `py/schemes/PY-FGD.yaml` | `versions.1.sources.coveredBase` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
-| `py/schemes/PY-FGD.yaml` | `versions.1.sources.memberOverrides` | Art. 1 a literally covers private entities only; confirm BNF's legal treatment. |
+| `py/schemes/PY-FGD.yaml` | `versions.1.sources.memberOverrides` | Owner decision pending — model BNF as a non-member with a State guarantee instead. |
 | `py/schemes/PY-FGD.yaml` | `versions.1.sources.payoutCurrency` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 
 ## `us` (34 open)

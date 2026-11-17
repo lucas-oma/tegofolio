@@ -128,8 +128,11 @@ versions:
       member_overrides:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
         article: Art. 1 a
-        note: Product decision to treat the state-owned BNF like any member bank.
-        todo_verify: Art. 1 a literally covers private entities only; confirm BNF's legal treatment.
+        note: >-
+          Product decision (brief) to treat the state-owned BNF like a member bank. The SB's list of
+          supervised entities (20 Mar 2026) says the opposite: BNF deposits are outside the FGD and are
+          guaranteed by the State under Art. 1 of its charter.
+        todo_verify: Owner decision pending — model BNF as a non-member with a State guarantee instead.
   - effective_from: "2026-07-01"
     cap:
       type: parameter_multiple
@@ -248,6 +251,9 @@ versions:
       member_overrides:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
         article: Art. 1 a
-        note: Product decision to treat the state-owned BNF like any member bank.
-        todo_verify: Art. 1 a literally covers private entities only; confirm BNF's legal treatment.
+        note: >-
+          Product decision (brief) to treat the state-owned BNF like a member bank. The SB's list of
+          supervised entities (20 Mar 2026) says the opposite: BNF deposits are outside the FGD and are
+          guaranteed by the State under Art. 1 of its charter.
+        todo_verify: Owner decision pending — model BNF as a non-member with a State guarantee instead.
 overrides: []

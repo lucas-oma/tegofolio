@@ -1,7 +1,125 @@
+# Deposit-taking institutions and electronic-wallet companies supervised by the Superintendencia de
+# Bancos, from its "Listado de entidades supervisadas" of 2026-03-20. Exchange houses, credit bureaus,
+# trust companies and general warehouses are supervised but don't take savings, so they're not listed.
+# Cooperatives aren't supervised by the SB (INCOOP regime); households add their own.
 source:
-  todo_verify: Seed the full list of banks, finance companies and cooperatives from the Superintendencia de Bancos and INCOOP registries.
+  url: https://www.bcp.gov.py/entidades-supervisadas
+  note: Superintendencia de Bancos, "Listado de entidades supervisadas" (PDF), 20 March 2026.
+  todo_verify: Re-check against the SB list after every update (mergers, new licences, interventions).
 institutions:
+  # Banks: direct branches of foreign banks
+  - id: citibank
+    name: Citibank N.A.
+    type: bank
+    regulator: Superintendencia de Bancos
+  - id: banco_do_brasil
+    name: Banco do Brasil S.A.
+    type: bank
+    regulator: Superintendencia de Bancos
+  - id: banco_de_la_nacion_argentina
+    name: Banco de la Nación Argentina
+    type: bank
+    regulator: Superintendencia de Bancos
+  # Banks: majority foreign-owned
+  - id: banco_itau_paraguay
+    name: Banco Itaú Paraguay S.A.
+    type: bank
+    regulator: Superintendencia de Bancos
+  - id: sudameris_bank
+    name: Sudameris Bank S.A.E.C.A.
+    type: bank
+    regulator: Superintendencia de Bancos
+  - id: banco_gnb_paraguay
+    name: Banco GNB Paraguay S.A.E.C.A.
+    type: bank
+    regulator: Superintendencia de Bancos
+  # Banks: majority locally owned
+  - id: banco_basa
+    name: Banco Basa S.A.
+    type: bank
+    regulator: Superintendencia de Bancos
+  - id: banco_continental
+    name: Banco Continental S.A.E.C.A.
+    type: bank
+    regulator: Superintendencia de Bancos
+    source:
+      url: https://www.bcp.gov.py/entidades-supervisadas
+      note: Absorbed Banco Río S.A.E.C.A. (BCP Resolución N° 17, Acta N° 34, 20 August 2025).
+  - id: banco_familiar
+    name: Banco Familiar S.A.E.C.A.
+    type: bank
+    regulator: Superintendencia de Bancos
+  - id: banco_atlas
+    name: Banco Atlas S.A.
+    type: bank
+    regulator: Superintendencia de Bancos
+  - id: bancop
+    name: Banco para la Comercialización y Producción S.A. (Bancop)
+    type: bank
+    regulator: Superintendencia de Bancos
+  - id: interfisa_banco
+    name: Interfisa Banco S.A.E.C.A.
+    type: bank
+    regulator: Superintendencia de Bancos
+  - id: solar_banco
+    name: Solar Banco S.A.E.
+    type: bank
+    regulator: Superintendencia de Bancos
+  - id: ueno_bank
+    name: ueno bank S.A.
+    type: bank
+    regulator: Superintendencia de Bancos
+  - id: zeta_banco
+    name: Zeta Banco S.A.E.C.A.
+    type: bank
+    regulator: Superintendencia de Bancos
+  # Banks: state-owned
   - id: banco_nacional_de_fomento
     name: Banco Nacional de Fomento
     type: state_owned_bank
+    regulator: Superintendencia de Bancos
+    source:
+      url: https://www.bcp.gov.py/entidades-supervisadas
+      note: Per the SB list, its obligations are guaranteed by the State (Art. 1 of its charter), not by the FGD.
+  # Finance companies (financieras)
+  - id: financiera_paraguayo_japonesa
+    name: Financiera Paraguayo-Japonesa S.A.E.C.A.
+    type: finance_company
+    regulator: Superintendencia de Bancos
+  - id: finlatina
+    name: Finlatina S.A. de Finanzas
+    type: finance_company
+    regulator: Superintendencia de Bancos
+  - id: tu_financiera
+    name: Tu Financiera S.A.E.C.A.
+    type: finance_company
+    regulator: Superintendencia de Bancos
+  - id: financiera_fic
+    name: Financiera FIC S.A.E.C.A.
+    type: finance_company
+    regulator: Superintendencia de Bancos
+  # Electronic-payment companies (EMPEs): supervised, not authorized to take deposits, not FGD members
+  - id: mobile_cash_paraguay
+    name: Mobile Cash Paraguay S.A. (Tigo)
+    type: e_money_issuer
+    regulator: Superintendencia de Bancos
+  - id: personal_envios
+    name: Personal Envíos S.A. (Personal)
+    type: e_money_issuer
+    regulator: Superintendencia de Bancos
+  - id: pagos_electronicos_zimple
+    name: Pagos Electrónicos S.A. (Zimple)
+    type: e_money_issuer
+    regulator: Superintendencia de Bancos
+  - id: operadora_de_pagos_moviles_claro
+    name: Operadora de Pagos Móviles de Paraguay S.A. (Claro)
+    type: e_money_issuer
+    regulator: Superintendencia de Bancos
+  - id: netel_paraguay
+    name: Netel Paraguay S.A.
+    type: e_money_issuer
+    regulator: Superintendencia de Bancos
+  - id: prex
+    name: Prex S.A.
+    type: e_money_issuer
     regulator: Superintendencia de Bancos
