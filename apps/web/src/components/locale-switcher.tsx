@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use client";
 
+import { Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type ChangeEvent } from "react";
 
@@ -22,9 +23,14 @@ export function LocaleSwitcher() {
   }
 
   return (
-    <label>
-      {t("label")}
-      <select value={locale} onChange={handleChange}>
+    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+      <Languages strokeWidth={1.5} aria-hidden="true" className="size-4" />
+      <span className="sr-only">{t("label")}</span>
+      <select
+        value={locale}
+        onChange={handleChange}
+        className="h-9 rounded-full bg-muted px-3 text-sm text-foreground"
+      >
         {routing.locales.map((option) => (
           <option key={option} value={option}>
             {t("localeName", { locale: option })}

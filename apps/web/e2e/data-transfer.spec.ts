@@ -1,67 +1,130 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { expect, test } from "@playwright/test";
+import { serializeCsv } from "../src/features/data-transfer/csv";
+import { delimiterFor } from "../src/features/data-transfer/export-service-format";
+import { FORMAT_LOCALE_BY_LOCALE } from "../src/i18n/routing";
+import { createBankAccount, expect, signUp, test, uniqueEmail } from "./fixtures";
 
 /**
- * Export and import (ADR-0025): the deposits file has translated headers and Paraguayan decimals; importing a
- * filled-in template previews every row, creates only the ready ones, and importing it again creates nothing.
+ * Export and import (ADR-0025): the deposits file has translated headers and the language's spreadsheet
+ * conventions; importing a filled-in template previews every row, creates only the ready ones, and importing
+ * it again creates nothing.
  */
-test("deposits export and import", async ({ page }, testInfo) => {
-  await page.goto("/sign-up");
-  await page.getByLabel("Nombre").fill("Ana");
-  await page.getByLabel("Correo electrónico").fill(`data-${testInfo.project.name}-${Date.now()}@example.org`);
-  await page.getByLabel("Contraseña").fill("correct horse battery staple");
-  await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await page.getByRole("link", { name: "Agregar cuenta" }).click();
-  await page.getByLabel("Entidad").selectOption({ label: "Banco Nacional de Fomento · Banco público" });
-  await page.getByLabel("Nombre de la cuenta").fill("Cuenta principal");
-  await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await page.getByLabel("Producto").selectOption({ label: "CDA (Certificado de Depósito de Ahorro)" });
-  await page.getByLabel("Nombre", { exact: true }).fill("CDA casa");
-  await page.getByLabel("Capital", { exact: true }).fill("100.000.000");
-  await page.getByLabel("Tasa nominal anual (%)").fill("9,5");
-  await page.getByLabel("Fecha de inicio").fill("2026-01-15");
-  await page.getByLabel("Vencimiento", { exact: true }).fill("2027-01-15");
-  await page.getByRole("button", { name: "Guardar inversión" }).click();
-  await expect(page.getByRole("heading", { name: "Calendario de pagos" })).toBeVisible();
+test("deposits export and import", async ({ page, t, fmt, lang }, testInfo) => {
+  await signUp(page, t, { name: "Ana", email: uniqueEmail("data", testInfo.project.name) });
+  await createBankAccount(page, t, "Cuenta principal");
+  await page.getByLabel(t("deposits.product")).selectOption({ label: fmt.product("py", "cda") });
+  await page.getByLabel(t("deposits.name"), { exact: true }).fill("CDA casa");
+  await page.getByLabel(t("deposits.principal"), { exact: true }).fill(fmt.number("100000000"));
+  await page.getByLabel(t("deposits.rate")).fill(fmt.number("9.5"));
+  await page.getByLabel(t("deposits.startDate")).fill("2026-01-15");
+  await page.getByLabel(t("deposits.maturityDate"), { exact: true }).fill("2027-01-15");
+  await page.getByRole("button", { name: t("deposits.submit") }).click();
+  await expect(page.getByRole("heading", { name: t("deposits.payments") })).toBeVisible();
 
-  // Export: translated headers, semicolons, comma decimals, translated values.
-  await page.getByRole("link", { name: "Tus datos" }).first().click();
-  const download = await page.request.get("/api/export/deposits?locale=es");
+  // Export: translated headers and values, in the language's spreadsheet convention.
+  const delimiter = delimiterFor(FORMAT_LOCALE_BY_LOCALE[lang]);
+  const decimal = (value: string) => (delimiter === ";" ? value.replace(".", ",") : value);
+  const column = (key: string) => t(`dataTransfer.columns.${key}`);
+  await page
+    .getByRole("link", { name: t("shell.data") })
+    .first()
+    .click();
+  const download = await page.request.get(`/api/export/deposits?locale=${lang}`);
   expect(download.headers()["content-type"]).toContain("text/csv");
-  expect(download.headers()["content-disposition"]).toMatch(/tego-inversiones-\d{4}-\d{2}-\d{2}\.csv/);
+  expect(download.headers()["content-disposition"]).toContain(t("dataTransfer.files.deposits.fileName"));
   const exported = await download.text();
-  expect(exported).toContain("Cuenta;Entidad;Producto;Nombre;Moneda;Capital;Tasa anual (%)");
   expect(exported).toContain(
-    "Cuenta principal;Banco Nacional de Fomento;CDA (Certificado de Depósito de Ahorro);CDA casa;PYG;100000000;9,5;2026-01-15;2027-01-15;Mensual",
+    ["account", "institution", "product", "name", "currency", "principal", "annual_rate_percent"]
+      .map(column)
+      .join(delimiter),
   );
-  expect((await page.request.get("/api/export/activities?locale=es")).status()).toBe(200);
+  expect(exported).toContain(
+    serializeCsv(
+      [
+        [
+          "Cuenta principal",
+          "Banco Nacional de Fomento",
+          fmt.product("py", "cda"),
+          "CDA casa",
+          "PYG",
+          "100000000",
+          decimal("9.5"),
+          "2026-01-15",
+          "2027-01-15",
+          t("deposits.frequencies.monthly"),
+        ],
+      ],
+      { delimiter },
+    )
+      .slice(1)
+      .trim(),
+  );
+  expect((await page.request.get(`/api/export/activities?locale=${lang}`)).status()).toBe(200);
   expect((await page.request.get("/api/export/nope")).status()).toBe(404);
 
   // Import: one new deposit (dates as a spreadsheet saves them), one with errors, one repeated row.
-  const template = [
-    "Cuenta;Producto;Nombre;Moneda;Capital;Tasa anual (%);Inicio;Vencimiento;Pago de intereses",
-    "Cuenta principal;CDA (Certificado de Depósito de Ahorro);CDA auto;PYG;50.000.000;8,25;01/03/2026;01/03/2027;Trimestral",
-    "Otra cuenta;Bono raro;Malo;PYG;cien;8;ayer;2027-01-01;",
-    "Cuenta principal;cda;CDA auto;PYG;50000000;8,25;2026-03-01;2027-03-01;Trimestral",
-  ].join("\n");
-  const upload = { name: "plantilla.csv", mimeType: "text/csv", buffer: Buffer.from(template, "utf8") };
-  await page.getByLabel("Elegí un archivo CSV").setInputFiles(upload);
-  await page.getByRole("button", { name: "Revisar" }).click();
-  await expect(page.getByRole("status")).toHaveText("3 filas leídas · 1 lista para importar");
-  await expect(page.getByText("No existe una cuenta con ese nombre")).toBeVisible();
-  await expect(page.getByText("Capital no es un número válido")).toBeVisible();
-  await expect(page.getByText("Ya existe una inversión igual en esa cuenta")).toBeVisible();
-  await page.getByRole("button", { name: "Importar 1 inversión" }).click();
-  await expect(page.getByRole("status")).toHaveText("Importamos 1 inversión.");
+  const template = serializeCsv(
+    [
+      [
+        "account",
+        "product",
+        "name",
+        "currency",
+        "principal",
+        "annual_rate_percent",
+        "start_date",
+        "maturity_date",
+        "coupon_frequency",
+      ].map(column),
+      [
+        "Cuenta principal",
+        fmt.product("py", "cda"),
+        "CDA auto",
+        "PYG",
+        fmt.number("50000000"),
+        decimal("8.25"),
+        "01/03/2026",
+        "01/03/2027",
+        t("deposits.frequencies.quarterly"),
+      ],
+      ["Otra cuenta", "Bono raro", "Malo", "PYG", "cien", "8", "ayer", "2027-01-01", ""],
+      [
+        "Cuenta principal",
+        "cda",
+        "CDA auto",
+        "PYG",
+        "50000000",
+        decimal("8.25"),
+        "2026-03-01",
+        "2027-03-01",
+        "quarterly",
+      ],
+    ],
+    { delimiter },
+  );
+  const upload = { name: "template.csv", mimeType: "text/csv", buffer: Buffer.from(template, "utf8") };
+  await page.getByLabel(t("dataTransfer.chooseFile")).setInputFiles(upload);
+  await page.getByRole("button", { name: t("dataTransfer.preview") }).click();
+  await expect(page.getByRole("status")).toHaveText(t("dataTransfer.previewSummary", { rows: 3, ready: 1 }));
+  await expect(page.getByText(t("dataTransfer.rowErrors.unknown_account"))).toBeVisible();
+  await expect(
+    page.getByText(t("dataTransfer.rowErrors.invalid_amount", { column: column("principal") })),
+  ).toBeVisible();
+  await expect(page.getByText(t("dataTransfer.rowErrors.duplicate"))).toBeVisible();
+  await page.getByRole("button", { name: t("dataTransfer.confirm", { count: 1 }) }).click();
+  await expect(page.getByRole("status")).toHaveText(t("dataTransfer.imported", { count: 1 }));
 
   // The same file again creates nothing new.
   await page.reload();
-  await page.getByLabel("Elegí un archivo CSV").setInputFiles(upload);
-  await page.getByRole("button", { name: "Revisar" }).click();
-  await expect(page.getByRole("status")).toHaveText("3 filas leídas · 0 listas para importar");
-  await expect(page.getByRole("button", { name: /Importar/ })).toHaveCount(0);
+  await page.getByLabel(t("dataTransfer.chooseFile")).setInputFiles(upload);
+  await page.getByRole("button", { name: t("dataTransfer.preview") }).click();
+  await expect(page.getByRole("status")).toHaveText(t("dataTransfer.previewSummary", { rows: 3, ready: 0 }));
+  await expect(page.getByRole("button", { name: t("dataTransfer.confirm", { count: 1 }) })).toHaveCount(0);
 
   // The imported deposit has its payment calendar.
-  await page.getByRole("link", { name: "Calendario" }).first().click();
+  await page
+    .getByRole("link", { name: t("shell.calendar") })
+    .first()
+    .click();
   await expect(page.getByRole("link", { name: "CDA auto" }).first()).toBeVisible();
 });

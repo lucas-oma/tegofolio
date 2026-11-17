@@ -43,7 +43,10 @@ describe("pack catalog", () => {
         baseCurrencies: ["USD", "EUR", "BRL", "ARS"],
       },
     ]);
-    expect(getProviderLabel({ providerId: "frankfurter_bcp", language: "en" })).toBe("BCP vía Frankfurter");
+    expect(getProviderLabel({ providerId: "frankfurter_bcp", language: "es" })).toBe("BCP vía Frankfurter");
+    expect(getProviderLabel({ providerId: "frankfurter_bcp", language: "en" })).toBe("BCP via Frankfurter");
+    // Falls back to the pack's default language.
+    expect(getProviderLabel({ providerId: "frankfurter_bcp", language: "pt" })).toBe("BCP vía Frankfurter");
     expect(getProviderLabel({ providerId: "unknown", language: "es" })).toBeUndefined();
   });
 
@@ -51,9 +54,12 @@ describe("pack catalog", () => {
     expect(
       getInstrumentAliasLabel({ jurisdictionCode: "py", aliasKey: "caja_de_ahorro", language: "es" }),
     ).toBe("Caja de ahorro");
-    // The PY pack has no English labels yet, so its Spanish ones are used.
     expect(
       getInstrumentAliasLabel({ jurisdictionCode: "py", aliasKey: "caja_de_ahorro", language: "en" }),
+    ).toBe("Caja de ahorro (savings account)");
+    // A language the pack doesn't have falls back to the pack's default (Spanish).
+    expect(
+      getInstrumentAliasLabel({ jurisdictionCode: "py", aliasKey: "caja_de_ahorro", language: "pt" }),
     ).toBe("Caja de ahorro");
     expect(
       getInstrumentAliasLabel({ jurisdictionCode: "py", aliasKey: "unknown", language: "es" }),

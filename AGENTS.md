@@ -80,6 +80,10 @@ API. If you introduce a new domain term, add it to the glossary in the same chan
 
 ## UI work
 
+- Browser tests (`apps/web/e2e`) never hard-code UI text, amounts or dates: use the `t()`, `fmt` and
+  `matchCount()` fixtures from `e2e/fixtures.ts`. Each test runs in every language on desktop and mobile
+  (ADR-0026).
+
 Read `docs/design-system.md` before building any screen or component. Use tokens only (no hex values in
 components). Fill colors are for graphics, and `*-foreground` colors are for text. Every color pair must
 meet WCAG AA.

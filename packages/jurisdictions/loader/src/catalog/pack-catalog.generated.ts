@@ -75,6 +75,32 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
       ]
     },
     "messagesByLanguage": {
+      "en": {
+        "instrumentAliases": {
+          "cda": "CDA (savings deposit certificate)",
+          "caja_de_ahorro": "Caja de ahorro (savings account)",
+          "cuenta_corriente": "Cuenta corriente (checking account)",
+          "bono_financiero": "Bono financiero (bank bond)",
+          "bono_subordinado": "Bono subordinado (subordinated bond)",
+          "bonos_del_tesoro": "Bonos del Tesoro (Treasury bonds)",
+          "fondo_mutuo": "Fondo mutuo (mutual fund)",
+          "fondo_de_inversion": "Fondo de inversión (investment fund)",
+          "ahorro_en_cooperativa": "Ahorro en cooperativa (cooperative savings)"
+        },
+        "providers": {
+          "frankfurter_bcp": "BCP via Frankfurter"
+        },
+        "schemes": {
+          "PY-FGD": {
+            "name": "Deposit Guarantee Fund (Fondo de Garantía de Depósitos)",
+            "shortName": "FGD"
+          },
+          "PY-BNF": {
+            "name": "State guarantee (Banco Nacional de Fomento)",
+            "shortName": "State guarantee"
+          }
+        }
+      },
       "es": {
         "instrumentAliases": {
           "cda": "CDA (Certificado de Depósito de Ahorro)",

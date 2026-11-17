@@ -1,0 +1,486 @@
+{
+  "metadata": {
+    "title": "Tego",
+    "description": "Your money, covered. Know how much of your net worth is protected, and where."
+  },
+  "home": {
+    "title": "Your net worth.",
+    "greeting": "Hi, {name}.",
+    "household": "Household: {name}",
+    "netWorthLabel": "Net worth",
+    "emptyState": "You haven't added any accounts yet. Soon you'll be able to add your deposits and investments."
+  },
+  "localeSwitcher": {
+    "label": "Language",
+    "localeName": "{locale, select, es {Español} en {English} other {{locale}}}"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Sign in to Tego.",
+      "submit": "Sign in",
+      "noAccount": "No account yet?",
+      "toSignUp": "Create one"
+    },
+    "signUp": {
+      "title": "Create your account.",
+      "submit": "Create account",
+      "hasAccount": "Already have an account?",
+      "toSignIn": "Sign in"
+    },
+    "signOut": "Sign out",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least {minLength} characters."
+    },
+    "pending": "One moment…"
+  },
+  "errors": {
+    "invalid_request": "Some details aren't valid. Check them and try again.",
+    "not_found": "We couldn't find what you were looking for.",
+    "unauthenticated": "Your session ended. Sign in again.",
+    "forbidden": "You don't have access to this.",
+    "no_active_tenant": "We couldn't find your household. Sign in again.",
+    "invalid_credentials": "The email or password doesn't match.",
+    "email_taken": "An account with that email already exists.",
+    "weak_password": "The password is too short.",
+    "rate_limited": "Too many attempts. Wait a moment and try again.",
+    "unexpected": "Something went wrong. Try again in a while.",
+    "account_not_found": "We couldn't find that account.",
+    "institution_not_found": "We couldn't find that institution.",
+    "product_not_available": "That product isn't available at that institution.",
+    "missing_fx_rate": "The exchange rate for {currencies} is missing. Add it to see your total net worth.",
+    "invalid_amount": "Enter a number, for example 1,250,000 or 1,250.50.",
+    "position_not_found": "We couldn't find that investment.",
+    "invalid_stored_terms": "This investment's saved terms aren't valid. Review them and save them again.",
+    "calendar_not_found": "We couldn't find this investment's holiday calendar.",
+    "invalid_terms": "Check the terms: maturity must be after the start and the principal above zero. Compound interest only applies when interest is paid at maturity.",
+    "payment_not_found": "We couldn't find that payment.",
+    "payment_cancelled": "That payment no longer applies under the current terms.",
+    "receipt_in_future": "The date received can't be after today.",
+    "not_matured": "This investment hasn't matured yet. You can renew it from its maturity date.",
+    "already_renewed": "This investment was already renewed."
+  },
+  "shell": {
+    "navigation": "Main navigation",
+    "home": "Home",
+    "privacy": {
+      "hide": "Hide amounts",
+      "show": "Show amounts",
+      "hidden": "Amount hidden"
+    },
+    "theme": {
+      "toLight": "Use light theme",
+      "toDark": "Use dark theme"
+    },
+    "calendar": "Calendar",
+    "data": "Your data"
+  },
+  "status": {
+    "covered": "Covered",
+    "uncovered": "Not covered",
+    "atRisk": "Under resolution",
+    "upToDate": "Up to date",
+    "missedCoupon": "Coupon overdue"
+  },
+  "ranges": {
+    "label": "Period",
+    "oneMonth": "1M",
+    "threeMonths": "3M",
+    "sixMonths": "6M",
+    "oneYear": "1Y",
+    "all": "All"
+  },
+  "design": {
+    "title": "Design system",
+    "lead": "Tokens, components and contrast checks. Only visible in development.",
+    "colors": "Colors",
+    "light": "Light",
+    "dark": "Dark",
+    "contrast": "Contrast (WCAG 2.2 AA)",
+    "pair": "Pair",
+    "minimum": "Minimum",
+    "passes": "Passes",
+    "fails": "Fails",
+    "typography": "Typography",
+    "pageTitle": "Grow your net worth.",
+    "insight": "You have <highlight>{amount}</highlight> not covered at {institution}.",
+    "sampleInstitution": "Bank X",
+    "body": "Body text that explains a figure in short, clear sentences.",
+    "glyphs": "Currency signs in each typeface",
+    "fontSans": "Sans (Inter)",
+    "fontSerif": "Serif (Noto Serif Display)",
+    "fontMono": "Mono (IBM Plex Mono)",
+    "numbers": "Numbers",
+    "components": "Components",
+    "buttons": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "outline": "Outline",
+      "ghost": "Ghost"
+    },
+    "inputPlaceholder": "Sample field",
+    "categories": "Category palette",
+    "categoryName": "Category {index}",
+    "hexPair": "{light} · {dark}",
+    "pairName": "{foreground} / {background}"
+  },
+  "glossary": {
+    "netWorth": {
+      "term": "Net worth",
+      "definition": "Everything you own, adding up your accounts and converted to one currency."
+    },
+    "accruedInterest": {
+      "term": "Accrued interest",
+      "definition": "Interest your investment has earned but hasn't paid you yet. Some deposit insurance schemes cover it up to the date a bank fails."
+    },
+    "exchangeRate": {
+      "term": "Exchange rate",
+      "definition": "What one currency is worth in another. We use it to add up accounts in different currencies."
+    },
+    "coupon": {
+      "term": "Coupon",
+      "definition": "Each interest payment the investment makes to you, for example once a month."
+    },
+    "dayCount": {
+      "term": "Day count",
+      "definition": "How days are counted to calculate interest: for example, actual days over a 365-day year."
+    },
+    "businessDay": {
+      "term": "Business day",
+      "definition": "A day banks are open. If a payment falls on a weekend or holiday, it moves according to the terms."
+    },
+    "compounding": {
+      "term": "Compounding",
+      "definition": "Whether interest is added to the principal and earns more interest (compound) or not (simple)."
+    },
+    "earlyRedemption": {
+      "term": "Early redemption",
+      "definition": "Taking the money out before maturity. Many products don't allow it or charge a penalty."
+    },
+    "xirr": {
+      "term": "XIRR",
+      "definition": "Your real annual return: it accounts for when you put in and received each amount. It's the number to compare with the advertised rate."
+    },
+    "twr": {
+      "term": "TWR",
+      "definition": "The investment's return without the effect of when you added or withdrew money. Use it to compare investments with each other."
+    },
+    "showDefinition": "What {term} means"
+  },
+  "instrumentTypes": {
+    "time_deposit": "Time deposit",
+    "savings_account": "Savings account",
+    "checking_account": "Checking account",
+    "cooperative_deposit": "Cooperative savings",
+    "cash": "Cash",
+    "bank_senior_bond": "Bank bond",
+    "bank_subordinated_bond": "Subordinated bond",
+    "corporate_bond": "Corporate bond",
+    "government_bond": "Government bond",
+    "zero_coupon_bond": "Zero-coupon bond",
+    "investment_fund": "Investment fund",
+    "stock": "Stock",
+    "etf": "ETF",
+    "crypto": "Cryptocurrency",
+    "real_estate": "Real estate",
+    "valuable": "Valuable",
+    "liability": "Debt",
+    "claim": "Claim"
+  },
+  "institutionTypes": {
+    "bank": "Bank",
+    "state_owned_bank": "State-owned bank",
+    "finance_company": "Finance company",
+    "housing_savings_and_loan": "Housing savings and loan",
+    "savings_association": "Savings association",
+    "cooperative": "Cooperative",
+    "broker": "Broker",
+    "e_money_issuer": "E-money wallet",
+    "other": "Other"
+  },
+  "accountKinds": {
+    "bank": "Bank account",
+    "brokerage": "Brokerage account",
+    "exchange": "Crypto exchange",
+    "wallet": "Wallet",
+    "cooperative": "Cooperative",
+    "cash": "Cash at home",
+    "other": "Other"
+  },
+  "accounts": {
+    "title": "Your accounts",
+    "add": "Add account",
+    "empty": "Add your first account: choose your bank and enter how much you have.",
+    "noInstitution": "No institution",
+    "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "back": "Back to home",
+    "new": {
+      "title": "New account",
+      "institution": "Institution",
+      "institutionPlaceholder": "Choose your bank, finance company or cooperative",
+      "noInstitutionOption": "None (cash at home)",
+      "otherInstitutionOption": "Another institution (not on the list)",
+      "otherName": "Institution name",
+      "otherType": "Institution type",
+      "name": "Account name",
+      "namePlaceholder": "E.g. Main account",
+      "kind": "Account type",
+      "submit": "Create account",
+      "country": "Country"
+    }
+  },
+  "balances": {
+    "add": "Add balance",
+    "product": "Product",
+    "productPlaceholder": "Choose the product",
+    "name": "Name",
+    "namePlaceholder": "E.g. Savings for the house",
+    "currency": "Currency",
+    "amount": "Principal",
+    "amountHint": "What you deposited, without interest.",
+    "accrued": "Accrued interest (optional)",
+    "asOf": "Balance date",
+    "maturity": "Maturity (optional)",
+    "rate": "Annual rate in % (optional)",
+    "submit": "Save balance",
+    "latest": "Balance on {date}",
+    "maturesOn": "Matures on {date}",
+    "noBalance": "No balance entered",
+    "empty": "This account has no products yet. Add one below, with its terms or just its balance."
+  },
+  "netWorth": {
+    "byCurrency": "By currency",
+    "rateLine": "1 {base} = {rate} {quote} · {origin, select, manual {entered by you} other {official, {source}}} · {date}",
+    "staleRate": "Your exchange rate is more than a week old. Update it to see an accurate total.",
+    "missingRate": "You have balances in {currencies}. Add the exchange rate to see your total net worth.",
+    "setRate": {
+      "title": "Enter exchange rate",
+      "label": "1 {currency} in {base}",
+      "date": "Date",
+      "submit": "Save"
+    }
+  },
+  "forms": {
+    "saving": "Saving…"
+  },
+  "deposits": {
+    "add": "Add a time deposit or bond",
+    "intro": "Enter your certificate's terms. We calculate each payment and let you know if one is late.",
+    "modeLabel": "How do you want to add it",
+    "modeTerms": "With terms",
+    "modeBalance": "Balance only",
+    "product": "Product",
+    "productPlaceholder": "Choose the product",
+    "name": "Name",
+    "namePlaceholder": "E.g. Deposit for the house",
+    "currency": "Currency",
+    "principal": "Principal",
+    "rate": "Nominal annual rate (%)",
+    "startDate": "Start date",
+    "maturityDate": "Maturity",
+    "couponFrequency": "Interest payments",
+    "frequencies": {
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "semiannual": "Semiannual",
+      "annual": "Annual",
+      "at_maturity": "At maturity"
+    },
+    "advanced": "Advanced terms",
+    "advancedHint": "We filled them in with what's usual for this product. Change them if your certificate says otherwise.",
+    "dayCounts": {
+      "act_365_fixed": "Actual days / 365",
+      "act_360": "Actual days / 360",
+      "thirty_360": "30/360",
+      "thirty_e_360": "30E/360",
+      "act_act_isda": "Actual days / days in the year",
+      "bus_252": "Business days / 252"
+    },
+    "businessDayConventionLabel": "If the payment falls on a non-business day",
+    "businessDayConventions": {
+      "none": "It's paid that same day",
+      "following": "It's paid the next business day",
+      "modified_following": "The next business day, within the month",
+      "preceding": "It's paid the previous business day",
+      "modified_preceding": "The previous business day, within the month"
+    },
+    "compoundingMethods": {
+      "simple": "Simple interest",
+      "compound": "Compound interest (only if paid at maturity)"
+    },
+    "earlyRedemptionRules": {
+      "not_allowed": "Can't be cancelled early",
+      "forfeit_interest_days": "Days of interest are forfeited",
+      "reduced_rate": "A lower rate is paid",
+      "forfeit_accrued_fraction": "Part of the accrued interest is forfeited"
+    },
+    "penaltyDays": "Days of interest forfeited",
+    "penaltyRate": "Rate if cancelled (%)",
+    "penaltyFraction": "Share of interest forfeited (%)",
+    "submit": "Save investment",
+    "back": "Back to {account}",
+    "rateLine": "{rate} a year · matures on {date}",
+    "totalInterest": "Until maturity, this investment pays <amount></amount> in interest.",
+    "accruedToday": "as of {date}",
+    "nextPayment": "Next payment",
+    "nextPaymentValue": "<amount></amount> on {date}",
+    "noNextPayment": "No payments left.",
+    "payments": "Payment calendar",
+    "kinds": {
+      "coupon": "Interest",
+      "principal": "Principal repayment"
+    },
+    "statuses": {
+      "expected": "Pending",
+      "paid": "Received",
+      "partial": "Partial",
+      "late": "Late",
+      "missed": "Not received",
+      "cancelled": "Cancelled"
+    },
+    "movedFrom": "Moved from {date}",
+    "terms": "Terms",
+    "lateNotice": "{count, plural, one {You have # late payment.} other {You have # late payments.}}",
+    "recordReceipt": "Record payment",
+    "receivedOn": "Date received",
+    "receivedAmount": "Amount received",
+    "taxWithheld": "Tax withheld (optional)",
+    "saveReceipt": "Save payment",
+    "undoReceipt": "Undo payment",
+    "undoReceiptHint": "It stays in the history as a correction.",
+    "returns": "Returns",
+    "returnsCurrency": "In {currency}",
+    "xirrValue": "{rate} a year, after taxes",
+    "twrValue": "{rate} in total",
+    "twrValueAnnualized": "{rate} in total ({annualized} a year)",
+    "notEnoughData": "There isn't enough data to calculate it yet.",
+    "returnsNote": "Only includes investments entered with their terms. Each currency is calculated separately.",
+    "renew": "Renew",
+    "renewIntro": "This investment has matured. If the bank renewed it, enter the new certificate's terms: we keep tracking the return without a break.",
+    "renewReinvest": "Reinvest the interest",
+    "renewPrincipal": "New certificate's principal",
+    "renewPrincipalHint": "We filled it in with the principal and the interest at maturity. Adjust it if the certificate shows another amount (for example, after taxes).",
+    "renewSubmit": "Save renewal",
+    "renewedOn": "Renewed on {date}.",
+    "viewRenewal": "See the renewal",
+    "renewalOf": "Renewal of {name}.",
+    "viewPrevious": "See the previous one",
+    "returnsChainNote": "Includes the previous renewals."
+  },
+  "calendar": {
+    "title": "Calendar",
+    "lead": "What you'll receive and when your investments mature.",
+    "income": "Next 12 months",
+    "overdue": "Late",
+    "interestTotal": "Interest: {amounts}",
+    "principalTotal": "Principal coming back: {amounts}",
+    "emptyIncome": "No payments expected in the next 12 months. Add a time deposit with its terms to see them here.",
+    "ladder": "Maturities",
+    "ladderLead": "How much principal comes back each month, by currency.",
+    "ladderChart": "Principal maturing per month in {currency}",
+    "ladderTable": "Maturities in {currency}",
+    "month": "Month",
+    "amount": "Principal",
+    "emptyLadder": "No pending maturities."
+  },
+  "dataTransfer": {
+    "title": "Your data",
+    "lead": "Download everything you entered, or import your investments from a spreadsheet.",
+    "export": "Download",
+    "exportLead": "CSV files that open in any spreadsheet. They're yours: take them anywhere.",
+    "files": {
+      "deposits": {
+        "title": "Investments with terms",
+        "description": "Time deposits and bonds with all their terms. Also works as the import template.",
+        "fileName": "tego-investments"
+      },
+      "payments": {
+        "title": "Expected payments",
+        "description": "Every interest and principal payment, with its status.",
+        "fileName": "tego-payments"
+      },
+      "activities": {
+        "title": "Activity",
+        "description": "The whole history, including corrections.",
+        "fileName": "tego-activity"
+      }
+    },
+    "download": "Download CSV",
+    "import": "Import investments",
+    "importLead": "Use the investments file as a template: one row per time deposit or bond. Advanced terms are optional; if you leave them empty, we use the product's usual ones.",
+    "chooseFile": "Choose a CSV file",
+    "preview": "Review",
+    "confirm": "{count, plural, one {Import # investment} other {Import # investments}}",
+    "imported": "{count, plural, one {We imported # investment.} other {We imported # investments.}}",
+    "rowLine": "Row {line}",
+    "rowReady": "Ready",
+    "rowDuplicate": "Already exists",
+    "rowError": "Has errors",
+    "missingColumns": "Missing columns: {columns}.",
+    "unreadableFile": "We couldn't read the file. Check that it's a CSV and that quotes are closed.",
+    "fileTooLarge": "The file is too large. Import up to {rows} rows at a time.",
+    "rowErrors": {
+      "missing_value": "{column} is missing",
+      "invalid_amount": "{column} isn't a valid number",
+      "invalid_date": "{column} isn't a valid date (use YYYY-MM-DD or DD/MM/YYYY)",
+      "unknown_account": "There's no account with that name",
+      "ambiguous_account": "More than one account has that name",
+      "unknown_product": "Unknown product for that account",
+      "invalid_value": "Invalid value in {column}",
+      "invalid_terms": "Impossible terms (check dates and principal)",
+      "duplicate": "The same investment already exists in that account"
+    },
+    "columns": {
+      "account": "Account",
+      "institution": "Institution",
+      "product": "Product",
+      "name": "Name",
+      "currency": "Currency",
+      "principal": "Principal",
+      "annual_rate_percent": "Annual rate (%)",
+      "start_date": "Start",
+      "maturity_date": "Maturity",
+      "coupon_frequency": "Interest payments",
+      "day_count": "Day count",
+      "business_day_convention": "Non-business day",
+      "compounding": "Compounding",
+      "early_redemption": "Early redemption",
+      "penalty": "Penalty (days or %)",
+      "status": "Status",
+      "kind": "Type",
+      "due_date": "Payment date",
+      "amount": "Amount",
+      "deposit": "Investment",
+      "date": "Date",
+      "type": "Activity",
+      "id": "Identifier",
+      "corrects": "Corrects",
+      "note": "Note"
+    },
+    "depositStatus": {
+      "open": "Active",
+      "renewed": "Renewed"
+    },
+    "activityTypes": {
+      "deposit": "Deposit",
+      "withdrawal": "Withdrawal",
+      "buy": "Buy",
+      "sell": "Sell",
+      "interest": "Interest",
+      "dividend": "Dividend",
+      "fee": "Fee",
+      "tax_withholding": "Tax withheld",
+      "transfer_in": "Transfer in",
+      "transfer_out": "Transfer out",
+      "redemption": "Principal repayment",
+      "insurance_payout": "Deposit insurance payout",
+      "claim_recovery": "Claim recovery",
+      "write_down": "Write-down"
+    },
+    "previewSummary": "{rows, plural, one {# row read} other {# rows read}} · {ready, plural, one {# ready to import} other {# ready to import}}",
+    "rowLineWithAccount": "Row {line} · {account}",
+    "rowImported": "Imported"
+  }
+}

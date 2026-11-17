@@ -17,14 +17,28 @@ export default defineConfig({
   retries: process.env["CI"] === undefined ? 0 : 1,
   reporter: process.env["CI"] === undefined ? "list" : [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: `http://localhost:${PORT}`,
-    locale: "es-PY",
     timezoneId: "America/Asuncion",
     trace: "retain-on-failure",
   },
+  // Every test runs in every UI language, on desktop and mobile. Labels come from the catalogs (fixtures.ts).
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    ...(
+      [
+        { lang: "es", browserLocale: "es-PY", path: "/" },
+        { lang: "en", browserLocale: "en-US", path: "/en/" },
+      ] as const
+    ).flatMap(({ lang, browserLocale, path }) =>
+      (
+        [
+          ["desktop", devices["Desktop Chrome"]],
+          ["mobile", devices["Pixel 7"]],
+        ] as const
+      ).map(([device, settings]) => ({
+        name: `${device}-${lang}`,
+        metadata: { lang },
+        use: { ...settings, locale: browserLocale, baseURL: `http://localhost:${String(PORT)}${path}` },
+      })),
+    ),
   ],
   webServer: {
     command: `pnpm exec next start --port ${PORT}`,

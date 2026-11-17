@@ -19,6 +19,7 @@ import { serializeCsv, type CsvDelimiter } from "./csv";
 import { createCsvVocabulary } from "./csv-vocabulary";
 import { type DataTransferRepository } from "./data-transfer-repository";
 import { buildDepositRows, type ExportedDeposit } from "./deposit-csv";
+import { delimiterFor } from "./export-service-format";
 
 /** Files a household can download. */
 export const EXPORT_FILES = ["deposits", "payments", "activities"] as const;
@@ -26,17 +27,6 @@ export type ExportFile = (typeof EXPORT_FILES)[number];
 
 export function isExportFile(value: string): value is ExportFile {
   return EXPORT_FILES.some((file) => file === value);
-}
-
-/**
- * The delimiter spreadsheets expect for the locale: `;` where the decimal separator is a comma (so numbers
- * keep their comma), `,` elsewhere.
- */
-export function delimiterFor(formatLocale: string): CsvDelimiter {
-  const decimal = new Intl.NumberFormat(formatLocale)
-    .formatToParts(1.5)
-    .find(({ type }) => type === "decimal");
-  return decimal?.value === "," ? ";" : ",";
 }
 
 const plain = (value: string, delimiter: CsvDelimiter) => {

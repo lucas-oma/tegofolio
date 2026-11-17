@@ -8,6 +8,7 @@ import { SignOutButton } from "../../features/auth/components/sign-out-button";
 import { PrivacyToggle } from "../../features/privacy/privacy-toggle";
 import { ThemeToggle } from "../../features/theme/theme-toggle";
 import { Link } from "../../i18n/navigation";
+import { LocaleSwitcher } from "../locale-switcher";
 import { TegoMark } from "./tego-mark";
 
 /**
@@ -60,7 +61,12 @@ export async function AppShell({ children }: { readonly children: ReactNode }) {
         </div>
       </nav>
 
-      <main className="mx-auto max-w-[1200px] px-4 pt-8 pb-28 sm:px-6 md:pb-12 md:pl-24">{children}</main>
+      <main className="mx-auto max-w-[1200px] px-4 pt-8 pb-28 sm:px-6 md:pb-12 md:pl-24">
+        {children}
+        <footer className="mt-16 flex justify-end border-t border-border pt-6">
+          <LocaleSwitcher />
+        </footer>
+      </main>
 
       <nav
         aria-label={t("navigation")}

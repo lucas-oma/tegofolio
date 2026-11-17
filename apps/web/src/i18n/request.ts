@@ -12,6 +12,7 @@ type Messages = typeof messages;
 /** One loader per supported language. Adding a language means adding its catalog here. */
 const messageLoaders = {
   es: async () => (await import("../../messages/es.json")).default,
+  en: async () => (await import("../../messages/en.json")).default,
 } satisfies Record<Locale, () => Promise<Messages>>;
 
 export default getRequestConfig(async ({ locale: explicitLocale }) => {
