@@ -128,3 +128,11 @@ export {
   type TrackingMode,
   type ValuationMode,
 } from "./ledger-vocabulary";
+export {
+  convertMoney,
+  createExchangeRate,
+  isRateForPair,
+  type ExchangeRate,
+  type FxRateMismatchError,
+} from "./fx";
+export { calculateNetWorth, type MissingFxRateError, type NetWorth, type PositionBalance } from "./net-worth";
