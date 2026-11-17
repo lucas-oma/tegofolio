@@ -1,0 +1,2 @@
+ALTER TABLE "positions" ADD COLUMN "cashflows_reconciled_on" date;--> statement-breakpoint
+CREATE INDEX "positions_cashflows_reconciled_on_idx" ON "positions" USING btree ("cashflows_reconciled_on","id");

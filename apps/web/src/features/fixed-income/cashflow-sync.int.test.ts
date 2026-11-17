@@ -1,0 +1,279 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { parseEntityId, parseIsoDate, type IsoDate } from "@tego/core";
+import {
+  activities,
+  createDatabaseConnection,
+  expectedCashflows,
+  findBusinessDayCalendar,
+  institutions,
+  instruments,
+  positions,
+  tenants,
+  users,
+  type DatabaseConnection,
+} from "@tego/db";
+import { addOperatorHoliday, runMigrations, seedReferenceData } from "@tego/db/tooling";
+import { loadJurisdictionRegistry } from "@tego/jurisdictions-loader";
+import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
+import { and, asc, eq } from "drizzle-orm";
+import { v7 as uuidv7 } from "uuid";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { type TenantContext } from "../../server/tenant-context";
+import { createAccountRepository } from "../accounts/account-repository";
+import { createAccount } from "../accounts/account-service";
+import { createInstitutionRepository } from "../institutions/institution-repository";
+import { createCashflowRepository, type CashflowRepository } from "./cashflow-repository";
+import { syncPositionCashflows, type CalendarLoader } from "./cashflow-service";
+import { createReconcileBatch } from "./reconcile-job";
+
+let container: StartedPostgreSqlContainer;
+let connection: DatabaseConnection;
+let cashflows: CashflowRepository;
+let loadCalendar: CalendarLoader;
+let ana: TenantContext;
+let bruno: TenantContext;
+let anaAccountId: string;
+
+function d(value: string): IsoDate {
+  const parsed = parseIsoDate(value);
+  if (!parsed.ok) throw new Error(value);
+  return parsed.value;
+}
+
+async function createHousehold(name: string): Promise<TenantContext> {
+  const userId = uuidv7();
+  const tenantId = parseEntityId("tenant", uuidv7());
+  if (!tenantId.ok) throw new Error("id");
+  await connection.db.insert(users).values({ id: userId, name, email: `${name.toLowerCase()}@example.org` });
+  await connection.db
+    .insert(tenants)
+    .values({ id: tenantId.value, name, slug: name.toLowerCase(), createdAt: new Date() });
+  return { userId, userName: name, tenantId: tenantId.value, role: "owner" };
+}
+
+/** A monthly-coupon CDA: 100,000,000 PYG at 9.5%, 15 Jan → 15 Jul 2026, Paraguayan calendar. */
+const monthlyCdaTerms = {
+  schemaVersion: 1,
+  principal: "100000000",
+  rate: "0.095",
+  startDate: "2026-01-15",
+  maturityDate: "2026-07-15",
+  couponFrequency: "monthly",
+  dayCount: "act_365_fixed",
+  compounding: "simple",
+  businessDayConvention: "following",
+  calendar: { jurisdictionCode: "py", calendarKey: "py_national" },
+  earlyRedemption: { type: "not_allowed" },
+};
+
+async function addPosition(terms: unknown): Promise<string> {
+  const [instrument] = await connection.db
+    .insert(instruments)
+    .values({
+      tenantId: ana.tenantId,
+      instrumentType: "time_deposit",
+      name: "CDA mensual",
+      currency: "PYG",
+      valuationMode: "accrual",
+      terms,
+      startDate: "2026-01-15",
+      maturityDate: "2026-07-15",
+    })
+    .returning({ id: instruments.id });
+  if (instrument === undefined) throw new Error("instrument");
+  const [position] = await connection.db
+    .insert(positions)
+    .values({
+      tenantId: ana.tenantId,
+      accountId: anaAccountId,
+      instrumentId: instrument.id,
+      openedOn: "2026-01-15",
+    })
+    .returning({ id: positions.id });
+  if (position === undefined) throw new Error("position");
+  return position.id;
+}
+
+async function rows(positionId: string) {
+  return connection.db
+    .select({
+      id: expectedCashflows.id,
+      kind: expectedCashflows.kind,
+      dueDate: expectedCashflows.dueDate,
+      amount: expectedCashflows.amount,
+      status: expectedCashflows.status,
+    })
+    .from(expectedCashflows)
+    .where(eq(expectedCashflows.positionId, positionId))
+    .orderBy(asc(expectedCashflows.unadjustedDate), asc(expectedCashflows.kind));
+}
+
+function sync(context: TenantContext, positionId: string, asOf: string) {
+  return syncPositionCashflows(
+    { tenantId: context.tenantId, positionId, asOf: d(asOf) },
+    { cashflows, loadCalendar },
+  );
+}
+
+beforeAll(async () => {
+  container = await new PostgreSqlContainer("postgres:18").start();
+  connection = createDatabaseConnection({
+    connectionString: container.getConnectionUri(),
+    maxConnections: 4,
+  });
+  await runMigrations(connection.db);
+  const packs = await loadJurisdictionRegistry({});
+  if (!packs.ok) throw new Error("invalid packs");
+  await seedReferenceData(connection.db, packs.value);
+  cashflows = createCashflowRepository(connection.db);
+  loadCalendar = (reference) => findBusinessDayCalendar(connection.db, reference);
+  ana = await createHousehold("Ana");
+  bruno = await createHousehold("Bruno");
+  const [bank] = await connection.db
+    .select({ id: institutions.id })
+    .from(institutions)
+    .where(eq(institutions.packKey, "banco_nacional_de_fomento"));
+  if (bank === undefined) throw new Error("institution not seeded");
+  const account = await createAccount(
+    ana,
+    { name: "BNF", kind: "bank", institutionId: bank.id },
+    {
+      accounts: createAccountRepository(connection.db),
+      institutions: createInstitutionRepository(connection.db),
+    },
+  );
+  if (!account.ok) throw new Error(account.error.code);
+  anaAccountId = account.value.accountId;
+});
+
+afterAll(async () => {
+  await connection.close();
+  await container.stop();
+});
+
+describe("expected cashflow sync and reconciliation (ADR-0020)", () => {
+  it("creates the schedule once, then flags, pays, reverses and moves payments", async () => {
+    const positionId = await addPosition(monthlyCdaTerms);
+
+    const first = await sync(ana, positionId, "2026-01-20");
+    expect(first).toEqual({
+      ok: true,
+      value: { insertedCount: 7, updatedCount: 0, cancelledCount: 0, statusChangeCount: 0 },
+    });
+    expect(await sync(ana, positionId, "2026-01-20")).toEqual({
+      ok: true,
+      value: { insertedCount: 0, updatedCount: 0, cancelledCount: 0, statusChangeCount: 0 },
+    });
+    const created = await rows(positionId);
+    // 15 Feb and 15 Mar 2026 are Sundays: due on Monday.
+    expect(created.slice(0, 3).map(({ dueDate, amount }) => [dueDate, amount])).toEqual([
+      ["2026-02-16", "806849.0000000000"],
+      ["2026-03-16", "728767.0000000000"],
+      ["2026-04-15", "806849.0000000000"],
+    ]);
+    expect(created.at(-1)).toMatchObject({
+      kind: "principal",
+      dueDate: "2026-07-15",
+      amount: "100000000.0000000000",
+    });
+
+    // Nothing arrived by 20 Feb: the February coupon is late.
+    await sync(ana, positionId, "2026-02-20");
+    const february = (await rows(positionId))[0];
+    if (february === undefined) throw new Error("february");
+    expect(february.status).toBe("late");
+
+    // The bank pays it (tax withheld counts toward the expected amount).
+    const [interest] = await connection.db
+      .insert(activities)
+      .values([
+        {
+          tenantId: ana.tenantId,
+          accountId: anaAccountId,
+          positionId,
+          type: "interest",
+          activityDate: "2026-02-21",
+          amount: "766507",
+          currency: "PYG",
+          expectedCashflowId: february.id,
+        },
+        {
+          tenantId: ana.tenantId,
+          accountId: anaAccountId,
+          positionId,
+          type: "tax_withholding",
+          activityDate: "2026-02-21",
+          amount: "40342",
+          currency: "PYG",
+          expectedCashflowId: february.id,
+        },
+      ])
+      .returning({ id: activities.id });
+    if (interest === undefined) throw new Error("interest");
+    await sync(ana, positionId, "2026-02-21");
+    expect((await rows(positionId))[0]?.status).toBe("paid");
+
+    // The interest entry was a mistake and is reversed: only the tax part remains, so it's partial.
+    await connection.db.insert(activities).values({
+      tenantId: ana.tenantId,
+      accountId: anaAccountId,
+      positionId,
+      type: "interest",
+      activityDate: "2026-02-22",
+      amount: "766507",
+      currency: "PYG",
+      reversesActivityId: interest.id,
+    });
+    await sync(ana, positionId, "2026-02-22");
+    expect((await rows(positionId))[0]?.status).toBe("partial");
+
+    // A decree makes Wednesday 15 April a holiday: the April coupon moves to Thursday 16; settled rows stay.
+    await addOperatorHoliday(connection.db, {
+      jurisdictionCode: "py",
+      calendarKey: "py_national",
+      date: d("2026-04-15"),
+      label: "Asueto",
+      sourceUrl: "https://example.org/decreto",
+    });
+    const moved = await sync(ana, positionId, "2026-02-23");
+    expect(moved.ok && moved.value.insertedCount).toBe(0);
+    const after = await rows(positionId);
+    expect(after[0]).toMatchObject({ status: "partial", dueDate: "2026-02-16" });
+    expect(after[2]).toMatchObject({ dueDate: "2026-04-16", status: "expected" });
+  });
+
+  it("never syncs another household's position", async () => {
+    const positionId = await addPosition(monthlyCdaTerms);
+    expect(await sync(bruno, positionId, "2026-01-20")).toEqual({
+      ok: false,
+      error: { code: "position_not_found" },
+    });
+    const leaked = await connection.db
+      .select()
+      .from(expectedCashflows)
+      .where(
+        and(eq(expectedCashflows.positionId, positionId), eq(expectedCashflows.tenantId, bruno.tenantId)),
+      );
+    expect(leaked).toEqual([]);
+  });
+
+  it("the daily batch processes each position once per date and moves past invalid terms", async () => {
+    const invalidId = await addPosition({ schemaVersion: 1, principal: 5 });
+    const batch = createReconcileBatch(connection.db);
+    const first = await batch({ asOf: d("2026-03-01"), batchSize: 50 });
+    expect(first.isDone).toBe(true);
+    expect(first.failedCount).toBe(1);
+    expect(first.processedCount).toBeGreaterThanOrEqual(2);
+    expect(await batch({ asOf: d("2026-03-01"), batchSize: 50 })).toEqual({
+      processedCount: 0,
+      failedCount: 0,
+      isDone: true,
+    });
+    const [invalid] = await connection.db
+      .select({ reconciledOn: positions.cashflowsReconciledOn })
+      .from(positions)
+      .where(eq(positions.id, invalidId));
+    expect(invalid?.reconciledOn).toBe("2026-03-01");
+  });
+});

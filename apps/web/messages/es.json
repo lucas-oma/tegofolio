@@ -51,7 +51,10 @@
     "institution_not_found": "No encontramos esa entidad.",
     "product_not_available": "Ese producto no está disponible para esa entidad.",
     "missing_fx_rate": "Falta el tipo de cambio para {currencies}. Cargalo para ver tu patrimonio total.",
-    "invalid_amount": "Escribí un número, por ejemplo 1.250.000 o 1.250,50."
+    "invalid_amount": "Escribí un número, por ejemplo 1.250.000 o 1.250,50.",
+    "position_not_found": "No encontramos esa inversión.",
+    "invalid_stored_terms": "Las condiciones guardadas de esta inversión no son válidas. Revisalas y guardalas de nuevo.",
+    "calendar_not_found": "No encontramos el calendario de feriados de esta inversión."
   },
   "shell": {
     "navigation": "Navegación principal",

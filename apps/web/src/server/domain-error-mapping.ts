@@ -9,6 +9,9 @@ export type AppErrorCode =
   | "institution_not_found"
   | "product_not_available"
   | "missing_fx_rate"
+  | "position_not_found"
+  | "invalid_stored_terms"
+  | "calendar_not_found"
   | "unauthenticated"
   | "forbidden"
   | "no_active_tenant"
@@ -29,7 +32,11 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "not_found":
     case "account_not_found":
     case "institution_not_found":
+    case "position_not_found":
       return 404;
+    case "invalid_stored_terms":
+    case "calendar_not_found":
+      return 422;
     case "product_not_available":
       return 422;
     case "missing_fx_rate":

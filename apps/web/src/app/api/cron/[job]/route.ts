@@ -4,11 +4,13 @@ import { type NextRequest, type NextResponse } from "next/server";
 import { v7 as uuidv7 } from "uuid";
 
 import { getServerEnv } from "../../../../env";
+import { createReconcileBatch } from "../../../../features/fixed-income/reconcile-job";
 import { respondWithError, respondWithJson } from "../../../../server/api/api-response";
 import { getBusinessDate } from "../../../../server/business-date";
-import { CRON_JOBS, isCronJobName } from "../../../../server/cron/cron-jobs";
+import { createCronJobs, isCronJobName } from "../../../../server/cron/cron-jobs";
 import { isAuthorizedCronRequest } from "../../../../server/cron/is-authorized-cron-request";
 import { runCronJob } from "../../../../server/cron/run-cron-job";
+import { getDatabase } from "../../../../server/database";
 import { getLogger } from "../../../../server/get-logger";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +39,11 @@ export async function GET(request: NextRequest, { params }: CronRouteContext): P
   }
   const asOf = parsedAsOf?.value ?? getBusinessDate({ now: new Date(), timeZone: env.BUSINESS_TIME_ZONE });
 
-  const summary = await runCronJob({ job: CRON_JOBS[job], asOf, logger: getLogger().child({ requestId }) });
+  const summary = await runCronJob({
+    job: createCronJobs({ reconcile: createReconcileBatch(getDatabase()) })[job],
+    asOf,
+    logger: getLogger().child({ requestId }),
+  });
   return summary.hasError
     ? respondWithError({ code: "unexpected", details: { ...summary } }, requestId)
     : respondWithJson(summary, requestId);

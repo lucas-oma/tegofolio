@@ -68,9 +68,19 @@ export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 export const CASHFLOW_KINDS = ["coupon", "principal"] as const;
 export type CashflowKind = (typeof CASHFLOW_KINDS)[number];
 
+/** Type guard for stored cashflow kinds. */
+export function isCashflowKind(value: string): value is CashflowKind {
+  return CASHFLOW_KINDS.some((kind) => kind === value);
+}
+
 /** Reconciliation state of an expected payment. */
 export const CASHFLOW_STATUSES = ["expected", "paid", "partial", "late", "missed", "cancelled"] as const;
 export type CashflowStatus = (typeof CASHFLOW_STATUSES)[number];
+
+/** Type guard for stored cashflow statuses. */
+export function isCashflowStatus(value: string): value is CashflowStatus {
+  return CASHFLOW_STATUSES.some((status) => status === value);
+}
 
 /** Where a balance snapshot came from. */
 export const SNAPSHOT_SOURCES = ["manual", "import"] as const;

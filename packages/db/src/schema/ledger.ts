@@ -245,6 +245,8 @@ export const positions = pgTable(
     rolloverOfPositionId: uuid().references((): AnyPgColumn => positions.id),
     transferredFromPositionId: uuid().references((): AnyPgColumn => positions.id),
     isSecondaryMarketAcquisition: boolean().notNull().default(false),
+    /** Last business date its expected cashflows were synced and reconciled (ADR-0020). */
+    cashflowsReconciledOn: businessDateColumn(),
     ...timestampColumns(),
     deletedAt: deletedAt(),
   },
@@ -252,6 +254,7 @@ export const positions = pgTable(
     checkDateRange("positions_closed_on_check", table.openedOn, table.closedOn),
     index("positions_tenant_id_account_id_idx").on(table.tenantId, table.accountId),
     index("positions_instrument_id_idx").on(table.instrumentId),
+    index("positions_cashflows_reconciled_on_idx").on(table.cashflowsReconciledOn, table.id),
   ],
 );
 

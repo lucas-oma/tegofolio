@@ -3,7 +3,7 @@ import { parseIsoDate, type IsoDate } from "@tego/core";
 import { describe, expect, it } from "vitest";
 
 import { createLogger } from "../logger";
-import { CRON_JOBS, isCronJobName } from "./cron-jobs";
+import { createCronJobs, isCronJobName, NO_WORK_BATCH } from "./cron-jobs";
 import { isAuthorizedCronRequest } from "./is-authorized-cron-request";
 import { runCronJob, type CronJob } from "./run-cron-job";
 
@@ -76,7 +76,7 @@ describe("runCronJob", () => {
 
   it("every defined job completes and is safe to re-run", async () => {
     const { logger } = captureLogger();
-    for (const job of Object.values(CRON_JOBS)) {
+    for (const job of Object.values(createCronJobs({ reconcile: NO_WORK_BATCH }))) {
       const first = await runCronJob({ job, asOf, logger, measureMs: () => 0 });
       const second = await runCronJob({ job, asOf, logger, measureMs: () => 0 });
       expect(second).toEqual(first);
