@@ -72,6 +72,20 @@ More reading:
 - [`docs/verification.md`](docs/verification.md): regulatory values still to be confirmed
 - [`docs/adr/`](docs/adr/): architecture decision records
 
+## Credits and data sources
+
+Tego builds on open data and open-source work. Thank you to:
+
+- **[holidays](https://github.com/vacanza/holidays)** (MIT): the public-holiday calendars in the
+  jurisdiction packs are generated from it (`pnpm calendars:generate`).
+- **[Frankfurter](https://frankfurter.dev)** (MIT): exchange rates, including the Banco Central del
+  Paraguay's reference rates.
+- **ISO 4217 List One**, published by SIX on behalf of ISO: currency minor units.
+- **Banco Central del Paraguay and its Superintendencia de Bancos**: the official list of supervised
+  institutions and the deposit-guarantee rules (Ley 2334/03).
+- **Fonts** ([Fontsource](https://fontsource.org), SIL Open Font License): Inter, Noto Serif Display and
+  IBM Plex Mono.
+
 ## License
 
 [AGPL-3.0](LICENSE). "Tego" is a trademark; see [`TRADEMARKS.md`](TRADEMARKS.md).

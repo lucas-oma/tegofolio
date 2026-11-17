@@ -9,7 +9,7 @@ Regulatory values that aren't confirmed yet. A pack can't become `stable` while 
 
 | File | Field | What to verify |
 |---|---|---|
-| `py/calendars/py_national.yaml` | `source` | Add the national holidays (fixed and movable) from the official holiday law and yearly decrees. |
+| `py/calendars/py_national.yaml` | `source` | Dates after 2027 follow the default rules; holidays moved by decree must be added when announced (re-run pnpm calendars:generate). |
 | `py/institutions.yaml` | `source` | Re-check against the SB list after every update (mergers, new licences, interventions). |
 | `py/parameters/minimum_wage_py.yaml` | `values.0.source` | Confirm the start date (believed 2025-07-01) and the decree that set ₲2,899,048. |
 | `py/parameters/minimum_wage_py.yaml` | `values.1.source` | Link the decree text itself (Presidencia or Gaceta Oficial) instead of the official news report. |
@@ -34,7 +34,7 @@ Regulatory values that aren't confirmed yet. A pack can't become `stable` while 
 
 | File | Field | What to verify |
 |---|---|---|
-| `us/calendars/us_federal.yaml` | `source` | Add the federal holidays observed by banks from the official schedule. |
+| `us/calendars/us_federal.yaml` | `source` | Dates after 2027 follow the default rules; holidays moved by decree must be added when announced (re-run pnpm calendars:generate). The Federal Reserve doesn't close on the Friday before a holiday that falls on a Saturday; check the observed dates against the Federal Reserve holiday schedule. |
 | `us/schemes/US-FDIC.yaml` | `source` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.aggregation` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.cap` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |

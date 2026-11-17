@@ -39,3 +39,11 @@ export function getInstrumentAliasLabel(options: {
     entry.messagesByLanguage[defaultLanguage]?.instrumentAliases[options.aliasKey]
   );
 }
+
+/** A pack's business-day calendar by id, if compiled in. */
+export function findPackCalendar(
+  jurisdictionCode: string,
+  calendarId: string,
+): PackCatalogEntry["calendars"][number] | undefined {
+  return findPackCatalogEntry(jurisdictionCode)?.calendars.find(({ id }) => id === calendarId);
+}

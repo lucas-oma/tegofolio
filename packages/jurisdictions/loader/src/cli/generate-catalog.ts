@@ -21,6 +21,11 @@ const catalog: PackCatalogEntry[] = loaded.value.map((pack) => ({
   currency: pack.manifest.currency,
   defaultLocale: pack.manifest.defaultLocale,
   instrumentAliases: pack.instrumentAliases.map(({ id, instrumentType }) => ({ id, instrumentType })),
+  calendars: pack.calendars.map((calendar) => ({
+    id: calendar.id,
+    weekendDays: calendar.weekendDays,
+    holidays: calendar.holidays.map(({ date }) => date),
+  })),
   messagesByLanguage: pack.messagesByLanguage,
 }));
 

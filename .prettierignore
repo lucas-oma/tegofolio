@@ -6,3 +6,4 @@ coverage
 docs/verification.md
 packages/ui/src/styles/tokens.css
 packages/jurisdictions/loader/src/catalog/pack-catalog.generated.ts
+packages/jurisdictions/*/calendars/*.yaml
