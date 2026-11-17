@@ -5,12 +5,13 @@ document in the jurisdiction packs. Do not edit by hand. -->
 
 Regulatory values that aren't confirmed yet. A pack can't become `stable` while it has open items.
 
-## `py` (20 open)
+## `py` (21 open)
 
 | File | Field | What to verify |
 |---|---|---|
 | `py/calendars/py_national.yaml` | `source` | Dates after 2027 follow the default rules; holidays moved by decree must be added when announced (re-run pnpm calendars:generate). |
 | `py/institutions.yaml` | `source` | Re-check against the SB list after every update (mergers, new licences, interventions). |
+| `py/instrument-aliases.yaml` | `aliases.0.termDefaults.source` | Confirm with the SB rules on CDAs or a sample of bank certificates: the day-count basis (365 or 360), the usual payment frequency, and that early cancellation isn't offered. |
 | `py/parameters/minimum_wage_py.yaml` | `values.0.source` | Confirm the start date (believed 2025-07-01) and the decree that set ₲2,899,048. |
 | `py/parameters/minimum_wage_py.yaml` | `values.1.source` | Link the decree text itself (Presidencia or Gaceta Oficial) instead of the official news report. |
 | `py/schemes/PY-BNF.yaml` | `source` | Confirm in the BNF charter (Carta Orgánica, Art. 1) and link its official text. |
@@ -30,11 +31,12 @@ Regulatory values that aren't confirmed yet. A pack can't become `stable` while 
 | `py/schemes/PY-FGD.yaml` | `versions.1.sources.coveredBase` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 | `py/schemes/PY-FGD.yaml` | `versions.1.sources.payoutCurrency` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 
-## `us` (34 open)
+## `us` (35 open)
 
 | File | Field | What to verify |
 |---|---|---|
 | `us/calendars/us_federal.yaml` | `source` | Dates after 2027 follow the default rules; holidays moved by decree must be added when announced (re-run pnpm calendars:generate). The Federal Reserve doesn't close on the Friday before a holiday that falls on a Saturday; check the observed dates against the Federal Reserve holiday schedule. |
+| `us/instrument-aliases.yaml` | `aliases.0.termDefaults.source` | Early-withdrawal penalties and compounding vary by bank (many CDs compound daily or monthly, which Tego doesn't model yet); check typical disclosures before relying on these defaults. |
 | `us/schemes/US-FDIC.yaml` | `source` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.aggregation` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.cap` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |

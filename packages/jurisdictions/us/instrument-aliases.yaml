@@ -1,6 +1,24 @@
 aliases:
   - id: certificate_of_deposit
     instrument_type: time_deposit
+    term_defaults:
+      coupon_frequency: at_maturity
+      day_count: act_365_fixed
+      compounding: simple
+      business_day_convention: following
+      calendar: us_federal
+      early_redemption:
+        type: forfeit_interest_days
+        days: 90
+      source:
+        url: https://www.ecfr.gov/current/title-12/chapter-II/subchapter-A/part-204/section-204.2
+        note: >-
+          Prefill for the add-deposit form; the user confirms every value against the bank's disclosure.
+          Regulation D (12 CFR 204.2) only sets a minimum early-withdrawal penalty of seven days' simple
+          interest within the first six days; the 90 days here is a placeholder for the bank's own penalty.
+        todo_verify: >-
+          Early-withdrawal penalties and compounding vary by bank (many CDs compound daily or monthly,
+          which Tego doesn't model yet); check typical disclosures before relying on these defaults.
   - id: savings_account
     instrument_type: savings_account
   - id: money_market_deposit_account

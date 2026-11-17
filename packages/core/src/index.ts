@@ -66,7 +66,13 @@ export { createRate, fromPercent, toPercent, type Rate } from "./rate";
 export { err, ok, type Result } from "./result";
 export { DEFAULT_ROUNDING_MODE, type RoundingMode } from "./rounding-mode";
 export { INSTITUTION_TYPES, isInstitutionType, type InstitutionType } from "./institution-type";
-export { INSTRUMENT_TYPES, isInstrumentType, type InstrumentType } from "./instrument-type";
+export {
+  FIXED_RATE_INSTRUMENT_TYPES,
+  INSTRUMENT_TYPES,
+  isFixedRateInstrumentType,
+  isInstrumentType,
+  type InstrumentType,
+} from "./instrument-type";
 export {
   AGGREGATION_METHODS,
   COINSURANCE_BASES,

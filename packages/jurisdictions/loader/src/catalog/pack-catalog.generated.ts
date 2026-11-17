@@ -10,39 +10,57 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
     "instrumentAliases": [
       {
         "id": "cda",
-        "instrumentType": "time_deposit"
+        "instrumentType": "time_deposit",
+        "termDefaults": {
+          "couponFrequency": "monthly",
+          "dayCount": "act_365_fixed",
+          "compounding": "simple",
+          "businessDayConvention": "following",
+          "calendar": "py_national",
+          "earlyRedemption": {
+            "type": "not_allowed"
+          }
+        }
       },
       {
         "id": "caja_de_ahorro",
-        "instrumentType": "savings_account"
+        "instrumentType": "savings_account",
+        "termDefaults": null
       },
       {
         "id": "cuenta_corriente",
-        "instrumentType": "checking_account"
+        "instrumentType": "checking_account",
+        "termDefaults": null
       },
       {
         "id": "bono_financiero",
-        "instrumentType": "bank_senior_bond"
+        "instrumentType": "bank_senior_bond",
+        "termDefaults": null
       },
       {
         "id": "bono_subordinado",
-        "instrumentType": "bank_subordinated_bond"
+        "instrumentType": "bank_subordinated_bond",
+        "termDefaults": null
       },
       {
         "id": "bonos_del_tesoro",
-        "instrumentType": "government_bond"
+        "instrumentType": "government_bond",
+        "termDefaults": null
       },
       {
         "id": "fondo_mutuo",
-        "instrumentType": "investment_fund"
+        "instrumentType": "investment_fund",
+        "termDefaults": null
       },
       {
         "id": "fondo_de_inversion",
-        "instrumentType": "investment_fund"
+        "instrumentType": "investment_fund",
+        "termDefaults": null
       },
       {
         "id": "ahorro_en_cooperativa",
-        "instrumentType": "cooperative_deposit"
+        "instrumentType": "cooperative_deposit",
+        "termDefaults": null
       }
     ],
     "messagesByLanguage": {
@@ -78,31 +96,48 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
     "instrumentAliases": [
       {
         "id": "certificate_of_deposit",
-        "instrumentType": "time_deposit"
+        "instrumentType": "time_deposit",
+        "termDefaults": {
+          "couponFrequency": "at_maturity",
+          "dayCount": "act_365_fixed",
+          "compounding": "simple",
+          "businessDayConvention": "following",
+          "calendar": "us_federal",
+          "earlyRedemption": {
+            "type": "forfeit_interest_days",
+            "days": 90
+          }
+        }
       },
       {
         "id": "savings_account",
-        "instrumentType": "savings_account"
+        "instrumentType": "savings_account",
+        "termDefaults": null
       },
       {
         "id": "money_market_deposit_account",
-        "instrumentType": "savings_account"
+        "instrumentType": "savings_account",
+        "termDefaults": null
       },
       {
         "id": "checking_account",
-        "instrumentType": "checking_account"
+        "instrumentType": "checking_account",
+        "termDefaults": null
       },
       {
         "id": "treasury_security",
-        "instrumentType": "government_bond"
+        "instrumentType": "government_bond",
+        "termDefaults": null
       },
       {
         "id": "mutual_fund",
-        "instrumentType": "investment_fund"
+        "instrumentType": "investment_fund",
+        "termDefaults": null
       },
       {
         "id": "brokerage_cash",
-        "instrumentType": "cash"
+        "instrumentType": "cash",
+        "termDefaults": null
       }
     ],
     "messagesByLanguage": {

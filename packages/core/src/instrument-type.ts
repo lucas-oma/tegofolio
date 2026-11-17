@@ -35,3 +35,19 @@ const instrumentTypeSet: ReadonlySet<string> = new Set(INSTRUMENT_TYPES);
 export function isInstrumentType(value: string): value is InstrumentType {
   return instrumentTypeSet.has(value);
 }
+
+/** Types whose value can come from fixed-rate terms (a schedule of interest and principal, ADR-0019). */
+export const FIXED_RATE_INSTRUMENT_TYPES = [
+  "time_deposit",
+  "cooperative_deposit",
+  "bank_senior_bond",
+  "bank_subordinated_bond",
+  "corporate_bond",
+  "government_bond",
+  "zero_coupon_bond",
+] as const satisfies readonly InstrumentType[];
+
+/** Whether an instrument type can be valued from fixed-rate terms. */
+export function isFixedRateInstrumentType(type: InstrumentType): boolean {
+  return FIXED_RATE_INSTRUMENT_TYPES.some((candidate) => candidate === type);
+}

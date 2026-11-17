@@ -5,12 +5,26 @@ import { getInstrumentAliasLabel, listInstrumentAliases } from "./index";
 
 describe("pack catalog", () => {
   it("lists each jurisdiction's local product names with their core types", () => {
-    expect(listInstrumentAliases("py")).toContainEqual({ id: "cda", instrumentType: "time_deposit" });
-    expect(listInstrumentAliases("us")).toContainEqual({
-      id: "certificate_of_deposit",
-      instrumentType: "time_deposit",
-    });
+    expect(listInstrumentAliases("py")).toContainEqual(
+      expect.objectContaining({ id: "cda", instrumentType: "time_deposit" }),
+    );
+    expect(listInstrumentAliases("us")).toContainEqual(
+      expect.objectContaining({ id: "certificate_of_deposit", instrumentType: "time_deposit" }),
+    );
     expect(listInstrumentAliases("zz")).toEqual([]);
+  });
+
+  it("carries fixed-rate term defaults for local products, without sources (ADR-0021)", () => {
+    const cda = listInstrumentAliases("py").find(({ id }) => id === "cda");
+    expect(cda?.termDefaults).toEqual({
+      couponFrequency: "monthly",
+      dayCount: "act_365_fixed",
+      compounding: "simple",
+      businessDayConvention: "following",
+      calendar: "py_national",
+      earlyRedemption: { type: "not_allowed" },
+    });
+    expect(listInstrumentAliases("py").find(({ id }) => id === "caja_de_ahorro")?.termDefaults).toBeNull();
   });
 
   it("labels products in the requested language, falling back to the pack's default", () => {

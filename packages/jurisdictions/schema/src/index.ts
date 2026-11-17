@@ -12,6 +12,7 @@ export {
 export { insuranceSchemeSchema, schemeOverrideSchema, schemeVersionSchema } from "./insurance-scheme-schema";
 export {
   contributionLimitsFileSchema,
+  fixedRateTermDefaultsSchema,
   holidayCalendarSchema,
   instrumentAliasesFileSchema,
   institutionsFileSchema,
@@ -19,6 +20,7 @@ export {
   packMessagesSchema,
   parameterSeriesSchema,
   type ContributionLimitsFile,
+  type FixedRateTermDefaults,
   type HolidayCalendar,
   type InstitutionsFile,
   type InstrumentAliasesFile,

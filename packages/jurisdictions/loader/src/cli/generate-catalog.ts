@@ -20,7 +20,11 @@ const catalog: PackCatalogEntry[] = loaded.value.map((pack) => ({
   code: pack.manifest.code,
   currency: pack.manifest.currency,
   defaultLocale: pack.manifest.defaultLocale,
-  instrumentAliases: pack.instrumentAliases.map(({ id, instrumentType }) => ({ id, instrumentType })),
+  instrumentAliases: pack.instrumentAliases.map(({ id, instrumentType, termDefaults }) => {
+    if (termDefaults === undefined) return { id, instrumentType, termDefaults: null };
+    const { source: _source, ...defaults } = termDefaults;
+    return { id, instrumentType, termDefaults: defaults };
+  }),
   messagesByLanguage: pack.messagesByLanguage,
 }));
 

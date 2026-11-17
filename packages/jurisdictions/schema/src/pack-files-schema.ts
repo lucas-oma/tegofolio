@@ -1,5 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { createMoney, INSTITUTION_TYPES, INSTRUMENT_TYPES, type ParameterSeries } from "@tego/core";
+import {
+  BUSINESS_DAY_CONVENTIONS,
+  COMPOUNDING_METHODS,
+  COUPON_FREQUENCIES,
+  createMoney,
+  DAY_COUNT_CONVENTIONS,
+  INSTITUTION_TYPES,
+  INSTRUMENT_TYPES,
+  type ParameterSeries,
+} from "@tego/core";
 import { z } from "zod";
 
 import {
@@ -88,6 +97,31 @@ export const institutionsFileSchema = z.strictObject({
 export type InstitutionsFile = z.infer<typeof institutionsFileSchema>;
 
 /** `instrument-aliases.yaml`: local product names mapped to core instrument types. */
+/**
+ * The usual technical terms of a local fixed-rate product (ADR-0021). They prefill the "add deposit" form
+ * and the user can change every one to match their receipt, so they're conventions, not rules; each still
+ * needs a source or a `todo_verify`.
+ */
+export const fixedRateTermDefaultsSchema = z.strictObject({
+  couponFrequency: z.enum(COUPON_FREQUENCIES),
+  dayCount: z.enum(DAY_COUNT_CONVENTIONS),
+  compounding: z.enum(COMPOUNDING_METHODS),
+  businessDayConvention: z.enum(BUSINESS_DAY_CONVENTIONS),
+  /** A calendar id in this pack's `calendars/`. */
+  calendar: snakeCaseIdSchema,
+  earlyRedemption: z.discriminatedUnion("type", [
+    z.strictObject({ type: z.literal("not_allowed") }),
+    z.strictObject({ type: z.literal("forfeit_interest_days"), days: z.number().int().min(1).max(3660) }),
+    z.strictObject({ type: z.literal("reduced_rate"), rate: z.string().regex(/^\d+(\.\d+)?$/) }),
+    z.strictObject({
+      type: z.literal("forfeit_accrued_fraction"),
+      fraction: z.string().regex(/^(0(\.\d+)?|1(\.0+)?)$/),
+    }),
+  ]),
+  source: sourceReferenceSchema,
+});
+export type FixedRateTermDefaults = z.infer<typeof fixedRateTermDefaultsSchema>;
+
 export const instrumentAliasesFileSchema = z.strictObject({
   aliases: z
     .array(
@@ -95,6 +129,7 @@ export const instrumentAliasesFileSchema = z.strictObject({
         id: snakeCaseIdSchema,
         instrumentType: z.enum(INSTRUMENT_TYPES),
         source: sourceReferenceSchema.optional(),
+        termDefaults: fixedRateTermDefaultsSchema.optional(),
       }),
     )
     .min(1),

@@ -3,8 +3,6 @@
  * `@tego/jurisdictions-loader/catalog`: pack data for the running app, with no filesystem access.
  * Regenerate with `pnpm packs:compile` after changing a pack.
  */
-import { type InstrumentType } from "@tego/core";
-
 import { type PackCatalogEntry } from "./pack-catalog-types";
 import { PACK_CATALOG } from "./pack-catalog.generated";
 
@@ -15,10 +13,11 @@ export function findPackCatalogEntry(jurisdictionCode: string): PackCatalogEntry
   return PACK_CATALOG.find((entry) => entry.code === jurisdictionCode);
 }
 
-/** Local product names offered for a jurisdiction (e.g. CDA, caja de ahorro), with their core types. */
-export function listInstrumentAliases(
-  jurisdictionCode: string,
-): readonly { readonly id: string; readonly instrumentType: InstrumentType }[] {
+/**
+ * Local product names offered for a jurisdiction (e.g. CDA, caja de ahorro), with their core types and,
+ * for fixed-rate products, their usual terms.
+ */
+export function listInstrumentAliases(jurisdictionCode: string): PackCatalogEntry["instrumentAliases"] {
   return findPackCatalogEntry(jurisdictionCode)?.instrumentAliases ?? [];
 }
 

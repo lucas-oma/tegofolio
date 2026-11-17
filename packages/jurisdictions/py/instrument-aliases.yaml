@@ -1,6 +1,22 @@
 aliases:
   - id: cda
     instrument_type: time_deposit
+    term_defaults:
+      coupon_frequency: monthly
+      day_count: act_365_fixed
+      compounding: simple
+      business_day_convention: following
+      calendar: py_national
+      early_redemption:
+        type: not_allowed
+      source:
+        note: >-
+          Prefill for the add-deposit form; the user confirms every value against the bank's certificate.
+          CDAs aren't cancelled before maturity (they can be endorsed and sold), and interest is commonly
+          paid monthly or at maturity.
+        todo_verify: >-
+          Confirm with the SB rules on CDAs or a sample of bank certificates: the day-count basis (365 or
+          360), the usual payment frequency, and that early cancellation isn't offered.
   - id: caja_de_ahorro
     instrument_type: savings_account
   - id: cuenta_corriente

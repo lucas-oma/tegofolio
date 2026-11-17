@@ -244,6 +244,31 @@ describe("invalid packs", () => {
     expect(issues.join("\n")).toMatch(/instrument-aliases\.yaml › aliases\.0\.instrumentType/);
   });
 
+  it("checks product term defaults: known calendar, fixed-rate products only (ADR-0021)", async () => {
+    const defaults = (calendar: string) =>
+      `    term_defaults:\n      coupon_frequency: monthly\n      day_count: act_365_fixed\n      compounding: simple\n      business_day_convention: following\n      calendar: ${calendar}\n      early_redemption: { type: not_allowed }\n      source: { url: "https://example.org" }\n`;
+    const calendar =
+      'id: zz_national\ndescription: Holidays\nsource: { url: "https://example.org" }\nholidays: []\n';
+    const scheme = {
+      "schemes/ZZ-DIS.yaml": schemeYaml(versionYaml()),
+      "calendars/zz_national.yaml": calendar,
+    };
+    expect(
+      await issuesFor({
+        ...scheme,
+        "instrument-aliases.yaml": `aliases:\n  - id: deposit\n    instrument_type: time_deposit\n${defaults("zz_national")}`,
+      }),
+    ).toEqual([]);
+    const issues = await issuesFor({
+      ...scheme,
+      "instrument-aliases.yaml": `aliases:\n  - id: deposit\n    instrument_type: savings_account\n${defaults("nope")}`,
+    });
+    expect(issues).toEqual([
+      "zz/instrument-aliases.yaml › aliases.0.termDefaults.calendar: Unknown calendar in this pack",
+      "zz/instrument-aliases.yaml › aliases.0.termDefaults: Term defaults are only for fixed-rate products",
+    ]);
+  });
+
   it("rejects missing translations for the default language", async () => {
     const issues = await issuesFor({
       "schemes/ZZ-DIS.yaml": schemeYaml(versionYaml()),

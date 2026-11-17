@@ -2,6 +2,7 @@
 import { access, readdir } from "node:fs/promises";
 import path from "node:path";
 
+import { isFixedRateInstrumentType } from "@tego/core";
 import {
   err,
   ok,
@@ -310,6 +311,24 @@ function checkCrossReferences(options: {
   if (!Object.hasOwn(pack.messagesByLanguage, defaultLanguage)) {
     add(`i18n/${defaultLanguage}.json`, "", "Missing messages for the pack's default language");
   }
+  const calendarIds = new Set(pack.calendars.map(({ id }) => id));
+  pack.instrumentAliases.forEach((alias, index) => {
+    if (alias.termDefaults === undefined) return;
+    if (!calendarIds.has(alias.termDefaults.calendar)) {
+      add(
+        "instrument-aliases.yaml",
+        `aliases.${index}.termDefaults.calendar`,
+        "Unknown calendar in this pack",
+      );
+    }
+    if (!isFixedRateInstrumentType(alias.instrumentType)) {
+      add(
+        "instrument-aliases.yaml",
+        `aliases.${index}.termDefaults`,
+        "Term defaults are only for fixed-rate products",
+      );
+    }
+  });
   const aliasIds = new Set(pack.instrumentAliases.map(({ id }) => id));
   const schemeIds = new Set(pack.schemes.map(({ id }) => id));
   for (const [language, messages] of Object.entries(pack.messagesByLanguage)) {
