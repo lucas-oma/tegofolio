@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { type TenantId } from "@tego/core";
+import { accounts, activities, institutions, instruments, positions, type Database } from "@tego/db";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
+
+/** Export and import data access, scoped to one household. */
+export function createDataTransferRepository(db: Database) {
+  return {
+    /** Every deposit valued from its terms, with its account, institution and whether it was renewed. */
+    async listDepositsForExport(tenantId: TenantId) {
+      return db
+        .select({
+          positionId: positions.id,
+          accountId: accounts.id,
+          accountName: accounts.name,
+          institutionName: institutions.name,
+          instrumentType: instruments.instrumentType,
+          aliasKey: instruments.aliasKey,
+          aliasJurisdictionCode: instruments.aliasJurisdictionCode,
+          name: instruments.name,
+          currency: instruments.currency,
+          terms: instruments.terms,
+          isRenewed: sql<boolean>`exists (select 1 from ${positions} as renewal where renewal.rollover_of_position_id = ${positions.id})`,
+        })
+        .from(positions)
+        .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+        .innerJoin(accounts, eq(positions.accountId, accounts.id))
+        .leftJoin(institutions, eq(accounts.institutionId, institutions.id))
+        .where(
+          and(
+            eq(positions.tenantId, tenantId),
+            isNull(positions.deletedAt),
+            eq(instruments.valuationMode, "accrual"),
+          ),
+        )
+        .orderBy(asc(accounts.name), asc(instruments.name), asc(positions.openedOn));
+    },
+
+    /** The whole ledger, oldest first, with account and product names. Reversals point at what they correct. */
+    async listActivitiesForExport(tenantId: TenantId) {
+      return db
+        .select({
+          id: activities.id,
+          date: activities.activityDate,
+          accountName: accounts.name,
+          depositName: instruments.name,
+          type: activities.type,
+          amount: activities.amount,
+          currency: activities.currency,
+          reversesActivityId: activities.reversesActivityId,
+          note: activities.note,
+        })
+        .from(activities)
+        .innerJoin(accounts, eq(activities.accountId, accounts.id))
+        .leftJoin(positions, eq(activities.positionId, positions.id))
+        .leftJoin(instruments, eq(positions.instrumentId, instruments.id))
+        .where(eq(activities.tenantId, tenantId))
+        .orderBy(asc(activities.activityDate), asc(activities.createdAt));
+    },
+  };
+}
+
+export type DataTransferRepository = ReturnType<typeof createDataTransferRepository>;

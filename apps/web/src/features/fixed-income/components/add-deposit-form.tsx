@@ -15,15 +15,13 @@ import { useActionState, useId, useState, type ReactNode } from "react";
 import { type GlossaryKey } from "../../../components/glossary/glossary-term";
 import { GlossaryTermClient } from "../../../components/glossary/glossary-term-client";
 import { addDepositAction } from "../actions";
-import { GENERIC_DEPOSIT_DEFAULTS, type DepositFormDefaults } from "../deposit-defaults";
+import {
+  GENERIC_DEPOSIT_DEFAULTS,
+  type DepositFormDefaults,
+  type DepositProductOption,
+} from "../deposit-defaults";
 
-export type DepositProductOption = {
-  readonly value: string;
-  readonly label: string;
-  readonly group: "local" | "generic";
-  /** The product's usual terms from its pack, if any. */
-  readonly defaults: DepositFormDefaults | null;
-};
+export { type DepositProductOption } from "../deposit-defaults";
 
 type AddDepositFormProps = {
   readonly accountId: string;

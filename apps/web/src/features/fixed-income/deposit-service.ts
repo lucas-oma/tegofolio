@@ -41,24 +41,17 @@ function findCalendarReference(
 }
 
 /**
- * Adds a fixed-rate deposit or bond with its full terms, then creates its expected payments as of `asOf`.
- * A local product must exist in the pack of the account's institution and match the chosen type.
+ * Checks a deposit's input against the account's jurisdiction and builds its stored terms (ADR-0019),
+ * without saving anything: the local product must exist in that pack with the same type, and the terms must
+ * produce a schedule. Shared by the form and the CSV import preview, so both reject the same rows.
  */
-export async function addDeposit(
-  context: TenantContext,
+export function prepareDepositTerms(
   input: AddDepositInput,
-  dependencies: {
-    readonly accounts: AccountRepository;
-    readonly deposits: DepositRepository;
-    readonly cashflows: CashflowRepository;
-    readonly loadCalendar: CalendarLoader;
-    readonly asOf: IsoDate;
-  },
-): Promise<Result<{ readonly positionId: string }, AppError>> {
-  const account = await dependencies.accounts.findAccount(context.tenantId, input.accountId);
-  if (account === undefined) return err({ code: "account_not_found" });
-  const jurisdictionCode = account.institution?.jurisdictionCode;
-
+  jurisdictionCode: string | undefined,
+): Result<
+  { readonly stored: Record<string, unknown>; readonly startDate: IsoDate; readonly maturityDate: IsoDate },
+  AppError
+> {
   if (input.aliasKey !== undefined) {
     const known =
       jurisdictionCode === undefined
@@ -66,7 +59,6 @@ export async function addDeposit(
         : listInstrumentAliases(jurisdictionCode).find(({ id }) => id === input.aliasKey);
     if (known?.instrumentType !== input.instrumentType) return err({ code: "product_not_available" });
   }
-
   const rule = input.earlyRedemption;
   const stored = {
     schemaVersion: 1,
@@ -93,6 +85,31 @@ export async function addDeposit(
   const startDate = parseIsoDate(input.startDate);
   const maturityDate = parseIsoDate(input.maturityDate);
   if (!startDate.ok || !maturityDate.ok) return err({ code: "invalid_request" });
+  return ok({ stored, startDate: startDate.value, maturityDate: maturityDate.value });
+}
+
+/**
+ * Adds a fixed-rate deposit or bond with its full terms, then creates its expected payments as of `asOf`.
+ * A local product must exist in the pack of the account's institution and match the chosen type.
+ */
+export async function addDeposit(
+  context: TenantContext,
+  input: AddDepositInput,
+  dependencies: {
+    readonly accounts: AccountRepository;
+    readonly deposits: DepositRepository;
+    readonly cashflows: CashflowRepository;
+    readonly loadCalendar: CalendarLoader;
+    readonly asOf: IsoDate;
+  },
+): Promise<Result<{ readonly positionId: string }, AppError>> {
+  const account = await dependencies.accounts.findAccount(context.tenantId, input.accountId);
+  if (account === undefined) return err({ code: "account_not_found" });
+  const jurisdictionCode = account.institution?.jurisdictionCode;
+
+  const prepared = prepareDepositTerms(input, jurisdictionCode);
+  if (!prepared.ok) return prepared;
+  const { stored, startDate, maturityDate } = prepared.value;
 
   const positionId = await dependencies.deposits.addDeposit(context.tenantId, {
     accountId: account.id,
@@ -104,8 +121,8 @@ export async function addDeposit(
     name: input.name,
     currency: input.currency,
     terms: stored,
-    startDate: startDate.value,
-    maturityDate: maturityDate.value,
+    startDate,
+    maturityDate,
   });
   if (positionId === undefined) return err({ code: "account_not_found" });
 

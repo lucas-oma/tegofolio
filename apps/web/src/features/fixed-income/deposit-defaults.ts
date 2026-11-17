@@ -34,3 +34,13 @@ export const GENERIC_DEPOSIT_DEFAULTS: DepositFormDefaults = {
   penaltyRatePercent: "",
   penaltyFractionPercent: "",
 };
+
+/** A fixed-rate product offered when adding a deposit: pack products first, then generic types. */
+export type DepositProductOption = {
+  /** `<core type>` or `<core type>:<local alias>`. */
+  readonly value: string;
+  readonly label: string;
+  readonly group: "local" | "generic";
+  /** The product's usual terms from its pack, if any. */
+  readonly defaults: DepositFormDefaults | null;
+};

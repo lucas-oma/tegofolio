@@ -74,7 +74,8 @@
       "toLight": "Usar tema claro",
       "toDark": "Usar tema oscuro"
     },
-    "calendar": "Calendario"
+    "calendar": "Calendario",
+    "data": "Tus datos"
   },
   "status": {
     "covered": "Cubierto",
@@ -383,5 +384,103 @@
     "month": "Mes",
     "amount": "Capital",
     "emptyLadder": "No hay vencimientos pendientes."
+  },
+  "dataTransfer": {
+    "title": "Tus datos",
+    "lead": "Descargá todo lo que cargaste o importá tus inversiones desde una planilla.",
+    "export": "Descargar",
+    "exportLead": "Archivos CSV que se abren con cualquier planilla. Son tuyos: llevalos a donde quieras.",
+    "files": {
+      "deposits": {
+        "title": "Inversiones con condiciones",
+        "description": "Plazos fijos y bonos con todas sus condiciones. También sirve como plantilla para importar.",
+        "fileName": "tego-inversiones"
+      },
+      "payments": {
+        "title": "Pagos esperados",
+        "description": "Cada pago de intereses y capital, con su estado.",
+        "fileName": "tego-pagos"
+      },
+      "activities": {
+        "title": "Movimientos",
+        "description": "Todo el historial, incluidas las correcciones.",
+        "fileName": "tego-movimientos"
+      }
+    },
+    "download": "Descargar CSV",
+    "import": "Importar inversiones",
+    "importLead": "Usá el archivo de inversiones como plantilla: una fila por plazo fijo o bono. Las condiciones avanzadas son opcionales; si las dejás vacías, usamos las habituales del producto.",
+    "chooseFile": "Elegí un archivo CSV",
+    "preview": "Revisar",
+    "confirm": "{count, plural, one {Importar # inversión} other {Importar # inversiones}}",
+    "imported": "{count, plural, one {Importamos # inversión.} other {Importamos # inversiones.}}",
+    "rowLine": "Fila {line}",
+    "rowReady": "Lista",
+    "rowDuplicate": "Ya existe",
+    "rowError": "Con errores",
+    "missingColumns": "Faltan columnas: {columns}.",
+    "unreadableFile": "No pudimos leer el archivo. Revisá que sea un CSV y que las comillas estén cerradas.",
+    "fileTooLarge": "El archivo es muy grande. Importá hasta {rows} filas por vez.",
+    "rowErrors": {
+      "missing_value": "Falta {column}",
+      "invalid_amount": "{column} no es un número válido",
+      "invalid_date": "{column} no es una fecha válida (usá AAAA-MM-DD o DD/MM/AAAA)",
+      "unknown_account": "No existe una cuenta con ese nombre",
+      "ambiguous_account": "Hay más de una cuenta con ese nombre",
+      "unknown_product": "Producto desconocido para esa cuenta",
+      "invalid_value": "Valor no válido en {column}",
+      "invalid_terms": "Condiciones imposibles (revisá fechas y capital)",
+      "duplicate": "Ya existe una inversión igual en esa cuenta"
+    },
+    "columns": {
+      "account": "Cuenta",
+      "institution": "Entidad",
+      "product": "Producto",
+      "name": "Nombre",
+      "currency": "Moneda",
+      "principal": "Capital",
+      "annual_rate_percent": "Tasa anual (%)",
+      "start_date": "Inicio",
+      "maturity_date": "Vencimiento",
+      "coupon_frequency": "Pago de intereses",
+      "day_count": "Base de cálculo",
+      "business_day_convention": "Día no hábil",
+      "compounding": "Capitalización",
+      "early_redemption": "Cancelación anticipada",
+      "penalty": "Penalidad (días o %)",
+      "status": "Estado",
+      "kind": "Tipo",
+      "due_date": "Fecha de pago",
+      "amount": "Monto",
+      "deposit": "Inversión",
+      "date": "Fecha",
+      "type": "Movimiento",
+      "id": "Identificador",
+      "corrects": "Corrige a",
+      "note": "Nota"
+    },
+    "depositStatus": {
+      "open": "Vigente",
+      "renewed": "Renovada"
+    },
+    "activityTypes": {
+      "deposit": "Depósito",
+      "withdrawal": "Retiro",
+      "buy": "Compra",
+      "sell": "Venta",
+      "interest": "Intereses",
+      "dividend": "Dividendo",
+      "fee": "Comisión",
+      "tax_withholding": "Impuesto retenido",
+      "transfer_in": "Transferencia recibida",
+      "transfer_out": "Transferencia enviada",
+      "redemption": "Devolución de capital",
+      "insurance_payout": "Pago del fondo de garantía",
+      "claim_recovery": "Recupero de acreencia",
+      "write_down": "Pérdida reconocida"
+    },
+    "previewSummary": "{rows, plural, one {# fila leída} other {# filas leídas}} · {ready, plural, one {# lista para importar} other {# listas para importar}}",
+    "rowLineWithAccount": "Fila {line} · {account}",
+    "rowImported": "Importada"
   }
 }
