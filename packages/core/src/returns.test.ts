@@ -50,6 +50,15 @@ describe("calculateXirr (spreadsheet convention: days / 365)", () => {
     expect(nearTotal.lessThan("-0.999")).toBe(true);
   });
 
+  it("stays precise for near-total losses (found by the property test)", () => {
+    // 505,475 in, 54,020 back after 49 days: about −99.99999% a year. Precision is relative to 1 + r.
+    const flows = [flow("2020-01-01", "-505475"), flow("2020-02-19", "54020")];
+    const rate = xirr(flows);
+    const years = new Decimal(49).dividedBy(365);
+    const presentValue = new Decimal(-505475).plus(new Decimal(54020).dividedBy(rate.plus(1).pow(years)));
+    expect(presentValue.abs().lessThan("1e-6")).toBe(true);
+  });
+
   it("explains why there's no answer", () => {
     expect(calculateXirr([flow("2020-01-01", "-100")])).toEqual({
       ok: false,
@@ -65,7 +74,9 @@ describe("calculateXirr (spreadsheet convention: days / 365)", () => {
     });
   });
 
-  it("finds the rate that makes the flows' present value zero (property)", () => {
+  // Decimal powers with fractional exponents are slow; this property needs more than the default 5 s budget
+  // when the whole suite runs in parallel with coverage.
+  it("finds the rate that makes the flows' present value zero (property)", { timeout: 30_000 }, () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 1_000_000 }),

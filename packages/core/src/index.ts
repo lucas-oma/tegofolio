@@ -192,3 +192,11 @@ export {
   type TwrPoint,
   type XirrError,
 } from "./returns";
+export {
+  calculateFixedIncomeReturns,
+  createFixedIncomeValuation,
+  type ExpectedPaymentInput,
+  type FixedIncomeReturns,
+  type FixedIncomeValuation,
+  type ReceiptInput,
+} from "./fixed-income-returns";

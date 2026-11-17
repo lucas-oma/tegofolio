@@ -12,7 +12,10 @@ export type XirrError = DomainError<"xirr_invalid_flows" | "xirr_no_solution">;
 /** Rates are searched above this (−100% would mean everything was lost, where the formula breaks). */
 const LOWEST_RATE = new Decimal("-0.999999999");
 const HIGHEST_RATE = new Decimal(1_000_000);
-const PRECISION = new Decimal("1e-14");
+/** Convergence is relative to the growth factor 1 + r, so rates near −100% are as precise as any other. */
+const RELATIVE_PRECISION = new Decimal("1e-14");
+const isPreciseEnough = (step: Decimal, rate: Decimal): boolean =>
+  step.abs().lessThan(RELATIVE_PRECISION.times(rate.plus(1)));
 
 /**
  * The annual rate `r` at which the flows' present value is zero (money-weighted return), with the
@@ -55,7 +58,7 @@ export function calculateXirr(flows: readonly DatedAmount[]): Result<Decimal, Xi
     if (slope.isZero()) break;
     const next = rate.minus(presentValue(rate).dividedBy(slope));
     if (!next.isFinite() || next.lessThanOrEqualTo(LOWEST_RATE) || next.greaterThan(HIGHEST_RATE)) break;
-    if (next.minus(rate).abs().lessThan(PRECISION)) return ok(next);
+    if (isPreciseEnough(next.minus(rate), next)) return ok(next);
     rate = next;
   }
   return bisect(presentValue);
@@ -69,7 +72,7 @@ function bisect(presentValue: (rate: Decimal) => Decimal): Result<Decimal, XirrE
     if (high.greaterThanOrEqualTo(HIGHEST_RATE)) return err({ code: "xirr_no_solution" });
     high = high.times(10);
   }
-  for (let iteration = 0; iteration < 400 && high.minus(low).greaterThan(PRECISION); iteration += 1) {
+  for (let iteration = 0; iteration < 400 && !isPreciseEnough(high.minus(low), low); iteration += 1) {
     const middle = low.plus(high).dividedBy(2);
     if (presentValue(middle).isPositive() === lowSign) low = middle;
     else high = middle;
