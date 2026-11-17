@@ -33,13 +33,26 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
   - **Access risk:** the site is behind Cloudflare bot protection. `robots.txt` returned a JavaScript
     challenge, while the rate pages loaded normally. Automated requests from cloud IPs may be challenged,
     and **we never bypass a challenge**: the provider returns `unavailable` instead.
-  - **Plan:**
-    1. Read the daily table once per business day (decimal comma; record the planilla date as the rate
-       date). Backfill from the historical page.
-    2. A rate for a date with no publication (`ND`: weekends, holidays) is the latest one published on or
-       before that date, and it's recorded as such.
-    3. Re-fetch recent days so revisions are upserted.
-    4. If the source is unavailable: alert the operator, and let users enter or override a rate by hand.
+  - **MVP decision (2026-11-16): use the Frankfurter API with `providers=BCP`** instead of reading the BCP
+    site ourselves. It's open source (MIT) and self-hostable, has a JSON API, and its BCP provider returns
+    the BCP's own figures exactly (checked: ₲6.060,86 on 2026-11-03, ₲6.215,89 on 2026-11-13, and the
+    2026-11-02…06 range all match the BCP tables). It has history back to 2001 and date ranges for
+    backfills. For a date without a publication it returns the previous business day **and reports that
+    date**, which is exactly our rule.
+  - **Rules for the provider** (`frankfurter_bcp`):
+    - **Always pass `providers=BCP`.** Without it, Frankfurter returns a blended, rounded rate that differs
+      from the BCP's (₲6.001 vs ₲6.060,86 on 2026-11-03), which would give wrong coverage numbers.
+    - Store the date Frankfurter reports, not the date requested, and record the source as "BCP via
+      Frankfurter".
+    - Rates arrive as JSON numbers: convert at the boundary with the number's shortest decimal form (two
+      decimals for PYG) and never compute with floats.
+    - Requests carry only currency codes and dates, never user data.
+    - No warranty or SLA: if it's unavailable, keep the last rate, flag it as stale in the UI, alert the
+      operator, and allow manual entry.
+  - **Still built in Phase 1:** manual rates and overrides, the stale-rate nudge, and the official
+    resolution rate stored on bank-failure events.
+  - **Later options:** run our own Frankfurter instance (its Docker image) for the cloud edition, or read
+    the BCP directly if Frankfurter's BCP source stops.
   - **Ask the BCP** (owner): request an official data feed or permission for automated daily reads
     (info@bcp.gov.py). That would remove the bot-protection risk.
 
