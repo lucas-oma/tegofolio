@@ -16,6 +16,8 @@ export type AppErrorCode =
   | "payment_not_found"
   | "payment_cancelled"
   | "receipt_in_future"
+  | "not_matured"
+  | "already_renewed"
   | "unauthenticated"
   | "forbidden"
   | "no_active_tenant"
@@ -40,11 +42,13 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "payment_not_found":
       return 404;
     case "payment_cancelled":
+    case "already_renewed":
       return 409;
     case "invalid_stored_terms":
     case "calendar_not_found":
     case "invalid_terms":
     case "receipt_in_future":
+    case "not_matured":
       return 422;
     case "product_not_available":
       return 422;

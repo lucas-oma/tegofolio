@@ -58,7 +58,9 @@
     "invalid_terms": "Revisá las condiciones: el vencimiento tiene que ser posterior al inicio y el capital mayor a cero. La capitalización compuesta solo aplica si los intereses se pagan al vencimiento.",
     "payment_not_found": "No encontramos ese pago.",
     "payment_cancelled": "Ese pago ya no corresponde según las condiciones actuales.",
-    "receipt_in_future": "La fecha del cobro no puede ser posterior a hoy."
+    "receipt_in_future": "La fecha del cobro no puede ser posterior a hoy.",
+    "not_matured": "Esta inversión todavía no venció. Podés renovarla desde su fecha de vencimiento.",
+    "already_renewed": "Esta inversión ya fue renovada."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -353,7 +355,18 @@
     "twrValue": "{rate} en total",
     "twrValueAnnualized": "{rate} en total ({annualized} anual)",
     "notEnoughData": "Todavía no hay datos suficientes para calcularlo.",
-    "returnsNote": "Solo incluye inversiones cargadas con sus condiciones. Cada moneda se calcula por separado."
+    "returnsNote": "Solo incluye inversiones cargadas con sus condiciones. Cada moneda se calcula por separado.",
+    "renew": "Renovar",
+    "renewIntro": "Esta inversión ya venció. Si el banco la renovó, cargá las condiciones del nuevo certificado: seguimos el rendimiento sin cortes.",
+    "renewReinvest": "Reinvertir los intereses",
+    "renewPrincipal": "Capital del nuevo certificado",
+    "renewPrincipalHint": "Lo completamos con el capital y los intereses al vencimiento. Ajustalo si el certificado dice otro monto (por ejemplo, por impuestos).",
+    "renewSubmit": "Guardar renovación",
+    "renewedOn": "Se renovó el {date}.",
+    "viewRenewal": "Ver la renovación",
+    "renewalOf": "Renovación de {name}.",
+    "viewPrevious": "Ver la anterior",
+    "returnsChainNote": "Incluye las renovaciones anteriores."
   },
   "calendar": {
     "title": "Calendario",

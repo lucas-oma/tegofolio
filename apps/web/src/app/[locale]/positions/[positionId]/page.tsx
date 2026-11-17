@@ -12,10 +12,13 @@ import { getProductLabel } from "../../../../features/balances/product-labels";
 import { calculateDepositValue } from "../../../../features/fixed-income/calculate-deposit-value";
 import { createCashflowRepository } from "../../../../features/fixed-income/cashflow-repository";
 import { PaymentReceiptControls } from "../../../../features/fixed-income/components/payment-receipt-controls";
+import { RenewDepositForm } from "../../../../features/fixed-income/components/renew-deposit-form";
 import { ReturnsSummary } from "../../../../features/fixed-income/components/returns-summary";
 import { createDepositRepository } from "../../../../features/fixed-income/deposit-repository";
 import { createReturnsRepository } from "../../../../features/fixed-income/returns-repository";
 import { calculateReturnsByCurrency } from "../../../../features/fixed-income/returns-service";
+import { createRolloverRepository } from "../../../../features/fixed-income/rollover-repository";
+import { calculateDefaultRenewalPrincipal } from "../../../../features/fixed-income/rollover-service";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { formatDecimal } from "../../../../i18n/format-decimal";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
@@ -79,13 +82,25 @@ export default async function PositionPage({ params }: PositionPageProps) {
     payments.filter(({ kind }) => kind === "coupon").map(({ amount }) => amount),
     currency.value,
   );
+  const rollovers = createRolloverRepository(db);
+  const renewal = await rollovers.findRenewal(context.value.tenantId, positionId);
+  const previous = await rollovers.listChain(context.value.tenantId, positionId);
   const returns = await calculateReturnsByCurrency(
-    { tenantId: context.value.tenantId, asOf: today, positionId },
+    {
+      tenantId: context.value.tenantId,
+      asOf: today,
+      positionIds: [positionId, ...previous.map(({ positionId: id }) => id)],
+    },
     {
       returns: createReturnsRepository(db),
       loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
     },
   );
+  const finalCoupon = payments.find(
+    ({ kind, unadjustedDate }) => kind === "coupon" && unadjustedDate === terms.maturityDate,
+  );
+  const maturityPayment = payments.find(({ kind }) => kind === "principal");
+  const canRenew = renewal === undefined && today >= terms.maturityDate;
   const next = payments.find(({ status }) => status === "expected" || status === "late");
 
   return (
@@ -104,6 +119,48 @@ export default async function PositionPage({ params }: PositionPageProps) {
           {deposit.institutionName === null ? null : ` · ${deposit.institutionName}`}
         </p>
       </header>
+
+      {renewal === undefined ? null : (
+        <Card className="mt-6 flex flex-wrap items-center justify-between gap-3 bg-brand-soft shadow-none">
+          <p>{t("deposits.renewedOn", { date: date(renewal.openedOn) })}</p>
+          <Link
+            href={`/positions/${renewal.positionId}`}
+            className="font-semibold underline-offset-4 hover:underline"
+          >
+            {t("deposits.viewRenewal")}
+          </Link>
+        </Card>
+      )}
+      {previous[0] === undefined ? null : (
+        <Card className="mt-6 flex flex-wrap items-center justify-between gap-3 bg-surface shadow-none">
+          <p>{t("deposits.renewalOf", { name: previous[0].name })}</p>
+          <Link
+            href={`/positions/${previous[0].positionId}`}
+            className="font-semibold underline-offset-4 hover:underline"
+          >
+            {t("deposits.viewPrevious")}
+          </Link>
+        </Card>
+      )}
+
+      {canRenew ? (
+        <section className="mt-8">
+          <RenewDepositForm
+            positionId={positionId}
+            couponFrequency={terms.couponFrequency}
+            principalWithInterest={formatDecimal(
+              calculateDefaultRenewalPrincipal({
+                principal: terms.principal,
+                finalInterest: finalCoupon?.amount,
+                reinvestInterest: true,
+              }).amount,
+              { locale: formatLocale },
+            )}
+            principalOnly={formatDecimal(terms.principal.amount, { locale: formatLocale })}
+            startDate={maturityPayment?.dueDate ?? terms.maturityDate}
+          />
+        </section>
+      ) : null}
 
       <section className="mt-10 flex flex-col gap-2">
         <p className="text-overline font-medium tracking-[0.06em] text-subtle-foreground uppercase">
@@ -155,6 +212,9 @@ export default async function PositionPage({ params }: PositionPageProps) {
         <section className="mt-8 flex flex-col gap-4">
           <h2 className="font-serif text-insight font-medium">{t("deposits.returns")}</h2>
           <ReturnsSummary returns={returns} formatLocale={formatLocale} showCurrency={false} />
+          {previous.length === 0 ? null : (
+            <p className="text-meta text-muted-foreground">{t("deposits.returnsChainNote")}</p>
+          )}
         </section>
       )}
 

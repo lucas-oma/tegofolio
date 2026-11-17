@@ -71,3 +71,46 @@ test("deposit with terms up to its payment calendar", async ({ page }, testInfo)
   await page.getByRole("link", { name: "Volver al inicio" }).first().click();
   await expect(page.getByText(/pagos? atrasados?\./)).toBeVisible();
 });
+
+/** A matured deposit is renewed with the new receipt's conditions; both deposits link to each other. */
+test("renewing a matured deposit", async ({ page }, testInfo) => {
+  await page.goto("/sign-up");
+  await page.getByLabel("Nombre").fill("Ana");
+  await page
+    .getByLabel("Correo electrónico")
+    .fill(`renew-${testInfo.project.name}-${Date.now()}@example.org`);
+  await page.getByLabel("Contraseña").fill("correct horse battery staple");
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await page.getByRole("link", { name: "Agregar cuenta" }).click();
+  await page.getByLabel("Entidad").selectOption({ label: "Banco Nacional de Fomento · Banco público" });
+  await page.getByLabel("Nombre de la cuenta").fill("Cuenta principal");
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+
+  // 100,000,000 at 8% for a year, paid at maturity on Saturday 15 August 2026 (a holiday too).
+  await page.getByLabel("Producto").selectOption({ label: "CDA (Certificado de Depósito de Ahorro)" });
+  await page.getByLabel("Nombre", { exact: true }).fill("CDA anual");
+  await page.getByLabel("Capital", { exact: true }).fill("100.000.000");
+  await page.getByLabel("Tasa nominal anual (%)").fill("8");
+  await page.getByLabel("Pago de intereses").selectOption("at_maturity");
+  await page.getByLabel("Fecha de inicio").fill("2025-08-15");
+  await page.getByLabel("Vencimiento", { exact: true }).fill("2026-08-15");
+  await page.getByRole("button", { name: "Guardar inversión" }).click();
+
+  // Matured: the renewal form is prefilled with principal plus the final interest.
+  await expect(page.getByRole("heading", { name: "Renovar" })).toBeVisible();
+  await expect(page.getByLabel("Capital del nuevo certificado")).toHaveValue("108.000.000");
+  await page.getByLabel("Reinvertir los intereses").uncheck();
+  await expect(page.getByLabel("Capital del nuevo certificado")).toHaveValue("100.000.000");
+  await page.getByLabel("Reinvertir los intereses").check();
+  await page.getByLabel("Tasa nominal anual (%)").fill("7,5");
+  await page.getByLabel("Vencimiento", { exact: true }).fill("2027-08-17");
+  await page.getByRole("button", { name: "Guardar renovación" }).click();
+
+  // The new deposit: starts on the payment date with 108,000,000, linked to the old one.
+  await expect(page.getByText("Renovación de CDA anual.")).toBeVisible();
+  await expect(page.getByText("₲ 108.000.000").first()).toBeVisible();
+  await expect(page.getByText("Incluye las renovaciones anteriores.")).toBeVisible();
+  await page.getByRole("link", { name: "Ver la anterior" }).click();
+  await expect(page.getByText(/Se renovó el 17 ago/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Renovar" })).toHaveCount(0);
+});

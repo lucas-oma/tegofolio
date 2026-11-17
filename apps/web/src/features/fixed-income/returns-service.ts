@@ -69,12 +69,14 @@ export async function calculateReturnsByCurrency(
     readonly asOf: IsoDate;
     readonly accountId?: string;
     readonly positionId?: string;
+    readonly positionIds?: readonly string[];
   },
   dependencies: { readonly returns: ReturnsRepository; readonly loadCalendar: CalendarLoader },
 ): Promise<CurrencyReturns[]> {
   const deposits = await dependencies.returns.listDepositsForReturns(input.tenantId, {
     ...(input.accountId === undefined ? {} : { accountId: input.accountId }),
     ...(input.positionId === undefined ? {} : { positionId: input.positionId }),
+    ...(input.positionIds === undefined ? {} : { positionIds: input.positionIds }),
   });
   const valuations = await toValuations(deposits, dependencies.loadCalendar);
   const currencies = [...new Set(valuations.map(({ terms }) => terms.principal.currency))].sort();

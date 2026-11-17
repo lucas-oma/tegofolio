@@ -34,6 +34,9 @@ import { recordPaymentReceived, undoPaymentReceived } from "./receipt-service";
 import { createReconcileBatch } from "./reconcile-job";
 import { createReturnsRepository } from "./returns-repository";
 import { calculateReturnsByCurrency } from "./returns-service";
+import { createRolloverRepository } from "./rollover-repository";
+import { rolloverInputSchema } from "./rollover-schemas";
+import { renewDeposit } from "./rollover-service";
 
 let container: StartedPostgreSqlContainer;
 let connection: DatabaseConnection;
@@ -480,5 +483,143 @@ describe("returns (ADR-0023)", () => {
         { returns: createReturnsRepository(connection.db), loadCalendar },
       ),
     ).toEqual([]);
+  });
+});
+
+describe("renewing a matured deposit (rollover)", () => {
+  const dependencies = (asOf: string) => ({
+    deposits: createDepositRepository(connection.db),
+    rollovers: createRolloverRepository(connection.db),
+    cashflows,
+    loadCalendar,
+    asOf: d(asOf),
+  });
+  const renew = (context: TenantContext, values: Record<string, unknown>, asOf = "2026-11-17") =>
+    renewDeposit(context, rolloverInputSchema.parse(values), dependencies(asOf));
+
+  it("starts the new deposit on the payment date with principal plus interest, and closes the old one", async () => {
+    // 100,000,000 at 8% for a year, maturing Saturday 15 August 2026 (also a holiday): paid Monday 17.
+    const maturedId = await addPosition({
+      ...monthlyCdaTerms,
+      startDate: "2025-08-15",
+      maturityDate: "2026-08-15",
+      rate: "0.08",
+      couponFrequency: "at_maturity",
+    });
+    await sync(ana, maturedId, "2026-11-17");
+    expect(
+      await renew(ana, {
+        positionId: maturedId,
+        annualRatePercent: "7.5",
+        maturityDate: "2026-08-10",
+        reinvestInterest: true,
+      }),
+    ).toEqual({
+      ok: false,
+      error: { code: "invalid_terms", details: { reason: "maturity_not_after_start" } },
+    });
+
+    const renewed = await renew(ana, {
+      positionId: maturedId,
+      annualRatePercent: "7.5",
+      maturityDate: "2027-08-17",
+      reinvestInterest: true,
+    });
+    if (!renewed.ok) throw new Error(renewed.error.code);
+    const deposit = await createDepositRepository(connection.db).findDeposit(
+      ana.tenantId,
+      renewed.value.positionId,
+    );
+    expect(deposit?.instrument.terms).toMatchObject({
+      principal: "108000000",
+      rate: "0.075",
+      startDate: "2026-08-17",
+      maturityDate: "2027-08-17",
+      couponFrequency: "at_maturity",
+      calendar: { jurisdictionCode: "py", calendarKey: "py_national" },
+    });
+    // The matured deposit's final payments are settled by the reinvested money, and it's closed.
+    expect((await rows(maturedId)).map(({ status }) => status)).toEqual(["paid", "paid"]);
+    const [old] = await connection.db
+      .select({ closedOn: positions.closedOn })
+      .from(positions)
+      .where(eq(positions.id, maturedId));
+    expect(old?.closedOn).toBe("2026-08-17");
+    expect(await rows(renewed.value.positionId)).toHaveLength(2);
+
+    // The chain's return is continuous: the money moved on 17 August cancels out.
+    const [chain] = await calculateReturnsByCurrency(
+      { tenantId: ana.tenantId, asOf: d("2026-11-17"), positionIds: [maturedId, renewed.value.positionId] },
+      { returns: createReturnsRepository(connection.db), loadCalendar },
+    );
+    expect(chain?.xirr.ok && chain.xirr.value.greaterThan("0.07") && chain.xirr.value.lessThan("0.085")).toBe(
+      true,
+    );
+
+    expect(
+      await renew(ana, {
+        positionId: maturedId,
+        annualRatePercent: "7",
+        maturityDate: "2027-09-01",
+        reinvestInterest: false,
+      }),
+    ).toEqual({
+      ok: false,
+      error: { code: "already_renewed" },
+    });
+  });
+
+  it("only renews matured deposits of the household, and can renew the principal only", async () => {
+    const maturedId = await addPosition({
+      ...monthlyCdaTerms,
+      startDate: "2025-11-03",
+      maturityDate: "2026-11-03",
+      rate: "0.08",
+      couponFrequency: "at_maturity",
+    });
+    await sync(ana, maturedId, "2026-11-17");
+    expect(
+      await renew(
+        ana,
+        {
+          positionId: maturedId,
+          annualRatePercent: "7",
+          maturityDate: "2027-11-03",
+          reinvestInterest: false,
+        },
+        "2026-11-02",
+      ),
+    ).toEqual({
+      ok: false,
+      error: { code: "not_matured" },
+    });
+    expect(
+      await renew(bruno, {
+        positionId: maturedId,
+        annualRatePercent: "7",
+        maturityDate: "2027-11-03",
+        reinvestInterest: false,
+      }),
+    ).toEqual({
+      ok: false,
+      error: { code: "position_not_found" },
+    });
+    const renewed = await renew(ana, {
+      positionId: maturedId,
+      annualRatePercent: "7",
+      maturityDate: "2027-11-03",
+      reinvestInterest: false,
+    });
+    if (!renewed.ok) throw new Error(renewed.error.code);
+    const deposit = await createDepositRepository(connection.db).findDeposit(
+      ana.tenantId,
+      renewed.value.positionId,
+    );
+    expect(deposit?.instrument.terms).toMatchObject({ principal: "100000000" });
+    // The interest wasn't reinvested: it's still to be recorded when it arrives.
+    expect((await rows(maturedId)).map(({ kind, status }) => [kind, status])).toEqual([
+      ["coupon", "late"],
+      ["principal", "paid"],
+    ]);
   });
 });

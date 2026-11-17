@@ -27,7 +27,12 @@ export function createReturnsRepository(db: Database) {
   return {
     async listDepositsForReturns(
       tenantId: TenantId,
-      filter: { readonly accountId?: string; readonly positionId?: string } = {},
+      filter: {
+        readonly accountId?: string;
+        readonly positionId?: string;
+        /** A chain of renewals: the deposits' returns are combined. */
+        readonly positionIds?: readonly string[];
+      } = {},
     ): Promise<DepositForReturns[]> {
       const held = await db
         .select({
@@ -45,6 +50,7 @@ export function createReturnsRepository(db: Database) {
             eq(instruments.valuationMode, "accrual"),
             filter.accountId === undefined ? undefined : eq(positions.accountId, filter.accountId),
             filter.positionId === undefined ? undefined : eq(positions.id, filter.positionId),
+            filter.positionIds === undefined ? undefined : inArray(positions.id, [...filter.positionIds]),
           ),
         );
       if (held.length === 0) return [];
