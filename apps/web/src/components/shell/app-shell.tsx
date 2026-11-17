@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Tooltip } from "@tego/ui";
-import { House } from "lucide-react";
+import { CalendarDays, House } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { type ReactNode } from "react";
 
@@ -34,6 +34,15 @@ export async function AppShell({ children }: { readonly children: ReactNode }) {
               <House strokeWidth={1.5} className="size-5" />
             </Link>
           </Tooltip>
+          <Tooltip content={t("calendar")} side="right">
+            <Link
+              href="/calendar"
+              aria-label={t("calendar")}
+              className="flex size-11 items-center justify-center rounded-full text-foreground hover:bg-accent"
+            >
+              <CalendarDays strokeWidth={1.5} className="size-5" />
+            </Link>
+          </Tooltip>
         </div>
         <div className="mt-auto flex flex-col gap-1">
           <PrivacyToggle />
@@ -54,6 +63,13 @@ export async function AppShell({ children }: { readonly children: ReactNode }) {
           className="flex size-11 items-center justify-center rounded-full text-foreground"
         >
           <House strokeWidth={1.5} className="size-5" />
+        </Link>
+        <Link
+          href="/calendar"
+          aria-label={t("calendar")}
+          className="flex size-11 items-center justify-center rounded-full text-foreground"
+        >
+          <CalendarDays strokeWidth={1.5} className="size-5" />
         </Link>
         <PrivacyToggle side="top" />
         <SignOutButton side="top" />

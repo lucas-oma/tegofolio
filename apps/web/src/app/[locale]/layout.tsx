@@ -33,6 +33,7 @@ const CLIENT_NAMESPACES = [
   "accounts",
   "auth",
   "balances",
+  "calendar",
   "deposits",
   "errors",
   "glossary",

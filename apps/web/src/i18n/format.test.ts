@@ -14,6 +14,7 @@ import { formatDecimal } from "./format-decimal";
 import { formatIsoDate } from "./format-iso-date";
 import { formatMoney } from "./format-money";
 import { formatPercent } from "./format-percent";
+import { formatYearMonth } from "./format-year-month";
 
 function currency(code: string): CurrencyCode {
   const parsed = parseCurrencyCode(code);
@@ -82,5 +83,13 @@ describe("formatDecimal", () => {
   it("keeps a rate's decimals instead of rounding it like money", () => {
     expect(formatDecimal(new Decimal("6060.86"), { locale: "es-PY" })).toBe("6.060,86");
     expect(formatDecimal(new Decimal("0.90843"), { locale: "en-US" })).toBe("0.90843");
+  });
+});
+
+describe("formatYearMonth", () => {
+  it("names the month and year in the locale, from a month or any date in it", () => {
+    expect(formatYearMonth("2026-07", { locale: "es-PY" })).toBe("julio de 2026");
+    expect(formatYearMonth("2027-01-15", { locale: "es-PY" })).toBe("enero de 2027");
+    expect(() => formatYearMonth("julio", { locale: "es-PY" })).toThrow(RangeError);
   });
 });

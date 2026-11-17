@@ -57,6 +57,16 @@ test("deposit with terms up to its payment calendar", async ({ page }, testInfo)
   await page.getByRole("button", { name: "Deshacer cobro" }).click();
   await expect(page.getByText("Cobrado", { exact: true })).toHaveCount(0);
 
+  // The calendar lists its payments and the maturity ladder shows when the capital comes back.
+  await page.getByRole("link", { name: "Calendario" }).first().click();
+  await expect(page.getByRole("heading", { name: "Próximos 12 meses" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "CDA mensual" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vencimientos" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Detalle de vencimientos en PYG" })).toContainText(
+    "enero de 2027",
+  );
+  await page.getByRole("link", { name: "CDA mensual" }).first().click();
+
   await page.getByRole("link", { name: "Volver a Cuenta principal" }).click();
   await page.getByRole("link", { name: "Volver al inicio" }).first().click();
   await expect(page.getByText(/pagos? atrasados?\./)).toBeVisible();
