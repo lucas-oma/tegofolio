@@ -184,3 +184,11 @@ export {
   type PlannedCashflow,
   type StoredCashflow,
 } from "./expected-cashflows";
+export {
+  calculateTwr,
+  calculateXirr,
+  type DatedAmount,
+  type TwrError,
+  type TwrPoint,
+  type XirrError,
+} from "./returns";
