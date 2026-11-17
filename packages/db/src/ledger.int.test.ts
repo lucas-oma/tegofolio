@@ -1,0 +1,282 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { parseEntityId, type TenantId } from "@tego/core";
+import { loadJurisdictionRegistry } from "@tego/jurisdictions-loader";
+import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
+import { eq, sql } from "drizzle-orm";
+import { v7 as uuidv7 } from "uuid";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { createDatabaseConnection, type DatabaseConnection } from "./database";
+import { runMigrations } from "./run-migrations";
+import {
+  accountOwners,
+  accounts,
+  activities,
+  fxRates,
+  holdingsSnapshots,
+  householdMembers,
+  institutionStatusEvents,
+  institutions,
+  instruments,
+  positions,
+  tenants,
+  users,
+} from "./schema";
+import { seedReferenceData } from "./seed-reference-data";
+
+let container: StartedPostgreSqlContainer;
+let connection: DatabaseConnection;
+let tenantId: TenantId;
+let userId: string;
+
+/** Postgres error code of a rejected statement (the driver wraps it in `cause`). */
+async function rejectionCode(statement: Promise<unknown>): Promise<string | undefined> {
+  try {
+    await statement;
+    return undefined;
+  } catch (error: unknown) {
+    const cause = (error as { cause?: { code?: string } }).cause;
+    return cause?.code ?? (error as { code?: string }).code ?? "unknown";
+  }
+}
+
+beforeAll(async () => {
+  container = await new PostgreSqlContainer("postgres:18").start();
+  connection = createDatabaseConnection({
+    connectionString: container.getConnectionUri(),
+    maxConnections: 2,
+  });
+  await runMigrations(connection.db);
+  const packs = await loadJurisdictionRegistry({});
+  if (!packs.ok) throw new Error("invalid packs");
+  await seedReferenceData(connection.db, packs.value);
+
+  userId = uuidv7();
+  const parsed = parseEntityId("tenant", uuidv7());
+  if (!parsed.ok) throw new Error("bad id");
+  tenantId = parsed.value;
+  await connection.db.insert(users).values({ id: userId, name: "Ana", email: "ana@example.org" });
+  await connection.db
+    .insert(tenants)
+    .values({ id: tenantId, name: "Ana", slug: "ana", createdAt: new Date() });
+});
+
+afterAll(async () => {
+  await connection.close();
+  await container.stop();
+});
+
+/** A household account with one CDA position, for ledger tests. */
+async function createPosition(): Promise<{ accountId: string; positionId: string }> {
+  const [account] = await connection.db
+    .insert(accounts)
+    .values({ tenantId, name: "Banco X", kind: "bank", trackingMode: "transactions" })
+    .returning();
+  const [instrument] = await connection.db
+    .insert(instruments)
+    .values({
+      tenantId,
+      instrumentType: "time_deposit",
+      aliasKey: "cda",
+      aliasJurisdictionCode: "py",
+      name: "CDA 180 días",
+      currency: "PYG",
+      valuationMode: "accrual",
+      startDate: "2026-07-01",
+      maturityDate: "2026-12-28",
+    })
+    .returning();
+  if (account === undefined || instrument === undefined) throw new Error("insert failed");
+  const [position] = await connection.db
+    .insert(positions)
+    .values({ tenantId, accountId: account.id, instrumentId: instrument.id, openedOn: "2026-07-01" })
+    .returning();
+  if (position === undefined) throw new Error("insert failed");
+  return { accountId: account.id, positionId: position.id };
+}
+
+describe("ledger schema (ADR-0016)", () => {
+  it("seeds official institutions as shared rows", async () => {
+    const [bnf] = await connection.db
+      .select()
+      .from(institutions)
+      .where(eq(institutions.packKey, "banco_nacional_de_fomento"));
+    expect(bnf).toMatchObject({ origin: "pack", tenantId: null, type: "state_owned_bank", status: "active" });
+  });
+
+  it("ties shared and household rows to their origin", async () => {
+    // A household institution needs a tenant; a pack institution must not have one.
+    expect(
+      await rejectionCode(
+        connection.db
+          .insert(institutions)
+          .values({ origin: "user", jurisdictionCode: "py", name: "X", type: "bank" }),
+      ),
+    ).toBe("23514");
+    expect(
+      await rejectionCode(
+        connection.db.insert(institutions).values({
+          origin: "pack",
+          tenantId,
+          jurisdictionCode: "py",
+          packKey: "x",
+          name: "X",
+          type: "bank",
+        }),
+      ),
+    ).toBe("23514");
+    // Local-language types are rejected; only core types are allowed.
+    expect(
+      await rejectionCode(
+        connection.db
+          .insert(institutions)
+          .values({ origin: "user", tenantId, jurisdictionCode: "py", name: "X", type: "financiera" }),
+      ),
+    ).toBe("23514");
+  });
+
+  it("keeps provider FX rates unique and manual rates private", async () => {
+    const providerRate = {
+      origin: "provider",
+      source: "frankfurter_bcp",
+      base: "USD",
+      quote: "PYG",
+      rateDate: "2026-11-03",
+      rate: "6060.86",
+    };
+    await connection.db.insert(fxRates).values(providerRate);
+    expect(await rejectionCode(connection.db.insert(fxRates).values(providerRate))).toBe("23505");
+    expect(
+      await rejectionCode(
+        connection.db.insert(fxRates).values({ ...providerRate, origin: "manual", source: "manual" }),
+      ),
+    ).toBe("23514");
+    expect(await rejectionCode(connection.db.insert(fxRates).values({ ...providerRate, quote: "USD" }))).toBe(
+      "23514",
+    );
+    const [stored] = await connection.db.select().from(fxRates).where(eq(fxRates.source, "frankfurter_bcp"));
+    expect(stored?.rate).toBe("6060.8600000000");
+  });
+
+  it("validates ownership shares", async () => {
+    const { accountId } = await createPosition();
+    const [member] = await connection.db
+      .insert(householdMembers)
+      .values({ tenantId, displayName: "Ana", userId })
+      .returning();
+    if (member === undefined) throw new Error("insert failed");
+    expect(
+      await rejectionCode(
+        connection.db.insert(accountOwners).values({
+          tenantId,
+          accountId,
+          householdMemberId: member.id,
+          shareType: "percent",
+          shareValue: "120",
+        }),
+      ),
+    ).toBe("23514");
+    await connection.db
+      .insert(accountOwners)
+      .values({ tenantId, accountId, householdMemberId: member.id, shareType: "percent", shareValue: "50" });
+  });
+
+  it("allows one balance snapshot per position and date", async () => {
+    const { positionId } = await createPosition();
+    const snapshot = {
+      tenantId,
+      positionId,
+      asOfDate: "2026-11-16",
+      principalAmount: "300000000",
+      currency: "PYG",
+    };
+    await connection.db.insert(holdingsSnapshots).values(snapshot);
+    expect(await rejectionCode(connection.db.insert(holdingsSnapshots).values(snapshot))).toBe("23505");
+  });
+
+  it("keeps retracted status markings in the history", async () => {
+    const [bnf] = await connection.db
+      .select()
+      .from(institutions)
+      .where(eq(institutions.packKey, "banco_nacional_de_fomento"));
+    if (bnf === undefined) throw new Error("missing BNF");
+    const [marking] = await connection.db
+      .insert(institutionStatusEvents)
+      .values({
+        institutionId: bnf.id,
+        tenantId,
+        status: "intervened",
+        effectiveDate: "2026-11-16",
+        recordedBy: userId,
+      })
+      .returning();
+    if (marking === undefined) throw new Error("insert failed");
+    await connection.db
+      .update(institutionStatusEvents)
+      .set({ retractedAt: new Date(), retractedBy: userId })
+      .where(eq(institutionStatusEvents.id, marking.id));
+    expect(
+      await rejectionCode(
+        connection.db.insert(institutionStatusEvents).values({
+          institutionId: bnf.id,
+          tenantId,
+          status: "intervened",
+          effectiveDate: "2026-11-16",
+          retractedBy: userId,
+        }),
+      ),
+    ).toBe("23514");
+  });
+
+  it("makes the ledger append-only, except for explicit user-requested deletion", async () => {
+    const { accountId, positionId } = await createPosition();
+    const [activity] = await connection.db
+      .insert(activities)
+      .values({
+        tenantId,
+        accountId,
+        positionId,
+        type: "deposit",
+        activityDate: "2026-07-01",
+        amount: "100000000",
+        currency: "PYG",
+        createdBy: userId,
+      })
+      .returning();
+    if (activity === undefined) throw new Error("insert failed");
+
+    expect(
+      await rejectionCode(
+        connection.db.update(activities).set({ amount: "1" }).where(eq(activities.id, activity.id)),
+      ),
+    ).toBe("23001");
+    expect(await rejectionCode(connection.db.delete(activities).where(eq(activities.id, activity.id)))).toBe(
+      "23001",
+    );
+
+    // Corrections are reversing activities, at most one per original.
+    const reversal = {
+      tenantId,
+      accountId,
+      positionId,
+      type: "withdrawal",
+      activityDate: "2026-07-02",
+      amount: "100000000",
+      currency: "PYG",
+      reversesActivityId: activity.id,
+    } as const;
+    await connection.db.insert(activities).values(reversal);
+    expect(await rejectionCode(connection.db.insert(activities).values(reversal))).toBe("23505");
+
+    // Account deletion requested by the user switches the guard off for one transaction only.
+    await connection.db.transaction(async (transaction) => {
+      await transaction.execute(sql`set local tego.allow_ledger_delete = 'on'`);
+      await transaction.delete(activities).where(eq(activities.accountId, accountId));
+    });
+    const remaining = await connection.db
+      .select()
+      .from(activities)
+      .where(eq(activities.accountId, accountId));
+    expect(remaining).toEqual([]);
+  });
+});

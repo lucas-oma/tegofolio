@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { apiKey } from "@better-auth/api-key";
-import { authSchema, type Database } from "@tego/db";
+import { parseEntityId } from "@tego/core";
+import { authSchema, householdMembers, type Database } from "@tego/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware } from "better-auth/api";
@@ -52,9 +53,17 @@ export function createAuth(options: CreateAuthOptions) {
         create: {
           // Every new user gets their own household right away (see "households created automatically").
           after: async (user) => {
-            await auth.api.createOrganization({
+            const household = await auth.api.createOrganization({
               body: { name: user.name, slug: `household-${uuidv7()}`, userId: user.id },
             });
+            // The owner is also the household's first member (a person whose assets are tracked).
+            const tenantId = parseEntityId("tenant", household.id);
+            if (!tenantId.ok) {
+              throw new Error("Household creation returned no valid id");
+            }
+            await db
+              .insert(householdMembers)
+              .values({ tenantId: tenantId.value, displayName: user.name, userId: user.id });
           },
         },
       },

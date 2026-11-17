@@ -1,0 +1,393 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import {
+  ACCOUNT_KINDS,
+  ACTIVITY_TYPES,
+  CASHFLOW_KINDS,
+  CASHFLOW_STATUSES,
+  INSTITUTION_STATUSES,
+  INSTITUTION_TYPES,
+  INSTRUMENT_TYPES,
+  SENIORITIES,
+  SHARE_TYPES,
+  SNAPSHOT_SOURCES,
+  TRACKING_MODES,
+  VALUATION_MODES,
+} from "@tego/core";
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+  type AnyPgColumn,
+} from "drizzle-orm/pg-core";
+
+import { checkDateRange, checkInValues } from "../check-values";
+import {
+  businessDateColumn,
+  currencyCheck,
+  currencyColumn,
+  idColumn,
+  moneyAmountColumn,
+  tenantIdColumn,
+  timestampColumns,
+} from "../columns";
+import { tenants, users } from "./auth";
+import { jurisdictions } from "./reference-data";
+
+/*
+ * The ledger (ADR-0016). Tenant-owned tables have `tenant_id NOT NULL` with an index starting with it.
+ * Three tables mix shared rows (no tenant) and household rows (rule 1); CHECKs keep them consistent.
+ */
+
+const tenantReference = () => tenantIdColumn().references(() => tenants.id, { onDelete: "cascade" });
+const optionalTenantReference = () => text().references(() => tenants.id, { onDelete: "cascade" });
+const deletedAt = () => timestamp({ withTimezone: true });
+
+/** People whose assets are tracked; one is created for the owner at sign-up. */
+export const householdMembers = pgTable(
+  "household_members",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    displayName: text().notNull(),
+    userId: text().references(() => users.id, { onDelete: "set null" }),
+    ...timestampColumns(),
+    deletedAt: deletedAt(),
+  },
+  (table) => [
+    index("household_members_tenant_id_idx").on(table.tenantId),
+    unique("household_members_tenant_id_user_id_unique").on(table.tenantId, table.userId),
+  ],
+);
+
+/** Banks, finance companies, cooperatives, brokers: shared (from packs) or added by a household. */
+export const institutions = pgTable(
+  "institutions",
+  {
+    id: idColumn(),
+    origin: text().notNull(),
+    tenantId: optionalTenantReference(),
+    jurisdictionCode: text()
+      .notNull()
+      .references(() => jurisdictions.code),
+    /** Id inside the pack (`origin = 'pack'` only). */
+    packKey: text(),
+    name: text().notNull(),
+    type: text().notNull(),
+    regulator: text(),
+    groupKey: text(),
+    /** Cache of the latest official status; household views use institution_status_events. */
+    status: text().notNull().default("active"),
+    successorInstitutionId: uuid().references((): AnyPgColumn => institutions.id),
+    ...timestampColumns(),
+    deletedAt: deletedAt(),
+  },
+  (table) => [
+    checkInValues("institutions_origin_check", table.origin, ["pack", "user"]),
+    check(
+      "institutions_origin_tenant_check",
+      sql`(${table.origin} = 'pack' and ${table.tenantId} is null and ${table.packKey} is not null) or (${table.origin} = 'user' and ${table.tenantId} is not null and ${table.packKey} is null)`,
+    ),
+    checkInValues("institutions_type_check", table.type, INSTITUTION_TYPES),
+    checkInValues("institutions_status_check", table.status, INSTITUTION_STATUSES),
+    unique("institutions_jurisdiction_code_pack_key_unique").on(table.jurisdictionCode, table.packKey),
+    index("institutions_tenant_id_idx").on(table.tenantId),
+  ],
+);
+
+/** Status history: official (no tenant) or household-only (ADR-0016 rule 2). */
+export const institutionStatusEvents = pgTable(
+  "institution_status_events",
+  {
+    id: idColumn(),
+    institutionId: uuid()
+      .notNull()
+      .references(() => institutions.id, { onDelete: "cascade" }),
+    tenantId: optionalTenantReference(),
+    status: text().notNull(),
+    effectiveDate: businessDateColumn().notNull(),
+    source: jsonb().notNull().default({}),
+    recordedBy: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** Set when the marking is undone; retracted events stay in the history but no longer count. */
+    retractedAt: timestamp({ withTimezone: true }),
+    retractedBy: text().references(() => users.id, { onDelete: "set null" }),
+  },
+  (table) => [
+    checkInValues("institution_status_events_status_check", table.status, INSTITUTION_STATUSES),
+    check(
+      "institution_status_events_retraction_check",
+      sql`${table.retractedBy} is null or ${table.retractedAt} is not null`,
+    ),
+    index("institution_status_events_institution_id_effective_date_idx").on(
+      table.institutionId,
+      table.effectiveDate,
+    ),
+    index("institution_status_events_tenant_id_idx").on(table.tenantId),
+  ],
+);
+
+/** An account or relationship at an institution, or cash at home (no institution). */
+export const accounts = pgTable(
+  "accounts",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    institutionId: uuid().references(() => institutions.id),
+    name: text().notNull(),
+    kind: text().notNull(),
+    trackingMode: text().notNull().default("holdings"),
+    /** Scheme ownership category (e.g. FDIC single/joint), when the scheme has categories. */
+    ownershipCategory: text(),
+    ...timestampColumns(),
+    deletedAt: deletedAt(),
+  },
+  (table) => [
+    checkInValues("accounts_kind_check", table.kind, ACCOUNT_KINDS),
+    checkInValues("accounts_tracking_mode_check", table.trackingMode, TRACKING_MODES),
+    index("accounts_tenant_id_idx").on(table.tenantId),
+    index("accounts_institution_id_idx").on(table.institutionId),
+  ],
+);
+
+/** Who owns an account and in what share. */
+export const accountOwners = pgTable(
+  "account_owners",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    accountId: uuid()
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    householdMemberId: uuid()
+      .notNull()
+      .references(() => householdMembers.id),
+    shareType: text().notNull().default("equal"),
+    shareValue: moneyAmountColumn(),
+    ...timestampColumns(),
+  },
+  (table) => [
+    checkInValues("account_owners_share_type_check", table.shareType, SHARE_TYPES),
+    check(
+      "account_owners_share_value_check",
+      sql`(${table.shareType} = 'equal' and ${table.shareValue} is null) or (${table.shareType} = 'percent' and ${table.shareValue} > 0 and ${table.shareValue} <= 100) or (${table.shareType} = 'amount' and ${table.shareValue} > 0)`,
+    ),
+    unique("account_owners_account_id_household_member_id_unique").on(
+      table.accountId,
+      table.householdMemberId,
+    ),
+    index("account_owners_tenant_id_idx").on(table.tenantId),
+  ],
+);
+
+/** What a position is: a term deposit with its terms, a savings account, a bond… */
+export const instruments = pgTable(
+  "instruments",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    instrumentType: text().notNull(),
+    aliasKey: text(),
+    aliasJurisdictionCode: text().references(() => jurisdictions.code),
+    name: text().notNull(),
+    currency: currencyColumn().notNull(),
+    issuerInstitutionId: uuid().references(() => institutions.id),
+    seniority: text(),
+    valuationMode: text().notNull(),
+    /** Terms validated per instrument type (fixed-income schema defined in step 1.3). */
+    terms: jsonb().notNull().default({}),
+    termsVersion: integer().notNull().default(1),
+    startDate: businessDateColumn(),
+    maturityDate: businessDateColumn(),
+    isin: text(),
+    ...timestampColumns(),
+    deletedAt: deletedAt(),
+  },
+  (table) => [
+    checkInValues("instruments_instrument_type_check", table.instrumentType, INSTRUMENT_TYPES),
+    checkInValues("instruments_valuation_mode_check", table.valuationMode, VALUATION_MODES),
+    check(
+      "instruments_seniority_check",
+      sql`${table.seniority} is null or ${table.seniority} in (${sql.raw(SENIORITIES.map((value) => `'${value}'`).join(", "))})`,
+    ),
+    check(
+      "instruments_alias_check",
+      sql`(${table.aliasKey} is null) = (${table.aliasJurisdictionCode} is null)`,
+    ),
+    currencyCheck("instruments_currency_check", table.currency),
+    checkDateRange("instruments_maturity_date_check", table.startDate, table.maturityDate),
+    index("instruments_tenant_id_idx").on(table.tenantId),
+    index("instruments_tenant_id_maturity_date_idx").on(table.tenantId, table.maturityDate),
+  ],
+);
+
+/** A holding of one instrument in one account. */
+export const positions = pgTable(
+  "positions",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    accountId: uuid()
+      .notNull()
+      .references(() => accounts.id),
+    instrumentId: uuid()
+      .notNull()
+      .references(() => instruments.id),
+    openedOn: businessDateColumn().notNull(),
+    closedOn: businessDateColumn(),
+    rolloverOfPositionId: uuid().references((): AnyPgColumn => positions.id),
+    transferredFromPositionId: uuid().references((): AnyPgColumn => positions.id),
+    isSecondaryMarketAcquisition: boolean().notNull().default(false),
+    ...timestampColumns(),
+    deletedAt: deletedAt(),
+  },
+  (table) => [
+    checkDateRange("positions_closed_on_check", table.openedOn, table.closedOn),
+    index("positions_tenant_id_account_id_idx").on(table.tenantId, table.accountId),
+    index("positions_instrument_id_idx").on(table.instrumentId),
+  ],
+);
+
+/** Balances-only tracking: what a position was worth on a date (ADR-0009). */
+export const holdingsSnapshots = pgTable(
+  "holdings_snapshots",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    positionId: uuid()
+      .notNull()
+      .references(() => positions.id, { onDelete: "cascade" }),
+    asOfDate: businessDateColumn().notNull(),
+    principalAmount: moneyAmountColumn().notNull(),
+    accruedInterestAmount: moneyAmountColumn(),
+    currency: currencyColumn().notNull(),
+    quantity: moneyAmountColumn(),
+    source: text().notNull().default("manual"),
+    ...timestampColumns(),
+  },
+  (table) => [
+    checkInValues("holdings_snapshots_source_check", table.source, SNAPSHOT_SOURCES),
+    currencyCheck("holdings_snapshots_currency_check", table.currency),
+    check("holdings_snapshots_principal_amount_check", sql`${table.principalAmount} >= 0`),
+    check(
+      "holdings_snapshots_accrued_interest_amount_check",
+      sql`${table.accruedInterestAmount} is null or ${table.accruedInterestAmount} >= 0`,
+    ),
+    unique("holdings_snapshots_position_id_as_of_date_unique").on(table.positionId, table.asOfDate),
+    index("holdings_snapshots_tenant_id_idx").on(table.tenantId),
+  ],
+);
+
+/** Exchange rates: provider rows are shared; manual rows belong to one household. */
+export const fxRates = pgTable(
+  "fx_rates",
+  {
+    id: idColumn(),
+    origin: text().notNull(),
+    tenantId: optionalTenantReference(),
+    /** Provider id (e.g. `frankfurter_bcp`) or `manual`. */
+    source: text().notNull(),
+    base: currencyColumn().notNull(),
+    quote: currencyColumn().notNull(),
+    /** The date the rate applies to, as reported by the source. */
+    rateDate: businessDateColumn().notNull(),
+    /** 1 unit of `base` = `rate` units of `quote`. */
+    rate: moneyAmountColumn().notNull(),
+    ...timestampColumns(),
+  },
+  (table) => [
+    checkInValues("fx_rates_origin_check", table.origin, ["provider", "manual"]),
+    check(
+      "fx_rates_origin_tenant_check",
+      sql`(${table.origin} = 'provider' and ${table.tenantId} is null and ${table.source} <> 'manual') or (${table.origin} = 'manual' and ${table.tenantId} is not null and ${table.source} = 'manual')`,
+    ),
+    currencyCheck("fx_rates_base_check", table.base),
+    currencyCheck("fx_rates_quote_check", table.quote),
+    check("fx_rates_rate_check", sql`${table.rate} > 0`),
+    check("fx_rates_distinct_currencies_check", sql`${table.base} <> ${table.quote}`),
+    unique("fx_rates_tenant_id_source_base_quote_rate_date_unique")
+      .on(table.tenantId, table.source, table.base, table.quote, table.rateDate)
+      .nullsNotDistinct(),
+    index("fx_rates_base_quote_rate_date_idx").on(table.base, table.quote, table.rateDate),
+  ],
+);
+
+/** Payments the instrument terms say are due. */
+export const expectedCashflows = pgTable(
+  "expected_cashflows",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    positionId: uuid()
+      .notNull()
+      .references(() => positions.id, { onDelete: "cascade" }),
+    kind: text().notNull(),
+    unadjustedDate: businessDateColumn().notNull(),
+    dueDate: businessDateColumn().notNull(),
+    amount: moneyAmountColumn().notNull(),
+    currency: currencyColumn().notNull(),
+    status: text().notNull().default("expected"),
+    /** Hash of the terms that generated this row, so regeneration is idempotent. */
+    termsHash: text().notNull(),
+    ...timestampColumns(),
+  },
+  (table) => [
+    checkInValues("expected_cashflows_kind_check", table.kind, CASHFLOW_KINDS),
+    checkInValues("expected_cashflows_status_check", table.status, CASHFLOW_STATUSES),
+    currencyCheck("expected_cashflows_currency_check", table.currency),
+    check("expected_cashflows_amount_check", sql`${table.amount} >= 0`),
+    unique("expected_cashflows_position_id_kind_unadjusted_date_unique").on(
+      table.positionId,
+      table.kind,
+      table.unadjustedDate,
+    ),
+    index("expected_cashflows_tenant_id_due_date_idx").on(table.tenantId, table.dueDate),
+  ],
+);
+
+/** The append-only ledger (ADR-0016 rule 4): corrections are reversals, never edits. */
+export const activities = pgTable(
+  "activities",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    accountId: uuid()
+      .notNull()
+      .references(() => accounts.id),
+    positionId: uuid().references(() => positions.id),
+    type: text().notNull(),
+    activityDate: businessDateColumn().notNull(),
+    quantity: moneyAmountColumn(),
+    amount: moneyAmountColumn().notNull(),
+    currency: currencyColumn().notNull(),
+    feeAmount: moneyAmountColumn(),
+    fxRateId: uuid().references(() => fxRates.id),
+    expectedCashflowId: uuid().references(() => expectedCashflows.id),
+    reversesActivityId: uuid().references((): AnyPgColumn => activities.id),
+    idempotencyKey: text(),
+    note: text(),
+    createdBy: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    checkInValues("activities_type_check", table.type, ACTIVITY_TYPES),
+    currencyCheck("activities_currency_check", table.currency),
+    check("activities_amount_check", sql`${table.amount} >= 0`),
+    check("activities_fee_amount_check", sql`${table.feeAmount} is null or ${table.feeAmount} >= 0`),
+    unique("activities_tenant_id_idempotency_key_unique").on(table.tenantId, table.idempotencyKey),
+    unique("activities_reverses_activity_id_unique").on(table.reversesActivityId),
+    index("activities_tenant_id_account_id_activity_date_idx").on(
+      table.tenantId,
+      table.accountId,
+      table.activityDate,
+    ),
+    index("activities_position_id_idx").on(table.positionId),
+  ],
+);

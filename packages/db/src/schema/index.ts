@@ -2,6 +2,19 @@
 export { auditEvents } from "./audit";
 export * from "./auth";
 export {
+  accountOwners,
+  accounts,
+  activities,
+  expectedCashflows,
+  fxRates,
+  holdingsSnapshots,
+  householdMembers,
+  institutionStatusEvents,
+  institutions,
+  instruments,
+  positions,
+} from "./ledger";
+export {
   insuranceSchemeOverrides,
   insuranceSchemes,
   insuranceSchemeVersions,

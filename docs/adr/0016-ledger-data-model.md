@@ -127,3 +127,14 @@ Activity types (`snake_case`): `deposit`, `withdrawal`, `buy`, `sell`, `interest
   validated by Zod, keeps the core generic.
 - **Storing balances on accounts instead of positions.** Coverage depends on instrument type (deposits vs
   bonds at the same bank), so balances must live per position.
+
+## Addendum (2026-11-16): undoing a status marking
+
+This extends rule 2 without changing it.
+
+- **A household can undo its own marking.** The event gets `retracted_at` / `retracted_by`: it stays in
+  the history (who marked, who undid, when) but no longer counts toward the household's status.
+- **A household can't delete an official event**, because it belongs to everyone. To disagree, it records
+  its own status (e.g. `active`) dated on or after the official one, which wins for that household only.
+- **The operator can retract a mistaken official event.** Every household that was notified gets a
+  correction notification (Phase 2 alerts).

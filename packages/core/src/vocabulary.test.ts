@@ -17,6 +17,18 @@ import {
   RESOLUTION_MECHANISMS,
   SCHEME_OVERRIDE_TYPES,
 } from "./insurance-scheme";
+import {
+  ACCOUNT_KINDS,
+  ACTIVITY_TYPES,
+  CASHFLOW_KINDS,
+  CASHFLOW_STATUSES,
+  INSTITUTION_STATUSES,
+  SENIORITIES,
+  SHARE_TYPES,
+  SNAPSHOT_SOURCES,
+  TRACKING_MODES,
+  VALUATION_MODES,
+} from "./ledger-vocabulary";
 
 const SNAKE_CASE = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
 
@@ -37,6 +49,16 @@ describe("core vocabularies", () => {
       PAYOUT_ORDERINGS,
       RESOLUTION_MECHANISMS,
       SCHEME_OVERRIDE_TYPES,
+      ACCOUNT_KINDS,
+      ACTIVITY_TYPES,
+      CASHFLOW_KINDS,
+      CASHFLOW_STATUSES,
+      INSTITUTION_STATUSES,
+      SENIORITIES,
+      SHARE_TYPES,
+      SNAPSHOT_SOURCES,
+      TRACKING_MODES,
+      VALUATION_MODES,
     ]) {
       expect(new Set(values).size).toBe(values.length);
       for (const value of values) expect(value).toMatch(SNAKE_CASE);

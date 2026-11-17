@@ -15,6 +15,20 @@
       "when": 1794807341220,
       "tag": "0001_auth_and_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794881803149,
+      "tag": "0002_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794881803855,
+      "tag": "0003_activities_append_only",
+      "breakpoints": true
     }
   ]
 }

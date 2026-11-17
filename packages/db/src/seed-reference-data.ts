@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 
 import { type Database } from "./database";
 import {
+  institutions,
   insuranceSchemeOverrides,
   insuranceSchemes,
   insuranceSchemeVersions,
@@ -15,6 +16,7 @@ import { calculateJsonHash, toJsonValue } from "./to-json-value";
 /** Counts of reference rows written by {@link seedReferenceData}. */
 export type SeedReferenceDataSummary = {
   readonly jurisdictionCount: number;
+  readonly institutionCount: number;
   readonly schemeCount: number;
   readonly schemeVersionCount: number;
   readonly schemeOverrideCount: number;
@@ -33,6 +35,7 @@ export async function seedReferenceData(
 ): Promise<SeedReferenceDataSummary> {
   const summary = {
     jurisdictionCount: 0,
+    institutionCount: 0,
     schemeCount: 0,
     schemeVersionCount: 0,
     schemeOverrideCount: 0,
@@ -61,6 +64,32 @@ export async function seedReferenceData(
           },
         });
       summary.jurisdictionCount += 1;
+
+      // Official institutions are shared rows (origin = 'pack', no tenant), keyed by their pack id.
+      for (const institution of pack.institutions) {
+        await transaction
+          .insert(institutions)
+          .values({
+            origin: "pack",
+            tenantId: null,
+            jurisdictionCode: manifest.code,
+            packKey: institution.id,
+            name: institution.name,
+            type: institution.type,
+            regulator: institution.regulator ?? null,
+            groupKey: institution.groupId ?? null,
+          })
+          .onConflictDoUpdate({
+            target: [institutions.jurisdictionCode, institutions.packKey],
+            set: {
+              name: sql`excluded.name`,
+              type: sql`excluded.type`,
+              regulator: sql`excluded.regulator`,
+              groupKey: sql`excluded.group_key`,
+            },
+          });
+        summary.institutionCount += 1;
+      }
 
       for (const series of pack.parameterSeries) {
         for (const value of series.values) {
