@@ -76,7 +76,7 @@ describe("runCronJob", () => {
 
   it("every defined job completes and is safe to re-run", async () => {
     const { logger } = captureLogger();
-    for (const job of Object.values(createCronJobs({ reconcile: NO_WORK_BATCH }))) {
+    for (const job of Object.values(createCronJobs({ fx: NO_WORK_BATCH, reconcile: NO_WORK_BATCH }))) {
       const first = await runCronJob({ job, asOf, logger, measureMs: () => 0 });
       const second = await runCronJob({ job, asOf, logger, measureMs: () => 0 });
       expect(second).toEqual(first);

@@ -29,6 +29,23 @@ export const packManifestSchema = z.strictObject({
   version: z.string().regex(/^\d+\.\d+\.\d+$/, { message: "Expected a semantic version" }),
   status: z.enum(["draft", "beta", "stable"]),
   maintainers: z.array(z.string().min(1)),
+  /**
+   * The official reference rates for converting into the pack's currency (ADR-0022): fetched daily by the
+   * `fx` job and shared by every household. Optional; without it, households enter rates themselves.
+   */
+  officialFx: z
+    .strictObject({
+      /** Generic provider implementation in `@tego/providers`. */
+      provider: z.literal("frankfurter"),
+      /** Stable id recorded as the `source` of every rate (e.g. `frankfurter_bcp`). */
+      providerId: snakeCaseIdSchema,
+      /** The upstream publisher inside the provider (e.g. a central bank's code). */
+      upstream: z.string().regex(/^[A-Z0-9_]+$/),
+      /** Currencies converted into the pack's currency. */
+      baseCurrencies: z.array(currencyCodeSchema).min(1),
+      source: sourceReferenceSchema,
+    })
+    .optional(),
 });
 export type PackManifest = z.infer<typeof packManifestSchema>;
 
@@ -171,6 +188,8 @@ export type ContributionLimitsFile = z.infer<typeof contributionLimitsFileSchema
  */
 export const packMessagesSchema = z.strictObject({
   instrumentAliases: z.record(snakeCaseIdSchema, z.string().min(1)),
+  /** Display names of the pack's providers, by provider id (e.g. "BCP vía Frankfurter"). */
+  providers: z.record(snakeCaseIdSchema, z.string().min(1)).default({}),
   schemes: z.record(z.string(), z.strictObject({ name: z.string().min(1), shortName: z.string().min(1) })),
 });
 export type PackMessages = z.infer<typeof packMessagesSchema>;

@@ -19,6 +19,11 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
 
 ## Later
 
+- **Rollovers in the UI** (engine done in step 1.3, ADR-0019): a "Renovar" action on a matured deposit
+  that creates the renewed position (`rollover_of_position_id`) from the receipt's new rate and maturity,
+  reinvesting the final interest or not. Build it when deposits start maturing in real use, or with the
+  maturity ladder.
+
 - **Opt-in automatic data updates for self-hosted instances (ADR-0018):** download signed data bundles
   (holidays, packs) between releases. Off by default (privacy-first, works offline); needs a signing scheme.
 
@@ -59,6 +64,7 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
     - Requests carry only currency codes and dates, never user data.
     - No warranty or SLA: if it's unavailable, keep the last rate, flag it as stale in the UI, alert the
       operator, and allow manual entry.
+  - **Built in step 1.5 (ADR-0022):** the daily `fx` job with `frankfurter_bcp` for USD, EUR, BRL and ARS.
   - **Still built in Phase 1:** manual rates and overrides, the stale-rate nudge, and the official
     resolution rate stored on bank-failure events.
   - **Later options:** run our own Frankfurter instance (its Docker image) for the cloud edition, or read

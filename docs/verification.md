@@ -5,13 +5,14 @@ document in the jurisdiction packs. Do not edit by hand. -->
 
 Regulatory values that aren't confirmed yet. A pack can't become `stable` while it has open items.
 
-## `py` (21 open)
+## `py` (22 open)
 
 | File | Field | What to verify |
 |---|---|---|
 | `py/calendars/py_national.yaml` | `source` | Dates after 2027 follow the default rules; holidays moved by decree must be added when announced (re-run pnpm calendars:generate). |
 | `py/institutions.yaml` | `source` | Re-check against the SB list after every update (mergers, new licences, interventions). |
 | `py/instrument-aliases.yaml` | `aliases.0.termDefaults.source` | Confirm with the SB rules on CDAs or a sample of bank certificates: the day-count basis (365 or 360), the usual payment frequency, and that early cancellation isn't offered. |
+| `py/pack.yaml` | `officialFx.source` | Link the BCP's own reference-rate page (the BCP site blocks automated access). |
 | `py/parameters/minimum_wage_py.yaml` | `values.0.source` | Confirm the start date (believed 2025-07-01) and the decree that set ₲2,899,048. |
 | `py/parameters/minimum_wage_py.yaml` | `values.1.source` | Link the decree text itself (Presidencia or Gaceta Oficial) instead of the official news report. |
 | `py/schemes/PY-BNF.yaml` | `source` | Confirm in the BNF charter (Carta Orgánica, Art. 1) and link its official text. |

@@ -240,7 +240,7 @@
   },
   "netWorth": {
     "byCurrency": "Por moneda",
-    "rateLine": "1 {base} = {rate} {quote} · {origin, select, manual {cargado por vos} other {oficial}} · {date}",
+    "rateLine": "1 {base} = {rate} {quote} · {origin, select, manual {cargado por vos} other {oficial, {source}}} · {date}",
     "staleRate": "Tu tipo de cambio tiene más de una semana. Actualizalo para ver un total preciso.",
     "missingRate": "Tenés saldos en {currencies}. Cargá el tipo de cambio para ver tu patrimonio total.",
     "setRate": {

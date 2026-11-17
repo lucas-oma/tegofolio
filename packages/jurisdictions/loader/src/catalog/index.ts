@@ -38,3 +38,35 @@ export function getInstrumentAliasLabel(options: {
     entry.messagesByLanguage[defaultLanguage]?.instrumentAliases[options.aliasKey]
   );
 }
+
+/** Official rate sources of the enabled packs: what the `fx` job fetches, per pack currency (ADR-0022). */
+export function listOfficialFxSources(jurisdictionCodes: readonly string[]): {
+  readonly jurisdictionCode: string;
+  readonly quoteCurrency: string;
+  readonly provider: "frankfurter";
+  readonly providerId: string;
+  readonly upstream: string;
+  readonly baseCurrencies: readonly string[];
+}[] {
+  return jurisdictionCodes.flatMap((code) => {
+    const entry = findPackCatalogEntry(code);
+    return entry?.officialFx === null || entry === undefined
+      ? []
+      : [{ jurisdictionCode: code, quoteCurrency: entry.currency, ...entry.officialFx }];
+  });
+}
+
+/** A provider's display name (e.g. "BCP vía Frankfurter"), from whichever pack declares it. */
+export function getProviderLabel(options: {
+  readonly providerId: string;
+  readonly language: string;
+}): string | undefined {
+  for (const entry of PACK_CATALOG) {
+    const defaultLanguage = entry.defaultLocale.split("-")[0] ?? entry.defaultLocale;
+    const label =
+      entry.messagesByLanguage[options.language]?.providers[options.providerId] ??
+      entry.messagesByLanguage[defaultLanguage]?.providers[options.providerId];
+    if (label !== undefined) return label;
+  }
+  return undefined;
+}

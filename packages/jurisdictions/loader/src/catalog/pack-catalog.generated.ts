@@ -63,6 +63,17 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
         "termDefaults": null
       }
     ],
+    "officialFx": {
+      "provider": "frankfurter",
+      "providerId": "frankfurter_bcp",
+      "upstream": "BCP",
+      "baseCurrencies": [
+        "USD",
+        "EUR",
+        "BRL",
+        "ARS"
+      ]
+    },
     "messagesByLanguage": {
       "es": {
         "instrumentAliases": {
@@ -75,6 +86,9 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
           "fondo_mutuo": "Fondo mutuo",
           "fondo_de_inversion": "Fondo de inversión",
           "ahorro_en_cooperativa": "Ahorro en cooperativa"
+        },
+        "providers": {
+          "frankfurter_bcp": "BCP vía Frankfurter"
         },
         "schemes": {
           "PY-FGD": {
@@ -140,6 +154,7 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
         "termDefaults": null
       }
     ],
+    "officialFx": null,
     "messagesByLanguage": {
       "en": {
         "instrumentAliases": {
@@ -151,6 +166,7 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
           "mutual_fund": "Mutual fund",
           "brokerage_cash": "Brokerage cash"
         },
+        "providers": {},
         "schemes": {
           "US-FDIC": {
             "name": "Federal Deposit Insurance Corporation",

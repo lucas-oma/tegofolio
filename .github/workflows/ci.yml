@@ -39,7 +39,7 @@ jobs:
       - run: node --test docker/cron/*.test.mjs
 
   e2e:
-    name: Browser tests (sign-up flow)
+    name: Browser tests (own database, recreated per run)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -66,8 +66,6 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm db:migrate
-      - run: pnpm db:seed
       - run: pnpm --filter @tego/web build
       - run: pnpm --filter @tego/web exec playwright install --with-deps chromium
       - run: pnpm --filter @tego/web test:e2e

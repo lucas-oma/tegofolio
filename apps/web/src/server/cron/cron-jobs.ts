@@ -19,11 +19,12 @@ const nothingToDo = () => Promise.resolve({ processedCount: 0, failedCount: 0, i
  * Jobs that need the database receive their batch function, so this module stays free of I/O.
  */
 export function createCronJobs(batches: {
+  readonly fx: CronJob["processBatch"];
   readonly reconcile: CronJob["processBatch"];
 }): Readonly<Record<CronJobName, CronJob>> {
   return {
-    // Phase 1: fetch each enabled pack's official FX rates into fx_rates (upsert by source, pair, date).
-    fx: { name: "fx", batchSize: 50, maxBatches: 10, processBatch: nothingToDo },
+    // Each enabled pack's official FX rates into fx_rates, by source, pair and reported date (ADR-0022).
+    fx: { name: "fx", batchSize: 50, maxBatches: 1, processBatch: batches.fx },
     // Phase 1: snapshot accrued interest and valuations per position for asOf.
     accruals: { name: "accruals", batchSize: 200, maxBatches: 20, processBatch: nothingToDo },
     // Sync expected cashflows with terms and calendars, then mark them paid, late or missed (ADR-0020).

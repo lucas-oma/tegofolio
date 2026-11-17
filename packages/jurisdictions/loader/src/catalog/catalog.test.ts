@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
-import { getInstrumentAliasLabel, listInstrumentAliases } from "./index";
+import {
+  getInstrumentAliasLabel,
+  getProviderLabel,
+  listInstrumentAliases,
+  listOfficialFxSources,
+} from "./index";
 
 describe("pack catalog", () => {
   it("lists each jurisdiction's local product names with their core types", () => {
@@ -25,6 +30,21 @@ describe("pack catalog", () => {
       earlyRedemption: { type: "not_allowed" },
     });
     expect(listInstrumentAliases("py").find(({ id }) => id === "caja_de_ahorro")?.termDefaults).toBeNull();
+  });
+
+  it("lists official FX sources of enabled packs and labels their providers (ADR-0022)", () => {
+    expect(listOfficialFxSources(["py", "us", "zz"])).toEqual([
+      {
+        jurisdictionCode: "py",
+        quoteCurrency: "PYG",
+        provider: "frankfurter",
+        providerId: "frankfurter_bcp",
+        upstream: "BCP",
+        baseCurrencies: ["USD", "EUR", "BRL", "ARS"],
+      },
+    ]);
+    expect(getProviderLabel({ providerId: "frankfurter_bcp", language: "en" })).toBe("BCP vía Frankfurter");
+    expect(getProviderLabel({ providerId: "unknown", language: "es" })).toBeUndefined();
   });
 
   it("labels products in the requested language, falling back to the pack's default", () => {

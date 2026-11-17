@@ -7,6 +7,7 @@ import {
   type InstrumentType,
 } from "@tego/core";
 import { findBusinessDayCalendar } from "@tego/db";
+import { getProviderLabel } from "@tego/jurisdictions-loader/catalog";
 import { buttonVariants, Card, StatusPill, Tray } from "@tego/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -135,6 +136,7 @@ export default async function HomePage() {
                       rate: formatDecimal(new Decimal(rate.rate), { locale: formatLocale }),
                       quote: rate.quote,
                       origin: rate.origin,
+                      source: getProviderLabel({ providerId: rate.source, language: locale }) ?? rate.source,
                       date: rateDate.ok
                         ? formatIsoDate(rateDate.value, { locale: formatLocale, dateStyle: "medium" })
                         : rate.rateDate,

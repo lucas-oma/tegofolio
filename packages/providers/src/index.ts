@@ -24,3 +24,4 @@ export {
   type ValuationEstimate,
   type ValuationProvider,
 } from "./provider-types";
+export { createFrankfurterFxProvider, type FetchFunction } from "./frankfurter-fx-provider";

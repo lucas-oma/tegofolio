@@ -25,6 +25,15 @@ const catalog: PackCatalogEntry[] = loaded.value.map((pack) => ({
     const { source: _source, ...defaults } = termDefaults;
     return { id, instrumentType, termDefaults: defaults };
   }),
+  officialFx:
+    pack.manifest.officialFx === undefined
+      ? null
+      : {
+          provider: pack.manifest.officialFx.provider,
+          providerId: pack.manifest.officialFx.providerId,
+          upstream: pack.manifest.officialFx.upstream,
+          baseCurrencies: pack.manifest.officialFx.baseCurrencies,
+        },
   messagesByLanguage: pack.messagesByLanguage,
 }));
 

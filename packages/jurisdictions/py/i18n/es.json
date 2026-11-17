@@ -19,5 +19,8 @@
       "name": "Garantía del Estado (Banco Nacional de Fomento)",
       "shortName": "Garantía del Estado"
     }
+  },
+  "providers": {
+    "frankfurter_bcp": "BCP vía Frankfurter"
   }
 }

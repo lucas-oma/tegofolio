@@ -37,6 +37,13 @@ const serverEnvSchema = z.object({
     .string()
     .regex(/^[A-Z]{3}$/)
     .default("PYG"),
+  /**
+   * Official exchange rates (ADR-0022): `frankfurter` fetches each enabled pack's official rates daily;
+   * `off` makes no outbound calls (households enter rates themselves).
+   */
+  FX_PROVIDER: z.enum(["frankfurter", "off"]).default("frankfurter"),
+  /** Frankfurter API root; point it at your own instance to avoid the public one. */
+  FRANKFURTER_URL: z.url({ protocol: /^https?$/ }).default("https://api.frankfurter.dev"),
 });
 
 /** Validated server configuration. */

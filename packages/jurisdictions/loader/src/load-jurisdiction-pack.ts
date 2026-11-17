@@ -311,6 +311,10 @@ function checkCrossReferences(options: {
   if (!Object.hasOwn(pack.messagesByLanguage, defaultLanguage)) {
     add(`i18n/${defaultLanguage}.json`, "", "Missing messages for the pack's default language");
   }
+  const officialFx = pack.manifest.officialFx;
+  if (officialFx?.baseCurrencies.includes(pack.manifest.currency) === true) {
+    add("pack.yaml", "officialFx.baseCurrencies", "The pack's own currency can't be a base currency");
+  }
   const calendarIds = new Set(pack.calendars.map(({ id }) => id));
   pack.instrumentAliases.forEach((alias, index) => {
     if (alias.termDefaults === undefined) return;
@@ -343,6 +347,10 @@ function checkCrossReferences(options: {
     }
     for (const schemeId of schemeIds) {
       if (!Object.hasOwn(messages.schemes, schemeId)) add(file, `schemes.${schemeId}`, "Missing label");
+    }
+    const providerId = pack.manifest.officialFx?.providerId;
+    if (providerId !== undefined && !Object.hasOwn(messages.providers, providerId)) {
+      add(file, `providers.${providerId}`, "Missing label");
     }
     for (const schemeId of Object.keys(messages.schemes)) {
       if (!schemeIds.has(schemeId)) add(file, `schemes.${schemeId}`, "Label for an unknown scheme");

@@ -13,7 +13,7 @@
     "test": "vitest run --passWithNoTests",
     "auth:generate": "auth generate --config auth-schema.config.ts --output ../../packages/db/src/schema/auth.ts --yes",
     "test:int": "vitest run --config vitest.int.config.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "tsx e2e/prepare-database.ts && playwright test"
   },
   "dependencies": {
     "@better-auth/api-key": "1.7.25",

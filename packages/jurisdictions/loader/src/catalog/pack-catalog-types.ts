@@ -14,6 +14,13 @@ export type PackCatalogEntry = {
     /** The product's usual fixed-rate terms (ADR-0021), without their sources. */
     readonly termDefaults: Omit<FixedRateTermDefaults, "source"> | null;
   }[];
+  /** Official reference rates into the pack currency (ADR-0022), without their source; `null` if none. */
+  readonly officialFx: {
+    readonly provider: "frankfurter";
+    readonly providerId: string;
+    readonly upstream: string;
+    readonly baseCurrencies: readonly string[];
+  } | null;
   /** Pack labels by language (`es`, `en`…). */
   readonly messagesByLanguage: Readonly<
     Record<
@@ -21,6 +28,7 @@ export type PackCatalogEntry = {
       {
         readonly instrumentAliases: Readonly<Record<string, string>>;
         readonly schemes: Readonly<Record<string, { readonly name: string; readonly shortName: string }>>;
+        readonly providers: Readonly<Record<string, string>>;
       }
     >
   >;

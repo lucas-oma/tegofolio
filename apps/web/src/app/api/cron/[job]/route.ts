@@ -5,6 +5,7 @@ import { v7 as uuidv7 } from "uuid";
 
 import { getServerEnv } from "../../../../env";
 import { createReconcileBatch } from "../../../../features/fixed-income/reconcile-job";
+import { createOfficialFxBatch } from "../../../../features/fx/official-fx";
 import { respondWithError, respondWithJson } from "../../../../server/api/api-response";
 import { getBusinessDate } from "../../../../server/business-date";
 import { createCronJobs, isCronJobName } from "../../../../server/cron/cron-jobs";
@@ -40,7 +41,10 @@ export async function GET(request: NextRequest, { params }: CronRouteContext): P
   const asOf = parsedAsOf?.value ?? getBusinessDate({ now: new Date(), timeZone: env.BUSINESS_TIME_ZONE });
 
   const summary = await runCronJob({
-    job: createCronJobs({ reconcile: createReconcileBatch(getDatabase()) })[job],
+    job: createCronJobs({
+      fx: createOfficialFxBatch(getDatabase(), getServerEnv()),
+      reconcile: createReconcileBatch(getDatabase()),
+    })[job],
     asOf,
     logger: getLogger().child({ requestId }),
   });

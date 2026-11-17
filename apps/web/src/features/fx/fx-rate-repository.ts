@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { type CurrencyCode, type IsoDate, type TenantId } from "@tego/core";
 import { fxRates, type Database } from "@tego/db";
+import { type FxQuote } from "@tego/providers";
 import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 
 /** A stored rate: 1 `base` = `rate` `quote` on `rateDate`, with where it came from. */
@@ -17,6 +18,36 @@ export type StoredFxRate = {
 /** Exchange-rate data access: shared provider rates plus the household's manual ones. */
 export function createFxRateRepository(db: Database) {
   return {
+    /**
+     * Saves official rates shared by every household (no tenant), one per source, pair and reported date.
+     * Re-saving the same rate changes nothing; a corrected publication updates the stored rate.
+     * Returns how many rows were inserted or changed.
+     */
+    async saveProviderRates(rates: readonly FxQuote[]): Promise<number> {
+      let changed = 0;
+      for (const rate of rates) {
+        const rows = await db
+          .insert(fxRates)
+          .values({
+            origin: "provider",
+            tenantId: null,
+            source: rate.source,
+            base: rate.base,
+            quote: rate.quote,
+            rateDate: rate.date,
+            rate: rate.value.toFixed(),
+          })
+          .onConflictDoUpdate({
+            target: [fxRates.tenantId, fxRates.source, fxRates.base, fxRates.quote, fxRates.rateDate],
+            set: { rate: sql`excluded.rate`, updatedAt: sql`now()` },
+            setWhere: sql`${fxRates.rate} <> excluded.rate`,
+          })
+          .returning({ id: fxRates.id });
+        changed += rows.length;
+      }
+      return changed;
+    },
+
     /** Sets the household's manual rate for a date (replacing an earlier manual rate on that date). */
     async setManualRate(
       tenantId: TenantId,

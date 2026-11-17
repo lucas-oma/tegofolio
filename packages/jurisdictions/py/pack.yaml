@@ -4,3 +4,16 @@ default_locale: es-PY
 version: 0.1.0
 status: draft
 maintainers: []
+official_fx:
+  provider: frankfurter
+  provider_id: frankfurter_bcp
+  upstream: BCP
+  base_currencies: [USD, EUR, BRL, ARS]
+  source:
+    url: https://frankfurter.dev
+    note: >-
+      The BCP's daily reference rates (tipo de cambio referencial), read through the open-source Frankfurter
+      API with providers=BCP, which returns the BCP's own figures (checked against the BCP tables in
+      November 2026). For a date without a publication, Frankfurter returns the previous business day and
+      reports that date.
+    todo_verify: Link the BCP's own reference-rate page (the BCP site blocks automated access).
