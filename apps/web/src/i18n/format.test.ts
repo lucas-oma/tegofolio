@@ -2,6 +2,7 @@
 import {
   createMoney,
   createRate,
+  Decimal,
   parseCurrencyCode,
   parseIsoDate,
   type CurrencyCode,
@@ -9,6 +10,7 @@ import {
 } from "@tego/core";
 import { describe, expect, it } from "vitest";
 
+import { formatDecimal } from "./format-decimal";
 import { formatIsoDate } from "./format-iso-date";
 import { formatMoney } from "./format-money";
 import { formatPercent } from "./format-percent";
@@ -73,5 +75,12 @@ describe("formatIsoDate", () => {
   it("formats calendar dates without time-zone shifts", () => {
     expect(formatIsoDate(isoDate("2026-07-01"), { locale: "es-PY" })).toBe("1 de julio de 2026");
     expect(formatIsoDate(isoDate("2026-12-31"), { locale: "en-US", dateStyle: "short" })).toBe("12/31/26");
+  });
+});
+
+describe("formatDecimal", () => {
+  it("keeps a rate's decimals instead of rounding it like money", () => {
+    expect(formatDecimal(new Decimal("6060.86"), { locale: "es-PY" })).toBe("6.060,86");
+    expect(formatDecimal(new Decimal("0.90843"), { locale: "en-US" })).toBe("0.90843");
   });
 });

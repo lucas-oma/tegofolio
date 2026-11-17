@@ -1,0 +1,149 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { createMoney, parseCurrencyCode, parseIsoDate, type InstrumentType } from "@tego/core";
+import { findPackCatalogEntry } from "@tego/jurisdictions-loader/catalog";
+import { buttonVariants, Card, Tray } from "@tego/ui";
+import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+
+import { GlossaryTerm } from "../../../../components/glossary/glossary-term";
+import { AppShell } from "../../../../components/shell/app-shell";
+import { getServerEnv } from "../../../../env";
+import { createAccountRepository } from "../../../../features/accounts/account-repository";
+import { createBalanceRepository } from "../../../../features/balances/balance-repository";
+import { AddBalanceForm } from "../../../../features/balances/components/add-balance-form";
+import { getProductLabel, listProductOptions } from "../../../../features/balances/product-labels";
+import { PrivateValue } from "../../../../features/privacy/private-value";
+import { formatIsoDate } from "../../../../i18n/format-iso-date";
+import { formatMoney } from "../../../../i18n/format-money";
+import { Link, redirect } from "../../../../i18n/navigation";
+import { FORMAT_LOCALE_BY_LOCALE } from "../../../../i18n/routing";
+import { getBusinessDate } from "../../../../server/business-date";
+import { getDatabase } from "../../../../server/database";
+import { getRequestTenantContext } from "../../../../server/request-tenant-context";
+
+export const dynamic = "force-dynamic";
+
+type AccountPageProps = { readonly params: Promise<{ accountId: string }> };
+
+export default async function AccountPage({ params }: AccountPageProps) {
+  const locale = await getLocale();
+  const context = await getRequestTenantContext();
+  if (!context.ok) {
+    redirect({ href: "/sign-in", locale });
+    return null;
+  }
+  const { accountId } = await params;
+  const db = getDatabase();
+  const account = await createAccountRepository(db).findAccount(context.value.tenantId, accountId);
+  if (account === undefined) notFound();
+
+  const t = await getTranslations();
+  const formatLocale = FORMAT_LOCALE_BY_LOCALE[locale];
+  const env = getServerEnv();
+  const today = getBusinessDate({ now: new Date(), timeZone: env.BUSINESS_TIME_ZONE });
+  const jurisdictionCode = account.institution?.jurisdictionCode ?? null;
+  const packCurrency =
+    jurisdictionCode === null ? undefined : findPackCatalogEntry(jurisdictionCode)?.currency;
+  const currencies = [
+    ...new Set([packCurrency ?? env.DEFAULT_BASE_CURRENCY, env.DEFAULT_BASE_CURRENCY, "USD", "EUR"]),
+  ];
+  const translateType = (type: InstrumentType) => t(`instrumentTypes.${type}`);
+
+  const positions = (
+    await createBalanceRepository(db).listPositionsWithLatestBalance(context.value.tenantId)
+  ).filter((position) => position.accountId === account.id);
+
+  return (
+    <AppShell>
+      <Link href="/" className="text-sm text-brand-foreground underline-offset-4 hover:underline">
+        {t("accounts.back")}
+      </Link>
+      <header className="mt-4 flex flex-col gap-1">
+        <h1 className="font-serif text-page-title font-bold">{account.name}</h1>
+        <p className="text-lead text-muted-foreground">
+          {account.institution?.name ?? t("accounts.noInstitution")}
+        </p>
+      </header>
+
+      <Tray className="mt-8 flex flex-col gap-2">
+        {positions.length === 0 ? (
+          <Card className="bg-brand-soft shadow-none">
+            <p>{t("balances.empty")}</p>
+          </Card>
+        ) : (
+          positions.map((position) => {
+            const currency = parseCurrencyCode(position.instrument.currency);
+            const latest = position.latest;
+            const principal =
+              currency.ok && latest !== null
+                ? formatMoney(createMoney(latest.principalAmount, currency.value), { locale: formatLocale })
+                : undefined;
+            const accrued =
+              currency.ok && latest !== null && latest.accruedInterestAmount !== null
+                ? formatMoney(createMoney(latest.accruedInterestAmount, currency.value), {
+                    locale: formatLocale,
+                  })
+                : undefined;
+            const asOf = latest === null ? undefined : parseIsoDate(latest.asOfDate);
+            const maturity =
+              position.instrument.maturityDate === null
+                ? undefined
+                : parseIsoDate(position.instrument.maturityDate);
+            return (
+              <Card key={position.positionId} className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-row-title font-semibold">{position.instrument.name}</span>
+                  <span className="text-meta text-muted-foreground">
+                    {getProductLabel({ ...position.instrument, language: locale, translateType })}
+                  </span>
+                  {maturity?.ok === true ? (
+                    <span className="text-meta text-muted-foreground">
+                      {t("balances.maturesOn", {
+                        date: formatIsoDate(maturity.value, { locale: formatLocale }),
+                      })}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="flex flex-col items-end gap-0.5 text-right">
+                  {principal === undefined ? (
+                    <span className="text-muted-foreground">{t("balances.noBalance")}</span>
+                  ) : (
+                    <PrivateValue value={principal} className="text-row-title font-semibold tabular-nums" />
+                  )}
+                  {accrued === undefined ? null : (
+                    <span className="text-meta text-muted-foreground">
+                      <GlossaryTerm termKey="accruedInterest" />{" "}
+                      <PrivateValue value={accrued} className="tabular-nums" />
+                    </span>
+                  )}
+                  {asOf?.ok === true ? (
+                    <span className="text-meta text-subtle-foreground">
+                      {t("balances.latest", {
+                        date: formatIsoDate(asOf.value, { locale: formatLocale, dateStyle: "medium" }),
+                      })}
+                    </span>
+                  ) : null}
+                </div>
+              </Card>
+            );
+          })
+        )}
+      </Tray>
+
+      <section className="mt-8">
+        <AddBalanceForm
+          accountId={account.id}
+          products={listProductOptions({ jurisdictionCode, language: locale, translateType })}
+          currencies={currencies}
+          defaultCurrency={currencies[0] ?? "USD"}
+          today={today}
+        />
+      </section>
+      <p className="mt-6">
+        <Link href="/" className={buttonVariants({ variant: "outline", size: "small" })}>
+          {t("accounts.back")}
+        </Link>
+      </p>
+    </AppShell>
+  );
+}

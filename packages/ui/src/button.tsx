@@ -4,7 +4,8 @@ import { type ButtonHTMLAttributes } from "react";
 
 import { cn } from "./cn";
 
-const buttonVariants = cva(
+/** Button classes, also for links styled as buttons. */
+export const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors duration-200 ease-out disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {

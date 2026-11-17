@@ -16,6 +16,7 @@ export function getAuth(): Auth {
       secret: env.BETTER_AUTH_SECRET,
       baseUrl: env.BETTER_AUTH_URL,
       cookieIntegration: "next",
+      isRateLimitEnabled: env.AUTH_RATE_LIMIT === "on",
     });
   }
   return cachedAuth;

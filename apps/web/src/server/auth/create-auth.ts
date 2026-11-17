@@ -23,6 +23,8 @@ export type CreateAuthOptions = {
   readonly baseUrl: string;
   /** `next` sets cookies through Next.js server actions; `none` is for scripts and tests. */
   readonly cookieIntegration: "next" | "none";
+  /** Off only for automated browser tests (AUTH_RATE_LIMIT). */
+  readonly isRateLimitEnabled?: boolean;
 };
 
 /**
@@ -43,7 +45,11 @@ export function createAuth(options: CreateAuthOptions) {
     session: { modelName: "authSessions" },
     account: { modelName: "authAccounts" },
     verification: { modelName: "authVerifications" },
-    rateLimit: { enabled: true, storage: "database", modelName: "authRateLimits" },
+    rateLimit: {
+      enabled: options.isRateLimitEnabled ?? true,
+      storage: "database",
+      modelName: "authRateLimits",
+    },
     advanced: {
       database: { generateId: () => uuidv7() },
       useSecureCookies: options.baseUrl.startsWith("https://"),

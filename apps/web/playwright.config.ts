@@ -30,6 +30,8 @@ export default defineConfig({
     env: {
       BETTER_AUTH_URL: `http://localhost:${PORT}`,
       APP_URL: `http://localhost:${PORT}`,
+      // Every test signs up from localhost within seconds; the limiter would (correctly) block them.
+      AUTH_RATE_LIMIT: "off-for-automated-tests",
     },
   },
 });

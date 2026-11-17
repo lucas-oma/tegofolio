@@ -29,7 +29,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Message namespaces used by client components; the rest is rendered on the server and never shipped. */
-const CLIENT_NAMESPACES = ["auth", "errors", "localeSwitcher", "ranges", "shell"] as const;
+const CLIENT_NAMESPACES = [
+  "accounts",
+  "auth",
+  "balances",
+  "errors",
+  "forms",
+  "localeSwitcher",
+  "netWorth",
+  "ranges",
+  "shell",
+] as const;
 
 export default async function LocaleLayout({ children }: LocaleLayoutProps) {
   const locale = await getLocale();

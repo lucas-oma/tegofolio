@@ -17,6 +17,11 @@ const serverEnvSchema = z.object({
     .refine((zone) => Intl.supportedValuesOf("timeZone").includes(zone), {
       message: "Unknown IANA time zone",
     }),
+  /**
+   * Auth rate limiting (sign-in/sign-up attempts). Always on, except in automated browser tests where
+   * many accounts sign up from one address within seconds. Never disable it in a real deployment.
+   */
+  AUTH_RATE_LIMIT: z.enum(["on", "off-for-automated-tests"]).default("on"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   ENABLED_JURISDICTIONS: z
     .string()

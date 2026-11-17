@@ -1,30 +1,47 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { createMoney, parseCurrencyCode } from "@tego/core";
-import { Card, StatusPill, Tray } from "@tego/ui";
-import { headers } from "next/headers";
+import {
+  calculateDaysBetween,
+  createMoney,
+  Decimal,
+  parseCurrencyCode,
+  parseIsoDate,
+  type InstrumentType,
+} from "@tego/core";
+import { buttonVariants, Card, StatusPill, Tray } from "@tego/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { GlossaryTerm } from "../../components/glossary/glossary-term";
 import { AppShell } from "../../components/shell/app-shell";
 import { getServerEnv } from "../../env";
+import { createAccountRepository } from "../../features/accounts/account-repository";
 import { SignOutButton } from "../../features/auth/components/sign-out-button";
+import { createBalanceRepository } from "../../features/balances/balance-repository";
+import { getProductLabel } from "../../features/balances/product-labels";
+import { SetRateForm } from "../../features/fx/components/set-rate-form";
+import { createFxRateRepository } from "../../features/fx/fx-rate-repository";
 import { createHouseholdRepository } from "../../features/households/household-repository";
 import { getCurrentHousehold } from "../../features/households/household-service";
+import { getNetWorth } from "../../features/net-worth/net-worth-service";
 import { PrivateValue } from "../../features/privacy/private-value";
+import { formatDecimal } from "../../i18n/format-decimal";
+import { formatIsoDate } from "../../i18n/format-iso-date";
 import { formatMoney } from "../../i18n/format-money";
-import { redirect } from "../../i18n/navigation";
-import { FORMAT_LOCALE_BY_LOCALE, routing } from "../../i18n/routing";
-import { getAuth } from "../../server/auth/get-auth";
+import { Link, redirect } from "../../i18n/navigation";
+import { FORMAT_LOCALE_BY_LOCALE } from "../../i18n/routing";
+import { getBusinessDate } from "../../server/business-date";
 import { getDatabase } from "../../server/database";
 import { toMessageKey } from "../../server/domain-error-mapping";
-import { resolveTenantContext } from "../../server/tenant-context";
+import { getRequestTenantContext } from "../../server/request-tenant-context";
 
 export const dynamic = "force-dynamic";
+
+/** A rate older than this many days is flagged so the user updates it. */
+const STALE_RATE_DAYS = 7;
 
 export default async function HomePage() {
   const locale = await getLocale();
   const t = await getTranslations();
-  const households = createHouseholdRepository(getDatabase());
-  const context = await resolveTenantContext({ auth: getAuth(), households, headers: await headers() });
+  const context = await getRequestTenantContext();
 
   if (!context.ok) {
     if (context.error.code === "unauthenticated") {
@@ -40,12 +57,27 @@ export default async function HomePage() {
     );
   }
 
-  const household = await getCurrentHousehold(context.value, households);
-  const baseCurrency = parseCurrencyCode(getServerEnv().DEFAULT_BASE_CURRENCY);
-  const formatLocale = routing.locales.includes(locale) ? FORMAT_LOCALE_BY_LOCALE[locale] : locale;
+  const db = getDatabase();
+  const env = getServerEnv();
+  const formatLocale = FORMAT_LOCALE_BY_LOCALE[locale];
+  const today = getBusinessDate({ now: new Date(), timeZone: env.BUSINESS_TIME_ZONE });
+  const baseCurrency = parseCurrencyCode(env.DEFAULT_BASE_CURRENCY);
+  const translateType = (type: InstrumentType) => t(`instrumentTypes.${type}`);
+
+  const household = await getCurrentHousehold(context.value, createHouseholdRepository(db));
+  const accounts = await createAccountRepository(db).listAccounts(context.value.tenantId);
+  const balances = createBalanceRepository(db);
+  const positions = await balances.listPositionsWithLatestBalance(context.value.tenantId);
   const netWorth = baseCurrency.ok
-    ? formatMoney(createMoney("0", baseCurrency.value), { locale: formatLocale })
+    ? await getNetWorth(context.value, baseCurrency.value, { balances, fxRates: createFxRateRepository(db) })
     : undefined;
+
+  const missingCurrencies =
+    netWorth !== undefined && !netWorth.ok && netWorth.error.code === "missing_fx_rate"
+      ? [...new Set(positions.map(({ instrument }) => instrument.currency))].filter(
+          (currency) => currency !== env.DEFAULT_BASE_CURRENCY,
+        )
+      : [];
 
   return (
     <AppShell>
@@ -61,20 +93,140 @@ export default async function HomePage() {
         </p>
       </header>
 
-      <section className="mt-10">
+      <section className="mt-10 flex flex-col gap-2">
         <p className="text-overline font-medium tracking-[0.06em] text-subtle-foreground uppercase">
-          {t("home.netWorthLabel")}
+          <GlossaryTerm termKey="netWorth" />
         </p>
-        {netWorth === undefined ? null : (
-          <PrivateValue value={netWorth} className="text-balance tabular-nums" />
-        )}
+        {netWorth?.ok === true ? (
+          <>
+            <PrivateValue
+              value={formatMoney(netWorth.value.total, { locale: formatLocale })}
+              className="text-balance tabular-nums"
+            />
+            {netWorth.value.byCurrency.length > 1 ? (
+              <ul className="flex flex-wrap gap-x-4 text-meta text-muted-foreground">
+                {netWorth.value.byCurrency.map((amount) => (
+                  <li key={amount.currency}>
+                    <PrivateValue
+                      value={formatMoney(amount, { locale: formatLocale })}
+                      className="tabular-nums"
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {netWorth.value.rates.map((rate) => {
+              const rateDate = parseIsoDate(rate.rateDate);
+              const isStale = rateDate.ok && calculateDaysBetween(rateDate.value, today) > STALE_RATE_DAYS;
+              return (
+                <div key={rate.id} className="flex flex-col gap-2">
+                  <p className="text-meta text-muted-foreground">
+                    <GlossaryTerm termKey="exchangeRate" />{" "}
+                    {t("netWorth.rateLine", {
+                      base: rate.base,
+                      rate: formatDecimal(new Decimal(rate.rate), { locale: formatLocale }),
+                      quote: rate.quote,
+                      origin: rate.origin,
+                      date: rateDate.ok
+                        ? formatIsoDate(rateDate.value, { locale: formatLocale, dateStyle: "medium" })
+                        : rate.rateDate,
+                    })}
+                  </p>
+                  {isStale ? (
+                    <Card className="flex flex-col gap-3 bg-uncovered-soft shadow-none">
+                      <p className="text-uncovered-foreground">{t("netWorth.staleRate")}</p>
+                      <SetRateForm
+                        currency={rate.base}
+                        baseCurrency={env.DEFAULT_BASE_CURRENCY}
+                        today={today}
+                      />
+                    </Card>
+                  ) : null}
+                </div>
+              );
+            })}
+          </>
+        ) : null}
+        {missingCurrencies.length > 0 ? (
+          <Card className="mt-2 flex flex-col gap-3 bg-uncovered-soft shadow-none">
+            <p className="text-uncovered-foreground">
+              {t("netWorth.missingRate", { currencies: missingCurrencies.join(", ") })}
+            </p>
+            {missingCurrencies.map((currency) => (
+              <SetRateForm
+                key={currency}
+                currency={currency}
+                baseCurrency={env.DEFAULT_BASE_CURRENCY}
+                today={today}
+              />
+            ))}
+          </Card>
+        ) : null}
       </section>
 
-      <Tray className="mt-8">
-        <Card className="bg-brand-soft shadow-none">
-          <p>{t("home.emptyState")}</p>
-        </Card>
-      </Tray>
+      <section className="mt-10 flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="font-serif text-insight font-medium">{t("accounts.title")}</h2>
+          <Link href="/accounts/new" className={buttonVariants({ size: "small" })}>
+            {t("accounts.add")}
+          </Link>
+        </div>
+        <Tray className="flex flex-col gap-2">
+          {accounts.length === 0 ? (
+            <Card className="bg-brand-soft shadow-none">
+              <p>{t("accounts.empty")}</p>
+            </Card>
+          ) : (
+            accounts.map((account) => {
+              const accountPositions = positions.filter((position) => position.accountId === account.id);
+              return (
+                <Link key={account.id} href={`/accounts/${account.id}`} className="block rounded-lg">
+                  <Card className="flex flex-col gap-3 transition-colors duration-200 hover:bg-accent">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <span className="text-row-title font-semibold">{account.name}</span>
+                      <span className="text-meta text-muted-foreground">
+                        {account.institution?.name ?? t("accounts.noInstitution")}
+                      </span>
+                    </div>
+                    {accountPositions.length === 0 ? (
+                      <span className="text-meta text-muted-foreground">
+                        {t("accounts.productCount", { count: 0 })}
+                      </span>
+                    ) : (
+                      <ul className="flex flex-col gap-1">
+                        {accountPositions.map((position) => {
+                          const currency = parseCurrencyCode(position.instrument.currency);
+                          return (
+                            <li
+                              key={position.positionId}
+                              className="flex items-baseline justify-between gap-4 text-sm"
+                            >
+                              <span className="text-muted-foreground">
+                                {getProductLabel({ ...position.instrument, language: locale, translateType })}
+                              </span>
+                              {currency.ok && position.latest !== null ? (
+                                <PrivateValue
+                                  value={formatMoney(
+                                    createMoney(position.latest.principalAmount, currency.value),
+                                    {
+                                      locale: formatLocale,
+                                    },
+                                  )}
+                                  className="font-semibold tabular-nums"
+                                />
+                              ) : null}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </Card>
+                </Link>
+              );
+            })
+          )}
+        </Tray>
+      </section>
     </AppShell>
   );
 }
