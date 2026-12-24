@@ -31,6 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Message namespaces used by client components; the rest is rendered on the server and never shipped. */
 const CLIENT_NAMESPACES = [
   "accounts",
+  "alertSettings",
   "auth",
   "balances",
   "calendar",

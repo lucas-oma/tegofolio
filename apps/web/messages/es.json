@@ -78,7 +78,8 @@
     },
     "calendar": "Calendario",
     "data": "Tus datos",
-    "coverage": "Cobertura"
+    "coverage": "Cobertura",
+    "alerts": "Avisos"
   },
   "status": {
     "covered": "Cubierto",
@@ -630,5 +631,66 @@
       "memberOverrides": "Entidades con reglas propias"
     },
     "manualRate": "cargado a mano"
+  },
+  "institutionStatuses": {
+    "active": "Activa",
+    "under_regularization": "En regularización",
+    "intervened": "Intervenida",
+    "in_resolution": "En resolución",
+    "in_liquidation": "En liquidación",
+    "closed": "Cerrada",
+    "merged": "Fusionada"
+  },
+  "alerts": {
+    "title": "Avisos",
+    "lead": "Lo que conviene que sepas sobre tu dinero. Son datos, no consejos.",
+    "unreadNotice": "{count, plural, one {Tenés # aviso nuevo.} other {Tenés # avisos nuevos.}}",
+    "openNotice": "{count, plural, one {Tenés # aviso abierto.} other {Tenés # avisos abiertos.}}",
+    "view": "Ver avisos",
+    "empty": "No hay nada para avisarte.",
+    "new": "Nuevo",
+    "since": "Desde el {date}",
+    "resolvedOn": "Resuelto el {date}",
+    "resolvedTitle": "Resueltos",
+    "seeCoverage": "Ver cobertura",
+    "seeProduct": "Ver producto",
+    "rules": {
+      "over_cap": "Superás el tope en {institution}",
+      "no_coverage": "Dinero sin seguro en {institution}",
+      "institution_concentration": "Mucho en una sola entidad: {institution}",
+      "subordinated_debt": "Mucho en bonos subordinados",
+      "institution_status": "Cambió el estado de {institution}",
+      "missed_payment": "Un pago no llegó: {product}",
+      "institution_status_corrected": "Corrección sobre {institution}"
+    },
+    "details": {
+      "over_cap": "De {person}, <amount></amount> superan el tope. Es lo que tendría que salir de esta entidad para que esos depósitos queden cubiertos.",
+      "no_coverage": "De {person}, <amount></amount> están en una entidad que ningún seguro de depósitos registrado en Tego cubre.",
+      "institution_concentration": "Ahí está el {share} de tu patrimonio neto (<amount></amount>).",
+      "subordinated_debt": "Son el {share} de tu patrimonio neto (<amount></amount>). Si el emisor quiebra, están entre los primeros en absorber pérdidas.",
+      "institution_status": "Ahora figura como: {status}. Revisá tu cobertura y tus saldos en esta entidad.",
+      "missed_payment": "Esperabas <amount></amount> y no figura como cobrado.",
+      "institution_status_corrected": "Se retiró el estado oficial «{status}» de esta entidad porque era un error."
+    },
+    "jointAccount": "la cuenta conjunta"
+  },
+  "alertSettings": {
+    "title": "Cuándo avisarte",
+    "hint": "Porcentajes de tu patrimonio neto. Dejá un campo vacío para no recibir ese aviso.",
+    "concentration": "Más de este % en una sola entidad",
+    "subordinated": "Más de este % en bonos subordinados",
+    "submit": "Guardar límites",
+    "saved": "Guardado.",
+    "markRead": "Marcar todos como leídos"
+  },
+  "exposure": {
+    "title": "Cuánto depende de cada entidad",
+    "lead": "Todo lo que tenés en cada entidad, como parte de tu patrimonio neto. Incluye bonos y fondos.",
+    "uncoveredShare": "Sin cobertura: {share} de tu patrimonio neto.",
+    "subordinated": "Bonos subordinados: {share} de tu patrimonio neto",
+    "subordinatedHere": "Incluye bonos subordinados",
+    "missingRate": "Falta el tipo de cambio de {currencies} para calcularlo.",
+    "missingValue": "Falta el valor de algún producto para calcularlo.",
+    "noShare": "Tus deudas igualan o superan lo que tenés, así que no mostramos porcentajes."
   }
 }

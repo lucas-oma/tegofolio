@@ -78,7 +78,8 @@
     },
     "calendar": "Calendar",
     "data": "Your data",
-    "coverage": "Coverage"
+    "coverage": "Coverage",
+    "alerts": "Alerts"
   },
   "status": {
     "covered": "Covered",
@@ -630,5 +631,66 @@
       "memberOverrides": "Institutions with their own rules"
     },
     "manualRate": "entered by hand"
+  },
+  "institutionStatuses": {
+    "active": "Active",
+    "under_regularization": "Under regularization",
+    "intervened": "Intervened",
+    "in_resolution": "In resolution",
+    "in_liquidation": "In liquidation",
+    "closed": "Closed",
+    "merged": "Merged"
+  },
+  "alerts": {
+    "title": "Alerts",
+    "lead": "What's worth knowing about your money. It's data, not advice.",
+    "unreadNotice": "{count, plural, one {You have # new alert.} other {You have # new alerts.}}",
+    "openNotice": "{count, plural, one {You have # open alert.} other {You have # open alerts.}}",
+    "view": "See alerts",
+    "empty": "There's nothing to alert you about.",
+    "new": "New",
+    "since": "Since {date}",
+    "resolvedOn": "Resolved on {date}",
+    "resolvedTitle": "Resolved",
+    "seeCoverage": "See coverage",
+    "seeProduct": "See product",
+    "rules": {
+      "over_cap": "Over the cap at {institution}",
+      "no_coverage": "Money without insurance at {institution}",
+      "institution_concentration": "A lot at one institution: {institution}",
+      "subordinated_debt": "A lot in subordinated bonds",
+      "institution_status": "The status of {institution} changed",
+      "missed_payment": "A payment didn't arrive: {product}",
+      "institution_status_corrected": "Correction about {institution}"
+    },
+    "details": {
+      "over_cap": "For {person}, <amount></amount> is above the cap. That's how much would have to leave this institution for those deposits to be covered.",
+      "no_coverage": "For {person}, <amount></amount> is at an institution that no deposit insurance recorded in Tego covers.",
+      "institution_concentration": "It holds {share} of your net worth (<amount></amount>).",
+      "subordinated_debt": "They are {share} of your net worth (<amount></amount>). If the issuer fails, they are among the first to absorb losses.",
+      "institution_status": "It is now listed as: {status}. Check your coverage and your balances there.",
+      "missed_payment": "You expected <amount></amount> and it isn't recorded as received.",
+      "institution_status_corrected": "The official status “{status}” for this institution was withdrawn because it was a mistake."
+    },
+    "jointAccount": "the joint account"
+  },
+  "alertSettings": {
+    "title": "When to alert you",
+    "hint": "Percentages of your net worth. Leave a field empty to turn that alert off.",
+    "concentration": "More than this % at one institution",
+    "subordinated": "More than this % in subordinated bonds",
+    "submit": "Save limits",
+    "saved": "Saved.",
+    "markRead": "Mark all as read"
+  },
+  "exposure": {
+    "title": "How much depends on each institution",
+    "lead": "Everything you have at each institution, as a part of your net worth. It includes bonds and funds.",
+    "uncoveredShare": "Not covered: {share} of your net worth.",
+    "subordinated": "Subordinated bonds: {share} of your net worth",
+    "subordinatedHere": "Includes subordinated bonds",
+    "missingRate": "The exchange rate for {currencies} is missing.",
+    "missingValue": "The value of a product is missing.",
+    "noShare": "Your debts are as large as what you have or larger, so we don't show percentages."
   }
 }

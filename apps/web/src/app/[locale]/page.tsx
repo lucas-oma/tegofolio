@@ -16,6 +16,8 @@ import { AppShell } from "../../components/shell/app-shell";
 import { getServerEnv } from "../../env";
 import { createAccountRepository } from "../../features/accounts/account-repository";
 import { createOwnerRepository } from "../../features/accounts/owner-repository";
+import { createAlertRepository } from "../../features/alerts/alert-repository";
+import { refreshAlerts } from "../../features/alerts/alert-service";
 import { SignOutButton } from "../../features/auth/components/sign-out-button";
 import { createBalanceRepository } from "../../features/balances/balance-repository";
 import { getPositionPrincipal } from "../../features/balances/position-principal";
@@ -28,6 +30,7 @@ import { SetRateForm } from "../../features/fx/components/set-rate-form";
 import { createFxRateRepository } from "../../features/fx/fx-rate-repository";
 import { createHouseholdRepository } from "../../features/households/household-repository";
 import { getCurrentHousehold } from "../../features/households/household-service";
+import { createCoverageDependencies } from "../../features/insurance-coverage/create-coverage-dependencies";
 import { getNetWorth } from "../../features/net-worth/net-worth-service";
 import { PrivateValue } from "../../features/privacy/private-value";
 import { formatDecimal } from "../../i18n/format-decimal";
@@ -84,6 +87,15 @@ export default async function HomePage() {
         asOf: today,
       })
     : undefined;
+  const alerts = createAlertRepository(db);
+  if (baseCurrency.ok) {
+    await refreshAlerts(context.value, {
+      ...createCoverageDependencies(db, today),
+      alerts,
+      baseCurrency: baseCurrency.value,
+    });
+  }
+  const alertCounts = await alerts.countOpenAlerts(context.value.tenantId);
   const overdueCount = await createCashflowRepository(db).countOverdueCashflows(context.value.tenantId);
   const returns = await calculateReturnsByCurrency(
     { tenantId: context.value.tenantId, asOf: today },
@@ -168,6 +180,18 @@ export default async function HomePage() {
               );
             })}
           </>
+        ) : null}
+        {alertCounts.open > 0 ? (
+          <Card className="mt-2 flex flex-wrap items-center justify-between gap-3 bg-uncovered-soft shadow-none">
+            <p className="text-uncovered-foreground">
+              {alertCounts.unread > 0
+                ? t("alerts.unreadNotice", { count: alertCounts.unread })
+                : t("alerts.openNotice", { count: alertCounts.open })}
+            </p>
+            <Link href="/alerts" className={buttonVariants({ variant: "outline", size: "small" })}>
+              {t("alerts.view")}
+            </Link>
+          </Card>
         ) : null}
         {overdueCount > 0 ? (
           <Card className="mt-2 flex flex-wrap items-center justify-between gap-3 bg-uncovered-soft shadow-none">

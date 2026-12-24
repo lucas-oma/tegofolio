@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Decimal, parseIsoDate, type Money } from "@tego/core";
+import { Decimal, parseCurrencyCode, parseIsoDate, type Money } from "@tego/core";
 import { getProviderLabel } from "@tego/jurisdictions-loader/catalog";
 import { Card, Tray } from "@tego/ui";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AppShell } from "../../../components/shell/app-shell";
 import { getServerEnv } from "../../../env";
 import { SetRateForm } from "../../../features/fx/components/set-rate-form";
+import { CoverageExposure } from "../../../features/insurance-coverage/components/coverage-exposure";
 import { CoverageInstitutionCard } from "../../../features/insurance-coverage/components/coverage-institution-card";
 import { CoverageSources } from "../../../features/insurance-coverage/components/coverage-sources";
 import { getHouseholdCoverage } from "../../../features/insurance-coverage/coverage-service";
@@ -44,6 +45,7 @@ export default async function CoveragePage() {
     );
   }
   const coverage = result.value;
+  const baseCurrency = parseCurrencyCode(getServerEnv().DEFAULT_BASE_CURRENCY);
   const jurisdictionByScheme = new Map(
     coverage.schemes.map(({ scheme }) => [scheme.id, scheme.jurisdiction]),
   );
@@ -142,6 +144,10 @@ export default async function CoveragePage() {
           <p className="text-meta text-muted-foreground">{t("coverage.outsideHint")}</p>
         </Card>
       )}
+
+      {baseCurrency.ok && coverage.institutions.length > 0 ? (
+        <CoverageExposure context={context.value} coverage={coverage} baseCurrency={baseCurrency.value} />
+      ) : null}
 
       {coverage.schemes.length === 0 ? null : (
         <section className="mt-10 flex flex-col gap-4">
