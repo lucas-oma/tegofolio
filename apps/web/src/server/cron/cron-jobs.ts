@@ -21,6 +21,7 @@ const nothingToDo = () => Promise.resolve({ processedCount: 0, failedCount: 0, i
 export function createCronJobs(batches: {
   readonly fx: CronJob["processBatch"];
   readonly reconcile: CronJob["processBatch"];
+  readonly exposure: CronJob["processBatch"];
 }): Readonly<Record<CronJobName, CronJob>> {
   return {
     // Each enabled pack's official FX rates into fx_rates, by source, pair and reported date (ADR-0022).
@@ -29,8 +30,8 @@ export function createCronJobs(batches: {
     accruals: { name: "accruals", batchSize: 200, maxBatches: 20, processBatch: nothingToDo },
     // Sync expected cashflows with terms and calendars, then mark them paid, late or missed (ADR-0020).
     reconcile: { name: "reconcile", batchSize: 200, maxBatches: 20, processBatch: batches.reconcile },
-    // Phase 2: recompute coverage exposure per institution and evaluate X-ray rules.
-    exposure: { name: "exposure", batchSize: 100, maxBatches: 20, processBatch: nothingToDo },
+    // Check each household's alert rules against its coverage and exposure (ADR-0027).
+    exposure: { name: "exposure", batchSize: 100, maxBatches: 20, processBatch: batches.exposure },
   };
 }
 

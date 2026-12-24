@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { parseIsoDate } from "@tego/core";
+import { parseCurrencyCode, parseIsoDate } from "@tego/core";
 import { type NextRequest, type NextResponse } from "next/server";
 import { v7 as uuidv7 } from "uuid";
 
 import { getServerEnv } from "../../../../env";
+import { createExposureBatch } from "../../../../features/alerts/exposure-job";
 import { createReconcileBatch } from "../../../../features/fixed-income/reconcile-job";
 import { createOfficialFxBatch } from "../../../../features/fx/official-fx";
 import { respondWithError, respondWithJson } from "../../../../server/api/api-response";
@@ -40,10 +41,16 @@ export async function GET(request: NextRequest, { params }: CronRouteContext): P
   }
   const asOf = parsedAsOf?.value ?? getBusinessDate({ now: new Date(), timeZone: env.BUSINESS_TIME_ZONE });
 
+  const baseCurrency = parseCurrencyCode(env.DEFAULT_BASE_CURRENCY);
+  if (!baseCurrency.ok) {
+    return respondWithError({ code: "unexpected", details: { field: "DEFAULT_BASE_CURRENCY" } }, requestId);
+  }
+
   const summary = await runCronJob({
     job: createCronJobs({
       fx: createOfficialFxBatch(getDatabase(), getServerEnv()),
       reconcile: createReconcileBatch(getDatabase()),
+      exposure: createExposureBatch(getDatabase(), baseCurrency.value),
     })[job],
     asOf,
     logger: getLogger().child({ requestId }),
