@@ -6,14 +6,14 @@
   "description": "Tego web app: UI, public REST API and cron endpoints.",
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/with-root-env.mjs next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "auth:generate": "auth generate --config auth-schema.config.ts --output ../../packages/db/src/schema/auth.ts --yes",
     "test:int": "vitest run --config vitest.int.config.ts",
-    "test:e2e": "tsx e2e/prepare-database.ts && playwright test"
+    "test:e2e": "node scripts/with-root-env.mjs tsx e2e/prepare-database.ts && node scripts/with-root-env.mjs playwright test"
   },
   "dependencies": {
     "@better-auth/api-key": "1.7.25",
