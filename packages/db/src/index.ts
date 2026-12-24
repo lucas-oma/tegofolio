@@ -21,3 +21,4 @@ export {
   type StoredTermsError,
 } from "./instrument-terms/fixed-rate-terms";
 export { findBusinessDayCalendar, type LoadedBusinessDayCalendar } from "./find-business-day-calendar";
+export { loadInsuranceRules, type InsuranceRules, type StoredInsuranceScheme } from "./load-insurance-rules";

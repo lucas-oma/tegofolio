@@ -5,6 +5,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createDatabaseConnection, type DatabaseConnection } from "./database";
+import { loadInsuranceRules } from "./load-insurance-rules";
 import { runMigrations } from "./run-migrations";
 import { insuranceSchemeVersions, jurisdictions, parameterValues } from "./schema";
 import { seedReferenceData } from "./seed-reference-data";
@@ -113,5 +114,29 @@ describe("migrations and reference data", () => {
         source: {},
       }),
     ).rejects.toThrow();
+  });
+
+  it("reads the seeded schemes back exactly as the packs define them", async () => {
+    const loaded = await loadJurisdictionRegistry({});
+    if (!loaded.ok) throw new Error(JSON.stringify(loaded.error));
+    await seedReferenceData(connection.db, loaded.value);
+
+    const rules = await loadInsuranceRules(connection.db);
+    const byId = <Item extends { readonly id: string }>(items: readonly Item[]) =>
+      [...items].sort((a, b) => (a.id < b.id ? -1 : 1));
+    expect(rules.schemes.map(({ scheme }) => scheme)).toEqual(
+      byId(loaded.value.flatMap(({ schemes }) => schemes)),
+    );
+    expect(byId(rules.parameterSeries).map(({ id, values }) => ({ id, values }))).toEqual(
+      byId(loaded.value.flatMap(({ parameterSeries }) => parameterSeries)).map(({ id, values }) => ({
+        id,
+        values,
+      })),
+    );
+    for (const { scheme, rulesHashByEffectiveFrom } of rules.schemes) {
+      expect([...rulesHashByEffectiveFrom.keys()]).toEqual(
+        scheme.versions.map(({ effectiveFrom }) => effectiveFrom),
+      );
+    }
   });
 });
