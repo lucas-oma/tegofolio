@@ -34,7 +34,7 @@ test("coverage by institution, with its reasons and sources", async ({ page, t, 
   await expect(page.getByText(fmt.money("50000000", "PYG"), { exact: true })).toBeVisible();
   await expect(page.getByText(fmt.money("21700000", "PYG"), { exact: true }).first()).toBeVisible();
   await expect(page.getByText(t("coverage.reasons.over_cap"))).toBeVisible();
-  await expect(page.getByText(t("coverage.undetermined.missing_fx_rate"))).toBeVisible();
+  await expect(page.getByText(t("coverage.undetermined.missing_fx_rate"), { exact: true })).toBeVisible();
   await expect(page.getByText(t("coverage.incomplete"))).toBeVisible();
 
   // With a rate, the USD 1,000 add 7M above the cap.
