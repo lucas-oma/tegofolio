@@ -77,7 +77,8 @@
       "toDark": "Usar tema oscuro"
     },
     "calendar": "Calendario",
-    "data": "Tus datos"
+    "data": "Tus datos",
+    "coverage": "Cobertura"
   },
   "status": {
     "covered": "Cubierto",
@@ -169,7 +170,15 @@
       "term": "TWR",
       "definition": "El rendimiento de la inversión sin el efecto de cuándo agregaste o retiraste plata. Sirve para comparar inversiones entre sí."
     },
-    "showDefinition": "Ver qué significa {term}"
+    "showDefinition": "Ver qué significa {term}",
+    "coverageCap": {
+      "term": "Tope de cobertura",
+      "definition": "El máximo que el seguro de depósitos te paga si una entidad quiebra. Lo que pasa del tope queda sin cobertura."
+    },
+    "netting": {
+      "term": "Compensación de deudas",
+      "definition": "Si la entidad quiebra, lo que le debés se descuenta de tus depósitos antes de calcular la cobertura. Esa plata no se pierde: paga tu deuda."
+    }
   },
   "instrumentTypes": {
     "time_deposit": "Depósito a plazo",
@@ -537,6 +546,89 @@
       "controlling_shareholders": "Es accionista controlante de la entidad"
     },
     "saveLinks": "Guardar vínculos",
-    "saved": "Guardado."
+    "saved": "Guardado.",
+    "ownershipCategory": "Categoría de titularidad",
+    "ownershipCategoryHint": "El seguro de esta entidad aplica un tope distinto a cada categoría. Sin este dato no podemos calcular la cobertura.",
+    "noOwnershipCategory": "Sin elegir",
+    "saveOwnershipCategory": "Guardar categoría"
+  },
+  "coverage": {
+    "title": "Cobertura",
+    "lead": "Cuánto de tu dinero paga el seguro de depósitos si una entidad quiebra.",
+    "asOf": "Calculado al {date}",
+    "uncoveredInsight": "Tenés <amount></amount> sin cobertura.",
+    "coveredInsight": "Todo lo que pudimos calcular está cubierto: <amount></amount>.",
+    "empty": "Todavía no hay dinero en ninguna entidad. Agregá una cuenta para ver su cobertura.",
+    "covered": "Cubierto",
+    "partlyCovered": "Cubierto en parte",
+    "netted": "Paga tus deudas",
+    "uncovered": "Sin cobertura",
+    "jointAccount": "Cuenta conjunta, con un solo tope",
+    "cap": "Tope {amount}",
+    "noCap": "Sin tope",
+    "notMember": "Ningún seguro de depósitos registrado en Tego cubre a esta entidad.",
+    "incomplete": "Falta algún dato: estos montos son parciales.",
+    "nettingAssumed": "La ley no dice qué depósito se descuenta primero al compensar tu deuda. Mostramos el resultado con menos cobertura.",
+    "products": "Ver por producto",
+    "coveredOf": "{covered} de {total} cubiertos",
+    "reasons": {
+      "institution_not_member": "La entidad no tiene seguro de depósitos",
+      "instrument_type_not_covered": "Este tipo de producto no tiene cobertura",
+      "excluded_party": "La persona está excluida por su vínculo con la entidad",
+      "accrued_interest_not_covered": "Los intereses devengados no tienen cobertura",
+      "over_sub_cap": "Supera el tope para este tipo de producto",
+      "coinsurance": "El seguro cubre solo una parte",
+      "over_cap": "Supera el tope por persona",
+      "over_global_limit": "Supera el límite total por persona"
+    },
+    "undeterminedTitle": "No pudimos calcular la cobertura de estos productos",
+    "undetermined": {
+      "missing_fx_rate": "Falta el tipo de cambio",
+      "missing_market_value": "Falta el valor de mercado",
+      "missing_ownership_category": "Falta la categoría de titularidad de la cuenta",
+      "missing_owner": "La cuenta no tiene titulares",
+      "missing_ownership_share": "Falta la parte de cada titular",
+      "unassigned_debt": "No sabemos a qué cuenta corresponde una deuda",
+      "missing_value": "Falta el saldo o las condiciones no son válidas",
+      "missing_scheme_version": "No tenemos las reglas del seguro para esta fecha",
+      "missing_parameter_value": "Falta un valor oficial que define el tope"
+    },
+    "outsideTitle": "Fuera de entidades",
+    "outsideHint": "Dinero que no está en ninguna entidad, como el efectivo en casa. Ningún seguro de depósitos lo alcanza.",
+    "sourcesTitle": "De dónde salen estos números",
+    "sourcesHint": "Es una estimación con las reglas vigentes. El monto final lo define la autoridad si una entidad quiebra.",
+    "rulesSince": "Reglas vigentes desde el {date}",
+    "capFormula": "Tope: {multiplier} × {value} (valor vigente desde el {date})",
+    "law": "Norma: {law}",
+    "showRules": "Ver cada regla y su fuente",
+    "viewSource": "Ver fuente",
+    "unconfirmed": "Sin confirmar",
+    "unconfirmedCount": "{count, plural, one {# regla todavía sin confirmar con una fuente oficial.} other {# reglas todavía sin confirmar con una fuente oficial.}}",
+    "rateLine": "1 {base} = {rate} {quote}, del {date} ({source}). En una quiebra se usa el tipo de cambio que fija la norma.",
+    "rules": {
+      "cap": "Tope",
+      "coinsurance": "Parte que cubre el seguro",
+      "scope": "A qué se aplica el tope",
+      "aggregation": "Cómo se suman los depósitos",
+      "netsDebts": "Compensación de deudas",
+      "coveredBase": "Qué parte del saldo se cubre",
+      "jointAccounts": "Cuentas conjuntas",
+      "ownershipCategories": "Categorías de titularidad",
+      "coveredInstrumentTypes": "Productos cubiertos",
+      "excludedInstrumentTypes": "Productos excluidos",
+      "subCaps": "Topes por tipo de producto",
+      "excludedParties": "Personas excluidas",
+      "fullCoverageExceptions": "Casos cubiertos sin tope",
+      "globalLimits": "Límite total por persona",
+      "payoutCurrency": "Moneda de pago",
+      "capFxConversion": "Conversión de moneda extranjera",
+      "payoutDeadlineDays": "Plazo de pago",
+      "payoutDeadlineExtensionDays": "Prórroga del plazo",
+      "resolutionMechanisms": "Cómo se resuelve una quiebra",
+      "payoutOrdering": "Orden de pago",
+      "memberInstitutionTypes": "Entidades cubiertas",
+      "memberOverrides": "Entidades con reglas propias"
+    },
+    "manualRate": "cargado a mano"
   }
 }

@@ -12,6 +12,8 @@ export type GlossaryKey =
   | "businessDay"
   | "compounding"
   | "earlyRedemption"
+  | "coverageCap"
+  | "netting"
   | "xirr"
   | "twr";
 

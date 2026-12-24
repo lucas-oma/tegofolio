@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createMoney, createRate, parseCurrencyCode, parseIsoDate, type InstrumentType } from "@tego/core";
-import { findBusinessDayCalendar } from "@tego/db";
-import { findPackCatalogEntry } from "@tego/jurisdictions-loader/catalog";
+import { findBusinessDayCalendar, loadInsuranceRules } from "@tego/db";
+import { findPackCatalogEntry, getOwnershipCategoryLabel } from "@tego/jurisdictions-loader/catalog";
 import { buttonVariants, Card, Tray } from "@tego/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -24,8 +24,11 @@ import { createReturnsRepository } from "../../../../features/fixed-income/retur
 import { calculateReturnsByCurrency } from "../../../../features/fixed-income/returns-service";
 import { DepositPurposeForm } from "../../../../features/insurance-coverage/components/deposit-purpose-form";
 import { DepositorExclusionsForm } from "../../../../features/insurance-coverage/components/depositor-exclusions-form";
+import { OwnershipCategoryForm } from "../../../../features/insurance-coverage/components/ownership-category-form";
 import { createCoverageDetailRepository } from "../../../../features/insurance-coverage/coverage-detail-repository";
 import { isDepositType } from "../../../../features/insurance-coverage/coverage-detail-schemas";
+import { createCoverageRepository } from "../../../../features/insurance-coverage/coverage-repository";
+import { listOwnershipCategoryIds } from "../../../../features/insurance-coverage/coverage-service";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { AddProductPanel } from "../../../../features/products/components/add-product-panel";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
@@ -90,6 +93,21 @@ export default async function AccountPage({ params }: AccountPageProps) {
   const members = await ownerRepository.listMembers(context.value.tenantId);
   const householdFraction = calculateHouseholdFractionByAccount(owners).get(account.id);
   const exclusions = await createCoverageDetailRepository(db).listExclusions(context.value.tenantId);
+  const coverageRepository = createCoverageRepository(db);
+  const coverageAccount = (await coverageRepository.listAccounts(context.value.tenantId)).find(
+    ({ accountId: id }) => id === account.id,
+  );
+  const coverageInstitution = (await coverageRepository.listInstitutions(context.value.tenantId)).find(
+    ({ institutionId }) => institutionId === account.institution?.id,
+  );
+  const categoryIds =
+    coverageInstitution === undefined
+      ? []
+      : listOwnershipCategoryIds({
+          rules: await loadInsuranceRules(db),
+          institution: coverageInstitution,
+          asOf: today,
+        });
 
   const returns = await calculateReturnsByCurrency(
     { tenantId: context.value.tenantId, asOf: today, accountId: account.id },
@@ -252,6 +270,23 @@ export default async function AccountPage({ params }: AccountPageProps) {
               : formatPercent(createRate(householdFraction), { locale: formatLocale })
           }
         />
+        {categoryIds.length === 0 ? null : (
+          <Card>
+            <OwnershipCategoryForm
+              accountId={account.id}
+              ownershipCategory={coverageAccount?.ownershipCategory ?? null}
+              categories={categoryIds.map((id) => ({
+                id,
+                label:
+                  getOwnershipCategoryLabel({
+                    jurisdictionCode: account.institution?.jurisdictionCode ?? "",
+                    categoryId: id,
+                    language: locale,
+                  }) ?? id,
+              }))}
+            />
+          </Card>
+        )}
         {account.institution === null ? null : (
           <details>
             <summary className="cursor-pointer text-sm font-medium">{t("coverageDetails.links")}</summary>

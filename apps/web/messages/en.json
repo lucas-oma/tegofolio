@@ -77,7 +77,8 @@
       "toDark": "Use dark theme"
     },
     "calendar": "Calendar",
-    "data": "Your data"
+    "data": "Your data",
+    "coverage": "Coverage"
   },
   "status": {
     "covered": "Covered",
@@ -169,7 +170,15 @@
       "term": "TWR",
       "definition": "The investment's return without the effect of when you added or withdrew money. Use it to compare investments with each other."
     },
-    "showDefinition": "What {term} means"
+    "showDefinition": "What {term} means",
+    "coverageCap": {
+      "term": "Coverage cap",
+      "definition": "The most deposit insurance pays you if an institution fails. Anything above the cap has no coverage."
+    },
+    "netting": {
+      "term": "Debt netting",
+      "definition": "If the institution fails, what you owe it is taken from your deposits before coverage is worked out. That money isn't lost: it pays off your debt."
+    }
   },
   "instrumentTypes": {
     "time_deposit": "Time deposit",
@@ -537,6 +546,89 @@
       "controlling_shareholders": "Is a controlling shareholder of the institution"
     },
     "saveLinks": "Save links",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "ownershipCategory": "Ownership category",
+    "ownershipCategoryHint": "This institution's insurance applies a separate cap to each category. Without it we can't work out the coverage.",
+    "noOwnershipCategory": "Not chosen",
+    "saveOwnershipCategory": "Save category"
+  },
+  "coverage": {
+    "title": "Coverage",
+    "lead": "How much of your money deposit insurance pays back if an institution fails.",
+    "asOf": "Worked out on {date}",
+    "uncoveredInsight": "You have <amount></amount> without coverage.",
+    "coveredInsight": "Everything we could work out is covered: <amount></amount>.",
+    "empty": "There is no money at any institution yet. Add an account to see its coverage.",
+    "covered": "Covered",
+    "partlyCovered": "Partly covered",
+    "netted": "Pays off your debts",
+    "uncovered": "Not covered",
+    "jointAccount": "Joint account, with a single cap",
+    "cap": "Cap {amount}",
+    "noCap": "No cap",
+    "notMember": "No deposit insurance recorded in Tego covers this institution.",
+    "incomplete": "Some data is missing: these amounts are partial.",
+    "nettingAssumed": "The law doesn't say which deposit is reduced first when your debt is netted. We show the result with less coverage.",
+    "products": "See by product",
+    "coveredOf": "{covered} of {total} covered",
+    "reasons": {
+      "institution_not_member": "The institution has no deposit insurance",
+      "instrument_type_not_covered": "This type of product isn't covered",
+      "excluded_party": "The person is excluded because of their link with the institution",
+      "accrued_interest_not_covered": "Accrued interest isn't covered",
+      "over_sub_cap": "Above the cap for this type of product",
+      "coinsurance": "The insurance covers only a part",
+      "over_cap": "Above the cap per person",
+      "over_global_limit": "Above the overall limit per person"
+    },
+    "undeterminedTitle": "We couldn't work out the coverage of these products",
+    "undetermined": {
+      "missing_fx_rate": "The exchange rate is missing",
+      "missing_market_value": "The market value is missing",
+      "missing_ownership_category": "The account's ownership category is missing",
+      "missing_owner": "The account has no owners",
+      "missing_ownership_share": "Each owner's share is missing",
+      "unassigned_debt": "We don't know which account a debt belongs to",
+      "missing_value": "The balance is missing or the terms aren't valid",
+      "missing_scheme_version": "We don't have the insurance rules for this date",
+      "missing_parameter_value": "An official value that sets the cap is missing"
+    },
+    "outsideTitle": "Outside institutions",
+    "outsideHint": "Money that isn't at any institution, like cash at home. No deposit insurance reaches it.",
+    "sourcesTitle": "Where these numbers come from",
+    "sourcesHint": "This is an estimate using the rules in force. The authority sets the final amount if an institution fails.",
+    "rulesSince": "Rules in force since {date}",
+    "capFormula": "Cap: {multiplier} × {value} (value in force since {date})",
+    "law": "Law: {law}",
+    "showRules": "See each rule and its source",
+    "viewSource": "View source",
+    "unconfirmed": "Unconfirmed",
+    "unconfirmedCount": "{count, plural, one {# rule not yet confirmed with an official source.} other {# rules not yet confirmed with an official source.}}",
+    "rateLine": "1 {base} = {rate} {quote}, from {date} ({source}). In a failure, the exchange rate set by the law applies.",
+    "rules": {
+      "cap": "Cap",
+      "coinsurance": "Part the insurance covers",
+      "scope": "What the cap applies to",
+      "aggregation": "How deposits are added up",
+      "netsDebts": "Debt netting",
+      "coveredBase": "Which part of the balance is covered",
+      "jointAccounts": "Joint accounts",
+      "ownershipCategories": "Ownership categories",
+      "coveredInstrumentTypes": "Covered products",
+      "excludedInstrumentTypes": "Excluded products",
+      "subCaps": "Caps by type of product",
+      "excludedParties": "Excluded people",
+      "fullCoverageExceptions": "Cases covered without a cap",
+      "globalLimits": "Overall limit per person",
+      "payoutCurrency": "Payout currency",
+      "capFxConversion": "Foreign currency conversion",
+      "payoutDeadlineDays": "Payout deadline",
+      "payoutDeadlineExtensionDays": "Deadline extension",
+      "resolutionMechanisms": "How a failure is resolved",
+      "payoutOrdering": "Payout order",
+      "memberInstitutionTypes": "Covered institutions",
+      "memberOverrides": "Institutions with their own rules"
+    },
+    "manualRate": "entered by hand"
   }
 }

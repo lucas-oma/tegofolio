@@ -3,13 +3,21 @@
 
 import { revalidatePath } from "next/cache";
 
+import { getServerEnv } from "../../env";
 import { type ActionResult } from "../../server/action-result";
+import { getBusinessDate } from "../../server/business-date";
 import { getDatabase } from "../../server/database";
 import { getRequestTenantContext } from "../../server/request-tenant-context";
 import { createInstitutionRepository } from "../institutions/institution-repository";
 import { createCoverageDetailRepository } from "./coverage-detail-repository";
-import { setDepositorExclusionsInputSchema, setDepositPurposeInputSchema } from "./coverage-detail-schemas";
+import {
+  setDepositorExclusionsInputSchema,
+  setDepositPurposeInputSchema,
+  setOwnershipCategoryInputSchema,
+} from "./coverage-detail-schemas";
 import { setDepositorExclusions, setDepositPurpose } from "./coverage-detail-service";
+import { setOwnershipCategory } from "./coverage-service";
+import { createCoverageDependencies } from "./create-coverage-dependencies";
 
 /** Saves what a deposit is for; an empty choice clears it. */
 export async function setDepositPurposeAction(
@@ -52,6 +60,30 @@ export async function setDepositorExclusionsAction(
     coverageDetails: createCoverageDetailRepository(db),
     institutions: createInstitutionRepository(db),
   });
+  if (!saved.ok) return { ok: false, code: saved.error.code };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Saves an account's ownership category; an empty choice clears it. */
+export async function setOwnershipCategoryAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const category = formData.get("ownershipCategory");
+  const input = setOwnershipCategoryInputSchema.safeParse({
+    accountId: formData.get("accountId"),
+    ownershipCategory: category === "" ? null : category,
+  });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const asOf = getBusinessDate({ now: new Date(), timeZone: getServerEnv().BUSINESS_TIME_ZONE });
+  const saved = await setOwnershipCategory(
+    context.value,
+    input.data,
+    createCoverageDependencies(getDatabase(), asOf),
+  );
   if (!saved.ok) return { ok: false, code: saved.error.code };
   revalidatePath("/", "layout");
   return { ok: true };
