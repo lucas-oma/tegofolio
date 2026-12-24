@@ -18,6 +18,8 @@ export type AppErrorCode =
   | "receipt_in_future"
   | "not_matured"
   | "already_renewed"
+  | "owner_already_added"
+  | "last_household_owner"
   | "unauthenticated"
   | "forbidden"
   | "no_active_tenant"
@@ -43,6 +45,8 @@ export function toHttpStatus(code: AppErrorCode): number {
       return 404;
     case "payment_cancelled":
     case "already_renewed":
+    case "owner_already_added":
+    case "last_household_owner":
       return 409;
     case "invalid_stored_terms":
     case "calendar_not_found":

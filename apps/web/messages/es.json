@@ -60,7 +60,9 @@
     "payment_cancelled": "Ese pago ya no corresponde según las condiciones actuales.",
     "receipt_in_future": "La fecha del cobro no puede ser posterior a hoy.",
     "not_matured": "Esta inversión todavía no venció. Podés renovarla desde su fecha de vencimiento.",
-    "already_renewed": "Esta inversión ya fue renovada."
+    "already_renewed": "Esta inversión ya fue renovada.",
+    "owner_already_added": "Esa persona ya figura como titular de esta cuenta.",
+    "last_household_owner": "La cuenta necesita al menos un titular de tu hogar."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -129,7 +131,7 @@
   "glossary": {
     "netWorth": {
       "term": "Patrimonio neto",
-      "definition": "Todo lo que tenés, sumando tus cuentas y convertido a una sola moneda."
+      "definition": "Todo lo que tenés menos lo que debés, sumando tus cuentas y convertido a una sola moneda."
     },
     "accruedInterest": {
       "term": "Intereses devengados",
@@ -248,7 +250,15 @@
     "latest": "Saldo al {date}",
     "maturesOn": "Vence el {date}",
     "noBalance": "Sin saldo cargado",
-    "empty": "Esta cuenta todavía no tiene productos. Agregá uno abajo, con sus condiciones o solo con el saldo."
+    "empty": "Esta cuenta todavía no tiene productos. Agregá uno abajo, con sus condiciones o solo con el saldo.",
+    "edit": "Actualizar",
+    "update": {
+      "amount": "Saldo nuevo",
+      "owed": "Cuánto debés ahora",
+      "date": "Fecha del saldo nuevo",
+      "interest": "Intereses a la fecha (opcional)",
+      "submit": "Actualizar saldo"
+    }
   },
   "netWorth": {
     "byCurrency": "Por moneda",
@@ -367,7 +377,8 @@
     "viewRenewal": "Ver la renovación",
     "renewalOf": "Renovación de {name}.",
     "viewPrevious": "Ver la anterior",
-    "returnsChainNote": "Incluye las renovaciones anteriores."
+    "returnsChainNote": "Incluye las renovaciones anteriores.",
+    "modeDebt": "Una deuda"
   },
   "calendar": {
     "title": "Calendario",
@@ -482,5 +493,50 @@
     "previewSummary": "{rows, plural, one {# fila leída} other {# filas leídas}} · {ready, plural, one {# lista para importar} other {# listas para importar}}",
     "rowLineWithAccount": "Fila {line} · {account}",
     "rowImported": "Importada"
+  },
+  "owners": {
+    "title": "Titulares",
+    "outside": "Fuera de tu hogar",
+    "householdPart": "Tu patrimonio neto cuenta el {part} de esta cuenta.",
+    "add": "Agregar cotitular",
+    "who": "Quién es",
+    "external": "Alguien fuera de tu hogar",
+    "newMember": "Alguien de tu hogar",
+    "ownerName": "Nombre del cotitular",
+    "externalHint": "Solo guardamos su nombre. Su parte no cuenta en tu patrimonio neto.",
+    "memberHint": "Su parte cuenta en el patrimonio neto de tu hogar.",
+    "submit": "Guardar cotitular",
+    "remove": "Quitar",
+    "removeOwner": "Quitar a {name}"
+  },
+  "debts": {
+    "add": "Agregar deuda",
+    "intro": "Lo que le debés a esta entidad: un préstamo, una tarjeta, un sobregiro. Se resta de tu patrimonio neto y, si la entidad quiebra, puede descontarse de tus depósitos.",
+    "name": "Nombre",
+    "namePlaceholder": "Ej.: Préstamo del auto",
+    "currency": "Moneda",
+    "amount": "Cuánto debés",
+    "amountHint": "El saldo pendiente, no la cuota.",
+    "asOf": "Fecha",
+    "submit": "Guardar deuda"
+  },
+  "coverageDetails": {
+    "purpose": "Uso especial del depósito",
+    "noPurpose": "Ninguno",
+    "purposes": {
+      "foreign_trade_guarantee": "Garantía de una operación de comercio exterior",
+      "judicial_deposit": "Depósito judicial"
+    },
+    "purposeHint": "Algunos seguros de depósitos cubren estos casos sin tope.",
+    "savePurpose": "Guardar uso",
+    "links": "Vínculos con la entidad",
+    "linksHint": "Algunos seguros de depósitos no cubren a las personas vinculadas a la entidad. Marcá solo lo que corresponda.",
+    "exclusions": {
+      "managers_and_directors": "Es gerente o director de la entidad",
+      "related_parties": "Es una persona vinculada a la entidad según la ley",
+      "controlling_shareholders": "Es accionista controlante de la entidad"
+    },
+    "saveLinks": "Guardar vínculos",
+    "saved": "Guardado."
   }
 }

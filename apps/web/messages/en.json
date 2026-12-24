@@ -60,7 +60,9 @@
     "payment_cancelled": "That payment no longer applies under the current terms.",
     "receipt_in_future": "The date received can't be after today.",
     "not_matured": "This investment hasn't matured yet. You can renew it from its maturity date.",
-    "already_renewed": "This investment was already renewed."
+    "already_renewed": "This investment was already renewed.",
+    "owner_already_added": "That person is already an owner of this account.",
+    "last_household_owner": "The account needs at least one owner from your household."
   },
   "shell": {
     "navigation": "Main navigation",
@@ -129,7 +131,7 @@
   "glossary": {
     "netWorth": {
       "term": "Net worth",
-      "definition": "Everything you own, adding up your accounts and converted to one currency."
+      "definition": "Everything you own minus what you owe, adding up your accounts and converted to one currency."
     },
     "accruedInterest": {
       "term": "Accrued interest",
@@ -248,7 +250,15 @@
     "latest": "Balance on {date}",
     "maturesOn": "Matures on {date}",
     "noBalance": "No balance entered",
-    "empty": "This account has no products yet. Add one below, with its terms or just its balance."
+    "empty": "This account has no products yet. Add one below, with its terms or just its balance.",
+    "edit": "Update",
+    "update": {
+      "amount": "New balance",
+      "owed": "What you owe now",
+      "date": "Date of the new balance",
+      "interest": "Interest to date (optional)",
+      "submit": "Update balance"
+    }
   },
   "netWorth": {
     "byCurrency": "By currency",
@@ -367,7 +377,8 @@
     "viewRenewal": "See the renewal",
     "renewalOf": "Renewal of {name}.",
     "viewPrevious": "See the previous one",
-    "returnsChainNote": "Includes the previous renewals."
+    "returnsChainNote": "Includes the previous renewals.",
+    "modeDebt": "A debt"
   },
   "calendar": {
     "title": "Calendar",
@@ -482,5 +493,50 @@
     "previewSummary": "{rows, plural, one {# row read} other {# rows read}} · {ready, plural, one {# ready to import} other {# ready to import}}",
     "rowLineWithAccount": "Row {line} · {account}",
     "rowImported": "Imported"
+  },
+  "owners": {
+    "title": "Owners",
+    "outside": "Outside your household",
+    "householdPart": "Your net worth counts {part} of this account.",
+    "add": "Add co-owner",
+    "who": "Who they are",
+    "external": "Someone outside your household",
+    "newMember": "Someone in your household",
+    "ownerName": "Co-owner's name",
+    "externalHint": "We only keep their name. Their part doesn't count toward your net worth.",
+    "memberHint": "Their part counts toward your household's net worth.",
+    "submit": "Save co-owner",
+    "remove": "Remove",
+    "removeOwner": "Remove {name}"
+  },
+  "debts": {
+    "add": "Add debt",
+    "intro": "What you owe this institution: a loan, a card balance, an overdraft. It's subtracted from your net worth and, if the institution fails, it may be deducted from your deposits.",
+    "name": "Name",
+    "namePlaceholder": "E.g. Car loan",
+    "currency": "Currency",
+    "amount": "What you owe",
+    "amountHint": "The outstanding balance, not the installment.",
+    "asOf": "Date",
+    "submit": "Save debt"
+  },
+  "coverageDetails": {
+    "purpose": "Special use of the deposit",
+    "noPurpose": "None",
+    "purposes": {
+      "foreign_trade_guarantee": "Guarantee for a foreign-trade operation",
+      "judicial_deposit": "Judicial deposit"
+    },
+    "purposeHint": "Some deposit insurance schemes cover these cases without a cap.",
+    "savePurpose": "Save use",
+    "links": "Links with the institution",
+    "linksHint": "Some deposit insurance schemes don't cover people linked to the institution. Check only what applies.",
+    "exclusions": {
+      "managers_and_directors": "Is a manager or director of the institution",
+      "related_parties": "Is a related party of the institution under the law",
+      "controlling_shareholders": "Is a controlling shareholder of the institution"
+    },
+    "saveLinks": "Save links",
+    "saved": "Saved."
   }
 }

@@ -19,11 +19,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type TenantContext } from "../../server/tenant-context";
 import { createAccountRepository } from "../accounts/account-repository";
 import { createAccount, listAccounts } from "../accounts/account-service";
+import { createOwnerRepository } from "../accounts/owner-repository";
+import { addAccountOwner, removeAccountOwner } from "../accounts/owner-service";
 import { createFxRateRepository } from "../fx/fx-rate-repository";
 import { setManualRateInputSchema } from "../fx/fx-schemas";
 import { setManualRate } from "../fx/fx-service";
 import { createInstitutionRepository } from "../institutions/institution-repository";
 import { addInstitution, listInstitutions } from "../institutions/institution-service";
+import { createCoverageDetailRepository } from "../insurance-coverage/coverage-detail-repository";
+import { setDepositorExclusions, setDepositPurpose } from "../insurance-coverage/coverage-detail-service";
 import { getNetWorth } from "../net-worth/net-worth-service";
 import { createBalanceRepository } from "./balance-repository";
 import { addBalanceInputSchema } from "./balance-schemas";
@@ -36,6 +40,8 @@ let repositories: {
   institutions: ReturnType<typeof createInstitutionRepository>;
   balances: ReturnType<typeof createBalanceRepository>;
   fxRates: ReturnType<typeof createFxRateRepository>;
+  owners: ReturnType<typeof createOwnerRepository>;
+  coverageDetails: ReturnType<typeof createCoverageDetailRepository>;
 };
 let ana: TenantContext;
 let bruno: TenantContext;
@@ -83,6 +89,8 @@ beforeAll(async () => {
     institutions: createInstitutionRepository(connection.db),
     balances: createBalanceRepository(connection.db),
     fxRates: createFxRateRepository(connection.db),
+    owners: createOwnerRepository(connection.db),
+    coverageDetails: createCoverageDetailRepository(connection.db),
   };
   ana = await createHousehold("Ana");
   bruno = await createHousehold("Bruno");
@@ -276,5 +284,137 @@ describe("household isolation (ADR-0008)", () => {
       repositories,
     );
     expect((await getNetWorth(bruno, pyg(), netWorthDependencies())).ok).toBe(false);
+  });
+});
+
+describe("joint accounts, debts and coverage details (ADR-0027)", () => {
+  it("counts the household's part, subtracts debts, and keeps households apart", async () => {
+    const carla = await createHousehold("Carla");
+    const account = await createAccount(
+      carla,
+      { name: "Joint", kind: "bank", institutionId: bnfId },
+      repositories,
+    );
+    if (!account.ok) throw new Error(account.error.code);
+    const { accountId } = account.value;
+    const add = async (instrumentType: string, principalAmount: string) => {
+      const added = await addBalance(
+        carla,
+        addBalanceInputSchema.parse({
+          accountId,
+          instrumentType,
+          name: instrumentType,
+          currency: "PYG",
+          asOfDate: "2026-11-16",
+          principalAmount,
+        }),
+        repositories,
+      );
+      if (!added.ok) throw new Error(added.error.code);
+      return added.value.positionId;
+    };
+    const total = async () => {
+      const netWorth = await getNetWorth(carla, pyg(), netWorthDependencies());
+      if (!netWorth.ok) throw new Error(netWorth.error.code);
+      return netWorth.value.total.amount.toString();
+    };
+    const depositId = await add("time_deposit", "400000000");
+    expect(await total()).toBe("400000000");
+
+    // A sister outside the household: half the account is hers.
+    const sister = { kind: "external" as const, accountId, name: "Sofía" };
+    expect(await addAccountOwner(carla, sister, repositories.owners)).toEqual({ ok: true, value: undefined });
+    expect(await total()).toBe("200000000");
+    expect(await addAccountOwner(carla, sister, repositories.owners)).toEqual({
+      ok: false,
+      error: { code: "owner_already_added" },
+    });
+
+    // A spouse whose money is tracked together: two of the three parts.
+    const spouse = { kind: "new_member" as const, accountId, name: "Diego" };
+    expect((await addAccountOwner(carla, spouse, repositories.owners)).ok).toBe(true);
+    const owners = await repositories.owners.listAccountOwners(carla.tenantId);
+    expect(owners.map(({ name, householdMemberId }) => [name, householdMemberId !== null])).toEqual([
+      ["Carla", true],
+      ["Sofía", false],
+      ["Diego", true],
+    ]);
+    const [self, external, member] = owners;
+    if (self === undefined || external === undefined || member === undefined) throw new Error("owners");
+    const remove = (accountOwnerId: string) =>
+      removeAccountOwner(carla, { accountId, accountOwnerId }, repositories.owners);
+    expect((await remove(member.accountOwnerId)).ok).toBe(true);
+    expect(await remove(self.accountOwnerId)).toEqual({
+      ok: false,
+      error: { code: "last_household_owner" },
+    });
+
+    // The loan is shared too: half of 50M.
+    const loanId = await add("liability", "50000000");
+    expect(await total()).toBe("175000000");
+    expect((await remove(external.accountOwnerId)).ok).toBe(true);
+    expect(await total()).toBe("350000000");
+
+    // Coverage details.
+    const purpose = { positionId: depositId, depositPurpose: "foreign_trade_guarantee" as const };
+    expect((await setDepositPurpose(carla, purpose, repositories.coverageDetails)).ok).toBe(true);
+    const [stored] = await repositories.balances.listPositionsWithLatestBalance(carla.tenantId);
+    expect(stored?.depositPurpose).toBe("foreign_trade_guarantee");
+    expect(
+      await setDepositPurpose(carla, { ...purpose, positionId: loanId }, repositories.coverageDetails),
+    ).toEqual({ ok: false, error: { code: "invalid_request" } });
+    if (self.householdMemberId === null) throw new Error("member");
+    const exclusion = {
+      householdMemberId: self.householdMemberId,
+      institutionId: bnfId,
+      exclusions: ["managers_and_directors" as const],
+    };
+    expect((await setDepositorExclusions(carla, exclusion, repositories)).ok).toBe(true);
+    expect(await repositories.coverageDetails.listExclusions(carla.tenantId)).toEqual([
+      {
+        householdMemberId: self.householdMemberId,
+        institutionId: bnfId,
+        exclusion: "managers_and_directors",
+      },
+    ]);
+
+    // Another household can't read or change any of it.
+    expect(await repositories.owners.listAccountOwners(bruno.tenantId)).not.toContainEqual(
+      expect.objectContaining({ accountId }),
+    );
+    expect(await repositories.coverageDetails.listExclusions(bruno.tenantId)).toEqual([]);
+    expect(await addAccountOwner(bruno, sister, repositories.owners)).toEqual({
+      ok: false,
+      error: { code: "account_not_found" },
+    });
+    expect(
+      await removeAccountOwner(
+        bruno,
+        { accountId, accountOwnerId: self.accountOwnerId },
+        repositories.owners,
+      ),
+    ).toEqual({ ok: false, error: { code: "not_found" } });
+    expect(await setDepositPurpose(bruno, purpose, repositories.coverageDetails)).toEqual({
+      ok: false,
+      error: { code: "position_not_found" },
+    });
+    expect(await setDepositorExclusions(bruno, exclusion, repositories)).toEqual({
+      ok: false,
+      error: { code: "not_found" },
+    });
+    // Nor add Carla as an owner of their own account.
+    const [brunoAccount] = await repositories.accounts.listAccounts(bruno.tenantId);
+    if (brunoAccount === undefined) throw new Error("setup");
+    expect(
+      await addAccountOwner(
+        bruno,
+        { kind: "member", accountId: brunoAccount.id, householdMemberId: self.householdMemberId },
+        repositories.owners,
+      ),
+    ).toEqual({ ok: false, error: { code: "not_found" } });
+
+    // Clearing the declaration removes it.
+    await setDepositorExclusions(carla, { ...exclusion, exclusions: [] }, repositories);
+    expect(await repositories.coverageDetails.listExclusions(carla.tenantId)).toEqual([]);
   });
 });

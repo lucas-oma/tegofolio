@@ -15,6 +15,7 @@ import { GlossaryTerm } from "../../components/glossary/glossary-term";
 import { AppShell } from "../../components/shell/app-shell";
 import { getServerEnv } from "../../env";
 import { createAccountRepository } from "../../features/accounts/account-repository";
+import { createOwnerRepository } from "../../features/accounts/owner-repository";
 import { SignOutButton } from "../../features/auth/components/sign-out-button";
 import { createBalanceRepository } from "../../features/balances/balance-repository";
 import { getPositionPrincipal } from "../../features/balances/position-principal";
@@ -77,6 +78,7 @@ export default async function HomePage() {
   const netWorth = baseCurrency.ok
     ? await getNetWorth(context.value, baseCurrency.value, {
         balances,
+        owners: createOwnerRepository(db),
         fxRates: createFxRateRepository(db),
         loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
         asOf: today,

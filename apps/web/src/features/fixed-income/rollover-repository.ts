@@ -73,7 +73,11 @@ export function createRolloverRepository(db: Database) {
     async createRollover(tenantId: TenantId, input: NewRollover): Promise<string | undefined> {
       return db.transaction(async (transaction) => {
         const [matured] = await transaction
-          .select({ accountId: positions.accountId, instrument: instruments })
+          .select({
+            accountId: positions.accountId,
+            depositPurpose: positions.depositPurpose,
+            instrument: instruments,
+          })
           .from(positions)
           .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
           .where(
@@ -126,6 +130,7 @@ export function createRolloverRepository(db: Database) {
             instrumentId: instrument.id,
             openedOn: input.startDate,
             rolloverOfPositionId: input.maturedPositionId,
+            depositPurpose: matured.depositPurpose,
           })
           .returning({ id: positions.id });
         if (position === undefined) throw new Error("Position insert returned no row");

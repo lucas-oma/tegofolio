@@ -7,6 +7,7 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 export type PositionWithBalance = {
   readonly positionId: string;
   readonly accountId: string;
+  readonly depositPurpose: string | null;
   readonly instrument: {
     readonly name: string;
     readonly instrumentType: string;
@@ -138,6 +139,7 @@ export function createBalanceRepository(db: Database) {
         byPosition.set(position.id, {
           positionId: position.id,
           accountId: position.accountId,
+          depositPurpose: position.depositPurpose,
           instrument: {
             name: instrument.name,
             instrumentType: instrument.instrumentType,
