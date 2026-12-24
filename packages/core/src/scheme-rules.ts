@@ -6,6 +6,7 @@ import {
   type CapRule,
   type InsuranceScheme,
   type ParameterSeries,
+  type ParameterValue,
   type SchemeOverride,
   type SchemeVersion,
 } from "./insurance-scheme";
@@ -37,6 +38,15 @@ export function getSchemeOverridesAt(scheme: InsuranceScheme, asOf: IsoDate): re
   return scheme.overrides.filter((override) => isInEffect(override, asOf));
 }
 
+/** The value of a parameter series on `asOf`, or `undefined` when its data doesn't reach that date. */
+export function getParameterValueAt(
+  parameterSeries: readonly ParameterSeries[],
+  seriesId: string,
+  asOf: IsoDate,
+): ParameterValue | undefined {
+  return parameterSeries.find(({ id }) => id === seriesId)?.values.find((entry) => isInEffect(entry, asOf));
+}
+
 /** The currency a cap is set in; `undefined` for unlimited caps. */
 export function getCapCurrency(cap: CapRule): CurrencyCode | undefined {
   switch (cap.type) {
@@ -60,9 +70,7 @@ export function getCapAt(
     case "fixed":
       return ok({ type: "limited", amount: roundMoney(cap.amount, { mode: "down" }) });
     case "parameter_multiple": {
-      const value = options.parameterSeries
-        .find(({ id }) => id === cap.parameterSeriesId)
-        ?.values.find((entry) => isInEffect(entry, options.asOf));
+      const value = getParameterValueAt(options.parameterSeries, cap.parameterSeriesId, options.asOf);
       if (value === undefined) {
         return err({
           code: "missing_parameter_value",

@@ -202,6 +202,7 @@ export {
 } from "./fixed-income-returns";
 export { allocateMoney, roundMoneyParts } from "./allocate-money";
 export {
+  getParameterValueAt,
   getCapAt,
   getSchemeOverridesAt,
   getSchemeVersionAt,
@@ -231,3 +232,9 @@ export {
 } from "./coverage-types";
 export { evaluateSchemeCoverage } from "./coverage";
 export { calculateHouseholdFraction, type OwnershipShare } from "./ownership";
+export {
+  findSchemeForPosition,
+  takeCoverageUnitFraction,
+  type SchemeAssignment,
+  type SupervisedInstitution,
+} from "./coverage-assignment";
