@@ -95,6 +95,25 @@ async function createPosition(): Promise<{ accountId: string; positionId: string
   return { accountId: account.id, positionId: position.id };
 }
 
+describe("account owners outside the household (ADR-0027)", () => {
+  it("are a member or a name, never both, neither or blank", async () => {
+    const { accountId } = await createPosition();
+    const [member] = await connection.db
+      .insert(householdMembers)
+      .values({ tenantId, displayName: "Bruno" })
+      .returning();
+    const add = (owner: { householdMemberId?: string; externalName?: string }) =>
+      rejectionCode(connection.db.insert(accountOwners).values({ tenantId, accountId, ...owner }));
+    if (member === undefined) throw new Error("insert failed");
+    expect(await add({ externalName: "Sofía" })).toBeUndefined();
+    expect(await add({ householdMemberId: member.id })).toBeUndefined();
+    expect(await add({ externalName: "Sofía" })).toBe("23505");
+    expect(await add({})).toBe("23514");
+    expect(await add({ externalName: " " })).toBe("23514");
+    expect(await add({ householdMemberId: member.id, externalName: "Bruno" })).toBe("23514");
+  });
+});
+
 describe("ledger schema (ADR-0016)", () => {
   it("seeds official institutions as shared rows", async () => {
     const [bnf] = await connection.db

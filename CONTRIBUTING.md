@@ -442,6 +442,10 @@ Start every function name with a verb that states its intent:
 | Point-in-time of a calculation                      | `asOf`                                | date, now, today                          |
 | A person whose assets are tracked (may not sign in) | `householdMember`                     | user (user = login), person               |
 | An owner of an account and their share              | `accountOwner`                        | holder, titular                           |
+| A co-owner outside the household, known by name     | `externalName` / `'external'`         | guest, thirdParty                         |
+| Money owed to an institution                        | `debt` / `'liability'`                | loan, credit                              |
+| What a deposit is for, when it affects coverage     | `depositPurpose`                      | reason, use                               |
+| A person a scheme doesn't cover at an institution   | `depositorExclusion`                  | insider, blacklist                        |
 | Balance recorded on a date without history          | `holdingsSnapshot`                    | balance entry, statement                  |
 | Renewal of a term deposit into a new one            | `rollover`                            | renewal, renovación                       |
 | Interest earned but not yet paid                    | `accruedInterest`                     | devengado, accumulated                    |

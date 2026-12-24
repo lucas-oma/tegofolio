@@ -43,6 +43,13 @@
       "when": 1794896019924,
       "tag": "0005_position_cashflows_reconciled_on",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798137410861,
+      "tag": "0006_co_owners_purposes_exclusions",
+      "breakpoints": true
     }
   ]
 }

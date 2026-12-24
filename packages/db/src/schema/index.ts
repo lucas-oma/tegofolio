@@ -6,6 +6,7 @@ export {
   accountOwners,
   accounts,
   activities,
+  depositorExclusions,
   expectedCashflows,
   fxRates,
   holdingsSnapshots,

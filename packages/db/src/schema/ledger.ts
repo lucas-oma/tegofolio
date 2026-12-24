@@ -4,6 +4,8 @@ import {
   ACTIVITY_TYPES,
   CASHFLOW_KINDS,
   CASHFLOW_STATUSES,
+  DEPOSIT_PURPOSES,
+  DEPOSITOR_EXCLUSIONS,
   INSTITUTION_STATUSES,
   INSTITUTION_TYPES,
   INSTRUMENT_TYPES,
@@ -157,7 +159,10 @@ export const accounts = pgTable(
   ],
 );
 
-/** Who owns an account and in what share. */
+/**
+ * Who owns an account and in what share: a household member, or someone outside the household known only by
+ * name (ADR-0027). Only the members' shares count toward the household's net worth.
+ */
 export const accountOwners = pgTable(
   "account_owners",
   {
@@ -166,14 +171,17 @@ export const accountOwners = pgTable(
     accountId: uuid()
       .notNull()
       .references(() => accounts.id, { onDelete: "cascade" }),
-    householdMemberId: uuid()
-      .notNull()
-      .references(() => householdMembers.id),
+    householdMemberId: uuid().references(() => householdMembers.id),
+    externalName: text(),
     shareType: text().notNull().default("equal"),
     shareValue: moneyAmountColumn(),
     ...timestampColumns(),
   },
   (table) => [
+    check(
+      "account_owners_owner_check",
+      sql`(${table.householdMemberId} is null) <> (${table.externalName} is null) and (${table.externalName} is null or btrim(${table.externalName}) <> '')`,
+    ),
     checkInValues("account_owners_share_type_check", table.shareType, SHARE_TYPES),
     check(
       "account_owners_share_value_check",
@@ -183,7 +191,34 @@ export const accountOwners = pgTable(
       table.accountId,
       table.householdMemberId,
     ),
+    unique("account_owners_account_id_external_name_unique").on(table.accountId, table.externalName),
     index("account_owners_tenant_id_idx").on(table.tenantId),
+  ],
+);
+
+/** Household members whose deposits at an institution its insurance scheme excludes (e.g. its directors). */
+export const depositorExclusions = pgTable(
+  "depositor_exclusions",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    householdMemberId: uuid()
+      .notNull()
+      .references(() => householdMembers.id, { onDelete: "cascade" }),
+    institutionId: uuid()
+      .notNull()
+      .references(() => institutions.id, { onDelete: "cascade" }),
+    exclusion: text().notNull(),
+    ...timestampColumns(),
+  },
+  (table) => [
+    checkInValues("depositor_exclusions_exclusion_check", table.exclusion, DEPOSITOR_EXCLUSIONS),
+    unique("depositor_exclusions_member_institution_exclusion_unique").on(
+      table.householdMemberId,
+      table.institutionId,
+      table.exclusion,
+    ),
+    index("depositor_exclusions_tenant_id_institution_id_idx").on(table.tenantId, table.institutionId),
   ],
 );
 
@@ -245,12 +280,15 @@ export const positions = pgTable(
     rolloverOfPositionId: uuid().references((): AnyPgColumn => positions.id),
     transferredFromPositionId: uuid().references((): AnyPgColumn => positions.id),
     isSecondaryMarketAcquisition: boolean().notNull().default(false),
+    /** Set when the deposit's purpose may be covered in full by its scheme (ADR-0027). */
+    depositPurpose: text(),
     /** Last business date its expected cashflows were synced and reconciled (ADR-0020). */
     cashflowsReconciledOn: businessDateColumn(),
     ...timestampColumns(),
     deletedAt: deletedAt(),
   },
   (table) => [
+    checkInValues("positions_deposit_purpose_check", table.depositPurpose, DEPOSIT_PURPOSES),
     checkDateRange("positions_closed_on_check", table.openedOn, table.closedOn),
     index("positions_tenant_id_account_id_idx").on(table.tenantId, table.accountId),
     index("positions_instrument_id_idx").on(table.instrumentId),
