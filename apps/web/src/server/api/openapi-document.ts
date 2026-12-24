@@ -2,6 +2,7 @@
 import { z } from "zod";
 
 import { householdResponseSchema } from "../../features/households/household-schemas";
+import { coverageResponseSchema } from "../../features/insurance-coverage/coverage-schemas";
 import { jurisdictionSchema } from "../../features/jurisdictions/jurisdiction-schemas";
 import { errorBodySchema } from "./error-body-schema";
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, pageSchema } from "./pagination";
@@ -41,6 +42,7 @@ export function buildOpenApiDocument(options: { readonly serverUrl: string }) {
         Jurisdiction: toSchema(jurisdictionSchema),
         JurisdictionPage: toSchema(pageSchema(jurisdictionSchema)),
         Household: toSchema(householdResponseSchema),
+        Coverage: toSchema(coverageResponseSchema),
       },
     },
     paths: {
@@ -75,6 +77,21 @@ export function buildOpenApiDocument(options: { readonly serverUrl: string }) {
             "200": {
               description: "The household",
               content: { "application/json": { schema: { $ref: "#/components/schemas/Household" } } },
+            },
+            "401": errorResponse("Not signed in"),
+            "403": errorResponse("Not a member of the active household"),
+          },
+        },
+      },
+      "/coverage": {
+        get: {
+          operationId: "getCoverage",
+          summary: "How much of the household's money deposit insurance covers today, and why",
+          security: [{ session: [] }],
+          responses: {
+            "200": {
+              description: "Coverage by institution and person, with the scheme rules applied",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/Coverage" } } },
             },
             "401": errorResponse("Not signed in"),
             "403": errorResponse("Not a member of the active household"),
