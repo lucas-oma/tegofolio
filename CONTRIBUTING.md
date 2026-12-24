@@ -458,5 +458,9 @@ Start every function name with a verb that states its intent:
 | What a cap applies to (person at an institution…)   | `coverageUnit`                        | bucket, group                             |
 | Deposits used to pay off a debt when netting        | `netted`                              | compensated, deducted                     |
 | Coverage that can't be worked out yet               | `undetermined`                        | unknown, pending                          |
+| Part of net worth that depends on an institution    | `exposure`                            | risk, allocation                          |
+| Something the household is told about               | `alert`                               | notification (its delivery), warning      |
+| A check that opens alerts                           | `alertRule`                           | trigger, monitor                          |
+| Share of net worth above which a rule alerts        | `threshold`                           | limit, cap (insurance only)               |
 
 Add new terms to this table in the same PR that introduces them.

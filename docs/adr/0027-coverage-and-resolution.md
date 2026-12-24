@@ -78,6 +78,19 @@ Thresholds are household settings. Alerts are in-app, and in email where it's co
 
 The rebalancing helper says how much is over the cap, never where to move it.
 
+As built in step 2.4:
+
+- Alerts are checked when the home page, the alerts page or `GET /api/v1/alerts` is opened, and once a day by
+  the `exposure` job. Checking twice changes nothing.
+- An alert closes when its cause is gone. If data is missing (a rate or a value), the affected rules can still
+  open alerts but never close them.
+- The default thresholds, 50% in one institution and 10% in subordinated debt, are product defaults, not
+  regulatory numbers.
+- The operator records an official status with `pnpm institutions:set-status` and withdraws a mistaken one with
+  `--retract`. Households that were alerted see a correction for 30 days.
+- Not built yet: email (no sender exists, and one needs a new dependency); a warning before a global limit is
+  used up (no pack defines one; going over it does alert); marking a status from the app (step 2.6).
+
 ### 5. Failures
 
 - **What-if first.** Simulating a failure needs no new tables: it runs the evaluator with a hypothetical
