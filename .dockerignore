@@ -1,7 +1,10 @@
 **/node_modules
 **/.next
 **/.turbo
-**/coverage
+coverage
+apps/*/coverage
+packages/*/coverage
+packages/jurisdictions/*/coverage
 **/dist
 .git
 **/.env

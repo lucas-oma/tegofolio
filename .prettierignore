@@ -2,7 +2,10 @@ pnpm-lock.yaml
 LICENSE
 **/drizzle/**
 **/.next/**
-coverage
+/coverage
+/apps/*/coverage
+/packages/*/coverage
+/packages/jurisdictions/*/coverage
 docs/verification.md
 packages/ui/src/styles/tokens.css
 packages/jurisdictions/loader/src/catalog/pack-catalog.generated.ts

@@ -5,7 +5,10 @@ node_modules/
 !.env.example
 .turbo/
 .next/
-coverage/
+/coverage/
+/apps/*/coverage/
+/packages/*/coverage/
+/packages/jurisdictions/*/coverage/
 dist/
 *.tsbuildinfo
 test-results/

@@ -59,7 +59,11 @@ export default defineTsConfig(
       "**/node_modules/**",
       "**/.next/**",
       "**/dist/**",
-      "**/coverage/**",
+      // Test reports only: `coverage` is also a route name in the app.
+      "coverage/**",
+      "apps/*/coverage/**",
+      "packages/*/coverage/**",
+      "packages/jurisdictions/*/coverage/**",
       "**/next-env.d.ts",
       "**/drizzle/**",
     ],
