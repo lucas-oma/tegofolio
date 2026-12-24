@@ -201,3 +201,11 @@ export {
   type ReceiptInput,
 } from "./fixed-income-returns";
 export { allocateMoney, roundMoneyParts } from "./allocate-money";
+export {
+  getCapAt,
+  getSchemeOverridesAt,
+  getSchemeVersionAt,
+  isSchemeMember,
+  type MissingParameterValueError,
+  type ResolvedCap,
+} from "./scheme-rules";
