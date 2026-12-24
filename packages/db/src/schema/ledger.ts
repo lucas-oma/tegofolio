@@ -2,8 +2,10 @@
 import {
   ACCOUNT_KINDS,
   ACTIVITY_TYPES,
+  ALERT_RULES,
   CASHFLOW_KINDS,
   CASHFLOW_STATUSES,
+  DEFAULT_ALERT_THRESHOLDS,
   DEPOSIT_PURPOSES,
   DEPOSITOR_EXCLUSIONS,
   INSTITUTION_STATUSES,
@@ -26,6 +28,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
@@ -430,5 +433,60 @@ export const activities = pgTable(
       table.activityDate,
     ),
     index("activities_position_id_idx").on(table.positionId),
+  ],
+);
+
+/**
+ * Something a household was told about (ADR-0027 §4): at most one open alert per cause. It's resolved when
+ * the cause is gone; if it comes back, that's a new alert.
+ */
+export const alerts = pgTable(
+  "alerts",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    rule: text().notNull(),
+    /** Identifies the cause, e.g. the rule plus an institution and a person. */
+    dedupeKey: text().notNull(),
+    institutionId: uuid().references(() => institutions.id, { onDelete: "cascade" }),
+    householdMemberId: uuid().references(() => householdMembers.id, { onDelete: "cascade" }),
+    positionId: uuid().references(() => positions.id, { onDelete: "cascade" }),
+    /** The figures behind it (amount, share of net worth, status), kept current while it's open. */
+    details: jsonb().notNull().default({}),
+    openedOn: businessDateColumn().notNull(),
+    resolvedOn: businessDateColumn(),
+    readAt: timestamp({ withTimezone: true }),
+    ...timestampColumns(),
+  },
+  (table) => [
+    checkInValues("alerts_rule_check", table.rule, ALERT_RULES),
+    checkDateRange("alerts_resolved_on_check", table.openedOn, table.resolvedOn),
+    uniqueIndex("alerts_tenant_id_dedupe_key_open_unique")
+      .on(table.tenantId, table.dedupeKey)
+      .where(sql`${table.resolvedOn} is null`),
+    index("alerts_tenant_id_resolved_on_idx").on(table.tenantId, table.resolvedOn),
+  ],
+);
+
+/** A household's alert thresholds, as fractions of net worth. `null` switches the rule off. */
+export const alertSettings = pgTable(
+  "alert_settings",
+  {
+    tenantId: tenantReference().primaryKey(),
+    concentrationThreshold: moneyAmountColumn().default(DEFAULT_ALERT_THRESHOLDS.concentration.toString()),
+    subordinatedThreshold: moneyAmountColumn().default(DEFAULT_ALERT_THRESHOLDS.subordinated.toString()),
+    /** Last business date the daily job checked this household. */
+    evaluatedOn: businessDateColumn(),
+    ...timestampColumns(),
+  },
+  (table) => [
+    check(
+      "alert_settings_concentration_threshold_check",
+      sql`${table.concentrationThreshold} > 0 and ${table.concentrationThreshold} <= 1`,
+    ),
+    check(
+      "alert_settings_subordinated_threshold_check",
+      sql`${table.subordinatedThreshold} > 0 and ${table.subordinatedThreshold} <= 1`,
+    ),
   ],
 );

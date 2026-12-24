@@ -6,6 +6,8 @@ export {
   accountOwners,
   accounts,
   activities,
+  alerts,
+  alertSettings,
   depositorExclusions,
   expectedCashflows,
   fxRates,
