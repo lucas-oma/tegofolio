@@ -9,7 +9,22 @@
     "brokerage_cash": "Brokerage cash"
   },
   "schemes": {
-    "US-FDIC": { "name": "Federal Deposit Insurance Corporation", "shortName": "FDIC" },
-    "US-SIPC": { "name": "Securities Investor Protection Corporation", "shortName": "SIPC" }
+    "US-FDIC": {
+      "name": "Federal Deposit Insurance Corporation",
+      "shortName": "FDIC"
+    },
+    "US-SIPC": {
+      "name": "Securities Investor Protection Corporation",
+      "shortName": "SIPC"
+    }
+  },
+  "ownershipCategories": {
+    "single_accounts": "Single accounts",
+    "joint_accounts": "Joint accounts",
+    "certain_retirement_accounts": "Certain retirement accounts",
+    "trust_accounts": "Trust accounts",
+    "business_accounts": "Business accounts",
+    "government_accounts": "Government accounts",
+    "employee_benefit_plan_accounts": "Employee benefit plan accounts"
   }
 }

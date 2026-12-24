@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
+import { loadJurisdictionRegistry } from "../load-jurisdiction-registry";
 import {
   getInstrumentAliasLabel,
+  getOwnershipCategoryLabel,
   getProviderLabel,
+  getSchemeLabel,
   listInstrumentAliases,
   listOfficialFxSources,
 } from "./index";
@@ -64,5 +67,32 @@ describe("pack catalog", () => {
     expect(
       getInstrumentAliasLabel({ jurisdictionCode: "py", aliasKey: "unknown", language: "es" }),
     ).toBeUndefined();
+  });
+});
+
+describe("scheme and ownership category labels", () => {
+  it("uses the language, falls back to the pack's own, and never invents a name", () => {
+    expect(getSchemeLabel({ jurisdictionCode: "py", schemeId: "PY-FGD", language: "es" })?.shortName).toBe(
+      "FGD",
+    );
+    const category = { jurisdictionCode: "us", categoryId: "joint_accounts" };
+    expect(getOwnershipCategoryLabel({ ...category, language: "es" })).toBe("Joint accounts");
+    expect(getOwnershipCategoryLabel({ ...category, categoryId: "unknown", language: "en" })).toBeUndefined();
+    expect(getSchemeLabel({ jurisdictionCode: "zz", schemeId: "ZZ-A", language: "en" })).toBeUndefined();
+  });
+
+  it("names every ownership category the packs' schemes use", async () => {
+    const packs = await loadJurisdictionRegistry({});
+    if (!packs.ok) throw new Error(JSON.stringify(packs.error));
+    for (const { manifest, schemes } of packs.value) {
+      const categories = schemes.flatMap(({ versions }) =>
+        versions.flatMap(({ ownershipCategories }) => ownershipCategories ?? []),
+      );
+      for (const { id } of categories) {
+        expect(
+          getOwnershipCategoryLabel({ jurisdictionCode: manifest.code, categoryId: id, language: "en" }),
+        ).toBeDefined();
+      }
+    }
   });
 });

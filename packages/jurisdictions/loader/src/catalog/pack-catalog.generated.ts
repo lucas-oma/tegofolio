@@ -90,6 +90,7 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
         "providers": {
           "frankfurter_bcp": "BCP via Frankfurter"
         },
+        "ownershipCategories": {},
         "schemes": {
           "PY-FGD": {
             "name": "Deposit Guarantee Fund (Fondo de Garantía de Depósitos)",
@@ -116,6 +117,7 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
         "providers": {
           "frankfurter_bcp": "BCP vía Frankfurter"
         },
+        "ownershipCategories": {},
         "schemes": {
           "PY-FGD": {
             "name": "Fondo de Garantía de Depósitos",
@@ -193,6 +195,15 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
           "brokerage_cash": "Brokerage cash"
         },
         "providers": {},
+        "ownershipCategories": {
+          "single_accounts": "Single accounts",
+          "joint_accounts": "Joint accounts",
+          "certain_retirement_accounts": "Certain retirement accounts",
+          "trust_accounts": "Trust accounts",
+          "business_accounts": "Business accounts",
+          "government_accounts": "Government accounts",
+          "employee_benefit_plan_accounts": "Employee benefit plan accounts"
+        },
         "schemes": {
           "US-FDIC": {
             "name": "Federal Deposit Insurance Corporation",

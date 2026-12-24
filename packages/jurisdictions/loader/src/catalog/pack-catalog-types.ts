@@ -29,6 +29,7 @@ export type PackCatalogEntry = {
         readonly instrumentAliases: Readonly<Record<string, string>>;
         readonly schemes: Readonly<Record<string, { readonly name: string; readonly shortName: string }>>;
         readonly providers: Readonly<Record<string, string>>;
+        readonly ownershipCategories: Readonly<Record<string, string>>;
       }
     >
   >;

@@ -70,3 +70,35 @@ export function getProviderLabel(options: {
   }
   return undefined;
 }
+
+/** Pack messages of a jurisdiction in `language`, then in the pack's default language. */
+function listPackMessages(jurisdictionCode: string, language: string) {
+  const entry = findPackCatalogEntry(jurisdictionCode);
+  if (entry === undefined) return [];
+  const defaultLanguage = entry.defaultLocale.split("-")[0] ?? entry.defaultLocale;
+  return [entry.messagesByLanguage[language], entry.messagesByLanguage[defaultLanguage]].flatMap(
+    (messages) => (messages === undefined ? [] : [messages]),
+  );
+}
+
+/** A scheme's display names, e.g. its full name and the acronym people know it by. */
+export function getSchemeLabel(options: {
+  readonly jurisdictionCode: string;
+  readonly schemeId: string;
+  readonly language: string;
+}): { readonly name: string; readonly shortName: string } | undefined {
+  return listPackMessages(options.jurisdictionCode, options.language)
+    .map(({ schemes }) => schemes[options.schemeId])
+    .find((label) => label !== undefined);
+}
+
+/** The display name of one of a jurisdiction's ownership categories. */
+export function getOwnershipCategoryLabel(options: {
+  readonly jurisdictionCode: string;
+  readonly categoryId: string;
+  readonly language: string;
+}): string | undefined {
+  return listPackMessages(options.jurisdictionCode, options.language)
+    .map(({ ownershipCategories }) => ownershipCategories[options.categoryId])
+    .find((label) => label !== undefined);
+}

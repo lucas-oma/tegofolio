@@ -190,6 +190,8 @@ export const packMessagesSchema = z.strictObject({
   instrumentAliases: z.record(snakeCaseIdSchema, z.string().min(1)),
   /** Display names of the pack's providers, by provider id (e.g. "BCP vía Frankfurter"). */
   providers: z.record(snakeCaseIdSchema, z.string().min(1)).default({}),
+  /** Display names of the ownership categories its schemes use, by category id. */
+  ownershipCategories: z.record(snakeCaseIdSchema, z.string().min(1)).default({}),
   schemes: z.record(z.string(), z.strictObject({ name: z.string().min(1), shortName: z.string().min(1) })),
 });
 export type PackMessages = z.infer<typeof packMessagesSchema>;
