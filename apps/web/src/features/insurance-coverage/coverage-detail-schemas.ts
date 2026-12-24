@@ -36,3 +36,10 @@ export const setDepositorExclusionsInputSchema = z.object({
   exclusions: z.array(z.enum(DECLARABLE_EXCLUSIONS)),
 });
 export type SetDepositorExclusionsInput = z.infer<typeof setDepositorExclusionsInputSchema>;
+
+/** Input to set (or clear) the ownership category some schemes set their cap by. */
+export const setOwnershipCategoryInputSchema = z.object({
+  accountId: z.uuid(),
+  ownershipCategory: z.string().min(1).max(100).nullable(),
+});
+export type SetOwnershipCategoryInput = z.infer<typeof setOwnershipCategoryInputSchema>;

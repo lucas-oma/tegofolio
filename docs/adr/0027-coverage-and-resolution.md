@@ -168,6 +168,8 @@ positions never changes the result.
    the lower one, marked `todo_verify`.
 2. **Computing on read: accepted if it's fast** (owner, 2026-12-24). Step 2.3 measures it with a large
    household before the screens ship. If it's slow, we store snapshots as ADR-0009 planned.
+   Measured on 2026-12-24 against a local Postgres (median of 9 runs, half the products valued from their
+   terms, 40 shared accounts): 24 ms for 100 products, 100 ms for 500, 397 ms for 2,000. No snapshots needed.
 3. **Co-owners outside the household: accepted** (owner, 2026-12-24). They're stored by name only, and only the
    household's shares count toward its net worth.
 

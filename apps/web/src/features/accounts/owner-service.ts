@@ -10,6 +10,7 @@ import {
 } from "@tego/core";
 
 import { type AppError } from "../../server/domain-error-mapping";
+import { groupBy } from "../../server/group-by";
 import { type TenantContext } from "../../server/tenant-context";
 import { type AccountOwner, type OwnerRepository } from "./owner-repository";
 import { type AddAccountOwnerInput, type RemoveAccountOwnerInput } from "./owner-schemas";
@@ -43,20 +44,23 @@ export async function removeAccountOwner(
   return outcome === "removed" ? ok(undefined) : err({ code: outcome });
 }
 
+/** An owner's share in the form core works with. */
+export function toOwnershipShare(owner: AccountOwner): OwnershipShare {
+  const shareType = SHARE_TYPES.find((candidate) => candidate === owner.shareType);
+  if (shareType === undefined) throw new Error(`Unknown share type "${owner.shareType}"`);
+  return {
+    isHouseholdMember: owner.householdMemberId !== null,
+    shareType,
+    shareValue: owner.shareValue === null ? undefined : new Decimal(owner.shareValue),
+  };
+}
+
 /** The household's part of each account, by account id (ADR-0027). */
 export function calculateHouseholdFractionByAccount(
   owners: readonly AccountOwner[],
 ): ReadonlyMap<string, Decimal> {
-  const sharesByAccount = new Map<string, OwnershipShare[]>();
-  for (const { accountId, householdMemberId, shareType, shareValue } of owners) {
-    const knownType = SHARE_TYPES.find((candidate) => candidate === shareType);
-    if (knownType === undefined) throw new Error(`Unknown share type "${shareType}"`);
-    const share: OwnershipShare = {
-      isHouseholdMember: householdMemberId !== null,
-      shareType: knownType,
-      shareValue: shareValue === null ? undefined : new Decimal(shareValue),
-    };
-    sharesByAccount.set(accountId, [...(sharesByAccount.get(accountId) ?? []), share]);
-  }
-  return new Map([...sharesByAccount].map(([id, shares]) => [id, calculateHouseholdFraction(shares)]));
+  const byAccount = groupBy(owners, ({ accountId }) => accountId);
+  return new Map(
+    [...byAccount].map(([id, group]) => [id, calculateHouseholdFraction(group.map(toOwnershipShare))]),
+  );
 }

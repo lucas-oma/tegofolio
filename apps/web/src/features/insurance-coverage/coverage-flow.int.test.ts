@@ -1,0 +1,267 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { parseEntityId, parseIsoDate, type IsoDate } from "@tego/core";
+import {
+  createDatabaseConnection,
+  institutions,
+  instruments,
+  positions,
+  tenants,
+  users,
+  type DatabaseConnection,
+} from "@tego/db";
+import { runMigrations, seedReferenceData } from "@tego/db/tooling";
+import { loadJurisdictionRegistry } from "@tego/jurisdictions-loader";
+import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
+import { eq } from "drizzle-orm";
+import { v7 as uuidv7 } from "uuid";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { type TenantContext } from "../../server/tenant-context";
+import { createAccountRepository } from "../accounts/account-repository";
+import { createAccount } from "../accounts/account-service";
+import { createOwnerRepository } from "../accounts/owner-repository";
+import { addAccountOwner } from "../accounts/owner-service";
+import { createBalanceRepository } from "../balances/balance-repository";
+import { addBalanceInputSchema } from "../balances/balance-schemas";
+import { addBalance } from "../balances/balance-service";
+import { createFxRateRepository } from "../fx/fx-rate-repository";
+import { setManualRateInputSchema } from "../fx/fx-schemas";
+import { setManualRate } from "../fx/fx-service";
+import { createInstitutionRepository } from "../institutions/institution-repository";
+import { coverageResponseSchema, toCoverageResponse, type CoverageResponse } from "./coverage-schemas";
+import { getHouseholdCoverage, setOwnershipCategory } from "./coverage-service";
+import { createCoverageDependencies } from "./create-coverage-dependencies";
+
+/* Expected amounts come from the ADR-0027 §8 cases: the cap in Paraguay is ₲228,300,000. */
+
+let container: StartedPostgreSqlContainer;
+let connection: DatabaseConnection;
+
+function isoDate(value: string): IsoDate {
+  const parsed = parseIsoDate(value);
+  if (!parsed.ok) throw new Error(value);
+  return parsed.value;
+}
+const AS_OF = isoDate("2026-12-24");
+
+beforeAll(async () => {
+  container = await new PostgreSqlContainer("postgres:18").start();
+  connection = createDatabaseConnection({
+    connectionString: container.getConnectionUri(),
+    maxConnections: 4,
+  });
+  await runMigrations(connection.db);
+  const packs = await loadJurisdictionRegistry({});
+  if (!packs.ok) throw new Error("invalid packs");
+  await seedReferenceData(connection.db, packs.value);
+});
+
+afterAll(async () => {
+  await connection.close();
+  await container.stop();
+});
+
+async function createHousehold(name: string): Promise<TenantContext> {
+  const userId = uuidv7();
+  const tenantId = parseEntityId("tenant", uuidv7());
+  if (!tenantId.ok) throw new Error("id");
+  await connection.db.insert(users).values({ id: userId, name, email: `${userId}@example.org` });
+  await connection.db
+    .insert(tenants)
+    .values({ id: tenantId.value, name, slug: tenantId.value, createdAt: new Date() });
+  return { userId, userName: name, tenantId: tenantId.value, role: "owner" };
+}
+
+async function findInstitutionId(packKey: string): Promise<string> {
+  const [row] = await connection.db.select().from(institutions).where(eq(institutions.packKey, packKey));
+  if (row === undefined) throw new Error(packKey);
+  return row.id;
+}
+
+async function openAccount(
+  context: TenantContext,
+  name: string,
+  institutionId: string | null,
+): Promise<string> {
+  const account = await createAccount(
+    context,
+    { name, kind: institutionId === null ? "cash" : "bank", institutionId: institutionId ?? undefined },
+    {
+      accounts: createAccountRepository(connection.db),
+      institutions: createInstitutionRepository(connection.db),
+    },
+  );
+  if (!account.ok) throw new Error(account.error.code);
+  return account.value.accountId;
+}
+
+async function add(
+  context: TenantContext,
+  accountId: string,
+  instrumentType: string,
+  principalAmount: string,
+  currency = "PYG",
+): Promise<string> {
+  const added = await addBalance(
+    context,
+    addBalanceInputSchema.parse({
+      accountId,
+      instrumentType,
+      name: instrumentType,
+      currency,
+      asOfDate: "2026-12-01",
+      principalAmount,
+    }),
+    {
+      accounts: createAccountRepository(connection.db),
+      balances: createBalanceRepository(connection.db),
+    },
+  );
+  if (!added.ok) throw new Error(added.error.code);
+  return added.value.positionId;
+}
+
+async function getCoverage(context: TenantContext, asOf = AS_OF): Promise<CoverageResponse> {
+  const coverage = await getHouseholdCoverage(context, createCoverageDependencies(connection.db, asOf));
+  if (!coverage.ok) throw new Error(coverage.error.code);
+  // Every answer must match the public API's schema.
+  return coverageResponseSchema.parse(toCoverageResponse(coverage.value));
+}
+
+type Amounts = CoverageResponse["totals"][number];
+const plain = ({ covered, netted, uncovered }: Amounts) => [covered.amount, netted.amount, uncovered.amount];
+
+describe("household coverage (ADR-0027)", () => {
+  it("nets a loan and applies the cap per bank", async () => {
+    const ana = await createHousehold("Ana");
+    const first = await openAccount(ana, "First", await findInstitutionId("citibank"));
+    const second = await openAccount(ana, "Second", await findInstitutionId("banco_do_brasil"));
+    await add(ana, first, "time_deposit", "300000000");
+    await add(ana, first, "liability", "50000000");
+    await add(ana, second, "savings_account", "150000000");
+    const coverage = await getCoverage(ana);
+    expect(coverage.institutions.map(({ units }) => units.map(plain))).toEqual([
+      [["228300000", "50000000", "21700000"]],
+      [["150000000", "0", "0"]],
+    ]);
+    expect(coverage.institutions[0]?.units[0]).toMatchObject({
+      cap: { amount: "228300000", currency: "PYG" },
+      uncoveredByReason: [{ reason: "over_cap", amount: { amount: "21700000" } }],
+    });
+    expect(coverage.totals.map(plain)).toEqual([["378300000", "50000000", "21700000"]]);
+    expect(coverage.schemes).toMatchObject([{ schemeId: "PY-FGD", effectiveFrom: "2026-07-01" }]);
+    expect(coverage.schemes[0]?.rulesHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(coverage.undetermined).toEqual([]);
+
+    const bruno = await createHousehold("Bruno");
+    expect((await getCoverage(bruno)).institutions).toEqual([]);
+  });
+
+  it("covers the State's bank in full, and says a cooperative has no coverage", async () => {
+    const carla = await createHousehold("Carla");
+    const state = await openAccount(carla, "State", await findInstitutionId("banco_nacional_de_fomento"));
+    await add(carla, state, "time_deposit", "500000000");
+    const cooperative = await createInstitutionRepository(connection.db).createOwn(carla.tenantId, {
+      name: "A cooperative",
+      type: "cooperative",
+      jurisdictionCode: "py",
+    });
+    await add(carla, await openAccount(carla, "Coop", cooperative.id), "cooperative_deposit", "100000000");
+    await add(carla, await openAccount(carla, "Home", null), "cash", "7000000");
+    const coverage = await getCoverage(carla);
+    expect(
+      coverage.institutions.map(({ name, isMember, units }) => [name, isMember, units.map(plain)]),
+    ).toEqual([
+      ["A cooperative", false, [["0", "0", "100000000"]]],
+      ["Banco Nacional de Fomento", true, [["500000000", "0", "0"]]],
+    ]);
+    expect(coverage.institutions[1]?.units[0]?.cap).toBeNull();
+    expect(coverage.outsideInstitutions).toEqual([{ amount: "7000000", currency: "PYG" }]);
+  });
+
+  it("splits a joint account and counts only the household's people", async () => {
+    const diego = await createHousehold("Diego");
+    const bankId = await findInstitutionId("citibank");
+    const joint = await openAccount(diego, "Joint", bankId);
+    const own = await openAccount(diego, "Own", bankId);
+    await add(diego, joint, "time_deposit", "400000000");
+    await add(diego, own, "savings_account", "100000000");
+    const owners = createOwnerRepository(connection.db);
+    await addAccountOwner(diego, { kind: "external", accountId: joint, name: "Sofía" }, owners);
+    // Diego's half (200M) plus 100M of their own; Sofía's half is Sofía's business.
+    const coverage = await getCoverage(diego);
+    expect(coverage.totals.map(plain)).toEqual([["228300000", "0", "71700000"]]);
+    expect(coverage.institutions[0]?.units).toHaveLength(1);
+  });
+
+  it("asks for a missing exchange rate, then converts at the latest one on or before the date", async () => {
+    const elena = await createHousehold("Elena");
+    const account = await openAccount(elena, "Dollars", await findInstitutionId("citibank"));
+    const positionId = await add(elena, account, "time_deposit", "50000", "USD");
+    expect(await getCoverage(elena)).toMatchObject({
+      institutions: [],
+      undetermined: [{ positionId, reason: "missing_fx_rate" }],
+    });
+    for (const [rateDate, rate] of [
+      ["2026-12-20", "6060"],
+      ["2026-12-30", "9999"],
+    ]) {
+      const input = setManualRateInputSchema.parse({ base: "USD", quote: "PYG", rateDate, rate });
+      await setManualRate(elena, input, createFxRateRepository(connection.db));
+    }
+    const coverage = await getCoverage(elena);
+    expect(coverage.totals.map(plain)).toEqual([["228300000", "0", "74700000"]]);
+    expect(coverage.rates.map(({ rateDate }) => rateDate)).toEqual(["2026-12-20"]);
+  });
+
+  it("follows the issuer of a deposit held elsewhere", async () => {
+    const fabio = await createHousehold("Fabio");
+    const account = await openAccount(fabio, "Held", await findInstitutionId("banco_nacional_de_fomento"));
+    const positionId = await add(fabio, account, "time_deposit", "300000000");
+    const [position] = await connection.db.select().from(positions).where(eq(positions.id, positionId));
+    if (position === undefined) throw new Error("position");
+    await connection.db
+      .update(instruments)
+      .set({ issuerInstitutionId: await findInstitutionId("citibank") })
+      .where(eq(instruments.id, position.instrumentId));
+    const coverage = await getCoverage(fabio);
+    expect(coverage.institutions.map(({ name }) => name)).toEqual(["Citibank N.A."]);
+    expect(coverage.totals.map(plain)).toEqual([["228300000", "0", "71700000"]]);
+  });
+
+  it("needs an ownership category where the cap is set by category", async () => {
+    const gina = await createHousehold("Gina");
+    const bank = await createInstitutionRepository(connection.db).createOwn(gina.tenantId, {
+      name: "A bank",
+      type: "bank",
+      jurisdictionCode: "us",
+    });
+    const accountId = await openAccount(gina, "Checking", bank.id);
+    const positionId = await add(gina, accountId, "checking_account", "300000", "USD");
+    expect((await getCoverage(gina)).undetermined).toEqual([
+      { positionId, reason: "missing_ownership_category" },
+    ]);
+    const dependencies = createCoverageDependencies(connection.db, AS_OF);
+    const set = (context: TenantContext, ownershipCategory: string) =>
+      setOwnershipCategory(context, { accountId, ownershipCategory }, dependencies);
+    expect(await set(gina, "made_up")).toEqual({ ok: false, error: { code: "invalid_request" } });
+    expect(await set(await createHousehold("Hugo"), "single_accounts")).toEqual({
+      ok: false,
+      error: { code: "account_not_found" },
+    });
+    expect((await set(gina, "single_accounts")).ok).toBe(true);
+    const coverage = await getCoverage(gina);
+    expect(coverage.totals.map(plain)).toEqual([["250000", "0", "50000"]]);
+    expect(coverage.schemes[0]?.unverifiedRules).toContain("cap");
+  });
+
+  it("doesn't guess before the scheme's data starts", async () => {
+    const irma = await createHousehold("Irma");
+    const account = await openAccount(irma, "Old", await findInstitutionId("citibank"));
+    const positionId = await add(irma, account, "time_deposit", "1000000");
+    expect(await getCoverage(irma, isoDate("2025-06-30"))).toMatchObject({
+      institutions: [],
+      undetermined: [{ positionId, reason: "missing_scheme_version" }],
+    });
+  });
+});

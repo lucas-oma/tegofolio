@@ -2,7 +2,7 @@
 import { type CurrencyCode, type IsoDate, type TenantId } from "@tego/core";
 import { fxRates, type Database } from "@tego/db";
 import { type FxQuote } from "@tego/providers";
-import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, lte, or, sql } from "drizzle-orm";
 
 /** A stored rate: 1 `base` = `rate` `quote` on `rateDate`, with where it came from. */
 export type StoredFxRate = {
@@ -69,12 +69,13 @@ export function createFxRateRepository(db: Database) {
 
     /**
      * The most recent rate for a pair (either direction) visible to the household. Latest date wins; on
-     * the same date the household's manual rate wins over a provider's.
+     * the same date the household's manual rate wins over a provider's. `onOrBefore` ignores later rates.
      */
     async findLatestRate(
       tenantId: TenantId,
       a: CurrencyCode,
       b: CurrencyCode,
+      options: { readonly onOrBefore?: IsoDate } = {},
     ): Promise<StoredFxRate | undefined> {
       const [row] = await db
         .select()
@@ -86,6 +87,7 @@ export function createFxRateRepository(db: Database) {
               and(eq(fxRates.base, a), eq(fxRates.quote, b)),
               and(eq(fxRates.base, b), eq(fxRates.quote, a)),
             ),
+            options.onOrBefore === undefined ? undefined : lte(fxRates.rateDate, options.onOrBefore),
           ),
         )
         .orderBy(desc(fxRates.rateDate), sql`case when ${fxRates.origin} = 'manual' then 0 else 1 end`)
