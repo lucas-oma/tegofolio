@@ -156,12 +156,20 @@ export async function signUp(
   await page.getByRole("heading", { name: t("home.title") }).waitFor();
 }
 
-/** Creates an account at the official state-owned bank of the PY pack and opens it. */
-export async function createBankAccount(page: Page, t: Translate, accountName: string): Promise<void> {
+/** Creates an account at an official institution of the PY pack (by default, the State's bank) and opens it. */
+export async function createBankAccount(
+  page: Page,
+  t: Translate,
+  accountName: string,
+  institution: { readonly name: string; readonly type: string } = {
+    name: "Banco Nacional de Fomento",
+    type: "state_owned_bank",
+  },
+): Promise<void> {
   await page.getByRole("link", { name: t("accounts.add") }).click();
   await page
     .getByLabel(t("accounts.new.institution"))
-    .selectOption({ label: `Banco Nacional de Fomento · ${t("institutionTypes.state_owned_bank")}` });
+    .selectOption({ label: `${institution.name} · ${t(`institutionTypes.${institution.type}`)}` });
   await page.getByLabel(t("accounts.new.name")).fill(accountName);
   await page.getByRole("button", { name: t("accounts.new.submit") }).click();
   await page.getByRole("heading", { name: accountName }).waitFor();
