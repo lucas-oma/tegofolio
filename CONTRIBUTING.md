@@ -450,5 +450,8 @@ Start every function name with a verb that states its intent:
 | How days become a year fraction                     | `dayCount`                            | base de cálculo, basis                    |
 | A day banks are open                                | `businessDay`                         | working day, día hábil                    |
 | Cancelling before maturity                          | `earlyRedemption`                     | cancelación anticipada, withdrawal        |
+| What a cap applies to (person at an institution…)   | `coverageUnit`                        | bucket, group                             |
+| Deposits used to pay off a debt when netting        | `netted`                              | compensated, deducted                     |
+| Coverage that can't be worked out yet               | `undetermined`                        | unknown, pending                          |
 
 Add new terms to this table in the same PR that introduces them.

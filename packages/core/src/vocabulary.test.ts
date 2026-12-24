@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
+import { UNCOVERED_REASONS, UNDETERMINED_REASONS } from "./coverage-types";
 import { isInstitutionType, INSTITUTION_TYPES } from "./institution-type";
 import { INSTRUMENT_TYPES, isInstrumentType } from "./instrument-type";
 import {
@@ -59,6 +60,8 @@ describe("core vocabularies", () => {
       SNAPSHOT_SOURCES,
       TRACKING_MODES,
       VALUATION_MODES,
+      UNCOVERED_REASONS,
+      UNDETERMINED_REASONS,
     ]) {
       expect(new Set(values).size).toBe(values.length);
       for (const value of values) expect(value).toMatch(SNAKE_CASE);

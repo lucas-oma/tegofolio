@@ -209,3 +209,24 @@ export {
   type MissingParameterValueError,
   type ResolvedCap,
 } from "./scheme-rules";
+export {
+  UNCOVERED_REASONS,
+  UNDETERMINED_REASONS,
+  type CoverageAmounts,
+  type CoverageDebt,
+  type CoverageError,
+  type CoverageExclusion,
+  type CoverageInput,
+  type CoverageInstitution,
+  type CoverageOwner,
+  type CoveragePayout,
+  type CoveragePosition,
+  type CoverageUnit,
+  type MissingSchemeVersionError,
+  type PositionCoverage,
+  type SchemeCoverage,
+  type UncoveredReason,
+  type UndeterminedPosition,
+  type UndeterminedReason,
+} from "./coverage-types";
+export { evaluateSchemeCoverage } from "./coverage";
