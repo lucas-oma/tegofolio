@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { createMoney, parseCurrencyCode, parseIsoDate, type InstrumentType } from "@tego/core";
+import { createMoney, createRate, parseCurrencyCode, parseIsoDate, type InstrumentType } from "@tego/core";
 import { findBusinessDayCalendar } from "@tego/db";
 import { findPackCatalogEntry } from "@tego/jurisdictions-loader/catalog";
 import { buttonVariants, Card, Tray } from "@tego/ui";
@@ -10,7 +10,11 @@ import { GlossaryTerm } from "../../../../components/glossary/glossary-term";
 import { AppShell } from "../../../../components/shell/app-shell";
 import { getServerEnv } from "../../../../env";
 import { createAccountRepository } from "../../../../features/accounts/account-repository";
+import { AccountOwners } from "../../../../features/accounts/components/account-owners";
+import { createOwnerRepository } from "../../../../features/accounts/owner-repository";
+import { calculateHouseholdFractionByAccount } from "../../../../features/accounts/owner-service";
 import { createBalanceRepository } from "../../../../features/balances/balance-repository";
+import { UpdateBalanceForm } from "../../../../features/balances/components/update-balance-form";
 import { getPositionPrincipal } from "../../../../features/balances/position-principal";
 import { getProductLabel, listProductOptions } from "../../../../features/balances/product-labels";
 import { calculateDepositValue } from "../../../../features/fixed-income/calculate-deposit-value";
@@ -18,10 +22,15 @@ import { ReturnsSummary } from "../../../../features/fixed-income/components/ret
 import { listDepositProductOptions } from "../../../../features/fixed-income/deposit-product-options";
 import { createReturnsRepository } from "../../../../features/fixed-income/returns-repository";
 import { calculateReturnsByCurrency } from "../../../../features/fixed-income/returns-service";
+import { DepositPurposeForm } from "../../../../features/insurance-coverage/components/deposit-purpose-form";
+import { DepositorExclusionsForm } from "../../../../features/insurance-coverage/components/depositor-exclusions-form";
+import { createCoverageDetailRepository } from "../../../../features/insurance-coverage/coverage-detail-repository";
+import { isDepositType } from "../../../../features/insurance-coverage/coverage-detail-schemas";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { AddProductPanel } from "../../../../features/products/components/add-product-panel";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
 import { formatMoney } from "../../../../i18n/format-money";
+import { formatPercent } from "../../../../i18n/format-percent";
 import { Link, redirect } from "../../../../i18n/navigation";
 import { FORMAT_LOCALE_BY_LOCALE } from "../../../../i18n/routing";
 import { getBusinessDate } from "../../../../server/business-date";
@@ -74,6 +83,14 @@ export default async function AccountPage({ params }: AccountPageProps) {
       }),
   );
 
+  const ownerRepository = createOwnerRepository(db);
+  const owners = (await ownerRepository.listAccountOwners(context.value.tenantId)).filter(
+    (owner) => owner.accountId === account.id,
+  );
+  const members = await ownerRepository.listMembers(context.value.tenantId);
+  const householdFraction = calculateHouseholdFractionByAccount(owners).get(account.id);
+  const exclusions = await createCoverageDetailRepository(db).listExclusions(context.value.tenantId);
+
   const returns = await calculateReturnsByCurrency(
     { tenantId: context.value.tenantId, asOf: today, accountId: account.id },
     {
@@ -116,6 +133,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
             const accrued =
               accruedMoney === undefined ? undefined : formatMoney(accruedMoney, { locale: formatLocale });
             const isDeposit = position.instrument.valuationMode === "accrual";
+            const canHavePurpose = isDepositType(position.instrument.instrumentType);
             const asOf = isDeposit
               ? parseIsoDate(today)
               : latest === null
@@ -169,6 +187,28 @@ export default async function AccountPage({ params }: AccountPageProps) {
                     </span>
                   ) : null}
                 </div>
+                {isDeposit && !canHavePurpose ? null : (
+                  <details className="w-full">
+                    <summary className="cursor-pointer text-sm font-medium text-brand-foreground">
+                      {t("balances.edit")}
+                    </summary>
+                    <div className="mt-4 flex flex-col gap-6">
+                      {isDeposit ? null : (
+                        <UpdateBalanceForm
+                          positionId={position.positionId}
+                          isDebt={position.instrument.instrumentType === "liability"}
+                          today={today}
+                        />
+                      )}
+                      {canHavePurpose ? (
+                        <DepositPurposeForm
+                          positionId={position.positionId}
+                          depositPurpose={position.depositPurpose}
+                        />
+                      ) : null}
+                    </div>
+                  </details>
+                )}
               </Card>
             );
           })
@@ -192,6 +232,51 @@ export default async function AccountPage({ params }: AccountPageProps) {
           defaultCurrency={currencies[0] ?? "USD"}
           today={today}
         />
+      </section>
+
+      <section className="mt-8 flex flex-col gap-4">
+        <h2 className="font-serif text-insight font-medium">{t("owners.title")}</h2>
+        <AccountOwners
+          accountId={account.id}
+          owners={owners.map(({ accountOwnerId, name, householdMemberId }) => ({
+            accountOwnerId,
+            name,
+            isHouseholdMember: householdMemberId !== null,
+          }))}
+          availableMembers={members.filter(
+            (member) => !owners.some((owner) => owner.householdMemberId === member.householdMemberId),
+          )}
+          householdPart={
+            householdFraction === undefined || householdFraction.equals(1)
+              ? undefined
+              : formatPercent(createRate(householdFraction), { locale: formatLocale })
+          }
+        />
+        {account.institution === null ? null : (
+          <details>
+            <summary className="cursor-pointer text-sm font-medium">{t("coverageDetails.links")}</summary>
+            <Card className="mt-4 flex flex-col gap-6">
+              <p className="text-meta text-muted-foreground">{t("coverageDetails.linksHint")}</p>
+              {owners.map((owner) =>
+                owner.householdMemberId === null || account.institution === null ? null : (
+                  <DepositorExclusionsForm
+                    key={owner.accountOwnerId}
+                    householdMemberId={owner.householdMemberId}
+                    memberName={owner.name}
+                    institutionId={account.institution.id}
+                    declared={exclusions
+                      .filter(
+                        (row) =>
+                          row.householdMemberId === owner.householdMemberId &&
+                          row.institutionId === account.institution?.id,
+                      )
+                      .map(({ exclusion }) => exclusion)}
+                  />
+                ),
+              )}
+            </Card>
+          </details>
+        )}
       </section>
       <p className="mt-6">
         <Link href="/" className={buttonVariants({ variant: "outline", size: "small" })}>
