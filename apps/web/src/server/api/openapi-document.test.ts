@@ -8,7 +8,7 @@ describe("buildOpenApiDocument", () => {
 
   it("describes every public endpoint with schemas generated from Zod", () => {
     expect(document.openapi).toBe("3.1.0");
-    expect(Object.keys(document.paths)).toEqual(["/jurisdictions", "/household", "/coverage"]);
+    expect(Object.keys(document.paths)).toEqual(["/jurisdictions", "/household", "/coverage", "/alerts"]);
     expect(document.components.schemas.Jurisdiction).toMatchObject({
       type: "object",
       required: expect.arrayContaining(["code", "currency"]) as unknown,

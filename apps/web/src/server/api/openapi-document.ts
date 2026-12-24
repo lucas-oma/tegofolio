@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { z } from "zod";
 
+import { alertsResponseSchema } from "../../features/alerts/alert-schemas";
 import { householdResponseSchema } from "../../features/households/household-schemas";
 import { coverageResponseSchema } from "../../features/insurance-coverage/coverage-schemas";
 import { jurisdictionSchema } from "../../features/jurisdictions/jurisdiction-schemas";
@@ -43,6 +44,7 @@ export function buildOpenApiDocument(options: { readonly serverUrl: string }) {
         JurisdictionPage: toSchema(pageSchema(jurisdictionSchema)),
         Household: toSchema(householdResponseSchema),
         Coverage: toSchema(coverageResponseSchema),
+        Alerts: toSchema(alertsResponseSchema),
       },
     },
     paths: {
@@ -92,6 +94,21 @@ export function buildOpenApiDocument(options: { readonly serverUrl: string }) {
             "200": {
               description: "Coverage by institution and person, with the scheme rules applied",
               content: { "application/json": { schema: { $ref: "#/components/schemas/Coverage" } } },
+            },
+            "401": errorResponse("Not signed in"),
+            "403": errorResponse("Not a member of the active household"),
+          },
+        },
+      },
+      "/alerts": {
+        get: {
+          operationId: "listAlerts",
+          summary: "The household's open alerts (up to 100), checked against its current data",
+          security: [{ session: [] }],
+          responses: {
+            "200": {
+              description: "Open alerts, unread first",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/Alerts" } } },
             },
             "401": errorResponse("Not signed in"),
             "403": errorResponse("Not a member of the active household"),
