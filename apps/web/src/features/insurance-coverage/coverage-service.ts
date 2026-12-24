@@ -25,6 +25,7 @@ import {
   type CoverageUnit,
   type CurrencyCode,
   type ExchangeRate,
+  type InstrumentType,
   type IsoDate,
   type Money,
   type ParameterValue,
@@ -71,8 +72,21 @@ export type AppliedScheme = Pick<SchemeCoverage, "version" | "activeOverrideIds"
     readonly capParameter: ParameterValue | undefined;
   };
 
+/** The household's part of an open position, or of a debt, and who owes or holds the money. */
+export type HouseholdHolding = {
+  readonly positionId: string;
+  readonly instrumentType: InstrumentType;
+  readonly value: Money;
+  /** The issuer, or the account's institution; `undefined` for cash at home and the like. */
+  readonly issuer: NamedInstitution | undefined;
+  /** The institution where the account is. */
+  readonly holder: NamedInstitution | undefined;
+};
+
 export type HouseholdCoverage = {
   readonly asOf: IsoDate;
+  /** Every position with a known value, whether or not a scheme covers it. */
+  readonly holdings: readonly HouseholdHolding[];
   /** One per scheme currency; amounts in different currencies are never added up. */
   readonly totals: readonly CoverageAmounts[];
   /** Those with uncovered money first, then by name. */
@@ -143,6 +157,7 @@ export async function getHouseholdCoverage(
   const groups = new Map<string, SchemeGroup>();
   const undetermined: { positionId: string; reason: HouseholdUndeterminedReason }[] = [];
   const outside: Money[] = [];
+  const holdings: HouseholdHolding[] = [];
 
   for (const position of positions) {
     const { positionId, accountId, instrument } = position;
@@ -157,10 +172,11 @@ export async function getHouseholdCoverage(
 
     const accountInstitution = institutionById.get(account.institutionId ?? "");
     const issuer = institutionById.get(instrument.issuerInstitutionId ?? "") ?? accountInstitution;
+    const whole = sumMoney([value.principal, value.accruedInterest], value.principal.currency);
+    const householdValue = multiplyMoney(whole, fractionByAccount.get(accountId) ?? new Decimal(1));
+    holdings.push({ positionId, instrumentType, value: householdValue, issuer, holder: accountInstitution });
     if (issuer === undefined) {
-      if (instrumentType === "liability") continue;
-      const whole = sumMoney([value.principal, value.accruedInterest], value.principal.currency);
-      outside.push(multiplyMoney(whole, fractionByAccount.get(accountId) ?? new Decimal(1)));
+      if (instrumentType !== "liability") outside.push(householdValue);
       continue;
     }
     const assignment = findSchemeForPosition({
@@ -194,10 +210,7 @@ export async function getHouseholdCoverage(
       positionId,
       instrumentType,
       // A recorded balance is what the position was worth; a value from terms isn't a market price.
-      marketValue:
-        instrument.valuationMode === "accrual"
-          ? undefined
-          : sumMoney([value.principal, value.accruedInterest], value.principal.currency),
+      marketValue: instrument.valuationMode === "accrual" ? undefined : whole,
       depositPurpose: DEPOSIT_PURPOSES.find((purpose) => purpose === position.depositPurpose),
     });
   }
@@ -301,6 +314,7 @@ export async function getHouseholdCoverage(
     units.some(({ uncovered }) => !uncovered.amount.isZero());
   return ok({
     asOf,
+    holdings,
     totals: sumByCurrency(evaluated.flatMap(({ units }) => units)),
     institutions: evaluated.sort(
       (a, b) => Number(hasUncovered(b)) - Number(hasUncovered(a)) || a.name.localeCompare(b.name),
