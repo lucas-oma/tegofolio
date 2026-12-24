@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { type CurrencyCode } from "./currency";
+import { type Decimal } from "./decimal";
 import { type DomainError } from "./domain-error";
 import { convertMoney, isRateForPair, type ExchangeRate } from "./fx";
-import { addMoney, createMoney, type Money } from "./money";
+import { addMoney, createMoney, multiplyMoney, negateMoney, type Money } from "./money";
 import { err, ok, type Result } from "./result";
 
 /** One position's value on a date: principal plus, optionally, interest earned but not yet paid. */
@@ -10,6 +11,10 @@ export type PositionBalance = {
   readonly principal: Money;
   /** Same currency as `principal`. */
   readonly accruedInterest?: Money | undefined;
+  /** The household's part of a shared account, from 0 to 1 (`calculateHouseholdFraction`). Default: all. */
+  readonly householdFraction?: Decimal | undefined;
+  /** Money owed (a positive balance) instead of owned: it's subtracted. */
+  readonly isDebt?: boolean | undefined;
 };
 
 /** A household's net worth. Amounts are unrounded; round only for display. */
@@ -25,6 +30,14 @@ export type NetWorth = {
 /** Returned when a currency has no rate to the base currency. */
 export type MissingFxRateError = DomainError<"missing_fx_rate">;
 
+/** What a balance adds to (or, for a debt, takes from) the household's net worth. */
+function toHouseholdValue(balance: PositionBalance): Money {
+  const { principal, accruedInterest, householdFraction, isDebt } = balance;
+  const whole = accruedInterest === undefined ? principal : addMoney(principal, accruedInterest);
+  const owned = householdFraction === undefined ? whole : multiplyMoney(whole, householdFraction);
+  return isDebt === true ? negateMoney(owned) : owned;
+}
+
 /**
  * Sums balances per currency and converts each total to `baseCurrency` with the given rates (one per
  * currency, either direction). It never guesses a rate: missing ones are reported together.
@@ -37,10 +50,7 @@ export function calculateNetWorth(options: {
   const { baseCurrency } = options;
   const totals = new Map<CurrencyCode, Money>();
   for (const balance of options.balances) {
-    const value =
-      balance.accruedInterest === undefined
-        ? balance.principal
-        : addMoney(balance.principal, balance.accruedInterest);
+    const value = toHouseholdValue(balance);
     const current = totals.get(value.currency);
     totals.set(value.currency, current === undefined ? value : addMoney(current, value));
   }

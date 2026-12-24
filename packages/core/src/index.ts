@@ -230,3 +230,4 @@ export {
   type UndeterminedReason,
 } from "./coverage-types";
 export { evaluateSchemeCoverage } from "./coverage";
+export { calculateHouseholdFraction, type OwnershipShare } from "./ownership";
