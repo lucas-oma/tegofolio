@@ -200,3 +200,4 @@ export {
   type FixedIncomeValuation,
   type ReceiptInput,
 } from "./fixed-income-returns";
+export { allocateMoney, roundMoneyParts } from "./allocate-money";
