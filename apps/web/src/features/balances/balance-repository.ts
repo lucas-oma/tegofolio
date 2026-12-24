@@ -18,6 +18,8 @@ export type PositionWithBalance = {
     /** `accrual`: valued from its terms; otherwise from its latest snapshot (ADR-0009). */
     readonly valuationMode: string;
     readonly terms: unknown;
+    /** Who owes the money, when it isn't the account's institution. */
+    readonly issuerInstitutionId: string | null;
   };
   readonly latest: {
     readonly asOfDate: string;
@@ -127,16 +129,20 @@ export function createBalanceRepository(db: Database) {
     /** Open positions of the household with their latest snapshot, in one query. */
     async listPositionsWithLatestBalance(tenantId: TenantId): Promise<PositionWithBalance[]> {
       const rows = await db
-        .select({ position: positions, instrument: instruments, snapshot: holdingsSnapshots })
+        .selectDistinctOn([positions.id], {
+          position: positions,
+          instrument: instruments,
+          snapshot: holdingsSnapshots,
+        })
         .from(positions)
         .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
         .leftJoin(holdingsSnapshots, eq(holdingsSnapshots.positionId, positions.id))
         .where(and(eq(positions.tenantId, tenantId), isNull(positions.deletedAt), isNull(positions.closedOn)))
-        .orderBy(positions.createdAt, desc(holdingsSnapshots.asOfDate));
-      const byPosition = new Map<string, PositionWithBalance>();
-      for (const { position, instrument, snapshot } of rows) {
-        if (byPosition.has(position.id)) continue; // rows are newest-snapshot first per position
-        byPosition.set(position.id, {
+        // One row per position: its newest snapshot. The history isn't read.
+        .orderBy(positions.id, desc(holdingsSnapshots.asOfDate));
+      return rows
+        .sort((a, b) => a.position.createdAt.getTime() - b.position.createdAt.getTime())
+        .map(({ position, instrument, snapshot }) => ({
           positionId: position.id,
           accountId: position.accountId,
           depositPurpose: position.depositPurpose,
@@ -149,6 +155,7 @@ export function createBalanceRepository(db: Database) {
             maturityDate: instrument.maturityDate,
             valuationMode: instrument.valuationMode,
             terms: instrument.terms,
+            issuerInstitutionId: instrument.issuerInstitutionId,
           },
           latest:
             snapshot === null
@@ -158,9 +165,7 @@ export function createBalanceRepository(db: Database) {
                   principalAmount: snapshot.principalAmount,
                   accruedInterestAmount: snapshot.accruedInterestAmount,
                 },
-        });
-      }
-      return [...byPosition.values()];
+        }));
     },
   };
 }
