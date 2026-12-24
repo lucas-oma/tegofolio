@@ -11,3 +11,9 @@ export {
   type OperatorHolidayInput,
 } from "./add-operator-holiday";
 export { seedHolidayCalendars, type HolidaySeedCounts } from "./seed-holiday-calendars";
+export {
+  recordOfficialStatus,
+  retractOfficialStatus,
+  type OfficialStatusInput,
+  type RecordOfficialStatusResult,
+} from "./record-official-status";
