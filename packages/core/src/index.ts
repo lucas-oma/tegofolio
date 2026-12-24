@@ -238,3 +238,20 @@ export {
   type SchemeAssignment,
   type SupervisedInstitution,
 } from "./coverage-assignment";
+export {
+  calculateExposure,
+  type Exposure,
+  type ExposureAmount,
+  type ExposureHolding,
+  type InstitutionExposure,
+} from "./exposure";
+export { findEffectiveStatusEvent, type InstitutionStatusEvent } from "./institution-status";
+export {
+  ALERT_RULES,
+  DEFAULT_ALERT_THRESHOLDS,
+  evaluateAlertRules,
+  type AlertFinding,
+  type AlertRule,
+  type AlertRulesInput,
+  type AlertThresholds,
+} from "./alert-rules";
