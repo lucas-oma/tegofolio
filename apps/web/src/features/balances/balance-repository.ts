@@ -8,6 +8,8 @@ export type PositionWithBalance = {
   readonly positionId: string;
   readonly accountId: string;
   readonly depositPurpose: string | null;
+  /** Bought from another holder instead of opened at the issuer. */
+  readonly isSecondaryMarketAcquisition: boolean;
   readonly instrument: {
     readonly name: string;
     readonly instrumentType: string;
@@ -146,6 +148,7 @@ export function createBalanceRepository(db: Database) {
           positionId: position.id,
           accountId: position.accountId,
           depositPurpose: position.depositPurpose,
+          isSecondaryMarketAcquisition: position.isSecondaryMarketAcquisition,
           instrument: {
             name: instrument.name,
             instrumentType: instrument.instrumentType,

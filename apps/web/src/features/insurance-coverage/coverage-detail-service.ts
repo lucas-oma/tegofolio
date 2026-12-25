@@ -9,6 +9,7 @@ import {
   isDepositType,
   type SetDepositorExclusionsInput,
   type SetDepositPurposeInput,
+  type SetSecondaryMarketAcquisitionInput,
 } from "./coverage-detail-schemas";
 
 /** Records what a deposit is for, since some schemes cover certain purposes in full. */
@@ -21,6 +22,24 @@ export async function setDepositPurpose(
   if (instrumentType === undefined) return err({ code: "position_not_found" });
   if (!isDepositType(instrumentType)) return err({ code: "invalid_request" });
   await coverageDetails.updateDepositPurpose(context.tenantId, input.positionId, input.depositPurpose);
+  return ok(undefined);
+}
+
+/** Records whether a time deposit was bought from another holder, which can delay an insurance payout. */
+export async function setSecondaryMarketAcquisition(
+  context: TenantContext,
+  input: SetSecondaryMarketAcquisitionInput,
+  coverageDetails: CoverageDetailRepository,
+): Promise<Result<void, AppError>> {
+  const { positionId, isSecondaryMarketAcquisition } = input;
+  const instrumentType = await coverageDetails.findPositionType(context.tenantId, positionId);
+  if (instrumentType === undefined) return err({ code: "position_not_found" });
+  if (instrumentType !== "time_deposit") return err({ code: "invalid_request" });
+  await coverageDetails.updateSecondaryMarketAcquisition(
+    context.tenantId,
+    positionId,
+    isSecondaryMarketAcquisition,
+  );
   return ok(undefined);
 }
 

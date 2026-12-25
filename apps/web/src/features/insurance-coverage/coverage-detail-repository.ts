@@ -29,6 +29,17 @@ export function createCoverageDetailRepository(db: Database) {
         .where(and(eq(positions.tenantId, tenantId), eq(positions.id, positionId)));
     },
 
+    async updateSecondaryMarketAcquisition(
+      tenantId: TenantId,
+      positionId: string,
+      isSecondaryMarketAcquisition: boolean,
+    ): Promise<void> {
+      await db
+        .update(positions)
+        .set({ isSecondaryMarketAcquisition })
+        .where(and(eq(positions.tenantId, tenantId), eq(positions.id, positionId)));
+    },
+
     async listExclusions(
       tenantId: TenantId,
     ): Promise<{ householdMemberId: string; institutionId: string; exclusion: string }[]> {

@@ -29,6 +29,13 @@ export const setDepositPurposeInputSchema = z.object({
 });
 export type SetDepositPurposeInput = z.infer<typeof setDepositPurposeInputSchema>;
 
+/** Input to record whether a time deposit was bought from another holder. */
+export const setSecondaryMarketAcquisitionInputSchema = z.object({
+  positionId: z.uuid(),
+  isSecondaryMarketAcquisition: z.boolean(),
+});
+export type SetSecondaryMarketAcquisitionInput = z.infer<typeof setSecondaryMarketAcquisitionInputSchema>;
+
 /** Input to declare a member's links with an institution; it replaces what was declared before. */
 export const setDepositorExclusionsInputSchema = z.object({
   householdMemberId: z.uuid(),
