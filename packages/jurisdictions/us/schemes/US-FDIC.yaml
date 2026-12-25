@@ -15,7 +15,7 @@ versions:
       currency: USD
     scope: per_person_per_ownership_category
     aggregation: sum_all_eligible
-    nets_debts: false
+    debt_netting: none
     covered_base: principal_plus_accrued
     joint_accounts:
       method: equal_shares
@@ -95,7 +95,7 @@ versions:
       aggregation:
         url: https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-330
         todo_verify: Verify against fdic.gov and 12 CFR Part 330 before shipping.
-      nets_debts:
+      debt_netting:
         url: https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-330
         todo_verify: Confirm whether and when the FDIC offsets a depositor's matured debts against insured deposits.
       covered_base:

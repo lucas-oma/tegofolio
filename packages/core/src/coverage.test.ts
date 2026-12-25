@@ -54,7 +54,7 @@ function schemeWith(rules: Partial<SchemeVersion>, extra: Partial<InsuranceSchem
         cap: fixed("250000"),
         scope: "per_person_per_institution",
         aggregation: "sum_all_eligible",
-        netsDebts: true,
+        debtNetting: "all",
         coveredBase: "principal_plus_accrued",
         jointAccounts: { method: "equal_shares" },
         coveredInstrumentTypes: ["time_deposit", "savings_account", "cash"],
@@ -278,10 +278,27 @@ describe("what doesn't count", () => {
   });
 
   it("ignores debts when the scheme doesn't net them", () => {
-    const coverage = evaluate(schemeWith({ netsDebts: false }), [deposit("a", "100")], {
+    const coverage = evaluate(schemeWith({ debtNetting: "none" }), [deposit("a", "100")], {
       debts: [debt("40")],
     });
     expect(covered(coverage)).toEqual(["100"]);
+  });
+
+  it("nets only the overdue part when the scheme says so", () => {
+    const scheme = schemeWith({ debtNetting: "overdue", cap: fixed("228") });
+    const netted = (debts: readonly CoverageDebt[]) => {
+      const [unit] = evaluate(scheme, [deposit("a", "300")], { debts }).units;
+      return [unit?.covered, unit?.netted, unit?.uncovered].map((money) => money?.amount.toString());
+    };
+    expect(netted([debt("50", { overdueAmount: brl("2") })])).toEqual(["228", "2", "70"]);
+    // A debt that's up to date isn't deducted.
+    expect(netted([debt("50")])).toEqual(["228", "0", "72"]);
+  });
+
+  it("rejects an overdue amount larger than the debt", () => {
+    expect(() =>
+      evaluate(schemeWith({}), [deposit("a", "100")], { debts: [debt("50", { overdueAmount: brl("51") })] }),
+    ).toThrow(InvariantViolationError);
   });
 
   it("nets a debt larger than the deposits without going below zero", () => {

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
+  DEBT_NETTING_RULES,
   AGGREGATION_METHODS,
   COINSURANCE_BASES,
   COVERAGE_SCOPES,
@@ -56,7 +57,7 @@ export const schemeVersionSchema = z
       .optional(),
     scope: z.enum(COVERAGE_SCOPES),
     aggregation: z.enum(AGGREGATION_METHODS),
-    netsDebts: z.boolean(),
+    debtNetting: z.enum(DEBT_NETTING_RULES),
     coveredBase: z.enum(COVERED_BASES),
     jointAccounts: z.strictObject({ method: z.enum(JOINT_ACCOUNT_METHODS) }),
     ownershipCategories: z

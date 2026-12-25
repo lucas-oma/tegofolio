@@ -62,7 +62,8 @@
     "not_matured": "Esta inversión todavía no venció. Podés renovarla desde su fecha de vencimiento.",
     "already_renewed": "Esta inversión ya fue renovada.",
     "owner_already_added": "Esa persona ya figura como titular de esta cuenta.",
-    "last_household_owner": "La cuenta necesita al menos un titular de tu hogar."
+    "last_household_owner": "La cuenta necesita al menos un titular de tu hogar.",
+    "overdue_exceeds_debt": "Lo vencido no puede ser más que el total de la deuda."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -267,7 +268,8 @@
       "owed": "Cuánto debés ahora",
       "date": "Fecha del saldo nuevo",
       "interest": "Intereses a la fecha (opcional)",
-      "submit": "Actualizar saldo"
+      "submit": "Actualizar saldo",
+      "overdue": "Cuánto está vencido (opcional)"
     }
   },
   "netWorth": {
@@ -528,7 +530,9 @@
     "amount": "Cuánto debés",
     "amountHint": "El saldo pendiente, no la cuota.",
     "asOf": "Fecha",
-    "submit": "Guardar deuda"
+    "submit": "Guardar deuda",
+    "overdue": "Cuánto está vencido (opcional)",
+    "overdueHint": "Lo que ya tendrías que haber pagado. Dejalo vacío si estás al día."
   },
   "coverageDetails": {
     "purpose": "Uso especial del depósito",
@@ -614,7 +618,7 @@
       "coinsurance": "Parte que cubre el seguro",
       "scope": "A qué se aplica el tope",
       "aggregation": "Cómo se suman los depósitos",
-      "netsDebts": "Compensación de deudas",
+      "debtNetting": "Compensación de deudas",
       "coveredBase": "Qué parte del saldo se cubre",
       "jointAccounts": "Cuentas conjuntas",
       "ownershipCategories": "Categorías de titularidad",
@@ -633,7 +637,8 @@
       "memberInstitutionTypes": "Entidades cubiertas",
       "memberOverrides": "Entidades con reglas propias"
     },
-    "manualRate": "cargado a mano"
+    "manualRate": "cargado a mano",
+    "debtNettingWarning": "No está confirmado si se descuentan todas tus deudas o solo las vencidas. Acá descontamos todas y quedan <uncovered></uncovered> sin cobertura. Si fueran solo las vencidas, quedarían <other></other> sin cobertura y seguirías debiendo <owed></owed> más."
   },
   "institutionStatuses": {
     "active": "Activa",

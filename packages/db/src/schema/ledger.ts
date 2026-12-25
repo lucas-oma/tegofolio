@@ -311,6 +311,8 @@ export const holdingsSnapshots = pgTable(
     asOfDate: businessDateColumn().notNull(),
     principalAmount: moneyAmountColumn().notNull(),
     accruedInterestAmount: moneyAmountColumn(),
+    /** For a debt: the part past due. `null` when it's up to date. */
+    overdueAmount: moneyAmountColumn(),
     currency: currencyColumn().notNull(),
     quantity: moneyAmountColumn(),
     source: text().notNull().default("manual"),
@@ -323,6 +325,10 @@ export const holdingsSnapshots = pgTable(
     check(
       "holdings_snapshots_accrued_interest_amount_check",
       sql`${table.accruedInterestAmount} is null or ${table.accruedInterestAmount} >= 0`,
+    ),
+    check(
+      "holdings_snapshots_overdue_amount_check",
+      sql`${table.overdueAmount} is null or (${table.overdueAmount} >= 0 and ${table.overdueAmount} <= ${table.principalAmount})`,
     ),
     unique("holdings_snapshots_position_id_as_of_date_unique").on(table.positionId, table.asOfDate),
     index("holdings_snapshots_tenant_id_idx").on(table.tenantId),

@@ -88,7 +88,7 @@ describe("migrations and reference data", () => {
         parameterSeriesId: "minimum_wage_py",
         currency: "PYG",
       },
-      netsDebts: true,
+      debtNetting: "all",
       coveredBase: "principal_plus_accrued",
     });
   });

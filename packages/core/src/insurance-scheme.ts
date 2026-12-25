@@ -39,6 +39,15 @@ export const JOINT_ACCOUNT_METHODS = [
 ] as const;
 export type JointAccountMethod = (typeof JOINT_ACCOUNT_METHODS)[number];
 
+/**
+ * Which of a depositor's debts with the institution are deducted from their deposits before the cap:
+ * - `none`: no debts; they're still owed in full.
+ * - `overdue`: only what's past due.
+ * - `all`: every debt, as if it were all due.
+ */
+export const DEBT_NETTING_RULES = ["none", "overdue", "all"] as const;
+export type DebtNettingRule = (typeof DEBT_NETTING_RULES)[number];
+
 /** Currency of insurance payouts. */
 export const PAYOUT_CURRENCY_RULES = ["deposit_currency", "scheme_currency"] as const;
 export type PayoutCurrencyRule = (typeof PAYOUT_CURRENCY_RULES)[number];
@@ -147,7 +156,7 @@ export type SchemeVersion = {
   readonly coinsurance?: CoinsuranceRule | undefined;
   readonly scope: CoverageScope;
   readonly aggregation: AggregationMethod;
-  readonly netsDebts: boolean;
+  readonly debtNetting: DebtNettingRule;
   readonly coveredBase: CoveredBase;
   readonly jointAccounts: { readonly method: JointAccountMethod };
   readonly ownershipCategories?: readonly OwnershipCategoryRule[] | undefined;
@@ -167,7 +176,7 @@ export type SchemeVersion = {
   readonly payoutOrdering?: PayoutOrdering | undefined;
   readonly memberInstitutionTypes: readonly InstitutionType[];
   readonly memberOverrides: readonly MemberOverride[];
-  /** Source of every rule above, keyed by rule name (`cap`, `netsDebts`, …). */
+  /** Source of every rule above, keyed by rule name (`cap`, `debtNetting`, …). */
   readonly sources: Readonly<Record<string, SourceReference>>;
 };
 

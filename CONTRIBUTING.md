@@ -433,7 +433,7 @@ Start every function name with a verb that states its intent:
 | Amount protected by the scheme                      | `covered` / `coveredAmount`           | insured, guaranteed                       |
 | Amount not protected                                | `uncovered` / `uncoveredAmount`       | uninsured, exposed                        |
 | Coverage maximum                                    | `cap`                                 | limit, ceiling, tope                      |
-| Offset of debts against deposits                    | `netting` (`netsDebts`)               | compensation, offset                      |
+| Offset of debts against deposits                    | `netting` (`debtNetting`)             | compensation, offset                      |
 | Failure handling process                            | `resolution` / `resolutionEvent`      | bankruptcy, intervention (status only)    |
 | Insurance payment to a depositor                    | `insurancePayout`                     | refund, reimbursement                     |
 | Uncovered amount owed by the failed institution     | `claim` / `claimAsset`                | debt, receivable                          |

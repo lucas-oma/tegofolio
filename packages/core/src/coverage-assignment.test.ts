@@ -36,7 +36,7 @@ function scheme(id: string, jurisdiction: string, rules: Partial<SchemeVersion>)
         cap: { type: "unlimited" },
         scope: "per_person_per_institution",
         aggregation: "sum_all_eligible",
-        netsDebts: false,
+        debtNetting: "none",
         coveredBase: "principal_plus_accrued",
         jointAccounts: { method: "equal_shares" },
         coveredInstrumentTypes: ["time_deposit"],

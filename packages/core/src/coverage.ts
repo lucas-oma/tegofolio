@@ -128,11 +128,17 @@ function assertValidAmounts(input: CoverageInput): void {
       accruedInterest,
       marketValue,
     ]),
-    ...input.debts.map(({ amount }) => amount),
+    ...input.debts.flatMap(({ amount, overdueAmount }) => [amount, overdueAmount]),
     ...input.payouts.map(({ amount }) => amount),
   ];
   if (amounts.some((amount) => amount !== undefined && isNegativeMoney(amount))) {
     throw new InvariantViolationError("negative_coverage_amount", "Coverage amounts can't be negative");
+  }
+  for (const { amount, overdueAmount } of input.debts) {
+    if (overdueAmount === undefined) continue;
+    if (overdueAmount.currency !== amount.currency || overdueAmount.amount.greaterThan(amount.amount)) {
+      throw new InvariantViolationError("invalid_overdue_amount", "The overdue part can't exceed the debt");
+    }
   }
 }
 
@@ -242,7 +248,8 @@ function collectUnits(
   }
 
   // A debt that can't be placed could lower coverage, so the units it may affect can't be worked out.
-  const debtUnknowns = version.netsDebts ? assignDebts(input, { version, unitsByKey, convert }) : [];
+  const debtUnknowns =
+    version.debtNetting !== "none" ? assignDebts(input, { version, unitsByKey, convert }) : [];
   const units: UnitDraft[] = [];
   for (const [, draft] of [...unitsByKey].sort(([a], [b]) => compareText(a, b))) {
     const unknown = debtUnknowns.find((candidate) => isAffectedBy(draft, candidate));
@@ -272,7 +279,8 @@ function assignDebts(
   const { version, unitsByKey, convert } = context;
   const unknowns: Unknown[] = [];
   for (const debt of input.debts) {
-    if (debt.amount.amount.isZero()) continue;
+    const deducted = version.debtNetting === "overdue" ? debt.overdueAmount : debt.amount;
+    if (deducted === undefined || deducted.amount.isZero()) continue;
     const reportUnknown = (reason: UndeterminedReason): void => {
       unknowns.push({
         institutionKey: getInstitutionKey(version, debt.institution),
@@ -281,7 +289,7 @@ function assignDebts(
       });
     };
     const shares = splitAmongOwners(version, debt, { requiresCategory: true });
-    const amount = convert(debt.amount);
+    const amount = convert(deducted);
     if (!shares.ok || !amount.ok) {
       reportUnknown(!shares.ok ? shares.error : "missing_fx_rate");
       continue;

@@ -5,7 +5,7 @@ document in the jurisdiction packs. Do not edit by hand. -->
 
 Regulatory values that aren't confirmed yet. A pack can't become `stable` while it has open items.
 
-## `py` (22 open)
+## `py` (24 open)
 
 | File | Field | What to verify |
 |---|---|---|
@@ -19,17 +19,19 @@ Regulatory values that aren't confirmed yet. A pack can't become `stable` while 
 | `py/schemes/PY-BNF.yaml` | `versions.0.sources.aggregation` | Confirm in the BNF charter (Carta Orgánica, Art. 1) and link its official text. |
 | `py/schemes/PY-BNF.yaml` | `versions.0.sources.coveredBase` | Confirm in the BNF charter (Carta Orgánica, Art. 1) and link its official text. |
 | `py/schemes/PY-BNF.yaml` | `versions.0.sources.coveredInstrumentTypes` | Confirm whether BNF bonds or other obligations are also covered. |
+| `py/schemes/PY-BNF.yaml` | `versions.0.sources.debtNetting` | Whether the State guarantee is applied after netting the depositor's debts with the BNF. |
 | `py/schemes/PY-BNF.yaml` | `versions.0.sources.excludedParties` | Confirm in the BNF charter (Carta Orgánica, Art. 1) and link its official text. |
-| `py/schemes/PY-BNF.yaml` | `versions.0.sources.netsDebts` | Whether the State guarantee is applied after netting the depositor's debts with the BNF. |
 | `py/schemes/PY-BNF.yaml` | `versions.0.sources.payoutCurrency` | Confirm the payout currency for foreign-currency deposits under the State guarantee. |
 | `py/schemes/PY-BNF.yaml` | `versions.0.sources.resolutionMechanisms` | Confirm how the State would honor the guarantee if the BNF failed. |
 | `py/schemes/PY-BNF.yaml` | `versions.0.sources.scope` | Confirm in the BNF charter (Carta Orgánica, Art. 1) and link its official text. |
 | `py/schemes/PY-FGD.yaml` | `source` | Article references were checked against the official text with an automated reading; have a person confirm them once. |
 | `py/schemes/PY-FGD.yaml` | `versions.0.sources.capFxConversion` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 | `py/schemes/PY-FGD.yaml` | `versions.0.sources.coveredBase` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
+| `py/schemes/PY-FGD.yaml` | `versions.0.sources.debtNetting` | Press reports say Ley 7745/2026 deducts only overdue debts from the advance on the guarantee. Confirm in the text of Ley 7745/2026 and Ley 7756/2026 whether that also applies to the whole guarantee. |
 | `py/schemes/PY-FGD.yaml` | `versions.0.sources.payoutCurrency` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 | `py/schemes/PY-FGD.yaml` | `versions.1.sources.capFxConversion` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 | `py/schemes/PY-FGD.yaml` | `versions.1.sources.coveredBase` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
+| `py/schemes/PY-FGD.yaml` | `versions.1.sources.debtNetting` | Press reports say Ley 7745/2026 deducts only overdue debts from the advance on the guarantee. Confirm in the text of Ley 7745/2026 and Ley 7756/2026 whether that also applies to the whole guarantee. |
 | `py/schemes/PY-FGD.yaml` | `versions.1.sources.payoutCurrency` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 
 ## `us` (35 open)
@@ -44,13 +46,13 @@ Regulatory values that aren't confirmed yet. A pack can't become `stable` while 
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.capFxConversion` | Confirm which exchange rate and date the FDIC uses for foreign-currency deposits. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.coveredBase` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.coveredInstrumentTypes` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
+| `us/schemes/US-FDIC.yaml` | `versions.0.sources.debtNetting` | Confirm whether and when the FDIC offsets a depositor's matured debts against insured deposits. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.excludedInstrumentTypes` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.excludedParties` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.fullCoverageExceptions` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.jointAccounts` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.memberInstitutionTypes` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.memberOverrides` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
-| `us/schemes/US-FDIC.yaml` | `versions.0.sources.netsDebts` | Confirm whether and when the FDIC offsets a depositor's matured debts against insured deposits. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.ownershipCategories` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.payoutCurrency` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.resolutionMechanisms` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
@@ -60,13 +62,13 @@ Regulatory values that aren't confirmed yet. A pack can't become `stable` while 
 | `us/schemes/US-SIPC.yaml` | `versions.0.sources.cap` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
 | `us/schemes/US-SIPC.yaml` | `versions.0.sources.coveredBase` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
 | `us/schemes/US-SIPC.yaml` | `versions.0.sources.coveredInstrumentTypes` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
+| `us/schemes/US-SIPC.yaml` | `versions.0.sources.debtNetting` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
 | `us/schemes/US-SIPC.yaml` | `versions.0.sources.excludedInstrumentTypes` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
 | `us/schemes/US-SIPC.yaml` | `versions.0.sources.excludedParties` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
 | `us/schemes/US-SIPC.yaml` | `versions.0.sources.fullCoverageExceptions` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
 | `us/schemes/US-SIPC.yaml` | `versions.0.sources.jointAccounts` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
 | `us/schemes/US-SIPC.yaml` | `versions.0.sources.memberInstitutionTypes` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
 | `us/schemes/US-SIPC.yaml` | `versions.0.sources.memberOverrides` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
-| `us/schemes/US-SIPC.yaml` | `versions.0.sources.netsDebts` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
 | `us/schemes/US-SIPC.yaml` | `versions.0.sources.payoutCurrency` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
 | `us/schemes/US-SIPC.yaml` | `versions.0.sources.resolutionMechanisms` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |
 | `us/schemes/US-SIPC.yaml` | `versions.0.sources.scope` | Verify against sipc.org and the Securities Investor Protection Act before shipping. |

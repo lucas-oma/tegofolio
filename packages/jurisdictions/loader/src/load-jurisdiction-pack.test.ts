@@ -54,7 +54,7 @@ describe("committed packs", () => {
       resolveCap(current.cap, pack.parameterSeries, isoDate("2026-07-01")).equals(new Decimal("228300000")),
     ).toBe(true);
 
-    expect(current.netsDebts).toBe(true);
+    expect(current.debtNetting).toBe("all");
     // Per the FGD director (ueno bank, Nov 2026): capital plus interest accrued to the resolution date,
     // paid in guaraníes at the BCP rate of that date.
     expect(current.coveredBase).toBe("principal_plus_accrued");
@@ -128,7 +128,7 @@ describe("invalid packs", () => {
     cap: ${overrides.cap ?? '{ type: fixed, amount: "1000", currency: USD }'}
     scope: per_person_per_institution
     aggregation: sum_all_eligible
-    nets_debts: false
+    debt_netting: none
     covered_base: principal_only
     joint_accounts: { method: equal_shares }
     covered_instrument_types: [time_deposit]
@@ -143,7 +143,7 @@ describe("invalid packs", () => {
       cap: { url: "https://example.org" }
       scope: { url: "https://example.org" }
       aggregation: { url: "https://example.org" }
-      nets_debts: { url: "https://example.org" }
+      debt_netting: { url: "https://example.org" }
       covered_base: { url: "https://example.org" }
       joint_accounts: { url: "https://example.org" }
       covered_instrument_types: { url: "https://example.org" }

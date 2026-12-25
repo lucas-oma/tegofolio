@@ -18,7 +18,7 @@ versions:
       currency: PYG
     scope: per_person_per_institution
     aggregation: sum_all_eligible
-    nets_debts: true
+    debt_netting: all
     covered_base: principal_plus_accrued
     joint_accounts:
       method: equal_shares
@@ -69,10 +69,13 @@ versions:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
         article: Art. 1 c, g
         note: All of a person's deposits ("conjunto de imposiciones de dinero") in one institution count together.
-      nets_debts:
+      debt_netting:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
         article: Art. 1 e
         note: Deposits are offset against the depositor's debts with the institution, deemed due.
+        todo_verify: >-
+          Press reports say Ley 7745/2026 deducts only overdue debts from the advance on the guarantee. Confirm in
+          the text of Ley 7745/2026 and Ley 7756/2026 whether that also applies to the whole guarantee.
       covered_base:
         url: https://www.agendalegal.com.py/articulo/cda-de-ueno-bank-el-fgd-verifica-quienes-son-sus-titulares-antes-de-avanzar-con-los-pagos-mw6u4t6h
         note: >-
@@ -136,7 +139,7 @@ versions:
       currency: PYG
     scope: per_person_per_institution
     aggregation: sum_all_eligible
-    nets_debts: true
+    debt_netting: all
     covered_base: principal_plus_accrued
     joint_accounts:
       method: equal_shares
@@ -187,10 +190,13 @@ versions:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
         article: Art. 1 c, g
         note: All of a person's deposits ("conjunto de imposiciones de dinero") in one institution count together.
-      nets_debts:
+      debt_netting:
         url: https://www.bacn.gov.py/leyes-paraguayas/2513/garantia-de-depositos-y-resolucion-de-entidades-de-intermediacion-financiera-sujetos-de-la-ley-de-bancos-financieras-y-otras-entidades-de-credito
         article: Art. 1 e
         note: Deposits are offset against the depositor's debts with the institution, deemed due.
+        todo_verify: >-
+          Press reports say Ley 7745/2026 deducts only overdue debts from the advance on the guarantee. Confirm in
+          the text of Ley 7745/2026 and Ley 7756/2026 whether that also applies to the whole guarantee.
       covered_base:
         url: https://www.agendalegal.com.py/articulo/cda-de-ueno-bank-el-fgd-verifica-quienes-son-sus-titulares-antes-de-avanzar-con-los-pagos-mw6u4t6h
         note: >-

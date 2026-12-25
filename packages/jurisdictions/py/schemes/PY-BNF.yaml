@@ -15,7 +15,7 @@ versions:
       type: unlimited
     scope: per_person_per_institution
     aggregation: sum_all_eligible
-    nets_debts: false
+    debt_netting: none
     covered_base: principal_plus_accrued
     joint_accounts:
       method: equal_shares
@@ -45,7 +45,7 @@ versions:
       aggregation:
         url: https://www.bcp.gov.py/entidades-supervisadas
         todo_verify: Confirm in the BNF charter (Carta Orgánica, Art. 1) and link its official text.
-      nets_debts:
+      debt_netting:
         url: https://www.bcp.gov.py/entidades-supervisadas
         todo_verify: Whether the State guarantee is applied after netting the depositor's debts with the BNF.
       covered_base:

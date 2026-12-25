@@ -15,7 +15,7 @@ versions:
       currency: USD
     scope: per_person_per_institution
     aggregation: sum_all_eligible
-    nets_debts: true
+    debt_netting: all
     covered_base: market_value
     joint_accounts:
       method: per_account
@@ -58,7 +58,7 @@ versions:
       aggregation:
         url: https://www.sipc.org/for-investors/what-sipc-protects
         todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.
-      nets_debts:
+      debt_netting:
         url: https://www.sipc.org/for-investors/what-sipc-protects
         note: Claims are based on the customer's net equity (what the broker owes minus what the customer owes).
         todo_verify: Verify against sipc.org and the Securities Investor Protection Act before shipping.

@@ -15,7 +15,7 @@ import { type AppliedScheme } from "../coverage-service";
 const RULES = [
   "cap",
   "scope",
-  "netsDebts",
+  "debtNetting",
   "coveredBase",
   "jointAccounts",
   "coinsurance",

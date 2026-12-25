@@ -60,6 +60,8 @@ export type CoverageDebt = {
   readonly institution: CoverageInstitution;
   readonly owners: readonly CoverageOwner[];
   readonly amount: Money;
+  /** The part past due, in the same currency. Absent when the debt is up to date. */
+  readonly overdueAmount?: Money | undefined;
   readonly ownershipCategory?: string | undefined;
 };
 

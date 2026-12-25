@@ -62,7 +62,8 @@
     "not_matured": "This investment hasn't matured yet. You can renew it from its maturity date.",
     "already_renewed": "This investment was already renewed.",
     "owner_already_added": "That person is already an owner of this account.",
-    "last_household_owner": "The account needs at least one owner from your household."
+    "last_household_owner": "The account needs at least one owner from your household.",
+    "overdue_exceeds_debt": "The overdue amount can't be more than the whole debt."
   },
   "shell": {
     "navigation": "Main navigation",
@@ -267,7 +268,8 @@
       "owed": "What you owe now",
       "date": "Date of the new balance",
       "interest": "Interest to date (optional)",
-      "submit": "Update balance"
+      "submit": "Update balance",
+      "overdue": "How much is overdue (optional)"
     }
   },
   "netWorth": {
@@ -528,7 +530,9 @@
     "amount": "What you owe",
     "amountHint": "The outstanding balance, not the installment.",
     "asOf": "Date",
-    "submit": "Save debt"
+    "submit": "Save debt",
+    "overdue": "How much is overdue (optional)",
+    "overdueHint": "What you should already have paid. Leave it empty if you're up to date."
   },
   "coverageDetails": {
     "purpose": "Special use of the deposit",
@@ -614,7 +618,7 @@
       "coinsurance": "Part the insurance covers",
       "scope": "What the cap applies to",
       "aggregation": "How deposits are added up",
-      "netsDebts": "Debt netting",
+      "debtNetting": "Debt netting",
       "coveredBase": "Which part of the balance is covered",
       "jointAccounts": "Joint accounts",
       "ownershipCategories": "Ownership categories",
@@ -633,7 +637,8 @@
       "memberInstitutionTypes": "Covered institutions",
       "memberOverrides": "Institutions with their own rules"
     },
-    "manualRate": "entered by hand"
+    "manualRate": "entered by hand",
+    "debtNettingWarning": "It isn't confirmed whether all your debts are deducted or only the overdue ones. Here we deduct all of them, which leaves <uncovered></uncovered> without coverage. If it were only the overdue ones, <other></other> would be without coverage and you would still owe <owed></owed> more."
   },
   "institutionStatuses": {
     "active": "Active",

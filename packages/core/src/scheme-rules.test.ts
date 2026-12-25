@@ -89,7 +89,7 @@ describe("isSchemeMember", () => {
     cap: { type: "unlimited" },
     scope: "per_person_per_institution",
     aggregation: "sum_all_eligible",
-    netsDebts: false,
+    debtNetting: "none",
     coveredBase: "principal_only",
     jointAccounts: { method: "equal_shares" },
     coveredInstrumentTypes: [],
