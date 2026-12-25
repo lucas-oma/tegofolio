@@ -96,6 +96,12 @@ As built in step 2.4:
 - **What-if first.** Simulating a failure needs no new tables: it runs the evaluator with a hypothetical
   resolution date, then applies the scheme's payout ordering and deadlines. It warns about possible delays for
   deposits bought on the secondary market.
+  As built in step 2.5: the simulated date is always today. Deadlines are calendar days from the resolution
+  date: the central bank's FAQ (https://www.bcp.gov.py/preguntas-frecuentes-fgd) gives up to 30 days from the
+  start of the resolution, which matches the 15 days plus 15 of extension in the law. The same FAQ says the
+  fund pays the holder in the institution's records and that secondary-market purchases must be registered
+  there, so a time deposit can be marked as bought from someone else. A bond held at another institution is
+  shown apart: that institution's failure is a different risk.
 - **Real failures** are resolution events, official or household-only, with the same visibility, precedence
   and retraction rules as status events (ADR-0016 rule 2).
 - **Freeze:** from the resolution date, accrual stops and expected payments are paused. This is derived from

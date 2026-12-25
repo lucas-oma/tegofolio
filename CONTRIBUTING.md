@@ -457,6 +457,8 @@ Start every function name with a verb that states its intent:
 | Cancelling before maturity                          | `earlyRedemption`                     | cancelación anticipada, withdrawal        |
 | What a cap applies to (person at an institution…)   | `coverageUnit`                        | bucket, group                             |
 | Deposits used to pay off a debt when netting        | `netted`                              | compensated, deducted                     |
+| Working out what a failure would mean, storing none | `simulateFailure` / "what if" (UI)    | stress test, scenario                     |
+| Deposit bought from another holder                  | `secondaryMarketAcquisition`          | traded, resold                            |
 | Coverage that can't be worked out yet               | `undetermined`                        | unknown, pending                          |
 | Part of net worth that depends on an institution    | `exposure`                            | risk, allocation                          |
 | Something the household is told about               | `alert`                               | notification (its delivery), warning      |
