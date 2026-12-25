@@ -139,6 +139,57 @@ export const institutionStatusEvents = pgTable(
   ],
 );
 
+/**
+ * What is known about a failure beyond its `in_resolution` status event, which holds the institution, date,
+ * source, author and retraction (ADR-0028 §2). Official (no tenant) or household-only, like its event.
+ */
+export const resolutionEvents = pgTable(
+  "resolution_events",
+  {
+    id: idColumn(),
+    tenantId: optionalTenantReference(),
+    statusEventId: uuid()
+      .notNull()
+      .references(() => institutionStatusEvents.id, { onDelete: "cascade" }),
+    /** The institution that takes over the deposits, if there is one. */
+    acquirerInstitutionId: uuid().references(() => institutions.id),
+    ...timestampColumns(),
+  },
+  (table) => [
+    unique("resolution_events_status_event_id_unique").on(table.statusEventId),
+    index("resolution_events_tenant_id_idx").on(table.tenantId),
+  ],
+);
+
+/** Exchange rates the authority sets for a failure's payouts. */
+export const resolutionExchangeRates = pgTable(
+  "resolution_exchange_rates",
+  {
+    id: idColumn(),
+    tenantId: optionalTenantReference(),
+    resolutionEventId: uuid()
+      .notNull()
+      .references(() => resolutionEvents.id, { onDelete: "cascade" }),
+    base: currencyColumn().notNull(),
+    quote: currencyColumn().notNull(),
+    /** 1 unit of `base` = `rate` units of `quote`. */
+    rate: moneyAmountColumn().notNull(),
+    ...timestampColumns(),
+  },
+  (table) => [
+    currencyCheck("resolution_exchange_rates_base_check", table.base),
+    currencyCheck("resolution_exchange_rates_quote_check", table.quote),
+    check("resolution_exchange_rates_rate_check", sql`${table.rate} > 0`),
+    check("resolution_exchange_rates_distinct_currencies_check", sql`${table.base} <> ${table.quote}`),
+    unique("resolution_exchange_rates_event_base_quote_unique").on(
+      table.resolutionEventId,
+      table.base,
+      table.quote,
+    ),
+    index("resolution_exchange_rates_tenant_id_idx").on(table.tenantId),
+  ],
+);
+
 /** An account or relationship at an institution, or cash at home (no institution). */
 export const accounts = pgTable(
   "accounts",

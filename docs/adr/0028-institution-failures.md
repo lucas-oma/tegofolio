@@ -39,6 +39,10 @@ figures, can change them, and confirms.
   which is required for official events.
 - Recording one also records the `in_resolution` status, and retracting it retracts that status. Marking any
   other status from the app, left out of step 2.4, is built here too.
+- The institution, date, source, author and retraction are kept only on the status event, so the two can't
+  disagree. `resolution_events` adds what the status doesn't have.
+- A household that disagrees with an official failure can mark the institution as `active` on the same date.
+  Later stages, such as a liquidation, don't end the failure.
 
 ### 3. Freeze
 
@@ -103,7 +107,7 @@ with the fund's money. So a claim, insured or uncovered, can also move to an acq
 
 | Step | Delivers                                 | Migration                                                                                                                                                                                                                                                                                                                                                                       |
 | ---- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2.6a | Marking a status or failure; the freeze  | `resolution_events` (`institution_id`, `tenant_id?`, `resolution_date`, `acquirer_institution_id?`, `status_event_id`, `source`, `recorded_by`, `retracted_at?`, `retracted_by?`); `resolution_exchange_rates` (`resolution_event_id`, `base`, `quote`, `rate`)                                                                                                                 |
+| 2.6a | Marking a status or failure; the freeze  | `resolution_events` (`tenant_id?`, `status_event_id`, `acquirer_institution_id?`); `resolution_exchange_rates` (`tenant_id?`, `resolution_event_id`, `base`, `quote`, `rate`)                                                                                                                                                                                                   |
 | 2.6b | Settlement and claims                    | `resolution_settlements` (`tenant_id`, `institution_id`, `resolution_date`, `scheme_id?`, `rules_hash?`, `confirmed_by`, `undone_at?`, `undone_by?`), one active per household and institution; `resolution_settlement_shares` (`settlement_id`, person or account, `insured`, `netted`, `claim`, `currency`); `positions.opened_by_settlement_id?`, `closed_by_settlement_id?` |
 | 2.6c | Payouts, stages, recoveries, write-downs | `resolution_payout_stages` (`resolution_event_id`, `sequence`, `payable_on`, `cumulative_ceiling`, `currency`, `maximum_balance?`, `debt_treatment`: `ignored`, `overdue_deducted` or `debtors_excluded`)                                                                                                                                                                       |
 | 2.6d | Transfer to an acquirer                  | None                                                                                                                                                                                                                                                                                                                                                                            |

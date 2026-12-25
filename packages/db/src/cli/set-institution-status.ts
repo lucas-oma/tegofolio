@@ -4,11 +4,12 @@
  * Usage:
  *   pnpm institutions:set-status --jurisdiction py --institution <pack id> --status intervened \
  *     --date 2026-11-03 --source https://… [--note "Resolución N° …"]
+ *   For a failure (--status in_resolution): [--acquirer <pack id>] [--rate USD/PYG=7300 …]
  *   pnpm institutions:set-status --retract <event id>
  */
 import { parseArgs } from "node:util";
 
-import { createIsoDate, INSTITUTION_STATUSES, parseIsoDate } from "@tego/core";
+import { createIsoDate, INSTITUTION_STATUSES, parseCurrencyCode, parseIsoDate } from "@tego/core";
 
 import { createDatabaseConnection } from "../database";
 import { getDatabaseUrl } from "../env";
@@ -22,6 +23,8 @@ const { values } = parseArgs({
     date: { type: "string" },
     source: { type: "string" },
     note: { type: "string" },
+    acquirer: { type: "string" },
+    rate: { type: "string", multiple: true },
     retract: { type: "string" },
   },
 });
@@ -54,6 +57,18 @@ try {
     if (!/^https:\/\/\S+$/.test(values.source ?? "")) {
       fail("--source must be the https URL of the official announcement.");
     }
+    if (status !== "in_resolution" && (values.acquirer !== undefined || values.rate !== undefined)) {
+      fail("--acquirer and --rate only apply to --status in_resolution.");
+    }
+    const exchangeRates = (values.rate ?? []).map((text) => {
+      const [, from = "", to = "", rate = ""] = /^([A-Z]{3})\/([A-Z]{3})=(\d+(?:\.\d+)?)$/.exec(text) ?? [];
+      const base = parseCurrencyCode(from);
+      const quote = parseCurrencyCode(to);
+      if (!base.ok || !quote.ok || from === to || Number(rate) === 0) {
+        return fail(`--rate must look like USD/PYG=7300, got: ${text}`);
+      }
+      return { base: base.value, quote: quote.value, rate };
+    });
     const result = await recordOfficialStatus(connection.db, {
       jurisdictionCode: values.jurisdiction,
       packKey: values.institution,
@@ -62,9 +77,11 @@ try {
       sourceUrl: values.source ?? "",
       asOf,
       ...(values.note === undefined ? {} : { note: values.note }),
+      ...(values.acquirer === undefined ? {} : { acquirerPackKey: values.acquirer }),
+      exchangeRates,
     });
     process.stdout.write(`${"eventId" in result ? `${result.outcome} ${result.eventId}` : result.outcome}\n`);
-    if (result.outcome === "institution_not_found") process.exitCode = 1;
+    if (!("eventId" in result)) process.exitCode = 1;
   }
 } finally {
   await connection.close();

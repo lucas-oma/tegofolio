@@ -10,6 +10,7 @@ import {
 import { and, asc, eq, isNull } from "drizzle-orm";
 
 import { type Database } from "./database";
+import { recordResolutionDetails, type ResolutionDetails } from "./record-resolution-details";
 import { institutions, institutionStatusEvents } from "./schema";
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -23,13 +24,16 @@ export type OfficialStatusInput = {
   /** Where it was announced. Required: every official status must be traceable. */
   readonly sourceUrl: string;
   readonly note?: string;
+  /** For a failure (`in_resolution`): the acquirer's pack id and the authority's exchange rates. */
+  readonly acquirerPackKey?: string;
+  readonly exchangeRates?: ResolutionDetails["exchangeRates"];
   /** Today's date, to work out the status in effect now. */
   readonly asOf: IsoDate;
 };
 
 export type RecordOfficialStatusResult =
   | { readonly outcome: "recorded" | "already_recorded"; readonly eventId: string }
-  | { readonly outcome: "institution_not_found" };
+  | { readonly outcome: "institution_not_found" | "acquirer_not_found" };
 
 /** Records an official status. Recording the same status and date twice changes nothing. */
 export async function recordOfficialStatus(
@@ -63,6 +67,21 @@ export async function recordOfficialStatus(
       )
       .limit(1);
     if (existing !== undefined) return { outcome: "already_recorded", eventId: existing.id };
+    let acquirerInstitutionId: string | undefined;
+    if (input.acquirerPackKey !== undefined) {
+      const [acquirer] = await transaction
+        .select({ id: institutions.id })
+        .from(institutions)
+        .where(
+          and(
+            eq(institutions.jurisdictionCode, input.jurisdictionCode),
+            eq(institutions.packKey, input.acquirerPackKey),
+          ),
+        )
+        .limit(1);
+      if (acquirer === undefined || acquirer.id === institution.id) return { outcome: "acquirer_not_found" };
+      acquirerInstitutionId = acquirer.id;
+    }
     const [event] = await transaction
       .insert(institutionStatusEvents)
       .values({
@@ -74,6 +93,13 @@ export async function recordOfficialStatus(
       })
       .returning({ id: institutionStatusEvents.id });
     if (event === undefined) throw new Error("Status event insert returned no row");
+    if (input.status === "in_resolution") {
+      await recordResolutionDetails(transaction, {
+        tenantId: null,
+        statusEventId: event.id,
+        details: { acquirerInstitutionId, exchangeRates: input.exchangeRates },
+      });
+    }
     await refreshOfficialStatus(transaction, institution.id, input.asOf);
     return { outcome: "recorded", eventId: event.id };
   });

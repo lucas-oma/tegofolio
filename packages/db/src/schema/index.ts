@@ -17,6 +17,8 @@ export {
   institutions,
   instruments,
   positions,
+  resolutionEvents,
+  resolutionExchangeRates,
 } from "./ledger";
 export {
   insuranceSchemeOverrides,
