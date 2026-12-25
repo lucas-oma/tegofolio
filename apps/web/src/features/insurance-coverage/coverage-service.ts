@@ -26,12 +26,14 @@ import {
   type CurrencyCode,
   type ExchangeRate,
   type InstrumentType,
+  type InsuranceScheme,
   type IsoDate,
   type Money,
   type ParameterValue,
   type Result,
   type SchemeAssignment,
   type SchemeCoverage,
+  type SchemeVersion,
   type UndeterminedReason,
 } from "@tego/core";
 import { type CalendarReference, type InsuranceRules, type StoredInsuranceScheme } from "@tego/db";
@@ -53,6 +55,16 @@ import { type CoverageRepository, type NamedInstitution } from "./coverage-repos
 export type HouseholdUndeterminedReason =
   UndeterminedReason | "missing_value" | "missing_scheme_version" | "missing_parameter_value";
 
+/** A person's coverage at an institution. */
+export type HouseholdCoverageUnit = CoverageUnit & {
+  readonly ownerName: string | null;
+  /**
+   * The amounts if only overdue debts were deducted. Given when the scheme's source hasn't confirmed that all
+   * debts are, and more money would be left uncovered.
+   */
+  readonly ifOnlyOverdueNetted: CoverageAmounts | undefined;
+};
+
 /** Coverage at one institution (or group, for schemes whose cap is per group) under one scheme. */
 export type InstitutionCoverage = {
   readonly institutionKey: string;
@@ -61,7 +73,7 @@ export type InstitutionCoverage = {
   /** `false` when no scheme covers the institution. */
   readonly isMember: boolean;
   /** One per household member; `ownerName` is `null` for a joint account covered as a whole. */
-  readonly units: readonly (CoverageUnit & { readonly ownerName: string | null })[];
+  readonly units: readonly HouseholdCoverageUnit[];
 };
 
 /** The rules behind the numbers, so every one can be traced to its source. */
@@ -201,7 +213,14 @@ export async function getHouseholdCoverage(
       ownershipCategory: account.ownershipCategory ?? undefined,
     };
     if (instrumentType === "liability") {
-      group.debts.push({ ...holding, debtId: positionId, amount: value.principal });
+      const { currency } = value.principal;
+      const overdue = position.latest?.overdueAmount ?? null;
+      group.debts.push({
+        ...holding,
+        debtId: positionId,
+        amount: value.principal,
+        overdueAmount: overdue === null ? undefined : createMoney(overdue, currency),
+      });
       continue;
     }
     group.positions.push({
@@ -279,15 +298,35 @@ export async function getHouseholdCoverage(
           ? getParameterValueAt(rules.parameterSeries, version.cap.parameterSeriesId, asOf)
           : undefined,
     });
+    const toHouseholdUnit = (unit: CoverageUnit): CoverageUnit =>
+      takeCoverageUnitFraction(
+        unit,
+        unit.ownerId === null
+          ? (fractionByAccount.get(unit.accountId ?? "") ?? new Decimal(1))
+          : new Decimal(1),
+      );
+    const alternative =
+      group.debts.length > 0 && isAllDebtNettingUnconfirmed(version)
+        ? evaluateSchemeCoverage({
+            ...input,
+            scheme: nettingOnlyOverdueDebts(scheme),
+            rates: [...storedRates.keys()],
+          })
+        : undefined;
+    const alternativeUnits = new Map(
+      alternative?.ok === true ? alternative.value.units.map((unit) => [toUnitKey(unit), unit]) : [],
+    );
+    const findWorseAlternative = (unit: CoverageUnit): CoverageAmounts | undefined => {
+      const other = alternativeUnits.get(toUnitKey(unit));
+      return other?.uncovered.amount.greaterThan(unit.uncovered.amount) === true
+        ? toHouseholdUnit(other)
+        : undefined;
+    };
     const units = coverage.value.units
       .filter(({ ownerId }) => ownerId === null || memberNames.has(ownerId))
       .map((unit) => ({
-        ...takeCoverageUnitFraction(
-          unit,
-          unit.ownerId === null
-            ? (fractionByAccount.get(unit.accountId ?? "") ?? new Decimal(1))
-            : new Decimal(1),
-        ),
+        ...toHouseholdUnit(unit),
+        ifOnlyOverdueNetted: findWorseAlternative(unit),
         ownerName: unit.ownerId === null ? null : (memberNames.get(unit.ownerId) ?? null),
       }));
     for (const [institutionKey, institutionUnits] of groupBy(units, (unit) => unit.institutionKey)) {
@@ -378,6 +417,21 @@ export async function setOwnershipCategory(
   await coverage.updateOwnershipCategory(context.tenantId, account.accountId, input.ownershipCategory);
   return ok(undefined);
 }
+
+/** Whether a version deducts every debt but its source still has to confirm it. */
+function isAllDebtNettingUnconfirmed(version: SchemeVersion): boolean {
+  return version.debtNetting === "all" && version.sources["debtNetting"]?.todoVerify !== undefined;
+}
+
+function nettingOnlyOverdueDebts(scheme: InsuranceScheme): InsuranceScheme {
+  return {
+    ...scheme,
+    versions: scheme.versions.map((version) => ({ ...version, debtNetting: "overdue" })),
+  };
+}
+
+const toUnitKey = ({ ownerId, institutionKey, ownershipCategory, accountId }: CoverageUnit): string =>
+  JSON.stringify([ownerId, institutionKey, ownershipCategory, accountId]);
 
 /** Loads each calendar once, however many deposits use it. */
 function rememberCalendars(loadCalendar: CalendarLoader): CalendarLoader {

@@ -31,7 +31,7 @@ test("coverage by institution, with its reasons and sources", async ({ page, t, 
   await expect(page.getByRole("heading", { name: "Citibank N.A." })).toBeVisible();
 
   // 300M − 50M owed = 250M, of which the cap covers 228.3M. The dollars can't be worked out yet.
-  await expect(page.getByText(fmt.money("50000000", "PYG"), { exact: true })).toBeVisible();
+  await expect(page.locator("dl").getByText(fmt.money("50000000", "PYG"), { exact: true })).toBeVisible();
   await expect(page.getByText(fmt.money("21700000", "PYG"), { exact: true }).first()).toBeVisible();
   await expect(page.getByText(t("coverage.reasons.over_cap"))).toBeVisible();
   await expect(page.getByText(t("coverage.undetermined.missing_fx_rate"), { exact: true })).toBeVisible();
@@ -46,10 +46,13 @@ test("coverage by institution, with its reasons and sources", async ({ page, t, 
   await expect(page.getByText(t("coverage.undeterminedTitle"))).toBeHidden();
   await expect(page.getByText(t("coverage.incomplete"))).toBeHidden();
 
+  // The loan is up to date: if only overdue debts were deducted, 78.7M would be left uncovered.
+  await expect(page.getByText(fmt.money("78700000", "PYG"), { exact: true })).toBeVisible();
+
   // Every rule can be traced to its source.
   await page.getByText(t("coverage.showRules")).click();
   await expect(
-    page.getByRole("link", { name: `${t("coverage.viewSource")}: ${t("coverage.rules.netsDebts")}` }),
+    page.getByRole("link", { name: `${t("coverage.viewSource")}: ${t("coverage.rules.debtNetting")}` }),
   ).toHaveAttribute("href", /^https:/);
 
   // The public API gives the same answer.

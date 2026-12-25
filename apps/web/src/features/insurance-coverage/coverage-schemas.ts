@@ -44,6 +44,10 @@ export const coverageResponseSchema = z.object({
           uncoveredByReason: z.array(z.object({ reason: z.enum(UNCOVERED_REASONS), amount: moneySchema })),
           positions: z.array(z.object({ positionId: z.uuid(), ...amountsShape })),
           isNettingOrderAssumed: z.boolean(),
+          ifOnlyOverdueNetted: z
+            .object(amountsShape)
+            .nullable()
+            .describe("The worse result if only overdue debts are deducted, while the rule is unconfirmed"),
           isComplete: z.boolean().describe("false when some of the person's money is undetermined"),
         }),
       ),
@@ -121,6 +125,8 @@ export function toCoverageResponse(coverage: HouseholdCoverage): CoverageRespons
           ...toAmounts(position),
         })),
         isNettingOrderAssumed: unit.isNettingOrderAssumed,
+        ifOnlyOverdueNetted:
+          unit.ifOnlyOverdueNetted === undefined ? null : toAmounts(unit.ifOnlyOverdueNetted),
         isComplete: unit.isComplete,
       })),
     })),

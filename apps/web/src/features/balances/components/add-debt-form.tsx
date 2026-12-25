@@ -58,6 +58,11 @@ export function AddDebtForm({ accountId, currencies, defaultCurrency, today }: A
           <small className="text-meta font-normal text-muted-foreground">{t("amountHint")}</small>
         </label>
         <label className={labelClass}>
+          {t("overdue")}
+          <Input name="overdueAmount" inputMode="decimal" />
+          <small className="text-meta font-normal text-muted-foreground">{t("overdueHint")}</small>
+        </label>
+        <label className={labelClass}>
           {t("asOf")}
           <Input name="asOfDate" type="date" required defaultValue={today} max={today} />
         </label>

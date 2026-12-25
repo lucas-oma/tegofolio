@@ -18,7 +18,12 @@ function field(formData: FormData, name: string): string | undefined {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 }
 
-const AMOUNT_FIELDS = ["principalAmount", "accruedInterestAmount", "annualRatePercent"] as const;
+const AMOUNT_FIELDS = [
+  "principalAmount",
+  "accruedInterestAmount",
+  "overdueAmount",
+  "annualRatePercent",
+] as const;
 
 /** The form's amounts as decimal strings; `undefined` if one isn't a number in the user's locale. */
 function readAmounts(

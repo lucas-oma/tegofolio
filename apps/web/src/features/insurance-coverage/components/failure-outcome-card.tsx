@@ -10,6 +10,7 @@ import { formatMoney } from "../../../i18n/format-money";
 import { FORMAT_LOCALE_BY_LOCALE } from "../../../i18n/routing";
 import { PrivateValue } from "../../privacy/private-value";
 import { type SchemeFailureOutcome } from "../failure-service";
+import { DebtNettingWarning } from "./debt-netting-warning";
 
 type FailureOutcomeCardProps = {
   readonly outcome: SchemeFailureOutcome;
@@ -106,6 +107,12 @@ export async function FailureOutcomeCard({ outcome, resolutionDate }: FailureOut
           </li>
         )}
       </ol>
+      {coverage.units.map((unit) => (
+        <DebtNettingWarning
+          key={`${unit.ownerId ?? ""}/${unit.accountId ?? ""}/${unit.ownershipCategory ?? ""}`}
+          unit={unit}
+        />
+      ))}
       {coverage.units.length < 2 ? null : (
         <div className="flex flex-col gap-2 text-sm">
           <h3 className="font-semibold">{t("byPerson")}</h3>

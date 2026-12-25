@@ -27,6 +27,8 @@ export type PositionWithBalance = {
     readonly asOfDate: string;
     readonly principalAmount: string;
     readonly accruedInterestAmount: string | null;
+    /** For a debt: the part past due. */
+    readonly overdueAmount: string | null;
   } | null;
 };
 
@@ -41,6 +43,8 @@ export type NewBalanceInput = {
   /** Decimal strings, never floats. */
   readonly principalAmount: string;
   readonly accruedInterestAmount: string | null;
+  /** For a debt: the part past due. */
+  readonly overdueAmount: string | null;
   readonly maturityDate: IsoDate | null;
   /** Nominal annual rate as a fraction ("0.095"), if known. */
   readonly annualRate: string | null;
@@ -90,6 +94,7 @@ export function createBalanceRepository(db: Database) {
           asOfDate: input.asOfDate,
           principalAmount: input.principalAmount,
           accruedInterestAmount: input.accruedInterestAmount,
+          overdueAmount: input.overdueAmount,
           currency: input.currency,
         });
         return position.id;
@@ -104,6 +109,7 @@ export function createBalanceRepository(db: Database) {
         readonly asOfDate: IsoDate;
         readonly principalAmount: string;
         readonly accruedInterestAmount: string | null;
+        readonly overdueAmount: string | null;
       },
     ): Promise<boolean> {
       const [position] = await db
@@ -123,6 +129,7 @@ export function createBalanceRepository(db: Database) {
           set: {
             principalAmount: sql`excluded.principal_amount`,
             accruedInterestAmount: sql`excluded.accrued_interest_amount`,
+            overdueAmount: sql`excluded.overdue_amount`,
           },
         });
       return true;
@@ -167,6 +174,7 @@ export function createBalanceRepository(db: Database) {
                   asOfDate: snapshot.asOfDate,
                   principalAmount: snapshot.principalAmount,
                   accruedInterestAmount: snapshot.accruedInterestAmount,
+                  overdueAmount: snapshot.overdueAmount,
                 },
         }));
     },

@@ -23,7 +23,7 @@ import { createOwnerRepository } from "../accounts/owner-repository";
 import { addAccountOwner } from "../accounts/owner-service";
 import { createBalanceRepository } from "../balances/balance-repository";
 import { addBalanceInputSchema } from "../balances/balance-schemas";
-import { addBalance } from "../balances/balance-service";
+import { addBalance, recordBalance } from "../balances/balance-service";
 import { createFxRateRepository } from "../fx/fx-rate-repository";
 import { setManualRateInputSchema } from "../fx/fx-schemas";
 import { setManualRate } from "../fx/fx-service";
@@ -277,6 +277,37 @@ async function simulate(context: TenantContext, institutionKey: string) {
     simulation: simulateInstitutionFailure(coverage.value, institutionKey),
   };
 }
+
+describe("overdue debts (ADR-0029)", () => {
+  it("shows the worse result while it isn't confirmed that every debt is deducted", async () => {
+    const nora = await createHousehold("Nora");
+    const account = await openAccount(nora, "Bank", await findInstitutionId("citibank"));
+    await add(nora, account, "time_deposit", "300000000");
+    const loan = await add(nora, account, "liability", "50000000");
+    const balances = createBalanceRepository(connection.db);
+    const record = (overdueAmount: string) =>
+      recordBalance(
+        nora,
+        { positionId: loan, asOfDate: "2026-12-10", principalAmount: "50000000", overdueAmount },
+        balances,
+      );
+    expect(await record("50000001")).toEqual({ ok: false, error: { code: "overdue_exceeds_debt" } });
+    expect((await record("2000000")).ok).toBe(true);
+    const [unit] = (await getCoverage(nora)).institutions[0]?.units ?? [];
+    if (!unit?.ifOnlyOverdueNetted) throw new Error("no alternative");
+    expect(plain(unit)).toEqual(["228300000", "50000000", "21700000"]);
+    expect(plain(unit.ifOnlyOverdueNetted)).toEqual(["228300000", "2000000", "69700000"]);
+  });
+
+  it("says nothing when the result wouldn't be worse", async () => {
+    const olga = await createHousehold("Olga");
+    const account = await openAccount(olga, "Bank", await findInstitutionId("citibank"));
+    await add(olga, account, "time_deposit", "100000000");
+    await add(olga, account, "liability", "50000000");
+    const [unit] = (await getCoverage(olga)).institutions[0]?.units ?? [];
+    expect(unit?.ifOnlyOverdueNetted).toBeNull();
+  });
+});
 
 describe("what-if failure (ADR-0027 §5)", () => {
   it("says what the insurance would pay, by when, and what would be left to claim", async () => {

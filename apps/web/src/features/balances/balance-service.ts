@@ -18,6 +18,10 @@ export async function addBalance(
   input: AddBalanceInput,
   repositories: { readonly accounts: AccountRepository; readonly balances: BalanceRepository },
 ): Promise<Result<{ readonly positionId: string }, AppError>> {
+  if (input.overdueAmount !== undefined && input.instrumentType !== "liability") {
+    return err({ code: "invalid_request" });
+  }
+  if (!isValidOverdueAmount(input)) return err({ code: "overdue_exceeds_debt" });
   const account = await repositories.accounts.findAccount(context.tenantId, input.accountId);
   if (account === undefined) return err({ code: "account_not_found" });
 
@@ -50,6 +54,7 @@ export async function addBalance(
     asOfDate: asOfDate.value,
     principalAmount: input.principalAmount,
     accruedInterestAmount: input.accruedInterestAmount ?? null,
+    overdueAmount: input.overdueAmount ?? null,
     maturityDate: maturityDate?.ok === true ? maturityDate.value : null,
     // Rates are fractions internally (CONTRIBUTING §2): "9.5" % becomes "0.095".
     annualRate:
@@ -68,10 +73,23 @@ export async function recordBalance(
 ): Promise<Result<void, AppError>> {
   const asOfDate = parseIsoDate(input.asOfDate);
   if (!asOfDate.ok) return err({ code: "invalid_request" });
+  if (!isValidOverdueAmount(input)) return err({ code: "overdue_exceeds_debt" });
   const recorded = await balances.recordSnapshot(context.tenantId, input.positionId, {
     asOfDate: asOfDate.value,
     principalAmount: input.principalAmount,
     accruedInterestAmount: input.accruedInterestAmount ?? null,
+    overdueAmount: input.overdueAmount ?? null,
   });
   return recorded ? ok(undefined) : err({ code: "not_found" });
+}
+
+/** The overdue part of a debt can't be more than the whole debt. */
+function isValidOverdueAmount(input: {
+  readonly principalAmount: string;
+  readonly overdueAmount?: string | undefined;
+}): boolean {
+  return (
+    input.overdueAmount === undefined ||
+    new Decimal(input.overdueAmount).lessThanOrEqualTo(new Decimal(input.principalAmount))
+  );
 }

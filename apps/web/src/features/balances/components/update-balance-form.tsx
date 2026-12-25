@@ -34,12 +34,10 @@ export function UpdateBalanceForm({ positionId, isDebt, today }: UpdateBalanceFo
         {t("date")}
         <Input name="asOfDate" type="date" required defaultValue={today} max={today} />
       </label>
-      {isDebt ? null : (
-        <label className={labelClass}>
-          {t("interest")}
-          <Input name="accruedInterestAmount" inputMode="decimal" />
-        </label>
-      )}
+      <label className={labelClass}>
+        {isDebt ? t("overdue") : t("interest")}
+        <Input name={isDebt ? "overdueAmount" : "accruedInterestAmount"} inputMode="decimal" />
+      </label>
       {state?.ok === false ? (
         <p
           role="alert"

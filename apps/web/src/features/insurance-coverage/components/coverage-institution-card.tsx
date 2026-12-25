@@ -11,6 +11,7 @@ import { FORMAT_LOCALE_BY_LOCALE } from "../../../i18n/routing";
 import { PrivateValue } from "../../privacy/private-value";
 import { type HouseholdCoverage, type InstitutionCoverage } from "../coverage-service";
 import { CoverageGauge } from "./coverage-gauge";
+import { DebtNettingWarning } from "./debt-netting-warning";
 
 type CoverageInstitutionCardProps = {
   readonly institution: InstitutionCoverage;
@@ -109,6 +110,7 @@ export async function CoverageInstitutionCard(props: CoverageInstitutionCardProp
                 ))}
               </ul>
             )}
+            <DebtNettingWarning unit={unit} />
             {unit.isComplete ? null : <p className="text-meta text-muted-foreground">{t("incomplete")}</p>}
             {unit.isNettingOrderAssumed ? (
               <p className="text-meta text-muted-foreground">{t("nettingAssumed")}</p>

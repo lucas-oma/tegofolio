@@ -25,6 +25,8 @@ export const addBalanceInputSchema = z.object({
   asOfDate: isoDate,
   principalAmount: decimalAmount,
   accruedInterestAmount: decimalAmount.optional(),
+  /** For a debt: the part past due. */
+  overdueAmount: decimalAmount.optional(),
   maturityDate: isoDate.optional(),
   /** Nominal annual rate as a percentage typed by the user ("9.5"); stored as a fraction. */
   annualRatePercent: z
@@ -41,5 +43,6 @@ export const recordBalanceInputSchema = z.object({
   asOfDate: isoDate,
   principalAmount: decimalAmount,
   accruedInterestAmount: decimalAmount.optional(),
+  overdueAmount: decimalAmount.optional(),
 });
 export type RecordBalanceInput = z.infer<typeof recordBalanceInputSchema>;
