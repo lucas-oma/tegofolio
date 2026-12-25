@@ -63,7 +63,9 @@
     "already_renewed": "This investment was already renewed.",
     "owner_already_added": "That person is already an owner of this account.",
     "last_household_owner": "The account needs at least one owner from your household.",
-    "overdue_exceeds_debt": "The overdue amount can't be more than the whole debt."
+    "overdue_exceeds_debt": "The overdue amount can't be more than the whole debt.",
+    "status_in_future": "The date can't be in the future.",
+    "status_already_marked": "You already marked that status on that date."
   },
   "shell": {
     "navigation": "Main navigation",

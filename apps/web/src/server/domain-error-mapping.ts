@@ -11,6 +11,8 @@ export type AppErrorCode =
   | "missing_fx_rate"
   | "position_not_found"
   | "overdue_exceeds_debt"
+  | "status_in_future"
+  | "status_already_marked"
   | "invalid_stored_terms"
   | "calendar_not_found"
   | "invalid_terms"
@@ -48,6 +50,7 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "already_renewed":
     case "owner_already_added":
     case "last_household_owner":
+    case "status_already_marked":
       return 409;
     case "invalid_stored_terms":
     case "calendar_not_found":
@@ -55,6 +58,7 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "receipt_in_future":
     case "not_matured":
     case "overdue_exceeds_debt":
+    case "status_in_future":
       return 422;
     case "product_not_available":
       return 422;

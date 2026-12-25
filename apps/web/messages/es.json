@@ -63,7 +63,9 @@
     "already_renewed": "Esta inversión ya fue renovada.",
     "owner_already_added": "Esa persona ya figura como titular de esta cuenta.",
     "last_household_owner": "La cuenta necesita al menos un titular de tu hogar.",
-    "overdue_exceeds_debt": "Lo vencido no puede ser más que el total de la deuda."
+    "overdue_exceeds_debt": "Lo vencido no puede ser más que el total de la deuda.",
+    "status_in_future": "La fecha no puede ser futura.",
+    "status_already_marked": "Ya marcaste ese estado en esa fecha."
   },
   "shell": {
     "navigation": "Navegación principal",
