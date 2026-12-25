@@ -36,6 +36,28 @@ export function isInstrumentType(value: string): value is InstrumentType {
   return instrumentTypeSet.has(value);
 }
 
+/**
+ * Types that are money the issuer owes, so they stop earning and become a claim if it fails. The rest (fund
+ * units, shares, crypto…) belong to the holder, wherever they're kept.
+ */
+const ISSUER_OBLIGATION_TYPES: ReadonlySet<InstrumentType> = new Set<InstrumentType>([
+  "time_deposit",
+  "savings_account",
+  "checking_account",
+  "cooperative_deposit",
+  "cash",
+  "bank_senior_bond",
+  "bank_subordinated_bond",
+  "corporate_bond",
+  "government_bond",
+  "zero_coupon_bond",
+]);
+
+/** Whether an instrument type is money its issuer owes. */
+export function isIssuerObligation(type: InstrumentType): boolean {
+  return ISSUER_OBLIGATION_TYPES.has(type);
+}
+
 /** Types whose value can come from fixed-rate terms (a schedule of interest and principal, ADR-0019). */
 export const FIXED_RATE_INSTRUMENT_TYPES = [
   "time_deposit",

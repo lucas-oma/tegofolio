@@ -4,6 +4,7 @@ import { type CurrencyCode } from "./currency";
 import { Decimal } from "./decimal";
 import { calculateAccruedInterest, type FixedRateTerms } from "./fixed-income";
 import { type IsoDate } from "./iso-date";
+import { type CashflowKind } from "./ledger-vocabulary";
 import { createMoney, type Money } from "./money";
 import { type Result } from "./result";
 import {
@@ -20,6 +21,7 @@ export type ExpectedPaymentInput = {
   readonly id: string;
   readonly unadjustedDate: IsoDate;
   readonly amount: Money;
+  readonly kind: CashflowKind;
 };
 
 /** Money recorded against an expected payment on a date: cash that reached the holder and tax withheld. */
@@ -39,6 +41,8 @@ export type FixedIncomeValuation = {
    * dates) and not yet settled.
    */
   valueOn(date: IsoDate): Decimal;
+  /** The same value, split into principal still owed and interest earned and not received. */
+  amountsOn(date: IsoDate): { readonly principal: Decimal; readonly interest: Decimal };
   /** Cash received by the holder per date, up to `asOf` (tax withheld isn't cash received). */
   cashReceivedByDate(asOf: IsoDate): ReadonlyMap<IsoDate, Decimal>;
 };
@@ -47,33 +51,44 @@ export type FixedIncomeValuation = {
  * Values a fixed-rate deposit from its terms, expected payments and recorded receipts (ADR-0023). Pure and
  * exact; dates are compared on unadjusted payment dates, so a coupon counts as owed even while its payment
  * is moved to the next business day.
+ *
+ * When the issuer failed on `frozenOn`, nothing is earned or falls due after that date, but money received
+ * later still counts (ADR-0028 §3).
  */
 export function createFixedIncomeValuation(options: {
   readonly terms: FixedRateTerms;
   readonly calendar: BusinessDayCalendar;
   readonly expected: readonly ExpectedPaymentInput[];
   readonly receipts: readonly ReceiptInput[];
+  readonly frozenOn?: IsoDate | undefined;
 }): FixedIncomeValuation {
-  const { terms, calendar, expected, receipts } = options;
+  const { terms, calendar, expected, receipts, frozenOn } = options;
   const principal = terms.principal.amount;
 
-  const valueOn = (date: IsoDate): Decimal => {
-    if (date < terms.startDate) return new Decimal(0);
+  const amountsOn = (date: IsoDate): { principal: Decimal; interest: Decimal } => {
+    if (date < terms.startDate) return { principal: new Decimal(0), interest: new Decimal(0) };
+    const earnedUntil = frozenOn !== undefined && frozenOn < date ? frozenOn : date;
     // Same receipts as the holder's flows: dated within the deposit's life, up to `date`.
     const counted = receipts.filter((receipt) => receipt.date >= terms.startDate && receipt.date <= date);
     const settled = (cashflowId: string) =>
       counted
         .filter((receipt) => receipt.cashflowId === cashflowId)
         .reduce((sum, receipt) => sum.plus(receipt.cash).plus(receipt.tax), new Decimal(0));
-    const accrued = calculateAccruedInterest({ terms, calendar, asOf: date });
-    let value = date < terms.maturityDate ? principal : new Decimal(0);
-    if (accrued.ok) value = value.plus(accrued.value.amount);
+    const accrued = calculateAccruedInterest({ terms, calendar, asOf: earnedUntil });
+    let owed = earnedUntil < terms.maturityDate ? principal : new Decimal(0);
+    let interest = accrued.ok ? accrued.value.amount : new Decimal(0);
     for (const payment of expected) {
-      if (payment.unadjustedDate > date) continue;
+      if (payment.unadjustedDate > earnedUntil) continue;
       const outstanding = payment.amount.amount.minus(settled(payment.id));
-      if (outstanding.isPositive()) value = value.plus(outstanding);
+      if (!outstanding.isPositive()) continue;
+      if (payment.kind === "principal") owed = owed.plus(outstanding);
+      else interest = interest.plus(outstanding);
     }
-    return value;
+    return { principal: owed, interest };
+  };
+  const valueOn = (date: IsoDate): Decimal => {
+    const amounts = amountsOn(date);
+    return amounts.principal.plus(amounts.interest);
   };
 
   const cashReceivedByDate = (asOf: IsoDate): ReadonlyMap<IsoDate, Decimal> => {
@@ -85,7 +100,7 @@ export function createFixedIncomeValuation(options: {
     return byDate;
   };
 
-  return { terms, valueOn, cashReceivedByDate };
+  return { terms, valueOn, amountsOn, cashReceivedByDate };
 }
 
 /** Money-weighted (XIRR) and time-weighted (TWR) returns, plus the value on `asOf`. */

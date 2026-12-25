@@ -191,3 +191,39 @@ describe("fixed-income returns", () => {
     expect(result.value.amount.isZero()).toBe(true);
   });
 });
+
+describe("a failed issuer (ADR-0028 §3)", () => {
+  const quarterly: FixedRateTerms = { ...atMaturity, couponFrequency: "quarterly" };
+  const valueOf = (terms: FixedRateTerms, on: string, frozenOn?: string, receipts: ReceiptInput[] = []) => {
+    const { principal, interest } = createFixedIncomeValuation({
+      terms,
+      calendar: NO_HOLIDAYS_CALENDAR,
+      expected: expectedFor(terms),
+      receipts,
+      frozenOn: frozenOn === undefined ? undefined : d(frozenOn),
+    }).amountsOn(d(on));
+    return [principal.toFixed(), interest.toFixed(0)];
+  };
+
+  it("stops earning on the failure date, and keeps the principal past its maturity", () => {
+    // 100,000,000 × 9.5% × 181/365
+    const frozen = ["100000000", "4710959"];
+    expect(valueOf(atMaturity, "2026-07-01")).toEqual(frozen);
+    expect(valueOf(atMaturity, "2026-09-01", "2026-07-01")).toEqual(frozen);
+    expect(valueOf(atMaturity, "2027-06-01", "2026-07-01")).toEqual(frozen);
+    expect(valueOf(atMaturity, "2026-06-01", "2026-07-01")).toEqual(valueOf(atMaturity, "2026-06-01"));
+  });
+
+  it("still owes the coupons due before the failure, until they arrive", () => {
+    // Coupons of 1 April (90 days) and 1 July (91 days) unpaid, then 31 days of accrual.
+    const [, unpaid] = valueOf(quarterly, "2026-12-01", "2026-08-01");
+    const received = [receipt("coupon-2026-04-01", "2026-10-01", "2342466")];
+    const [, afterReceipt] = valueOf(quarterly, "2026-12-01", "2026-08-01", received);
+    expect(Number(unpaid)).toBeCloseTo((100_000_000 * 0.095 * 212) / 365, -1);
+    expect(Number(unpaid) - Number(afterReceipt)).toBe(2342466);
+  });
+
+  it("splits a matured, unpaid deposit into principal and interest", () => {
+    expect(valueOf(atMaturity, "2027-02-01")).toEqual(["100000000", "9500000"]);
+  });
+});

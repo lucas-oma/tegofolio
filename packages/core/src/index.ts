@@ -71,6 +71,7 @@ export {
   INSTRUMENT_TYPES,
   isFixedRateInstrumentType,
   isInstrumentType,
+  isIssuerObligation,
   type InstrumentType,
 } from "./instrument-type";
 export {
