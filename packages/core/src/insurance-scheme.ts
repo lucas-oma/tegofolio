@@ -159,7 +159,9 @@ export type SchemeVersion = {
   readonly globalLimits?: readonly GlobalLimitRule[] | undefined;
   readonly payoutCurrency: PayoutCurrencyRule;
   readonly capFxConversion?: CapFxConversionRule | undefined;
+  /** Calendar days from the resolution date to pay or transfer the covered deposits. */
   readonly payoutDeadlineDays?: number | undefined;
+  /** Calendar days the authority can add to the deadline. */
   readonly payoutDeadlineExtensionDays?: number | undefined;
   readonly resolutionMechanisms: readonly ResolutionMechanism[];
   readonly payoutOrdering?: PayoutOrdering | undefined;

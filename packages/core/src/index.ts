@@ -255,3 +255,9 @@ export {
   type AlertRulesInput,
   type AlertThresholds,
 } from "./alert-rules";
+export {
+  simulateFailure,
+  type FailureOutcome,
+  type FailureRules,
+  type InsuranceTiming,
+} from "./simulate-failure";
