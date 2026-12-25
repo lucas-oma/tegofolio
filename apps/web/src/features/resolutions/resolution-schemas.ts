@@ -37,3 +37,6 @@ export const markInstitutionStatusInputSchema = z
       status === "in_resolution" || (acquirerInstitutionId === undefined && exchangeRates.length === 0),
   );
 export type MarkInstitutionStatusInput = z.infer<typeof markInstitutionStatusInputSchema>;
+
+/** Input to undo one of the household's own markings. */
+export const retractInstitutionStatusInputSchema = z.object({ eventId: z.uuid() });
