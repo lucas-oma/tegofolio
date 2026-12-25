@@ -3,6 +3,7 @@ import {
   calculateFixedIncomeReturns,
   createFixedIncomeValuation,
   createMoney,
+  isCashflowKind,
   NO_HOLIDAYS_CALENDAR,
   parseCurrencyCode,
   parseIsoDate,
@@ -14,6 +15,8 @@ import {
 } from "@tego/core";
 import { parseFixedRateTerms, type CalendarReference, type LoadedBusinessDayCalendar } from "@tego/db";
 
+import { type FrozenPositions } from "../resolutions/resolution-repository";
+import { calculateDepositValue, type DepositValue } from "./calculate-deposit-value";
 import { type CalendarLoader } from "./cashflow-service";
 import { type DepositForReturns, type ReturnsRepository } from "./returns-repository";
 
@@ -27,7 +30,8 @@ export type CurrencyReturns = FixedIncomeReturns & { readonly currency: Currency
 async function toValuations(
   deposits: readonly DepositForReturns[],
   loadCalendar: CalendarLoader,
-): Promise<FixedIncomeValuation[]> {
+  frozen: FrozenPositions,
+): Promise<{ readonly deposit: DepositForReturns; readonly valuation: FixedIncomeValuation }[]> {
   const calendars = new Map<string, LoadedBusinessDayCalendar | undefined>();
   const calendarFor = async (reference: CalendarReference | null) => {
     if (reference === null) return undefined;
@@ -36,7 +40,7 @@ async function toValuations(
     return calendars.get(key);
   };
 
-  const valuations: FixedIncomeValuation[] = [];
+  const valuations: { deposit: DepositForReturns; valuation: FixedIncomeValuation }[] = [];
   for (const deposit of deposits) {
     const currency = parseCurrencyCode(deposit.currency);
     if (!currency.ok) continue;
@@ -45,15 +49,32 @@ async function toValuations(
     const calendar = (await calendarFor(parsed.value.calendar))?.calendar ?? NO_HOLIDAYS_CALENDAR;
     const expected = deposit.expected.flatMap((row) => {
       const date = parseIsoDate(row.unadjustedDate);
-      return date.ok
-        ? [{ id: row.id, unadjustedDate: date.value, amount: createMoney(row.amount, currency.value) }]
+      return date.ok && isCashflowKind(row.kind)
+        ? [
+            {
+              id: row.id,
+              unadjustedDate: date.value,
+              amount: createMoney(row.amount, currency.value),
+              kind: row.kind,
+            },
+          ]
         : [];
     });
     const receipts = deposit.receipts.flatMap((row) => {
       const date = parseIsoDate(row.date);
       return date.ok ? [{ cashflowId: row.cashflowId, date: date.value, cash: row.cash, tax: row.tax }] : [];
     });
-    valuations.push(createFixedIncomeValuation({ terms: parsed.value.terms, calendar, expected, receipts }));
+    const frozenOn = frozen.get(deposit.positionId)?.resolutionDate;
+    valuations.push({
+      deposit,
+      valuation: createFixedIncomeValuation({
+        terms: parsed.value.terms,
+        calendar,
+        expected,
+        receipts,
+        frozenOn,
+      }),
+    });
   }
   return valuations;
 }
@@ -61,7 +82,8 @@ async function toValuations(
 /**
  * XIRR and TWR of the household's deposits valued from their terms, one result per currency (mixing
  * currencies needs historical exchange rates; ADR-0023). Optionally for one account or one position.
- * Balances-only products have no recorded flows and aren't included.
+ * Balances-only products have no recorded flows and aren't included. A deposit at a failed institution keeps
+ * its value from the resolution date.
  */
 export async function calculateReturnsByCurrency(
   input: {
@@ -71,17 +93,67 @@ export async function calculateReturnsByCurrency(
     readonly positionId?: string;
     readonly positionIds?: readonly string[];
   },
-  dependencies: { readonly returns: ReturnsRepository; readonly loadCalendar: CalendarLoader },
+  dependencies: {
+    readonly returns: ReturnsRepository;
+    readonly loadCalendar: CalendarLoader;
+    readonly frozen: FrozenPositions;
+  },
 ): Promise<CurrencyReturns[]> {
   const deposits = await dependencies.returns.listDepositsForReturns(input.tenantId, {
     ...(input.accountId === undefined ? {} : { accountId: input.accountId }),
     ...(input.positionId === undefined ? {} : { positionId: input.positionId }),
     ...(input.positionIds === undefined ? {} : { positionIds: input.positionIds }),
   });
-  const valuations = await toValuations(deposits, dependencies.loadCalendar);
+  const valuations = (await toValuations(deposits, dependencies.loadCalendar, dependencies.frozen)).map(
+    ({ valuation }) => valuation,
+  );
   const currencies = [...new Set(valuations.map(({ terms }) => terms.principal.currency))].sort();
   return currencies.map((currency) => ({
     currency,
     ...calculateFixedIncomeReturns({ valuations, currency, asOf: input.asOf }),
   }));
+}
+
+/**
+ * What the household's deposits valued from their terms are worth on `asOf`, by position: principal still
+ * owed, plus interest earned and not received, including payments that were due and never arrived. Those at a
+ * failed institution stop on its resolution date (ADR-0028 §3). Deposits that can't be valued are left out.
+ */
+export async function calculateDepositValues(
+  tenantId: TenantId,
+  dependencies: {
+    readonly returns: ReturnsRepository;
+    readonly loadCalendar: CalendarLoader;
+    readonly frozen: FrozenPositions;
+    readonly asOf: IsoDate;
+  },
+): Promise<ReadonlyMap<string, DepositValue>> {
+  const { returns, loadCalendar, frozen, asOf } = dependencies;
+  const deposits = await returns.listDepositsForReturns(tenantId, { isOpen: true });
+  const values = new Map<string, DepositValue>();
+  for (const { deposit, valuation } of await toValuations(deposits, loadCalendar, frozen)) {
+    const { terms } = valuation;
+    const { currency } = terms.principal;
+    const resolutionDate = frozen.get(deposit.positionId)?.resolutionDate;
+    const valuedOn = resolutionDate !== undefined && resolutionDate < asOf ? resolutionDate : asOf;
+    // Without its calendar, a business-day count can't be valued.
+    const fromTerms = await calculateDepositValue({
+      terms: deposit.terms,
+      currency,
+      asOf: valuedOn,
+      loadCalendar,
+    });
+    if (fromTerms === undefined) continue;
+    // Before it starts, or before its payments are generated, only the terms are known.
+    if (asOf < terms.startDate || deposit.expected.length === 0) {
+      values.set(deposit.positionId, fromTerms);
+      continue;
+    }
+    const { principal, interest } = valuation.amountsOn(asOf);
+    values.set(deposit.positionId, {
+      principal: createMoney(principal, currency),
+      accruedInterest: createMoney(interest, currency),
+    });
+  }
+  return values;
 }

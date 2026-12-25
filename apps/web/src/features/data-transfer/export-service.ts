@@ -15,6 +15,7 @@ import { getTranslations } from "next-intl/server";
 import { FORMAT_LOCALE_BY_LOCALE, type Locale } from "../../i18n/routing";
 import { getProductLabel } from "../balances/product-labels";
 import { type createCalendarRepository } from "../fixed-income/calendar-repository";
+import { isPaymentPaused, type ResolutionRepository } from "../resolutions/resolution-repository";
 import { serializeCsv, type CsvDelimiter } from "./csv";
 import { createCsvVocabulary } from "./csv-vocabulary";
 import { type DataTransferRepository } from "./data-transfer-repository";
@@ -44,6 +45,7 @@ export async function buildExport(
   dependencies: {
     readonly data: DataTransferRepository;
     readonly calendar: ReturnType<typeof createCalendarRepository>;
+    readonly resolutions: ResolutionRepository;
   },
 ): Promise<{ readonly fileName: string; readonly content: string }> {
   const t = await getTranslations({ locale: input.locale });
@@ -76,6 +78,7 @@ export async function buildExport(
     }
     case "payments": {
       const payments = await dependencies.calendar.listPayments(input.tenantId);
+      const frozen = await dependencies.resolutions.listFrozenPositions(input.tenantId, input.asOf);
       const rows = [
         (["deposit", "kind", "due_date", "amount", "currency", "status"] as const).map((column) =>
           t(`dataTransfer.columns.${column}`),
@@ -86,7 +89,9 @@ export async function buildExport(
           payment.dueDate,
           plain(payment.amount.amount.toFixed(), delimiter),
           payment.amount.currency,
-          t(`deposits.statuses.${payment.status}`),
+          payment.status !== "paid" && isPaymentPaused(frozen, payment)
+            ? t("resolutions.paused")
+            : t(`deposits.statuses.${payment.status}`),
         ]),
       ];
       return { fileName, content: serializeCsv(rows, { delimiter }) };

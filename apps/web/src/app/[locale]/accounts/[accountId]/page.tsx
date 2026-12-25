@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createMoney, createRate, parseCurrencyCode, parseIsoDate, type InstrumentType } from "@tego/core";
-import { findBusinessDayCalendar, loadInsuranceRules } from "@tego/db";
+import { findBusinessDayCalendar, loadInsuranceRules, type CalendarReference } from "@tego/db";
 import { findPackCatalogEntry, getOwnershipCategoryLabel } from "@tego/jurisdictions-loader/catalog";
 import { buttonVariants, Card, Tray } from "@tego/ui";
 import { notFound } from "next/navigation";
@@ -17,11 +17,13 @@ import { createBalanceRepository } from "../../../../features/balances/balance-r
 import { UpdateBalanceForm } from "../../../../features/balances/components/update-balance-form";
 import { getPositionPrincipal } from "../../../../features/balances/position-principal";
 import { getProductLabel, listProductOptions } from "../../../../features/balances/product-labels";
-import { calculateDepositValue } from "../../../../features/fixed-income/calculate-deposit-value";
 import { ReturnsSummary } from "../../../../features/fixed-income/components/returns-summary";
 import { listDepositProductOptions } from "../../../../features/fixed-income/deposit-product-options";
 import { createReturnsRepository } from "../../../../features/fixed-income/returns-repository";
-import { calculateReturnsByCurrency } from "../../../../features/fixed-income/returns-service";
+import {
+  calculateDepositValues,
+  calculateReturnsByCurrency,
+} from "../../../../features/fixed-income/returns-service";
 import { DepositPurposeForm } from "../../../../features/insurance-coverage/components/deposit-purpose-form";
 import { DepositorExclusionsForm } from "../../../../features/insurance-coverage/components/depositor-exclusions-form";
 import { OwnershipCategoryForm } from "../../../../features/insurance-coverage/components/ownership-category-form";
@@ -32,6 +34,7 @@ import { createCoverageRepository } from "../../../../features/insurance-coverag
 import { listOwnershipCategoryIds } from "../../../../features/insurance-coverage/coverage-service";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { AddProductPanel } from "../../../../features/products/components/add-product-panel";
+import { createResolutionRepository } from "../../../../features/resolutions/resolution-repository";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
 import { formatMoney } from "../../../../i18n/format-money";
 import { formatPercent } from "../../../../i18n/format-percent";
@@ -69,23 +72,18 @@ export default async function AccountPage({ params }: AccountPageProps) {
   ];
   const translateType = (type: InstrumentType) => t(`instrumentTypes.${type}`);
 
-  const positions = await Promise.all(
-    (await createBalanceRepository(db).listPositionsWithLatestBalance(context.value.tenantId))
-      .filter((position) => position.accountId === account.id)
-      .map(async (position) => {
-        const currency = parseCurrencyCode(position.instrument.currency);
-        const value =
-          position.instrument.valuationMode === "accrual" && currency.ok
-            ? await calculateDepositValue({
-                terms: position.instrument.terms,
-                currency: currency.value,
-                asOf: today,
-                loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
-              })
-            : undefined;
-        return { ...position, value };
-      }),
-  );
+  const returnsRepository = createReturnsRepository(db);
+  const loadCalendar = (reference: CalendarReference) => findBusinessDayCalendar(db, reference);
+  const frozen = await createResolutionRepository(db).listFrozenPositions(context.value.tenantId, today);
+  const depositValues = await calculateDepositValues(context.value.tenantId, {
+    returns: returnsRepository,
+    loadCalendar,
+    frozen,
+    asOf: today,
+  });
+  const positions = (await createBalanceRepository(db).listPositionsWithLatestBalance(context.value.tenantId))
+    .filter((position) => position.accountId === account.id)
+    .map((position) => ({ ...position, value: depositValues.get(position.positionId) }));
 
   const ownerRepository = createOwnerRepository(db);
   const owners = (await ownerRepository.listAccountOwners(context.value.tenantId)).filter(
@@ -112,10 +110,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
 
   const returns = await calculateReturnsByCurrency(
     { tenantId: context.value.tenantId, asOf: today, accountId: account.id },
-    {
-      returns: createReturnsRepository(db),
-      loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
-    },
+    { returns: returnsRepository, loadCalendar, frozen },
   );
 
   return (
@@ -154,7 +149,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
             const isDeposit = position.instrument.valuationMode === "accrual";
             const canHavePurpose = isDepositType(position.instrument.instrumentType);
             const asOf = isDeposit
-              ? parseIsoDate(today)
+              ? parseIsoDate(frozen.get(position.positionId)?.resolutionDate ?? today)
               : latest === null
                 ? undefined
                 : parseIsoDate(latest.asOfDate);

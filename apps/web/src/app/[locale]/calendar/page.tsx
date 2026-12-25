@@ -17,6 +17,10 @@ import {
   listMonthsBetween,
 } from "../../../features/fixed-income/group-calendar";
 import { PrivateValue } from "../../../features/privacy/private-value";
+import {
+  createResolutionRepository,
+  isPaymentPaused,
+} from "../../../features/resolutions/resolution-repository";
 import { formatIsoDate } from "../../../i18n/format-iso-date";
 import { formatMoney } from "../../../i18n/format-money";
 import { formatYearMonth } from "../../../i18n/format-year-month";
@@ -48,7 +52,11 @@ export default async function CalendarPage() {
   const t = await getTranslations();
   const formatLocale = FORMAT_LOCALE_BY_LOCALE[locale];
   const today = getBusinessDate({ now: new Date(), timeZone: getServerEnv().BUSINESS_TIME_ZONE });
-  const payments = await createCalendarRepository(getDatabase()).listPayments(context.value.tenantId);
+  const db = getDatabase();
+  const all = await createCalendarRepository(db).listPayments(context.value.tenantId);
+  const frozen = await createResolutionRepository(db).listFrozenPositions(context.value.tenantId, today);
+  const paused = all.filter((payment) => payment.status !== "paid" && isPaymentPaused(frozen, payment));
+  const payments = all.filter((payment) => !paused.includes(payment));
   const income = groupIncomeCalendar(payments, today);
   const ladder = groupMaturityLadder(payments, today);
   const money = (value: Money) => formatMoney(value, { locale: formatLocale });
@@ -59,7 +67,7 @@ export default async function CalendarPage() {
     ),
   ];
 
-  const paymentRow = (payment: CalendarPayment) => (
+  const paymentRow = (payment: CalendarPayment, isPaused = false) => (
     <Card key={payment.id} className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex flex-col gap-0.5">
         <Link
@@ -78,8 +86,8 @@ export default async function CalendarPage() {
       </div>
       <div className="flex flex-col items-end gap-1">
         <PrivateValue value={money(payment.amount)} className="font-semibold tabular-nums" />
-        <StatusPill tone={TONE_BY_STATUS[payment.status]}>
-          {t(`deposits.statuses.${payment.status}`)}
+        <StatusPill tone={isPaused ? "neutral" : TONE_BY_STATUS[payment.status]}>
+          {isPaused ? t("resolutions.paused") : t(`deposits.statuses.${payment.status}`)}
         </StatusPill>
       </div>
     </Card>
@@ -95,7 +103,17 @@ export default async function CalendarPage() {
       {income.overdue.length === 0 ? null : (
         <section className="mt-10 flex flex-col gap-4">
           <h2 className="font-serif text-insight font-medium">{t("calendar.overdue")}</h2>
-          <Tray className="flex flex-col gap-2">{income.overdue.map(paymentRow)}</Tray>
+          <Tray className="flex flex-col gap-2">{income.overdue.map((payment) => paymentRow(payment))}</Tray>
+        </section>
+      )}
+
+      {paused.length === 0 ? null : (
+        <section className="mt-10 flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="font-serif text-insight font-medium">{t("resolutions.pausedTitle")}</h2>
+            <p className="text-meta text-muted-foreground">{t("resolutions.pausedLead")}</p>
+          </div>
+          <Tray className="flex flex-col gap-2">{paused.map((payment) => paymentRow(payment, true))}</Tray>
         </section>
       )}
 
@@ -127,7 +145,9 @@ export default async function CalendarPage() {
                   )}
                 </div>
               </div>
-              <Tray className="flex flex-col gap-2">{month.payments.map(paymentRow)}</Tray>
+              <Tray className="flex flex-col gap-2">
+                {month.payments.map((payment) => paymentRow(payment))}
+              </Tray>
             </div>
           ))
         )}

@@ -2,6 +2,7 @@
 import { simulateFailure, type FailureOutcome, type IsoDate } from "@tego/core";
 
 import { type PositionWithBalance } from "../balances/balance-repository";
+import { type InstitutionResolution } from "../resolutions/resolution-repository";
 import { type NamedInstitution } from "./coverage-repository";
 import {
   type AppliedScheme,
@@ -22,7 +23,11 @@ export type SchemeFailureOutcome = FailureOutcome & {
 
 export type FailureSimulation = FailureCandidate & {
   readonly resolutionDate: IsoDate;
+  /** Set when it already failed: these are then the real failure's estimates. */
+  readonly resolution: InstitutionResolution | undefined;
   readonly outcomes: readonly SchemeFailureOutcome[];
+  /** The institution, or each one of its group the household has money at. */
+  readonly institutions: readonly NamedInstitution[];
   /** Issued by the institution but held elsewhere (e.g. its bonds at a broker), so not insured here. */
   readonly heldElsewhere: readonly HouseholdHolding[];
   readonly debts: readonly HouseholdHolding[];
@@ -61,22 +66,22 @@ export function simulateInstitutionFailure(
   const candidate = listFailureCandidates(coverage).find((entry) => entry.institutionKey === institutionKey);
   if (candidate === undefined) return undefined;
 
-  const outcomes = coverage.institutions
-    .filter((entry) => entry.institutionKey === institutionKey)
-    .flatMap((entry): SchemeFailureOutcome[] => {
-      const applied = entry.isMember
-        ? coverage.schemes.find(({ scheme }) => scheme.id === entry.schemeId)
-        : undefined;
-      const [first] = entry.units;
-      if (first === undefined) return [];
-      const outcome = simulateFailure({
-        units: entry.units,
-        currency: first.total.currency,
-        rules: applied?.version,
-        resolutionDate: coverage.asOf,
-      });
-      return [{ ...outcome, coverage: entry, applied }];
+  const evaluations = coverage.institutions.filter((entry) => entry.institutionKey === institutionKey);
+  const resolution = [...coverage.frozen.values()].find(
+    ({ institutionId }) => institutionId === institutionKey,
+  );
+  const outcomes = evaluations.flatMap((entry): SchemeFailureOutcome[] => {
+    const applied = entry.isMember ? entry.applied : undefined;
+    const [first] = entry.units;
+    if (first === undefined) return [];
+    const outcome = simulateFailure({
+      units: entry.units,
+      currency: first.total.currency,
+      rules: applied?.version,
+      resolutionDate: entry.resolution?.resolutionDate ?? coverage.asOf,
     });
+    return [{ ...outcome, coverage: entry, applied }];
+  });
 
   const evaluated = outcomes.flatMap((outcome) =>
     outcome.coverage.units.flatMap(({ positions }) => positions),
@@ -89,8 +94,14 @@ export function simulateInstitutionFailure(
 
   return {
     ...candidate,
-    resolutionDate: coverage.asOf,
+    resolutionDate: resolution?.resolutionDate ?? coverage.asOf,
+    resolution,
     outcomes,
+    institutions: [
+      ...new Map(
+        issued.flatMap(({ issuer }) => (issuer === undefined ? [] : [[issuer.institutionId, issuer]])),
+      ).values(),
+    ],
     heldElsewhere: issued.filter(
       ({ positionId, instrumentType }) =>
         instrumentType !== "liability" && !evaluatedIds.has(positionId) && !undeterminedIds.has(positionId),

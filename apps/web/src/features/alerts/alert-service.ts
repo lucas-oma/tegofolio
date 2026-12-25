@@ -20,6 +20,7 @@ import {
   type HouseholdCoverage,
 } from "../insurance-coverage/coverage-service";
 import { getExposureKey, getHouseholdExposure } from "../insurance-coverage/exposure-service";
+import { isPaymentPaused } from "../resolutions/resolution-repository";
 import { type AlertDraft, type AlertRepository } from "./alert-repository";
 import { type SetAlertThresholdsInput } from "./alert-schemas";
 
@@ -55,6 +56,7 @@ export async function refreshAlerts(
     ({ institutionId }) => institutionId,
   );
   const missedPayments = (await alerts.listMissedPayments(tenantId)).flatMap((payment) => {
+    if (isPaymentPaused(coverage.value.frozen, payment)) return [];
     const currency = parseCurrencyCode(payment.currency);
     return currency.ok ? [{ ...payment, amount: createMoney(payment.amount, currency.value) }] : [];
   });
@@ -62,7 +64,8 @@ export async function refreshAlerts(
   // A position without a value would make every share of net worth wrong.
   const isValueMissing = undetermined.some(({ reason }) => reason === "missing_value");
   const { findings, uncheckedRules } = evaluateAlertRules({
-    units: institutions.flatMap(({ units }) => units),
+    // Once it failed, moving money out is no longer possible.
+    units: institutions.filter(({ resolution }) => resolution === undefined).flatMap(({ units }) => units),
     isCoverageComplete: undetermined.length === 0,
     exposure: exposure.ok && !isValueMissing ? exposure.value : undefined,
     statuses: [...events].flatMap(([institutionId, entries]) => {

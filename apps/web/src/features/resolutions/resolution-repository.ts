@@ -2,6 +2,8 @@
 import {
   createExchangeRate,
   findEffectiveResolution,
+  isInstrumentType,
+  isIssuerObligation,
   parseCurrencyCode,
   type ExchangeRate,
   type InstitutionStatus,
@@ -10,8 +12,11 @@ import {
   type TenantId,
 } from "@tego/core";
 import {
+  accounts,
   institutions,
   institutionStatusEvents,
+  instruments,
+  positions,
   recordResolutionDetails,
   resolutionEvents,
   resolutionExchangeRates,
@@ -19,7 +24,7 @@ import {
   type Database,
   type ResolutionDetails,
 } from "@tego/db";
-import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 
 /** A failure in force for the household (ADR-0028 §2). */
 export type InstitutionResolution = {
@@ -55,53 +60,87 @@ export function createResolutionRepository(db: Database) {
     return rows.map((row) => ({ ...toInstitutionStatusEvent(row), institutionId: row.institutionId }));
   };
 
+  const listResolutions = async (tenantId: TenantId, asOf: IsoDate): Promise<InstitutionResolution[]> => {
+    const records = await listStatusRecords(tenantId);
+    const effective = [...new Set(records.map(({ institutionId }) => institutionId))].flatMap(
+      (institutionId) => {
+        const event = findEffectiveResolution(
+          records.filter((record) => record.institutionId === institutionId),
+          asOf,
+        );
+        return event === undefined ? [] : [{ institutionId, event }];
+      },
+    );
+    if (effective.length === 0) return [];
+    const visible = or(isNull(resolutionEvents.tenantId), eq(resolutionEvents.tenantId, tenantId));
+    const rows = await db
+      .select({ resolution: resolutionEvents, rate: resolutionExchangeRates })
+      .from(resolutionEvents)
+      .leftJoin(resolutionExchangeRates, eq(resolutionExchangeRates.resolutionEventId, resolutionEvents.id))
+      .where(
+        and(
+          visible,
+          inArray(
+            resolutionEvents.statusEventId,
+            effective.map(({ event }) => event.eventId),
+          ),
+        ),
+      );
+    return effective.map(({ institutionId, event }) => {
+      const own = rows.filter(({ resolution }) => resolution.statusEventId === event.eventId);
+      return {
+        eventId: event.eventId,
+        institutionId,
+        resolutionDate: event.effectiveDate,
+        isOfficial: event.isOfficial,
+        acquirerInstitutionId: own[0]?.resolution.acquirerInstitutionId ?? undefined,
+        exchangeRates: own.flatMap(({ rate }) => {
+          const base = parseCurrencyCode(rate?.base ?? "");
+          const quote = parseCurrencyCode(rate?.quote ?? "");
+          return rate !== null && base.ok && quote.ok
+            ? [createExchangeRate(base.value, quote.value, rate.rate)]
+            : [];
+        }),
+      };
+    });
+  };
+
   return {
     listStatusRecords,
 
     /** The failure in force on `asOf` at each institution that has one. */
-    async listResolutions(tenantId: TenantId, asOf: IsoDate): Promise<InstitutionResolution[]> {
-      const records = await listStatusRecords(tenantId);
-      const effective = [...new Set(records.map(({ institutionId }) => institutionId))].flatMap(
-        (institutionId) => {
-          const event = findEffectiveResolution(
-            records.filter((record) => record.institutionId === institutionId),
-            asOf,
-          );
-          return event === undefined ? [] : [{ institutionId, event }];
-        },
+    listResolutions,
+
+    /**
+     * The household's open positions, and debts, whose issuer (or, without one, whose account's institution)
+     * failed by `asOf`. Their value stops on the resolution date (ADR-0028 §3).
+     */
+    async listFrozenPositions(tenantId: TenantId, asOf: IsoDate): Promise<FrozenPositions> {
+      const resolutions = new Map(
+        (await listResolutions(tenantId, asOf)).map((entry) => [entry.institutionId, entry]),
       );
-      if (effective.length === 0) return [];
-      const visible = or(isNull(resolutionEvents.tenantId), eq(resolutionEvents.tenantId, tenantId));
+      if (resolutions.size === 0) return new Map();
+      const issuerId = sql<string>`coalesce(${instruments.issuerInstitutionId}, ${accounts.institutionId})`;
       const rows = await db
-        .select({ resolution: resolutionEvents, rate: resolutionExchangeRates })
-        .from(resolutionEvents)
-        .leftJoin(resolutionExchangeRates, eq(resolutionExchangeRates.resolutionEventId, resolutionEvents.id))
+        .select({ positionId: positions.id, type: instruments.instrumentType, issuerId })
+        .from(positions)
+        .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+        .innerJoin(accounts, eq(positions.accountId, accounts.id))
         .where(
           and(
-            visible,
-            inArray(
-              resolutionEvents.statusEventId,
-              effective.map(({ event }) => event.eventId),
-            ),
+            eq(positions.tenantId, tenantId),
+            isNull(positions.deletedAt),
+            isNull(positions.closedOn),
+            inArray(issuerId, [...resolutions.keys()]),
           ),
         );
-      return effective.map(({ institutionId, event }) => {
-        const own = rows.filter(({ resolution }) => resolution.statusEventId === event.eventId);
-        return {
-          eventId: event.eventId,
-          institutionId,
-          resolutionDate: event.effectiveDate,
-          isOfficial: event.isOfficial,
-          acquirerInstitutionId: own[0]?.resolution.acquirerInstitutionId ?? undefined,
-          exchangeRates: own.flatMap(({ rate }) => {
-            const base = parseCurrencyCode(rate?.base ?? "");
-            const quote = parseCurrencyCode(rate?.quote ?? "");
-            return rate !== null && base.ok && quote.ok
-              ? [createExchangeRate(base.value, quote.value, rate.rate)]
-              : [];
-          }),
-        };
-      });
+      return new Map(
+        rows.flatMap(({ positionId, type, issuerId: id }) => {
+          const resolution = resolutions.get(id);
+          const isFrozen = type === "liability" || (isInstrumentType(type) && isIssuerObligation(type));
+          return resolution !== undefined && isFrozen ? [[positionId, resolution] as const] : [];
+        }),
+      );
     },
 
     /** Marks a status for the household only. `undefined` if it already marked the same one that day. */
@@ -173,6 +212,18 @@ export function createResolutionRepository(db: Database) {
       return rows.length > 0;
     },
   };
+}
+
+/** Positions whose issuer failed, by id. */
+export type FrozenPositions = ReadonlyMap<string, InstitutionResolution>;
+
+/** Whether a payment falls after its issuer's failure: it's paused, never late (ADR-0028 §3). */
+export function isPaymentPaused(
+  frozen: FrozenPositions,
+  payment: { readonly positionId: string; readonly dueDate: string },
+): boolean {
+  const resolution = frozen.get(payment.positionId);
+  return resolution !== undefined && payment.dueDate > resolution.resolutionDate;
 }
 
 export type ResolutionRepository = ReturnType<typeof createResolutionRepository>;

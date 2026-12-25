@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { parseCurrencyCode, sumMoney, type CashflowStatus, type InstrumentType } from "@tego/core";
-import { findBusinessDayCalendar, parseFixedRateTerms } from "@tego/db";
+import {
+  parseCurrencyCode,
+  sumMoney,
+  type CashflowStatus,
+  type InstrumentType,
+  type IsoDate,
+} from "@tego/core";
+import { findBusinessDayCalendar, parseFixedRateTerms, type CalendarReference } from "@tego/db";
 import { Card, StatusPill, Tray, type StatusPillProps } from "@tego/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -16,10 +22,17 @@ import { RenewDepositForm } from "../../../../features/fixed-income/components/r
 import { ReturnsSummary } from "../../../../features/fixed-income/components/returns-summary";
 import { createDepositRepository } from "../../../../features/fixed-income/deposit-repository";
 import { createReturnsRepository } from "../../../../features/fixed-income/returns-repository";
-import { calculateReturnsByCurrency } from "../../../../features/fixed-income/returns-service";
+import {
+  calculateDepositValues,
+  calculateReturnsByCurrency,
+} from "../../../../features/fixed-income/returns-service";
 import { createRolloverRepository } from "../../../../features/fixed-income/rollover-repository";
 import { calculateDefaultRenewalPrincipal } from "../../../../features/fixed-income/rollover-service";
 import { PrivateValue } from "../../../../features/privacy/private-value";
+import {
+  createResolutionRepository,
+  isPaymentPaused,
+} from "../../../../features/resolutions/resolution-repository";
 import { formatDecimal } from "../../../../i18n/format-decimal";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
 import { formatMoney } from "../../../../i18n/format-money";
@@ -69,12 +82,28 @@ export default async function PositionPage({ params }: PositionPageProps) {
     formatIsoDate(value, { locale: formatLocale, dateStyle: "medium" });
   const translateType = (type: InstrumentType) => t(`instrumentTypes.${type}`);
 
-  const value = await calculateDepositValue({
-    terms: deposit.instrument.terms,
-    currency: currency.value,
-    asOf: today,
-    loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
-  });
+  const loadCalendar = (reference: CalendarReference) => findBusinessDayCalendar(db, reference);
+  const returnsRepository = createReturnsRepository(db);
+  const frozen = await createResolutionRepository(db).listFrozenPositions(context.value.tenantId, today);
+  const resolution = frozen.get(positionId);
+  const isPaused = (payment: { readonly dueDate: IsoDate; readonly status: CashflowStatus }) =>
+    payment.status !== "paid" && isPaymentPaused(frozen, { positionId, dueDate: payment.dueDate });
+  const value =
+    (
+      await calculateDepositValues(context.value.tenantId, {
+        returns: returnsRepository,
+        loadCalendar,
+        frozen,
+        asOf: today,
+      })
+    ).get(positionId) ??
+    // A deposit already renewed is closed; only its terms still say something.
+    (await calculateDepositValue({
+      terms: deposit.instrument.terms,
+      currency: currency.value,
+      asOf: today,
+      loadCalendar,
+    }));
   const payments = (
     await createCashflowRepository(db).listExpectedCashflows(context.value.tenantId, positionId)
   ).filter(({ status }) => status !== "cancelled");
@@ -91,17 +120,16 @@ export default async function PositionPage({ params }: PositionPageProps) {
       asOf: today,
       positionIds: [positionId, ...previous.map(({ positionId: id }) => id)],
     },
-    {
-      returns: createReturnsRepository(db),
-      loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
-    },
+    { returns: returnsRepository, loadCalendar, frozen },
   );
   const finalCoupon = payments.find(
     ({ kind, unadjustedDate }) => kind === "coupon" && unadjustedDate === terms.maturityDate,
   );
   const maturityPayment = payments.find(({ kind }) => kind === "principal");
-  const canRenew = renewal === undefined && today >= terms.maturityDate;
-  const next = payments.find(({ status }) => status === "expected" || status === "late");
+  const canRenew = renewal === undefined && resolution === undefined && today >= terms.maturityDate;
+  const next = payments.find(
+    (payment) => (payment.status === "expected" || payment.status === "late") && !isPaused(payment),
+  );
 
   return (
     <AppShell>
@@ -120,6 +148,11 @@ export default async function PositionPage({ params }: PositionPageProps) {
         </p>
       </header>
 
+      {resolution === undefined ? null : (
+        <Card className="mt-6 bg-uncovered-soft text-uncovered-foreground shadow-none">
+          <p>{t("resolutions.depositFrozen", { date: date(resolution.resolutionDate) })}</p>
+        </Card>
+      )}
       {renewal === undefined ? null : (
         <Card className="mt-6 flex flex-wrap items-center justify-between gap-3 bg-brand-soft shadow-none">
           <p>{t("deposits.renewedOn", { date: date(renewal.openedOn) })}</p>
@@ -178,7 +211,8 @@ export default async function PositionPage({ params }: PositionPageProps) {
       <section className="mt-8 grid gap-4 sm:grid-cols-2">
         <Card className="flex flex-col gap-1">
           <span className="text-meta text-muted-foreground">
-            <GlossaryTerm termKey="accruedInterest" /> {t("deposits.accruedToday", { date: date(today) })}
+            <GlossaryTerm termKey="accruedInterest" />{" "}
+            {t("deposits.accruedToday", { date: date(resolution?.resolutionDate ?? today) })}
           </span>
           {value === undefined ? null : (
             <PrivateValue
@@ -243,9 +277,13 @@ export default async function PositionPage({ params }: PositionPageProps) {
                   value={money(payment.amount)}
                   className="text-row-title font-semibold tabular-nums"
                 />
-                <StatusPill tone={TONE_BY_STATUS[payment.status]}>
-                  {t(`deposits.statuses.${payment.status}`)}
-                </StatusPill>
+                {isPaused(payment) ? (
+                  <StatusPill tone="neutral">{t("resolutions.paused")}</StatusPill>
+                ) : (
+                  <StatusPill tone={TONE_BY_STATUS[payment.status]}>
+                    {t(`deposits.statuses.${payment.status}`)}
+                  </StatusPill>
+                )}
               </div>
               <PaymentReceiptControls
                 cashflowId={payment.id}

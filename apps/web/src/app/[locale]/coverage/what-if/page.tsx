@@ -14,6 +14,7 @@ import {
   simulateInstitutionFailure,
 } from "../../../../features/insurance-coverage/failure-service";
 import { PrivateValue } from "../../../../features/privacy/private-value";
+import { formatIsoDate } from "../../../../i18n/format-iso-date";
 import { formatMoney } from "../../../../i18n/format-money";
 import { Link, redirect } from "../../../../i18n/navigation";
 import { FORMAT_LOCALE_BY_LOCALE } from "../../../../i18n/routing";
@@ -101,7 +102,15 @@ export default async function WhatIfPage({ searchParams }: WhatIfPageProps) {
       ) : (
         <div className="mt-8 flex flex-col gap-4">
           <h2 className="font-serif text-insight font-medium">
-            {t("whatIf.ifFailed", { institution: simulation.name })}
+            {simulation.resolution === undefined
+              ? t("whatIf.ifFailed", { institution: simulation.name })
+              : t("resolutions.failedOn", {
+                  institution: simulation.name,
+                  date: formatIsoDate(simulation.resolutionDate, {
+                    locale: formatLocale,
+                    dateStyle: "medium",
+                  }),
+                })}
           </h2>
 
           {simulation.undetermined.length === 0 ? null : (
@@ -159,6 +168,21 @@ export default async function WhatIfPage({ searchParams }: WhatIfPageProps) {
           )}
 
           <p className="text-meta text-muted-foreground">{t("whatIf.disclaimer")}</p>
+          <Card className="flex flex-col gap-3 text-sm">
+            <h3 className="font-semibold">{t("resolutions.realTitle")}</h3>
+            <p className="text-muted-foreground">{t("resolutions.realLead")}</p>
+            <div className="flex flex-wrap gap-2">
+              {simulation.institutions.map(({ institutionId, name }) => (
+                <Link
+                  key={institutionId}
+                  href={`/coverage/institutions/${institutionId}`}
+                  className={buttonVariants({ variant: "outline", size: "small" })}
+                >
+                  {t("resolutions.open", { institution: name })}
+                </Link>
+              ))}
+            </div>
+          </Card>
           {schemes.length === 0 ? null : (
             <section className="mt-6 flex flex-col gap-4">
               <h2 className="font-serif text-insight font-medium">{t("coverage.sourcesTitle")}</h2>

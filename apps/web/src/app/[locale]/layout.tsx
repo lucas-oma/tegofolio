@@ -42,10 +42,12 @@ const CLIENT_NAMESPACES = [
   "errors",
   "glossary",
   "forms",
+  "institutionStatuses",
   "localeSwitcher",
   "netWorth",
   "owners",
   "ranges",
+  "resolutions",
   "shell",
 ] as const;
 

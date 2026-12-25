@@ -26,6 +26,7 @@ import {
   type CurrencyCode,
   type ExchangeRate,
   type InstrumentType,
+  isRateForPair,
   type InsuranceScheme,
   type IsoDate,
   type Money,
@@ -44,9 +45,16 @@ import { type TenantContext } from "../../server/tenant-context";
 import { type AccountOwner, type OwnerRepository } from "../accounts/owner-repository";
 import { calculateHouseholdFractionByAccount, toOwnershipShare } from "../accounts/owner-service";
 import { type BalanceRepository, type PositionWithBalance } from "../balances/balance-repository";
-import { calculateDepositValue } from "../fixed-income/calculate-deposit-value";
+import { type DepositValue } from "../fixed-income/calculate-deposit-value";
 import { type CalendarLoader } from "../fixed-income/cashflow-service";
+import { type ReturnsRepository } from "../fixed-income/returns-repository";
+import { calculateDepositValues } from "../fixed-income/returns-service";
 import { type FxRateRepository, type StoredFxRate } from "../fx/fx-rate-repository";
+import {
+  type FrozenPositions,
+  type InstitutionResolution,
+  type ResolutionRepository,
+} from "../resolutions/resolution-repository";
 import { type CoverageDetailRepository } from "./coverage-detail-repository";
 import { type SetOwnershipCategoryInput } from "./coverage-detail-schemas";
 import { type CoverageRepository, type NamedInstitution } from "./coverage-repository";
@@ -72,6 +80,9 @@ export type InstitutionCoverage = {
   readonly schemeId: string;
   /** `false` when no scheme covers the institution. */
   readonly isMember: boolean;
+  readonly applied: AppliedScheme;
+  /** Set when the institution failed: the amounts are those of its resolution date. */
+  readonly resolution: InstitutionResolution | undefined;
   /** One per household member; `ownerName` is `null` for a joint account covered as a whole. */
   readonly units: readonly HouseholdCoverageUnit[];
 };
@@ -112,6 +123,8 @@ export type HouseholdCoverage = {
   readonly schemes: readonly AppliedScheme[];
   readonly rates: readonly StoredFxRate[];
   readonly missingRates: readonly { readonly base: CurrencyCode; readonly quote: CurrencyCode }[];
+  /** Positions and debts at failed institutions (ADR-0028 §3). */
+  readonly frozen: FrozenPositions;
   /** The household's open positions, by id. */
   readonly positions: ReadonlyMap<string, PositionWithBalance>;
 };
@@ -124,22 +137,26 @@ export type CoverageDependencies = {
   readonly fxRates: FxRateRepository;
   readonly loadRules: () => Promise<InsuranceRules>;
   readonly loadCalendar: CalendarLoader;
+  readonly returns: ReturnsRepository;
+  readonly resolutions: ResolutionRepository;
   readonly asOf: IsoDate;
 };
 
+/** What one scheme answers for, on one date: today, or the day an institution failed. */
 type SchemeGroup = {
+  readonly asOf: IsoDate;
+  readonly resolution: InstitutionResolution | undefined;
   readonly stored: StoredInsuranceScheme;
   readonly isMemberByInstitution: Map<string, boolean>;
   readonly positions: CoveragePosition[];
   readonly debts: CoverageDebt[];
 };
 
-type PositionValue = { readonly principal: Money; readonly accruedInterest: Money };
-
 /**
  * How much of the household's money deposit insurance covers on `asOf`, by institution and person
  * (ADR-0027). It's computed from the ledger on each call. Only the household's part of shared accounts
  * counts, and whatever can't be worked out is listed with its reason, never shown as covered or uncovered.
+ * Money at a failed institution is evaluated on its resolution date, with the exchange rates set for it.
  */
 export async function getHouseholdCoverage(
   context: TenantContext,
@@ -164,7 +181,13 @@ export async function getHouseholdCoverage(
       householdMemberId === null ? [] : [[householdMemberId, name] as const],
     ),
   );
-  const loadCalendar = rememberCalendars(dependencies.loadCalendar);
+  const frozen = await dependencies.resolutions.listFrozenPositions(tenantId, asOf);
+  const depositValues = await calculateDepositValues(tenantId, {
+    returns: dependencies.returns,
+    loadCalendar: rememberCalendars(dependencies.loadCalendar),
+    frozen,
+    asOf,
+  });
 
   const groups = new Map<string, SchemeGroup>();
   const undetermined: { positionId: string; reason: HouseholdUndeterminedReason }[] = [];
@@ -176,7 +199,7 @@ export async function getHouseholdCoverage(
     const { instrumentType } = instrument;
     const account = accountById.get(accountId);
     if (account === undefined || !isInstrumentType(instrumentType)) continue;
-    const value = await getPositionValue(position, { asOf, loadCalendar });
+    const value = getPositionValue(position, depositValues);
     if (value === undefined) {
       undetermined.push({ positionId, reason: "missing_value" });
       continue;
@@ -191,14 +214,20 @@ export async function getHouseholdCoverage(
       if (instrumentType !== "liability") outside.push(householdValue);
       continue;
     }
+    const failure = frozen.get(positionId);
     const assignment = findSchemeForPosition({
       schemes: rules.schemes.map(({ scheme }) => scheme),
-      asOf,
+      asOf: failure?.resolutionDate ?? asOf,
       instrumentType,
       issuer,
       holder: accountInstitution ?? issuer,
     });
-    const group = assignment === undefined ? undefined : findOrAddGroup(groups, rules, assignment);
+    // Custody protection answers for whoever keeps the product, which didn't fail.
+    const resolution = failure?.institutionId === assignment?.institution.institutionId ? failure : undefined;
+    const group =
+      assignment === undefined
+        ? undefined
+        : findOrAddGroup(groups, rules, assignment, { asOf: resolution?.resolutionDate ?? asOf, resolution });
     if (assignment === undefined || group === undefined) {
       undetermined.push({ positionId, reason: "missing_scheme_version" });
       continue;
@@ -251,17 +280,24 @@ export async function getHouseholdCoverage(
     const input = {
       scheme,
       parameterSeries: rules.parameterSeries,
-      asOf,
+      asOf: group.asOf,
       reportingCurrency,
       positions: group.positions,
       debts: group.debts,
       exclusions,
       payouts: [],
     };
-    const storedRates = new Map<ExchangeRate, StoredFxRate>();
+    const storedRates = new Map<ExchangeRate, StoredFxRate | undefined>();
     for (const base of listForeignCurrencies(group)) {
+      const prescribed = group.resolution?.exchangeRates.find((rate) =>
+        isRateForPair(rate, base, reportingCurrency),
+      );
+      if (prescribed !== undefined) {
+        storedRates.set(prescribed, undefined);
+        continue;
+      }
       const stored = await dependencies.fxRates.findLatestRate(tenantId, base, reportingCurrency, {
-        onOrBefore: asOf,
+        onOrBefore: group.asOf,
       });
       if (stored === undefined) {
         missingRates.set(`${base}/${reportingCurrency}`, { base, quote: reportingCurrency });
@@ -288,16 +324,18 @@ export async function getHouseholdCoverage(
       if (ownerId === null || memberNames.has(ownerId)) undetermined.push({ positionId, reason });
     }
     const { version, activeOverrideIds } = coverage.value;
-    schemes.push({
+    const applied: AppliedScheme = {
       scheme,
       version,
       activeOverrideIds,
       rulesHash: rulesHashByEffectiveFrom.get(version.effectiveFrom) ?? "",
       capParameter:
         version.cap.type === "parameter_multiple"
-          ? getParameterValueAt(rules.parameterSeries, version.cap.parameterSeriesId, asOf)
+          ? getParameterValueAt(rules.parameterSeries, version.cap.parameterSeriesId, group.asOf)
           : undefined,
-    });
+    };
+    const isListed = schemes.some((other) => toAppliedSchemeKey(other) === toAppliedSchemeKey(applied));
+    if (!isListed) schemes.push(applied);
     const toHouseholdUnit = (unit: CoverageUnit): CoverageUnit =>
       takeCoverageUnitFraction(
         unit,
@@ -341,6 +379,8 @@ export async function getHouseholdCoverage(
         institutionKey,
         name: [...new Set(members.map(({ name }) => name))].join(" · "),
         schemeId: scheme.id,
+        applied,
+        resolution: group.resolution,
         isMember: members.some(
           ({ institutionId }) => group.isMemberByInstitution.get(institutionId) === true,
         ),
@@ -367,6 +407,7 @@ export async function getHouseholdCoverage(
     schemes,
     rates: [...rates.values()],
     missingRates: [...missingRates.values()],
+    frozen,
     positions: new Map(positions.map((position) => [position.positionId, position])),
   });
 }
@@ -444,34 +485,42 @@ function rememberCalendars(loadCalendar: CalendarLoader): CalendarLoader {
   };
 }
 
-async function getPositionValue(
-  position: PositionWithBalance,
-  options: { readonly asOf: IsoDate; readonly loadCalendar: CalendarLoader },
-): Promise<PositionValue | undefined> {
-  const { instrument, latest } = position;
+function getPositionValue(
+  { positionId, instrument, latest }: PositionWithBalance,
+  depositValues: ReadonlyMap<string, DepositValue>,
+): DepositValue | undefined {
+  if (instrument.valuationMode === "accrual") return depositValues.get(positionId);
   const currency = parseCurrencyCode(instrument.currency);
-  if (!currency.ok) return undefined;
-  if (instrument.valuationMode === "accrual") {
-    return calculateDepositValue({ terms: instrument.terms, currency: currency.value, ...options });
-  }
-  if (latest === null) return undefined;
+  if (!currency.ok || latest === null) return undefined;
   return {
     principal: createMoney(latest.principalAmount, currency.value),
     accruedInterest: createMoney(latest.accruedInterestAmount ?? "0", currency.value),
   };
 }
 
+/** Tells apart one scheme's rules on different dates. */
+export const toAppliedSchemeKey = ({ scheme, version, capParameter }: AppliedScheme): string =>
+  [scheme.id, version.effectiveFrom, capParameter?.effectiveFrom ?? ""].join("/");
+
 function findOrAddGroup(
   groups: Map<string, SchemeGroup>,
   rules: InsuranceRules,
   { scheme }: SchemeAssignment,
+  moment: Pick<SchemeGroup, "asOf" | "resolution">,
 ): SchemeGroup | undefined {
-  const existing = groups.get(scheme.id);
+  const key = `${scheme.id}/${moment.resolution?.eventId ?? ""}`;
+  const existing = groups.get(key);
   if (existing !== undefined) return existing;
   const stored = rules.schemes.find((entry) => entry.scheme.id === scheme.id);
   if (stored === undefined) return undefined;
-  const group: SchemeGroup = { stored, isMemberByInstitution: new Map(), positions: [], debts: [] };
-  groups.set(scheme.id, group);
+  const group: SchemeGroup = {
+    ...moment,
+    stored,
+    isMemberByInstitution: new Map(),
+    positions: [],
+    debts: [],
+  };
+  groups.set(key, group);
   return group;
 }
 

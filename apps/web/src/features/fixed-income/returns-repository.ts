@@ -13,6 +13,7 @@ export type DepositForReturns = {
     readonly id: string;
     readonly unadjustedDate: string;
     readonly amount: string;
+    readonly kind: string;
   }[];
   readonly receipts: readonly {
     readonly cashflowId: string;
@@ -32,6 +33,8 @@ export function createReturnsRepository(db: Database) {
         readonly positionId?: string;
         /** A chain of renewals: the deposits' returns are combined. */
         readonly positionIds?: readonly string[];
+        /** Only deposits still open (renewed ones are closed). */
+        readonly isOpen?: boolean;
       } = {},
     ): Promise<DepositForReturns[]> {
       const held = await db
@@ -48,6 +51,7 @@ export function createReturnsRepository(db: Database) {
             eq(positions.tenantId, tenantId),
             isNull(positions.deletedAt),
             eq(instruments.valuationMode, "accrual"),
+            filter.isOpen === true ? isNull(positions.closedOn) : undefined,
             filter.accountId === undefined ? undefined : eq(positions.accountId, filter.accountId),
             filter.positionId === undefined ? undefined : eq(positions.id, filter.positionId),
             filter.positionIds === undefined ? undefined : inArray(positions.id, [...filter.positionIds]),
@@ -62,6 +66,7 @@ export function createReturnsRepository(db: Database) {
           id: expectedCashflows.id,
           unadjustedDate: expectedCashflows.unadjustedDate,
           amount: expectedCashflows.amount,
+          kind: expectedCashflows.kind,
         })
         .from(expectedCashflows)
         .where(

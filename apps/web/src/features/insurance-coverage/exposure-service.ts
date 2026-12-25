@@ -16,6 +16,7 @@ import { type TenantContext } from "../../server/tenant-context";
 import { type FxRateRepository } from "../fx/fx-rate-repository";
 import { type NamedInstitution } from "./coverage-repository";
 import { type HouseholdCoverage } from "./coverage-service";
+import { listNetWorthItems } from "./frozen-money";
 
 /** Institutions of one group count as one. */
 export function getExposureKey({ groupKey, institutionId }: NamedInstitution): string {
@@ -29,9 +30,13 @@ export async function getHouseholdExposure(
   dependencies: { readonly baseCurrency: CurrencyCode; readonly fxRates: FxRateRepository },
 ): Promise<Result<Exposure, AppError>> {
   const { baseCurrency, fxRates } = dependencies;
-  const uncovered = coverage.totals.map((totals) => totals.uncovered);
+  const items = listNetWorthItems(coverage);
+  // Claims on a failed institution are already out of net worth.
+  const uncovered = coverage.institutions
+    .filter(({ resolution }) => resolution === undefined)
+    .flatMap(({ units }) => units.map((unit) => unit.uncovered));
   const currencies = new Set(
-    [...coverage.holdings.map(({ value }) => value), ...uncovered].map(({ currency }) => currency),
+    [...items.map(({ value }) => value), ...uncovered].map(({ currency }) => currency),
   );
   currencies.delete(baseCurrency);
   const rates: ExchangeRate[] = [];
@@ -52,11 +57,11 @@ export async function getHouseholdExposure(
     baseCurrency,
     rates,
     uncovered,
-    holdings: coverage.holdings.map(({ instrumentType, value, issuer }) => ({
-      institutionKey: issuer === undefined ? undefined : getExposureKey(issuer),
+    holdings: items.map(({ value, isDebt, holding }) => ({
+      institutionKey: holding?.issuer === undefined ? undefined : getExposureKey(holding.issuer),
       value,
-      isDebt: instrumentType === "liability",
-      isSubordinated: instrumentType === "bank_subordinated_bond",
+      isDebt,
+      isSubordinated: holding?.instrumentType === "bank_subordinated_bond",
     })),
   });
   return exposure.ok ? ok(exposure.value) : err({ code: "missing_fx_rate" });

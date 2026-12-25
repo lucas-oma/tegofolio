@@ -142,11 +142,14 @@ export function createAlertRepository(db: Database) {
 
     async listMissedPayments(
       tenantId: TenantId,
-    ): Promise<{ cashflowId: string; positionId: string; amount: string; currency: string }[]> {
+    ): Promise<
+      { cashflowId: string; positionId: string; dueDate: string; amount: string; currency: string }[]
+    > {
       return db
         .select({
           cashflowId: expectedCashflows.id,
           positionId: expectedCashflows.positionId,
+          dueDate: expectedCashflows.dueDate,
           amount: expectedCashflows.amount,
           currency: expectedCashflows.currency,
         })

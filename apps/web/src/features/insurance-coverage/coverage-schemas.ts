@@ -34,6 +34,10 @@ export const coverageResponseSchema = z.object({
       name: z.string(),
       schemeId: z.string(),
       isMember: z.boolean().describe("false when no scheme covers the institution"),
+      resolution: z
+        .object({ resolutionDate: z.iso.date(), isOfficial: z.boolean() })
+        .nullable()
+        .describe("Set when the institution failed; the amounts are those of that date"),
       units: z.array(
         z.object({
           householdMemberId: z.uuid().nullable().describe("null for a joint account covered as a whole"),
@@ -105,31 +109,37 @@ export function toCoverageResponse(coverage: HouseholdCoverage): CoverageRespons
   return {
     asOf: coverage.asOf,
     totals: coverage.totals.map(toAmounts),
-    institutions: coverage.institutions.map(({ institutionKey, name, schemeId, isMember, units }) => ({
-      institutionKey,
-      name,
-      schemeId,
-      isMember,
-      units: units.map((unit) => ({
-        householdMemberId: unit.ownerId,
-        accountId: unit.accountId,
-        ownershipCategory: unit.ownershipCategory,
-        cap: unit.cap.type === "limited" ? toMoney(unit.cap.amount) : null,
-        ...toAmounts(unit),
-        uncoveredByReason: unit.uncoveredByReason.map(({ reason, amount }) => ({
-          reason,
-          amount: toMoney(amount),
+    institutions: coverage.institutions.map(
+      ({ institutionKey, name, schemeId, isMember, resolution, units }) => ({
+        institutionKey,
+        name,
+        schemeId,
+        isMember,
+        resolution:
+          resolution === undefined
+            ? null
+            : { resolutionDate: resolution.resolutionDate, isOfficial: resolution.isOfficial },
+        units: units.map((unit) => ({
+          householdMemberId: unit.ownerId,
+          accountId: unit.accountId,
+          ownershipCategory: unit.ownershipCategory,
+          cap: unit.cap.type === "limited" ? toMoney(unit.cap.amount) : null,
+          ...toAmounts(unit),
+          uncoveredByReason: unit.uncoveredByReason.map(({ reason, amount }) => ({
+            reason,
+            amount: toMoney(amount),
+          })),
+          positions: unit.positions.map((position) => ({
+            positionId: position.positionId,
+            ...toAmounts(position),
+          })),
+          isNettingOrderAssumed: unit.isNettingOrderAssumed,
+          ifOnlyOverdueNetted:
+            unit.ifOnlyOverdueNetted === undefined ? null : toAmounts(unit.ifOnlyOverdueNetted),
+          isComplete: unit.isComplete,
         })),
-        positions: unit.positions.map((position) => ({
-          positionId: position.positionId,
-          ...toAmounts(position),
-        })),
-        isNettingOrderAssumed: unit.isNettingOrderAssumed,
-        ifOnlyOverdueNetted:
-          unit.ifOnlyOverdueNetted === undefined ? null : toAmounts(unit.ifOnlyOverdueNetted),
-        isComplete: unit.isComplete,
-      })),
-    })),
+      }),
+    ),
     undetermined: [...coverage.undetermined],
     outsideInstitutions: coverage.outsideInstitutions.map(toMoney),
     schemes: coverage.schemes.map(({ scheme, version, activeOverrideIds, rulesHash }) => ({

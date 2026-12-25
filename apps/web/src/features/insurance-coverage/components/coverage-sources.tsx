@@ -9,7 +9,7 @@ import { formatIsoDate } from "../../../i18n/format-iso-date";
 import { formatMoney } from "../../../i18n/format-money";
 import { FORMAT_LOCALE_BY_LOCALE } from "../../../i18n/routing";
 import { listUnverifiedRules } from "../coverage-schemas";
-import { type AppliedScheme } from "../coverage-service";
+import { toAppliedSchemeKey, type AppliedScheme } from "../coverage-service";
 
 /** Every rule a scheme version can have, in the order shown. */
 const RULES = [
@@ -46,7 +46,8 @@ export async function CoverageSources({ schemes }: { readonly schemes: readonly 
     const parsed = parseIsoDate(value);
     return parsed.ok ? formatIsoDate(parsed.value, { locale: formatLocale, dateStyle: "medium" }) : value;
   };
-  return schemes.map(({ scheme, version, capParameter }) => {
+  return schemes.map((applied) => {
+    const { scheme, version, capParameter } = applied;
     const unverifiedCount = listUnverifiedRules(version.sources).length;
     const label = getSchemeLabel({
       jurisdictionCode: scheme.jurisdiction,
@@ -54,7 +55,7 @@ export async function CoverageSources({ schemes }: { readonly schemes: readonly 
       language: locale,
     });
     return (
-      <Card key={scheme.id} className="flex flex-col gap-2">
+      <Card key={toAppliedSchemeKey(applied)} className="flex flex-col gap-2">
         <h3 className="text-row-title font-semibold">{label?.name ?? scheme.name}</h3>
         <p className="text-meta text-muted-foreground">{t("law", { law: scheme.law })}</p>
         <p className="text-meta text-muted-foreground">

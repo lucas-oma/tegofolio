@@ -467,7 +467,7 @@ describe("returns (ADR-0023)", () => {
 
     const [returns] = await calculateReturnsByCurrency(
       { tenantId: ana.tenantId, asOf: d("2026-01-05"), positionId },
-      { returns: createReturnsRepository(connection.db), loadCalendar },
+      { returns: createReturnsRepository(connection.db), loadCalendar, frozen: new Map() },
     );
     expect(returns?.currency).toBe("PYG");
     expect(returns?.xirr.ok && returns.xirr.value.minus("0.0855").abs().lessThan("1e-10")).toBe(true);
@@ -480,7 +480,7 @@ describe("returns (ADR-0023)", () => {
     expect(
       await calculateReturnsByCurrency(
         { tenantId: bruno.tenantId, asOf: d("2026-01-05"), positionId },
-        { returns: createReturnsRepository(connection.db), loadCalendar },
+        { returns: createReturnsRepository(connection.db), loadCalendar, frozen: new Map() },
       ),
     ).toEqual([]);
   });
@@ -550,7 +550,7 @@ describe("renewing a matured deposit (rollover)", () => {
     // The chain's return is continuous: the money moved on 17 August cancels out.
     const [chain] = await calculateReturnsByCurrency(
       { tenantId: ana.tenantId, asOf: d("2026-11-17"), positionIds: [maturedId, renewed.value.positionId] },
-      { returns: createReturnsRepository(connection.db), loadCalendar },
+      { returns: createReturnsRepository(connection.db), loadCalendar, frozen: new Map() },
     );
     expect(chain?.xirr.ok && chain.xirr.value.greaterThan("0.07") && chain.xirr.value.lessThan("0.085")).toBe(
       true,

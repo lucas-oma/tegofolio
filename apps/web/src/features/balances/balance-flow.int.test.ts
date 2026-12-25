@@ -1,14 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { parseCurrencyCode, parseEntityId, parseIsoDate, type CurrencyCode } from "@tego/core";
-import {
-  createDatabaseConnection,
-  findBusinessDayCalendar,
-  institutions,
-  tenants,
-  users,
-  type CalendarReference,
-  type DatabaseConnection,
-} from "@tego/db";
+import { createDatabaseConnection, institutions, tenants, users, type DatabaseConnection } from "@tego/db";
 import { runMigrations, seedReferenceData } from "@tego/db/tooling";
 import { loadJurisdictionRegistry } from "@tego/jurisdictions-loader";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
@@ -28,6 +20,8 @@ import { createInstitutionRepository } from "../institutions/institution-reposit
 import { addInstitution, listInstitutions } from "../institutions/institution-service";
 import { createCoverageDetailRepository } from "../insurance-coverage/coverage-detail-repository";
 import { setDepositorExclusions, setDepositPurpose } from "../insurance-coverage/coverage-detail-service";
+import { getHouseholdCoverage } from "../insurance-coverage/coverage-service";
+import { createCoverageDependencies } from "../insurance-coverage/create-coverage-dependencies";
 import { getNetWorth } from "../net-worth/net-worth-service";
 import { createBalanceRepository } from "./balance-repository";
 import { addBalanceInputSchema } from "./balance-schemas";
@@ -47,14 +41,12 @@ let ana: TenantContext;
 let bruno: TenantContext;
 let bnfId: string;
 
-function netWorthDependencies() {
+async function netWorthOf(context: TenantContext) {
   const asOf = parseIsoDate("2026-11-16");
   if (!asOf.ok) throw new Error("date");
-  return {
-    ...repositories,
-    loadCalendar: (reference: CalendarReference) => findBusinessDayCalendar(connection.db, reference),
-    asOf: asOf.value,
-  };
+  const coverage = await getHouseholdCoverage(context, createCoverageDependencies(connection.db, asOf.value));
+  if (!coverage.ok) return coverage;
+  return getNetWorth(context, coverage.value, { baseCurrency: pyg(), fxRates: repositories.fxRates });
 }
 
 function pyg(): CurrencyCode {
@@ -149,7 +141,7 @@ describe("balances-only flow", () => {
     );
 
     // No USD rate yet: Tego refuses to guess.
-    const withoutRate = await getNetWorth(ana, pyg(), netWorthDependencies());
+    const withoutRate = await netWorthOf(ana);
     expect(withoutRate).toEqual({
       ok: false,
       error: { code: "missing_fx_rate", details: { currencies: ["USD"] } },
@@ -160,7 +152,7 @@ describe("balances-only flow", () => {
       setManualRateInputSchema.parse({ base: "USD", quote: "PYG", rateDate: "2026-11-16", rate: "6060.86" }),
       repositories.fxRates,
     );
-    const netWorth = await getNetWorth(ana, pyg(), netWorthDependencies());
+    const netWorth = await netWorthOf(ana);
     if (!netWorth.ok) throw new Error(netWorth.error.code);
     // 300,000,000 + 8,000,000 + 50,000 × 6,060.86
     expect(netWorth.value.total.amount.toString()).toBe("611043000");
@@ -283,7 +275,7 @@ describe("household isolation (ADR-0008)", () => {
       }),
       repositories,
     );
-    expect((await getNetWorth(bruno, pyg(), netWorthDependencies())).ok).toBe(false);
+    expect((await netWorthOf(bruno)).ok).toBe(false);
   });
 });
 
@@ -314,7 +306,7 @@ describe("joint accounts, debts and coverage details (ADR-0027)", () => {
       return added.value.positionId;
     };
     const total = async () => {
-      const netWorth = await getNetWorth(carla, pyg(), netWorthDependencies());
+      const netWorth = await netWorthOf(carla);
       if (!netWorth.ok) throw new Error(netWorth.error.code);
       return netWorth.value.total.amount.toString();
     };

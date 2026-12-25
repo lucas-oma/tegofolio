@@ -4,7 +4,9 @@ import { findBusinessDayCalendar, loadInsuranceRules, type Database } from "@teg
 
 import { createOwnerRepository } from "../accounts/owner-repository";
 import { createBalanceRepository } from "../balances/balance-repository";
+import { createReturnsRepository } from "../fixed-income/returns-repository";
 import { createFxRateRepository } from "../fx/fx-rate-repository";
+import { createResolutionRepository } from "../resolutions/resolution-repository";
 import { createCoverageDetailRepository } from "./coverage-detail-repository";
 import { createCoverageRepository } from "./coverage-repository";
 import { type CoverageDependencies } from "./coverage-service";
@@ -19,6 +21,8 @@ export function createCoverageDependencies(db: Database, asOf: IsoDate): Coverag
     fxRates: createFxRateRepository(db),
     loadRules: () => loadInsuranceRules(db),
     loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
+    returns: createReturnsRepository(db),
+    resolutions: createResolutionRepository(db),
     asOf,
   };
 }

@@ -15,7 +15,6 @@ import { GlossaryTerm } from "../../components/glossary/glossary-term";
 import { AppShell } from "../../components/shell/app-shell";
 import { getServerEnv } from "../../env";
 import { createAccountRepository } from "../../features/accounts/account-repository";
-import { createOwnerRepository } from "../../features/accounts/owner-repository";
 import { createAlertRepository } from "../../features/alerts/alert-repository";
 import { refreshAlerts } from "../../features/alerts/alert-service";
 import { SignOutButton } from "../../features/auth/components/sign-out-button";
@@ -30,9 +29,15 @@ import { SetRateForm } from "../../features/fx/components/set-rate-form";
 import { createFxRateRepository } from "../../features/fx/fx-rate-repository";
 import { createHouseholdRepository } from "../../features/households/household-repository";
 import { getCurrentHousehold } from "../../features/households/household-service";
+import { getHouseholdCoverage } from "../../features/insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../../features/insurance-coverage/create-coverage-dependencies";
 import { getNetWorth } from "../../features/net-worth/net-worth-service";
 import { PrivateValue } from "../../features/privacy/private-value";
+import { FrozenMoneyNotice } from "../../features/resolutions/components/frozen-money-notice";
+import {
+  isPaymentPaused,
+  type InstitutionResolution,
+} from "../../features/resolutions/resolution-repository";
 import { formatDecimal } from "../../i18n/format-decimal";
 import { formatIsoDate } from "../../i18n/format-iso-date";
 import { formatMoney } from "../../i18n/format-money";
@@ -78,15 +83,14 @@ export default async function HomePage() {
   const accounts = await createAccountRepository(db).listAccounts(context.value.tenantId);
   const balances = createBalanceRepository(db);
   const positions = await balances.listPositionsWithLatestBalance(context.value.tenantId);
-  const netWorth = baseCurrency.ok
-    ? await getNetWorth(context.value, baseCurrency.value, {
-        balances,
-        owners: createOwnerRepository(db),
-        fxRates: createFxRateRepository(db),
-        loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
-        asOf: today,
-      })
-    : undefined;
+  const coverage = await getHouseholdCoverage(context.value, createCoverageDependencies(db, today));
+  const netWorth =
+    baseCurrency.ok && coverage.ok
+      ? await getNetWorth(context.value, coverage.value, {
+          baseCurrency: baseCurrency.value,
+          fxRates: createFxRateRepository(db),
+        })
+      : undefined;
   const alerts = createAlertRepository(db);
   if (baseCurrency.ok) {
     await refreshAlerts(context.value, {
@@ -96,12 +100,16 @@ export default async function HomePage() {
     });
   }
   const alertCounts = await alerts.countOpenAlerts(context.value.tenantId);
-  const overdueCount = await createCashflowRepository(db).countOverdueCashflows(context.value.tenantId);
+  const frozen = coverage.ok ? coverage.value.frozen : new Map<string, InstitutionResolution>();
+  const overdueCount = (
+    await createCashflowRepository(db).listOverdueCashflows(context.value.tenantId)
+  ).filter((payment) => !isPaymentPaused(frozen, payment)).length;
   const returns = await calculateReturnsByCurrency(
     { tenantId: context.value.tenantId, asOf: today },
     {
       returns: createReturnsRepository(db),
       loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
+      frozen,
     },
   );
 
@@ -181,6 +189,7 @@ export default async function HomePage() {
             })}
           </>
         ) : null}
+        {netWorth?.ok === true ? <FrozenMoneyNotice frozen={netWorth.value.frozen} /> : null}
         {alertCounts.open > 0 ? (
           <Card className="mt-2 flex flex-wrap items-center justify-between gap-3 bg-uncovered-soft shadow-none">
             <p className="text-uncovered-foreground">

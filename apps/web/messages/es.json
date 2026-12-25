@@ -748,5 +748,41 @@
     "debts": "Tus deudas siguen",
     "debtsDetail": "Si la entidad quiebra, tus deudas no se borran. Lo que no se compense con tus depósitos lo seguís debiendo.",
     "disclaimer": "Es una estimación con las reglas y los tipos de cambio que tenemos hoy. La autoridad define los montos y las fechas finales."
+  },
+  "resolutions": {
+    "paused": "En pausa",
+    "pausedTitle": "Pagos en pausa",
+    "pausedLead": "Eran de entidades que quebraron. No están atrasados: se resuelven con el seguro y la liquidación.",
+    "depositFrozen": "La entidad entró en resolución el {date}. Desde ese día este producto no suma intereses y sus pagos quedan en pausa.",
+    "coverageNotice": "Entró en resolución el {date}. Los montos son una estimación a ese día; la autoridad define los finales.",
+    "failedOn": "{institution} entró en resolución el {date}",
+    "realTitle": "¿Quebró de verdad?",
+    "realLead": "Podés registrarlo solo para tu hogar. Tus depósitos dejan de sumar intereses y tu patrimonio pasa a contar lo que pagaría el seguro. Se puede deshacer.",
+    "open": "Estado de {institution}",
+    "history": "Historial",
+    "official": "Oficial · desde el {date}",
+    "own": "Marcado por tu hogar · desde el {date}",
+    "undo": "Deshacer",
+    "notice": {
+      "insured": "Pagaría el seguro (cuenta en tu patrimonio)",
+      "netted": "Se descuenta de tus deudas ahí",
+      "toClaim": "Por reclamar (por ahora cuenta como cero)",
+      "estimate": "Es una estimación. El monto final lo define la autoridad.",
+      "incomplete": "Todavía no podemos calcular cuánto pagaría el seguro, así que por ahora contamos el monto completo. En Cobertura ves qué falta.",
+      "open": "Ver o corregir"
+    },
+    "form": {
+      "title": "Marcar un estado",
+      "lead": "Solo lo ve tu hogar. No cambia el estado oficial.",
+      "status": "Estado",
+      "date": "Desde qué fecha",
+      "failureHint": "«En resolución» es cuando la autoridad cierra la entidad y empieza a devolver el dinero.",
+      "acquirer": "Quién se queda con los depósitos (opcional)",
+      "noAcquirer": "Nadie, o no se sabe",
+      "rate": "1 {currency} en {quote} (opcional)",
+      "rateHint": "El tipo de cambio que fijó la autoridad. Si no, usamos el de esa fecha.",
+      "note": "Nota (opcional)",
+      "submit": "Marcar estado"
+    }
   }
 }

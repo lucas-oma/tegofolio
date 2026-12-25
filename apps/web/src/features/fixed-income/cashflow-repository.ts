@@ -158,9 +158,9 @@ export function createCashflowRepository(db: Database) {
     },
 
     /** Late or missed expected payments across the household, for the home notice. */
-    async countOverdueCashflows(tenantId: TenantId): Promise<number> {
-      const [row] = await db
-        .select({ count: sql<number>`count(*)::int` })
+    async listOverdueCashflows(tenantId: TenantId): Promise<{ positionId: string; dueDate: string }[]> {
+      return db
+        .select({ positionId: expectedCashflows.positionId, dueDate: expectedCashflows.dueDate })
         .from(expectedCashflows)
         .where(
           and(
@@ -168,7 +168,6 @@ export function createCashflowRepository(db: Database) {
             inArray(expectedCashflows.status, ["late", "missed"]),
           ),
         );
-      return row?.count ?? 0;
     },
 
     /** Saves new statuses and marks the position reconciled for `asOf`. */

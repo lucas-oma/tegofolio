@@ -5,6 +5,7 @@ import { buttonVariants, Card, StatusPill } from "@tego/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { GlossaryTerm } from "../../../components/glossary/glossary-term";
+import { formatIsoDate } from "../../../i18n/format-iso-date";
 import { formatMoney } from "../../../i18n/format-money";
 import { Link } from "../../../i18n/navigation";
 import { FORMAT_LOCALE_BY_LOCALE } from "../../../i18n/routing";
@@ -25,6 +26,7 @@ export async function CoverageInstitutionCard(props: CoverageInstitutionCardProp
   const locale = await getLocale();
   const t = await getTranslations("coverage");
   const tWhatIf = await getTranslations("whatIf");
+  const tResolutions = await getTranslations("resolutions");
   const formatLocale = FORMAT_LOCALE_BY_LOCALE[locale];
   const money = (value: Money) => formatMoney(value, { locale: formatLocale });
   const amount = (value: Money) => <PrivateValue value={money(value)} className="tabular-nums" />;
@@ -42,6 +44,16 @@ export async function CoverageInstitutionCard(props: CoverageInstitutionCardProp
           <span className="text-meta text-muted-foreground">{schemeName ?? institution.schemeId}</span>
         ) : null}
       </div>
+      {institution.resolution === undefined ? null : (
+        <p className="rounded-md bg-uncovered-soft px-3 py-2 text-sm text-uncovered-foreground">
+          {tResolutions("coverageNotice", {
+            date: formatIsoDate(institution.resolution.resolutionDate, {
+              locale: formatLocale,
+              dateStyle: "medium",
+            }),
+          })}
+        </p>
+      )}
       {institution.isMember ? null : <p className="text-meta text-muted-foreground">{t("notMember")}</p>}
       {institution.units.map((unit) => {
         const isCovered = unit.uncovered.amount.isZero();

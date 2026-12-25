@@ -7,6 +7,7 @@ import { getServerEnv } from "../../../../env";
 import { createDataTransferRepository } from "../../../../features/data-transfer/data-transfer-repository";
 import { buildExport, isExportFile } from "../../../../features/data-transfer/export-service";
 import { createCalendarRepository } from "../../../../features/fixed-income/calendar-repository";
+import { createResolutionRepository } from "../../../../features/resolutions/resolution-repository";
 import { routing } from "../../../../i18n/routing";
 import { respondWithError } from "../../../../server/api/api-response";
 import { getBusinessDate } from "../../../../server/business-date";
@@ -38,7 +39,11 @@ export async function GET(request: NextRequest, { params }: ExportRouteContext):
       locale,
       asOf: getBusinessDate({ now: new Date(), timeZone: getServerEnv().BUSINESS_TIME_ZONE }),
     },
-    { data: createDataTransferRepository(db), calendar: createCalendarRepository(db) },
+    {
+      data: createDataTransferRepository(db),
+      calendar: createCalendarRepository(db),
+      resolutions: createResolutionRepository(db),
+    },
   );
   return new NextResponse(content, {
     headers: {

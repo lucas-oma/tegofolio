@@ -53,6 +53,11 @@ From the resolution date, net worth counts only what the insurance is estimated 
 
 Nothing is written, so retracting a mistaken event restores everything.
 
+Only money the institution owes is frozen: deposits, cash and bonds. Fund units, shares and the like belong to the
+holder, so they keep their value. A product tracked by balance uses its latest recorded balance. A failed
+institution is evaluated apart from the rest, on its own date, so a scheme's limits across institutions aren't
+shared between them.
+
 Payments that were due before the resolution date and never arrived are still owed, so they count as accrued
 interest in the split. Today's coverage leaves them out; this step fixes that everywhere.
 

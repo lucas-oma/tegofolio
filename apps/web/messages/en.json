@@ -748,5 +748,41 @@
     "debts": "Your debts remain",
     "debtsDetail": "If the institution fails, your debts aren't erased. You still owe whatever isn't netted against your deposits.",
     "disclaimer": "This is an estimate using the rules and exchange rates we have today. The authority sets the final amounts and dates."
+  },
+  "resolutions": {
+    "paused": "Paused",
+    "pausedTitle": "Paused payments",
+    "pausedLead": "They were due from institutions that failed. They aren't late: the insurance and the liquidation settle them.",
+    "depositFrozen": "The institution entered resolution on {date}. Since that day this product earns no interest and its payments are paused.",
+    "coverageNotice": "It entered resolution on {date}. The amounts are an estimate for that day; the authority sets the final ones.",
+    "failedOn": "{institution} entered resolution on {date}",
+    "realTitle": "Did it really fail?",
+    "realLead": "You can record it for your household only. Your deposits stop earning interest and your net worth counts what the insurance would pay. You can undo it.",
+    "open": "Status of {institution}",
+    "history": "History",
+    "official": "Official · since {date}",
+    "own": "Marked by your household · since {date}",
+    "undo": "Undo",
+    "notice": {
+      "insured": "The insurance would pay (counts in your net worth)",
+      "netted": "Deducted from your debts there",
+      "toClaim": "To claim (counts as zero for now)",
+      "estimate": "This is an estimate. The authority sets the final amount.",
+      "incomplete": "We can't work out yet how much the insurance would pay, so for now we count the full amount. Coverage shows what's missing.",
+      "open": "See or correct it"
+    },
+    "form": {
+      "title": "Mark a status",
+      "lead": "Only your household sees it. It doesn't change the official status.",
+      "status": "Status",
+      "date": "Since when",
+      "failureHint": "“In resolution” is when the authority closes the institution and starts returning the money.",
+      "acquirer": "Who takes over the deposits (optional)",
+      "noAcquirer": "Nobody, or not known",
+      "rate": "1 {currency} in {quote} (optional)",
+      "rateHint": "The exchange rate the authority set. Otherwise we use the one from that date.",
+      "note": "Note (optional)",
+      "submit": "Mark status"
+    }
   }
 }
