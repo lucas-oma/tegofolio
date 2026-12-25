@@ -551,7 +551,10 @@
     "ownershipCategory": "Ownership category",
     "ownershipCategoryHint": "This institution's insurance applies a separate cap to each category. Without it we can't work out the coverage.",
     "noOwnershipCategory": "Not chosen",
-    "saveOwnershipCategory": "Save category"
+    "saveOwnershipCategory": "Save category",
+    "secondaryMarket": "I bought it from someone else (secondary market)",
+    "secondaryMarketHint": "If the institution fails, the insurance pays whoever is in its records. A deposit bought from someone else can take longer if the change of holder isn't registered.",
+    "saveSecondaryMarket": "Save origin"
   },
   "coverage": {
     "title": "Coverage",
@@ -692,5 +695,51 @@
     "missingRate": "The exchange rate for {currencies} is missing.",
     "missingValue": "The value of a product is missing.",
     "noShare": "Your debts are as large as what you have or larger, so we don't show percentages."
+  },
+  "whatIf": {
+    "title": "What if it fails?",
+    "lead": "Choose an institution and see what you would get back, how and when. It changes nothing in your data.",
+    "back": "Back to Coverage",
+    "open": "What if it fails?",
+    "choose": "Choose an institution",
+    "notFound": "You don't have money at that institution.",
+    "ifFailed": "If {institution} failed today",
+    "closes": "The institution enters resolution",
+    "closesDetail": "Your deposits stop earning interest and pending payments are put on hold.",
+    "insured": "What the insurance pays",
+    "noInsurance": "No deposit insurance recorded in Tego covers this institution.",
+    "nothingInsured": "The insurance would pay nothing for what you have here.",
+    "deadline": "By {date} at the latest",
+    "extendableDeadline": "By {date} at the latest. The authority can extend it to {extended}.",
+    "noDeadline": "We don't have a legal deadline on record for this payment.",
+    "mechanisms": {
+      "transfer_to_acquirer": "Your covered deposits would move to another institution.",
+      "cash_payout": "The insurance would pay you directly.",
+      "either": "Your covered deposits would move to another institution, or the insurance would pay you directly."
+    },
+    "currencies": {
+      "scheme_currency": "It's paid in {currency}, even if your deposit is in another currency.",
+      "deposit_currency": "Each deposit is paid in its own currency. We show it here in {currency}."
+    },
+    "orderings": {
+      "linear_increment": "If it is paid in parts, everyone gets the same amount first. Small balances are completed sooner.",
+      "pro_rata": "If it is paid in parts, each person gets the same proportion of their balance.",
+      "first_come": "If it is paid in parts, payments follow the order of the claims."
+    },
+    "nettedDetail": "You don't receive it, but you don't lose it either: it's taken off what you owe the institution.",
+    "claim": "What is left to claim",
+    "claimDetail": "This is the part without coverage. It's claimed in the liquidation: you could recover all, part or none of it, and there is no date.",
+    "byPerson": "By person",
+    "jointAccount": "Joint account, with a single cap",
+    "insuredOf": "{insured} of {total}",
+    "incomplete": "Some data is missing: these products aren't included in the amounts.",
+    "complete": "Complete it in Coverage",
+    "secondaryMarket": "These could take longer",
+    "secondaryMarketDetail": "You bought these deposits from someone else. The insurance pays whoever is in the institution's records, so it's worth confirming you are listed as the holder.",
+    "heldElsewhere": "Also depends on this institution",
+    "heldElsewhereDetail": "These products were issued by this institution but you hold them elsewhere. This insurance doesn't include them.",
+    "debts": "Your debts remain",
+    "debtsDetail": "If the institution fails, your debts aren't erased. You still owe whatever isn't netted against your deposits.",
+    "disclaimer": "This is an estimate using the rules and exchange rates we have today. The authority sets the final amounts and dates."
   }
 }

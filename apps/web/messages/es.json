@@ -551,7 +551,10 @@
     "ownershipCategory": "Categoría de titularidad",
     "ownershipCategoryHint": "El seguro de esta entidad aplica un tope distinto a cada categoría. Sin este dato no podemos calcular la cobertura.",
     "noOwnershipCategory": "Sin elegir",
-    "saveOwnershipCategory": "Guardar categoría"
+    "saveOwnershipCategory": "Guardar categoría",
+    "secondaryMarket": "Lo compré a otra persona (mercado secundario)",
+    "secondaryMarketHint": "Si la entidad quiebra, el seguro le paga a quien figura en sus registros. Un depósito comprado a otra persona puede tardar más si el cambio de titular no está registrado.",
+    "saveSecondaryMarket": "Guardar origen"
   },
   "coverage": {
     "title": "Cobertura",
@@ -692,5 +695,51 @@
     "missingRate": "Falta el tipo de cambio de {currencies} para calcularlo.",
     "missingValue": "Falta el valor de algún producto para calcularlo.",
     "noShare": "Tus deudas igualan o superan lo que tenés, así que no mostramos porcentajes."
+  },
+  "whatIf": {
+    "title": "¿Y si quiebra?",
+    "lead": "Elegí una entidad y mirá qué recuperarías, cómo y cuándo. No cambia nada en tus datos.",
+    "back": "Volver a Cobertura",
+    "open": "¿Y si quiebra?",
+    "choose": "Elegir entidad",
+    "notFound": "No tenés dinero en esa entidad.",
+    "ifFailed": "Si {institution} quebrara hoy",
+    "closes": "La entidad entra en resolución",
+    "closesDetail": "Tus depósitos dejan de sumar intereses y los pagos pendientes se frenan.",
+    "insured": "Lo que paga el seguro",
+    "noInsurance": "Ningún seguro de depósitos registrado en Tego cubre esta entidad.",
+    "nothingInsured": "El seguro no pagaría nada por lo que tenés acá.",
+    "deadline": "A más tardar el {date}",
+    "extendableDeadline": "A más tardar el {date}. La autoridad puede extenderlo hasta el {extended}.",
+    "noDeadline": "No tenemos registrado un plazo legal para este pago.",
+    "mechanisms": {
+      "transfer_to_acquirer": "Tus depósitos cubiertos pasarían a otra entidad.",
+      "cash_payout": "El seguro te lo pagaría directamente.",
+      "either": "Tus depósitos cubiertos pasarían a otra entidad, o el seguro te los pagaría directamente."
+    },
+    "currencies": {
+      "scheme_currency": "Se paga en {currency}, aunque tu depósito esté en otra moneda.",
+      "deposit_currency": "Cada depósito se paga en su propia moneda. Acá lo mostramos en {currency}."
+    },
+    "orderings": {
+      "linear_increment": "Si se paga en partes, todos reciben primero el mismo monto. Los saldos chicos se completan antes.",
+      "pro_rata": "Si se paga en partes, cada persona recibe la misma proporción de su saldo.",
+      "first_come": "Si se paga en partes, se paga por orden de reclamo."
+    },
+    "nettedDetail": "No lo recibís, pero tampoco lo perdés: se descuenta de lo que le debés a la entidad.",
+    "claim": "Lo que queda por reclamar",
+    "claimDetail": "Es la parte sin cobertura. Se reclama en la liquidación: podrías recuperar todo, una parte o nada, y no hay fecha.",
+    "byPerson": "Por persona",
+    "jointAccount": "Cuenta conjunta, con un solo tope",
+    "insuredOf": "{insured} de {total}",
+    "incomplete": "Faltan datos: estos productos no están incluidos en los montos.",
+    "complete": "Completar en Cobertura",
+    "secondaryMarket": "Podrían tardar más",
+    "secondaryMarketDetail": "Compraste estos depósitos a otra persona. El seguro le paga a quien figura en los registros de la entidad, así que conviene confirmar que figurás como titular.",
+    "heldElsewhere": "También dependen de esta entidad",
+    "heldElsewhereDetail": "Son productos emitidos por esta entidad que tenés en otro lado. Este seguro no los incluye.",
+    "debts": "Tus deudas siguen",
+    "debtsDetail": "Si la entidad quiebra, tus deudas no se borran. Lo que no se compense con tus depósitos lo seguís debiendo.",
+    "disclaimer": "Es una estimación con las reglas y los tipos de cambio que tenemos hoy. La autoridad define los montos y las fechas finales."
   }
 }

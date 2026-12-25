@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { type Money } from "@tego/core";
 import { getOwnershipCategoryLabel, getSchemeLabel } from "@tego/jurisdictions-loader/catalog";
-import { Card, StatusPill } from "@tego/ui";
+import { buttonVariants, Card, StatusPill } from "@tego/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { GlossaryTerm } from "../../../components/glossary/glossary-term";
 import { formatMoney } from "../../../i18n/format-money";
+import { Link } from "../../../i18n/navigation";
 import { FORMAT_LOCALE_BY_LOCALE } from "../../../i18n/routing";
 import { PrivateValue } from "../../privacy/private-value";
 import { type HouseholdCoverage, type InstitutionCoverage } from "../coverage-service";
@@ -22,6 +23,7 @@ export async function CoverageInstitutionCard(props: CoverageInstitutionCardProp
   const { institution, jurisdictionCode, positions } = props;
   const locale = await getLocale();
   const t = await getTranslations("coverage");
+  const tWhatIf = await getTranslations("whatIf");
   const formatLocale = FORMAT_LOCALE_BY_LOCALE[locale];
   const money = (value: Money) => formatMoney(value, { locale: formatLocale });
   const amount = (value: Money) => <PrivateValue value={money(value)} className="tabular-nums" />;
@@ -137,6 +139,12 @@ export async function CoverageInstitutionCard(props: CoverageInstitutionCardProp
           </div>
         );
       })}
+      <Link
+        href={{ pathname: "/coverage/what-if", query: { institution: institution.institutionKey } }}
+        className={buttonVariants({ variant: "outline", size: "small", className: "self-start" })}
+      >
+        {tWhatIf("open")}
+      </Link>
     </Card>
   );
 }

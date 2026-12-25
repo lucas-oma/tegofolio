@@ -25,6 +25,7 @@ import { calculateReturnsByCurrency } from "../../../../features/fixed-income/re
 import { DepositPurposeForm } from "../../../../features/insurance-coverage/components/deposit-purpose-form";
 import { DepositorExclusionsForm } from "../../../../features/insurance-coverage/components/depositor-exclusions-form";
 import { OwnershipCategoryForm } from "../../../../features/insurance-coverage/components/ownership-category-form";
+import { SecondaryMarketForm } from "../../../../features/insurance-coverage/components/secondary-market-form";
 import { createCoverageDetailRepository } from "../../../../features/insurance-coverage/coverage-detail-repository";
 import { isDepositType } from "../../../../features/insurance-coverage/coverage-detail-schemas";
 import { createCoverageRepository } from "../../../../features/insurance-coverage/coverage-repository";
@@ -222,6 +223,12 @@ export default async function AccountPage({ params }: AccountPageProps) {
                         <DepositPurposeForm
                           positionId={position.positionId}
                           depositPurpose={position.depositPurpose}
+                        />
+                      ) : null}
+                      {position.instrument.instrumentType === "time_deposit" ? (
+                        <SecondaryMarketForm
+                          positionId={position.positionId}
+                          isSecondaryMarketAcquisition={position.isSecondaryMarketAcquisition}
                         />
                       ) : null}
                     </div>

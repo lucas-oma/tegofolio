@@ -14,8 +14,13 @@ import {
   setDepositorExclusionsInputSchema,
   setDepositPurposeInputSchema,
   setOwnershipCategoryInputSchema,
+  setSecondaryMarketAcquisitionInputSchema,
 } from "./coverage-detail-schemas";
-import { setDepositorExclusions, setDepositPurpose } from "./coverage-detail-service";
+import {
+  setDepositorExclusions,
+  setDepositPurpose,
+  setSecondaryMarketAcquisition,
+} from "./coverage-detail-service";
 import { setOwnershipCategory } from "./coverage-service";
 import { createCoverageDependencies } from "./create-coverage-dependencies";
 
@@ -33,6 +38,28 @@ export async function setDepositPurposeAction(
   });
   if (!input.success) return { ok: false, code: "invalid_request" };
   const saved = await setDepositPurpose(
+    context.value,
+    input.data,
+    createCoverageDetailRepository(getDatabase()),
+  );
+  if (!saved.ok) return { ok: false, code: saved.error.code };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Saves whether a time deposit was bought from another holder. */
+export async function setSecondaryMarketAcquisitionAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const input = setSecondaryMarketAcquisitionInputSchema.safeParse({
+    positionId: formData.get("positionId"),
+    isSecondaryMarketAcquisition: formData.get("isSecondaryMarketAcquisition") === "on",
+  });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const saved = await setSecondaryMarketAcquisition(
     context.value,
     input.data,
     createCoverageDetailRepository(getDatabase()),

@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { UNCOVERED_REASONS, UNDETERMINED_REASONS, type Money } from "@tego/core";
+import {
+  PAYOUT_CURRENCY_RULES,
+  PAYOUT_ORDERINGS,
+  RESOLUTION_MECHANISMS,
+  UNCOVERED_REASONS,
+  UNDETERMINED_REASONS,
+  type Money,
+} from "@tego/core";
 import { z } from "zod";
 
-import { type HouseholdCoverage } from "./coverage-service";
+import { type HouseholdCoverage, type HouseholdHolding } from "./coverage-service";
+import { type FailureSimulation } from "./failure-service";
 
 const moneySchema = z.object({
   amount: z.string().describe("Decimal string, never a float"),
@@ -132,5 +140,66 @@ export function toCoverageResponse(coverage: HouseholdCoverage): CoverageRespons
       rateDate,
       source,
     })),
+  };
+}
+
+const holdingSchema = z.object({ positionId: z.uuid(), value: moneySchema });
+
+/** What the household would get back if an institution failed today, as returned by the public API. */
+export const failureSimulationResponseSchema = z.object({
+  institutionKey: z.string(),
+  name: z.string(),
+  resolutionDate: z.iso.date(),
+  outcomes: z.array(
+    z.object({
+      schemeId: z.string().nullable().describe("null when no scheme covers the institution"),
+      insured: moneySchema,
+      netted: moneySchema,
+      claim: moneySchema.describe("Left to claim in the liquidation, with no date and no guarantee"),
+      insurance: z
+        .object({
+          deadline: z.iso.date().nullable().describe("null when the scheme sets no deadline"),
+          extendedDeadline: z.iso.date().nullable(),
+          currency: z.enum(PAYOUT_CURRENCY_RULES),
+          ordering: z.enum(PAYOUT_ORDERINGS).nullable(),
+          mechanisms: z.array(z.enum(RESOLUTION_MECHANISMS)),
+        })
+        .nullable()
+        .describe("null when the insurance would pay nothing"),
+    }),
+  ),
+  heldElsewhere: z.array(holdingSchema).describe("Issued by the institution but held at another one"),
+  debts: z.array(holdingSchema),
+  undeterminedPositionIds: z.array(z.uuid()).describe("Not included in the amounts"),
+  secondaryMarketPositionIds: z.array(z.uuid()).describe("Their payout can take longer"),
+});
+export type FailureSimulationResponse = z.infer<typeof failureSimulationResponseSchema>;
+
+export function toFailureSimulationResponse(simulation: FailureSimulation): FailureSimulationResponse {
+  const toHolding = ({ positionId, value }: HouseholdHolding) => ({ positionId, value: toMoney(value) });
+  return {
+    institutionKey: simulation.institutionKey,
+    name: simulation.name,
+    resolutionDate: simulation.resolutionDate,
+    outcomes: simulation.outcomes.map(({ applied, insured, netted, claim, insurance }) => ({
+      schemeId: applied?.scheme.id ?? null,
+      insured: toMoney(insured),
+      netted: toMoney(netted),
+      claim: toMoney(claim),
+      insurance:
+        insurance === undefined
+          ? null
+          : {
+              deadline: insurance.deadline ?? null,
+              extendedDeadline: insurance.extendedDeadline ?? null,
+              currency: insurance.currency,
+              ordering: insurance.ordering ?? null,
+              mechanisms: [...insurance.mechanisms],
+            },
+    })),
+    heldElsewhere: simulation.heldElsewhere.map(toHolding),
+    debts: simulation.debts.map(toHolding),
+    undeterminedPositionIds: simulation.undetermined.map(({ positionId }) => positionId),
+    secondaryMarketPositionIds: simulation.secondaryMarket.map(({ positionId }) => positionId),
   };
 }
