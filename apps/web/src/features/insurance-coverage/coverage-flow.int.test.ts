@@ -28,9 +28,12 @@ import { createFxRateRepository } from "../fx/fx-rate-repository";
 import { setManualRateInputSchema } from "../fx/fx-schemas";
 import { setManualRate } from "../fx/fx-service";
 import { createInstitutionRepository } from "../institutions/institution-repository";
+import { createCoverageDetailRepository } from "./coverage-detail-repository";
+import { setSecondaryMarketAcquisition } from "./coverage-detail-service";
 import { coverageResponseSchema, toCoverageResponse, type CoverageResponse } from "./coverage-schemas";
 import { getHouseholdCoverage, setOwnershipCategory } from "./coverage-service";
 import { createCoverageDependencies } from "./create-coverage-dependencies";
+import { listFailureCandidates, simulateInstitutionFailure } from "./failure-service";
 
 /* Expected amounts come from the ADR-0027 §8 cases: the cap in Paraguay is ₲228,300,000. */
 
@@ -263,5 +266,87 @@ describe("household coverage (ADR-0027)", () => {
       institutions: [],
       undetermined: [{ positionId, reason: "missing_scheme_version" }],
     });
+  });
+});
+
+async function simulate(context: TenantContext, institutionKey: string) {
+  const coverage = await getHouseholdCoverage(context, createCoverageDependencies(connection.db, AS_OF));
+  if (!coverage.ok) throw new Error(coverage.error.code);
+  return {
+    names: listFailureCandidates(coverage.value).map(({ name }) => name),
+    simulation: simulateInstitutionFailure(coverage.value, institutionKey),
+  };
+}
+
+describe("what-if failure (ADR-0027 §5)", () => {
+  it("says what the insurance would pay, by when, and what would be left to claim", async () => {
+    const julia = await createHousehold("Julia");
+    const bankId = await findInstitutionId("citibank");
+    const account = await openAccount(julia, "Bank", bankId);
+    const deposit = await add(julia, account, "time_deposit", "300000000");
+    await add(julia, account, "liability", "50000000");
+    const dollars = await add(julia, account, "savings_account", "10", "USD");
+    const details = createCoverageDetailRepository(connection.db);
+    const flag = { positionId: deposit, isSecondaryMarketAcquisition: true };
+    const other = await createHousehold("Karen");
+    expect(await setSecondaryMarketAcquisition(other, flag, details)).toEqual({
+      ok: false,
+      error: { code: "position_not_found" },
+    });
+    expect(await setSecondaryMarketAcquisition(julia, { ...flag, positionId: dollars }, details)).toEqual({
+      ok: false,
+      error: { code: "invalid_request" },
+    });
+    expect((await setSecondaryMarketAcquisition(julia, flag, details)).ok).toBe(true);
+
+    const { names, simulation } = await simulate(julia, bankId);
+    expect(names).toEqual(["Citibank N.A."]);
+    const [outcome, ...others] = simulation?.outcomes ?? [];
+    expect(others).toEqual([]);
+    expect(
+      [outcome?.insured, outcome?.netted, outcome?.claim].map((money) => money?.amount.toFixed()),
+    ).toEqual(["228300000", "50000000", "21700000"]);
+    expect(outcome?.insurance).toMatchObject({ deadline: "2027-01-08", extendedDeadline: "2027-01-23" });
+    expect(simulation?.debts).toHaveLength(1);
+    expect(simulation?.undetermined.map(({ positionId }) => positionId)).toEqual([dollars]);
+    expect(simulation?.secondaryMarket.map(({ positionId }) => positionId)).toEqual([deposit]);
+    expect((await simulate(other, bankId)).simulation).toBeUndefined();
+  });
+
+  it("promises nothing at an institution without insurance", async () => {
+    const luis = await createHousehold("Luis");
+    const cooperative = await createInstitutionRepository(connection.db).createOwn(luis.tenantId, {
+      name: "A cooperative",
+      type: "cooperative",
+      jurisdictionCode: "py",
+    });
+    await add(luis, await openAccount(luis, "Coop", cooperative.id), "cooperative_deposit", "1000000");
+    const { simulation } = await simulate(luis, cooperative.id);
+    expect(simulation?.outcomes).toMatchObject([{ insurance: undefined, applied: undefined }]);
+    expect(simulation?.outcomes[0]?.claim.amount.toFixed()).toBe("1000000");
+  });
+
+  it("keeps an issuer's failure apart from the failure of whoever holds its bonds", async () => {
+    const maria = await createHousehold("Maria");
+    const issuerId = await findInstitutionId("citibank");
+    const holderId = await findInstitutionId("banco_do_brasil");
+    const account = await openAccount(maria, "Held", holderId);
+    await add(maria, account, "savings_account", "1000000");
+    const bond = await add(maria, account, "bank_subordinated_bond", "5000000");
+    const [position] = await connection.db.select().from(positions).where(eq(positions.id, bond));
+    if (position === undefined) throw new Error("position");
+    await connection.db
+      .update(instruments)
+      .set({ issuerInstitutionId: issuerId })
+      .where(eq(instruments.id, position.instrumentId));
+    const ofIssuer = (await simulate(maria, issuerId)).simulation;
+    const lost = [
+      ...(ofIssuer?.outcomes ?? []).map(({ claim }) => claim),
+      ...(ofIssuer?.heldElsewhere ?? []).map(({ value }) => value),
+    ];
+    expect(lost.map(({ amount }) => amount.toFixed())).toEqual(["5000000"]);
+    const ofHolder = (await simulate(maria, holderId)).simulation;
+    expect(ofHolder?.outcomes.map(({ insured }) => insured.amount.toFixed())).toEqual(["1000000"]);
+    expect(ofHolder?.outcomes.map(({ claim }) => claim.amount.toFixed())).toEqual(["0"]);
   });
 });
