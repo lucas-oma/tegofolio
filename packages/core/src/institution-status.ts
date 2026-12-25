@@ -29,3 +29,19 @@ export function findEffectiveStatusEvent(
   }
   return effective;
 }
+
+/**
+ * The failure in force for a household on `asOf` (ADR-0028 §2): the effective event among resolutions and
+ * markings as `active`, so a household can disagree with an official failure. Later stages, such as a
+ * liquidation, don't end it.
+ */
+export function findEffectiveResolution(
+  events: readonly InstitutionStatusEvent[],
+  asOf: IsoDate,
+): InstitutionStatusEvent | undefined {
+  const effective = findEffectiveStatusEvent(
+    events.filter(({ status }) => status === "in_resolution" || status === "active"),
+    asOf,
+  );
+  return effective?.status === "in_resolution" ? effective : undefined;
+}

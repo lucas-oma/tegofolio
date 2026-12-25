@@ -247,7 +247,11 @@ export {
   type ExposureHolding,
   type InstitutionExposure,
 } from "./exposure";
-export { findEffectiveStatusEvent, type InstitutionStatusEvent } from "./institution-status";
+export {
+  findEffectiveResolution,
+  findEffectiveStatusEvent,
+  type InstitutionStatusEvent,
+} from "./institution-status";
 export {
   ALERT_RULES,
   DEFAULT_ALERT_THRESHOLDS,
