@@ -3,7 +3,10 @@ import { z } from "zod";
 
 import { alertsResponseSchema } from "../../features/alerts/alert-schemas";
 import { householdResponseSchema } from "../../features/households/household-schemas";
-import { coverageResponseSchema } from "../../features/insurance-coverage/coverage-schemas";
+import {
+  coverageResponseSchema,
+  failureSimulationResponseSchema,
+} from "../../features/insurance-coverage/coverage-schemas";
 import { jurisdictionSchema } from "../../features/jurisdictions/jurisdiction-schemas";
 import { errorBodySchema } from "./error-body-schema";
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, pageSchema } from "./pagination";
@@ -44,6 +47,7 @@ export function buildOpenApiDocument(options: { readonly serverUrl: string }) {
         JurisdictionPage: toSchema(pageSchema(jurisdictionSchema)),
         Household: toSchema(householdResponseSchema),
         Coverage: toSchema(coverageResponseSchema),
+        FailureSimulation: toSchema(failureSimulationResponseSchema),
         Alerts: toSchema(alertsResponseSchema),
       },
     },
@@ -97,6 +101,32 @@ export function buildOpenApiDocument(options: { readonly serverUrl: string }) {
             },
             "401": errorResponse("Not signed in"),
             "403": errorResponse("Not a member of the active household"),
+          },
+        },
+      },
+      "/coverage/what-if": {
+        get: {
+          operationId: "simulateFailure",
+          summary: "What the household would get back, how and when, if an institution failed today",
+          security: [{ session: [] }],
+          parameters: [
+            {
+              name: "institutionKey",
+              in: "query",
+              required: true,
+              description: "An institutionKey from /coverage",
+              schema: { type: "string" },
+            },
+          ],
+          responses: {
+            "200": {
+              description: "The simulation; nothing is stored",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/FailureSimulation" } } },
+            },
+            "400": errorResponse("Missing institutionKey"),
+            "401": errorResponse("Not signed in"),
+            "403": errorResponse("Not a member of the active household"),
+            "404": errorResponse("The household has no money at that institution"),
           },
         },
       },
