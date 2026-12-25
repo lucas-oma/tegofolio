@@ -20,12 +20,16 @@ describe("createSeededRandom", () => {
     const random = createSeededRandom(7);
     const sampleCount = 100_000;
     let total = 0;
+    let lowest = Infinity;
+    let highest = -Infinity;
     for (let index = 0; index < sampleCount; index += 1) {
       const value = random.nextFloat();
-      expect(value).toBeGreaterThanOrEqual(0);
-      expect(value).toBeLessThan(1);
+      lowest = Math.min(lowest, value);
+      highest = Math.max(highest, value);
       total += value;
     }
+    expect(lowest).toBeGreaterThanOrEqual(0);
+    expect(highest).toBeLessThan(1);
     expect(total / sampleCount).toBeCloseTo(0.5, 2);
   });
 
