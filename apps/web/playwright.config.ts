@@ -47,6 +47,7 @@ export default defineConfig({
     env: {
       DATABASE_URL: toE2eDatabaseUrl(process.env["DATABASE_URL"] ?? "postgres://localhost/tego"),
       FX_PROVIDER: "off",
+      PRICE_PROVIDER: "off",
       BETTER_AUTH_URL: `http://localhost:${PORT}`,
       APP_URL: `http://localhost:${PORT}`,
       // Every test signs up from localhost within seconds; the limiter would (correctly) block them.
