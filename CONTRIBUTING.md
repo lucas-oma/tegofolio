@@ -447,6 +447,7 @@ Start every function name with a verb that states its intent:
 | A co-owner outside the household, known by name     | `externalName` / `'external'`         | guest, thirdParty                         |
 | Money owed to an institution                        | `debt` / `'liability'`                | loan, credit                              |
 | What a deposit is for, when it affects coverage     | `depositPurpose`                      | reason, use                               |
+| Protection a household defines itself               | `ownCoverage` / `householdScheme`     | custom scheme, private insurance          |
 | Account category a scheme sets its cap by           | `ownershipCategory`                   | account type, title                       |
 | A person a scheme doesn't cover at an institution   | `depositorExclusion`                  | insider, blacklist                        |
 | Balance recorded on a date without history          | `holdingsSnapshot`                    | balance entry, statement                  |

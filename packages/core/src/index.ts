@@ -284,3 +284,12 @@ export {
   type PayoutStage,
   type StageClaimant,
 } from "./claims";
+export {
+  buildOwnScheme,
+  evaluateOwnCoverage,
+  type OwnCoverage,
+  type OwnCoverageResult,
+  type OwnCoverageTerms,
+  type OwnCoveredPart,
+  type UncoveredPart,
+} from "./own-coverage";
