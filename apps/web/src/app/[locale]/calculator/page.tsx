@@ -18,7 +18,7 @@ import { getBusinessDate } from "../../../server/business-date";
 import { getDatabase } from "../../../server/database";
 
 /** Message namespaces only this page's browser code needs, on top of the shared ones. */
-const CALCULATOR_NAMESPACES = ["calculator", "coverage", "institutionTypes"] as const;
+const CALCULATOR_NAMESPACES = ["calculator", "coverage", "institutionSearch", "institutionTypes"] as const;
 const CLIENT_NAMESPACES = [...CALCULATOR_NAMESPACES, "glossary", "localeSwitcher", "shell"] as const;
 
 /** The same public data for every visitor, so many visits read the database once an hour at most. */

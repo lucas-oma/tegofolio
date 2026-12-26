@@ -43,6 +43,7 @@ const CLIENT_NAMESPACES = [
   "example",
   "glossary",
   "forms",
+  "institutionSearch",
   "institutionStatuses",
   "localeSwitcher",
   "netWorth",

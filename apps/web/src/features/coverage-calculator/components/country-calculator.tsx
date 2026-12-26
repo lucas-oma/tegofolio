@@ -111,6 +111,7 @@ export function CountryCalculator(props: CountryCalculatorProps) {
             <ProductFields
               key={draft.draftId}
               number={index + 1}
+              jurisdictionCode={jurisdictionCode}
               draft={draft}
               institutions={institutions}
               products={products}

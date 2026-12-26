@@ -25,8 +25,8 @@ page can reuse it. What's new is a page that strangers can use, which raises two
 - Then one line per product: institution, product, amount and currency. Lines can be added and removed.
 - The ownership category, only where the institution's insurance uses them, since nothing can be worked out without it.
 - Optional, closed at first: how many people share it and a debt at the same institution.
-- An institution that isn't on the list can be added by type (bank, cooperative…). The United States has no list, so there
-  it's always by name and type.
+- An institution that isn't on the list can be added by type (bank, cooperative…). In the United States it's
+  always by name and type, with suggestions from the official list (ADR-0035).
 - Only products insurance has something to say about: deposits, savings, bonds, funds and cooperative savings.
 
 ### 3. What it shows

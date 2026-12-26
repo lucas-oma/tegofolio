@@ -36,7 +36,9 @@ runs a private installation can turn it off. _Design note: [public calculator](a
 An **account** belongs to an institution, or to none if it's cash at home. Inside it you add **products**: deposits,
 savings, bonds, funds or debts.
 
-**Institutions.** Paraguay's are already listed. For the United States you add your own. An institution you add is seen
+**Institutions.** Paraguay's are already listed. For the United States, choose another
+institution and the country, and search the official list of insured banks (_design note:
+[institution directory](adr/0035-institution-directory.md)_). Credit unions and brokers aren't on it, so you type those. An institution you add is seen
 only by your household, and Tego works out its insurance from the **type and country** you choose. If you say "bank" when
 it's a cooperative, the coverage will be wrong. For now the only countries are Paraguay and the United States.
 

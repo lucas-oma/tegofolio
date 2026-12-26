@@ -59,3 +59,39 @@ test("public coverage calculator", async ({ page, t, fmt, lang }) => {
   expect(requests).toEqual([]);
   expect(page.url()).not.toContain("300");
 });
+
+/** US banks are searched on the visitor's device, and one name on two products counts as one bank (ADR-0035). */
+test("calculator finds United States banks", async ({ page, t, fmt, lang }) => {
+  await page.goto("calculator");
+  await page
+    .getByRole("radio", { name: new Intl.DisplayNames([lang], { type: "region" }).of("US") ?? "" })
+    .click();
+  await page.waitForLoadState("networkidle");
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() !== "font") requests.push(request.url());
+  });
+
+  const addSavings = async (number: number, amount: string) => {
+    const product = page.getByRole("group", { name: t("calculator.product", { number }) });
+    const name = product.getByLabel(t("calculator.institutionName"), { exact: true });
+    await name.pressSequentially("first state gainesville");
+    await expect(page.getByRole("listbox", { name: t("institutionSearch.suggestions") })).toBeVisible();
+    await name.press("ArrowDown");
+    await name.press("Enter");
+    await expect(name).toHaveValue(/^First State .*Gainesville, TX\)$/);
+    await product
+      .getByLabel(t("calculator.productType"), { exact: true })
+      .selectOption({ label: fmt.product("us", "savings_account") });
+    await product.getByLabel(t("calculator.amount"), { exact: true }).fill(fmt.number(amount));
+    await product.getByLabel(t("calculator.ownershipCategory"), { exact: true }).selectOption({ index: 1 });
+  };
+  await addSavings(1, "200000");
+  await page.getByRole("button", { name: t("calculator.addProduct") }).click();
+  await addSavings(2, "100000");
+
+  const results = page.getByRole("region", { name: t("calculator.results") });
+  await expect(results.getByRole("heading")).toHaveCount(1);
+  await expect(results.getByRole("status")).toContainText(fmt.money("50000", "USD"));
+  expect(requests).toEqual([]);
+});

@@ -6,6 +6,7 @@ import { Button, Card, Input } from "@tego/ui";
 import { useTranslations } from "next-intl";
 import { type ReactNode } from "react";
 
+import { InstitutionNameField } from "../../institutions/components/institution-name-field";
 import { type CalculatorInstitution } from "../calculator-data";
 import { MAX_OWNERS, OTHER_INSTITUTION, parseAmount, type ProductDraft } from "../product-draft";
 
@@ -13,6 +14,7 @@ export type Choice = { readonly value: string; readonly label: string };
 
 type ProductFieldsProps = {
   readonly number: number;
+  readonly jurisdictionCode: string;
   readonly draft: ProductDraft;
   readonly institutions: readonly CalculatorInstitution[];
   readonly products: readonly Choice[];
@@ -31,7 +33,7 @@ const selectClass = "h-10 w-full rounded-md bg-input px-3 text-base text-foregro
 
 /** The fields of one product. */
 export function ProductFields(props: ProductFieldsProps) {
-  const { number, draft, institutions, formatLocale, onChange, onRemove } = props;
+  const { number, jurisdictionCode, draft, institutions, formatLocale, onChange, onRemove } = props;
   const t = useTranslations("calculator");
   const tTypes = useTranslations("institutionTypes");
   const isOther = draft.institutionId === OTHER_INSTITUTION;
@@ -111,24 +113,18 @@ export function ProductFields(props: ProductFieldsProps) {
               )}
           {isOther ? (
             <>
-              <div className={fieldClass}>
-                <label htmlFor={`${draft.draftId}-name`} className={labelClass}>
-                  {t("institutionName")}
-                </label>
-                <Input
-                  id={`${draft.draftId}-name`}
-                  autoComplete="off"
-                  maxLength={100}
-                  value={draft.otherName}
-                  aria-describedby={`${draft.draftId}-name-hint`}
-                  onChange={(event) => {
-                    onChange({ otherName: event.target.value });
-                  }}
-                />
-                <p id={`${draft.draftId}-name-hint`} className="text-meta text-muted-foreground">
-                  {t("institutionNameHint")}
-                </p>
-              </div>
+              <InstitutionNameField
+                jurisdictionCode={jurisdictionCode}
+                label={t("institutionName")}
+                hint={t("institutionNameHint")}
+                value={draft.otherName}
+                onChange={(otherName) => {
+                  onChange({ otherName });
+                }}
+                onChoose={({ name, type }) => {
+                  onChange({ otherName: name, otherType: type });
+                }}
+              />
               {select(
                 "otherType",
                 t("institutionType"),

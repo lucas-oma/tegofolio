@@ -257,7 +257,7 @@
       "institution": "Institution",
       "institutionPlaceholder": "Choose your bank, finance company or cooperative",
       "noInstitutionOption": "None (cash at home)",
-      "otherInstitutionOption": "Another institution (not on the list)",
+      "otherInstitutionOption": "Another institution (in another country or not on the list)",
       "otherName": "Institution name",
       "otherType": "Institution type",
       "name": "Account name",
@@ -1095,5 +1095,9 @@
     "accountTitle": "Keep your accounts in Tego",
     "accountHint": "With an account you see your whole net worth, upcoming payments and alerts about your coverage. You can also try it with example data.",
     "createAccount": "Create account"
+  },
+  "institutionSearch": {
+    "hint": "Type the name and choose it from the list of insured banks. If it isn't there, write it the same way for all your products and check the type.",
+    "suggestions": "Banks found"
   }
 }

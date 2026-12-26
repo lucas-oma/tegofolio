@@ -37,7 +37,10 @@ empezás de nuevo. Quien administra una instalación privada puede apagarla. _No
 Una **cuenta** pertenece a una entidad, o a ninguna si es efectivo en casa. Adentro agregás **productos**: depósitos,
 ahorros, bonos, fondos o deudas.
 
-**Entidades.** Las de Paraguay ya están en la lista. Para Estados Unidos agregás las tuyas. Una entidad que agregás la ve
+**Entidades.** Las de Paraguay ya están en la lista. Para Estados Unidos, elegí otra entidad y
+el país, y buscá en la lista oficial de bancos con seguro (_nota de diseño, en inglés:
+[directorio de entidades](adr/0035-institution-directory.md)_). Las cooperativas de crédito y las casas de bolsa no están,
+así que esas las escribís. Una entidad que agregás la ve
 solo tu hogar, y Tego deduce su seguro según el **tipo y país** que elijas. Si ponés «banco» y es una cooperativa, la
 cobertura va a estar mal. Por ahora los únicos países son Paraguay y Estados Unidos.
 

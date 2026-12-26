@@ -257,7 +257,7 @@
       "institution": "Entidad",
       "institutionPlaceholder": "Elegí tu banco, financiera o cooperativa",
       "noInstitutionOption": "Ninguna (efectivo en casa)",
-      "otherInstitutionOption": "Otra entidad (no está en la lista)",
+      "otherInstitutionOption": "Otra entidad (de otro país o que no está en la lista)",
       "otherName": "Nombre de la entidad",
       "otherType": "Tipo de entidad",
       "name": "Nombre de la cuenta",
@@ -1095,5 +1095,9 @@
     "accountTitle": "Guardá tus cuentas en Tego",
     "accountHint": "Con una cuenta ves tu patrimonio completo, los vencimientos y avisos sobre tu cobertura. También podés probarlo con datos de ejemplo.",
     "createAccount": "Crear cuenta"
+  },
+  "institutionSearch": {
+    "hint": "Escribí el nombre y elegilo de la lista de bancos con seguro de depósitos. Si no aparece, escribilo igual en todos tus productos y revisá el tipo.",
+    "suggestions": "Bancos encontrados"
   }
 }
