@@ -65,6 +65,8 @@ pnpm --filter @tego/web build && pnpm --filter @tego/web test:e2e   # browser te
 
 More reading:
 
+- [`docs/how-it-works.md`](docs/how-it-works.md): how Tego works, for people who use it
+  ([en español](docs/how-it-works.es.md))
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): engineering practices and naming conventions
 - [`AGENTS.md`](AGENTS.md): instructions for AI coding agents
 - [`docs/design-system.md`](docs/design-system.md): visual language and design tokens
