@@ -14,8 +14,9 @@ import {
   type TenantId,
 } from "@tego/core";
 import { activities, expectedCashflows, instruments, positions, type Database } from "@tego/db";
-import { and, asc, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 
+import { isNotTransferred } from "./is-not-transferred";
 import { RECEIPT_ACTIVITY_TYPES } from "./receipt-activity-types";
 
 /** A position whose value comes from its terms (`valuation_mode = accrual`). */
@@ -139,11 +140,12 @@ export function createCashflowRepository(db: Database) {
           total: sql<string>`sum(${activities.amount})`,
         })
         .from(activities)
+        // By payment, not by position: a transferred deposit takes its payments along (ADR-0028 §6).
+        .innerJoin(expectedCashflows, eq(activities.expectedCashflowId, expectedCashflows.id))
         .where(
           and(
             eq(activities.tenantId, tenantId),
-            eq(activities.positionId, positionId),
-            isNotNull(activities.expectedCashflowId),
+            eq(expectedCashflows.positionId, positionId),
             isNull(activities.reversesActivityId),
             inArray(activities.type, [...RECEIPT_ACTIVITY_TYPES]),
             sql`not exists (select 1 from ${activities} as reversal where reversal.reverses_activity_id = ${activities.id})`,
@@ -213,6 +215,7 @@ export function createCashflowJobRepository(db: Database) {
           and(
             isNull(positions.deletedAt),
             eq(instruments.valuationMode, "accrual"),
+            isNotTransferred(),
             or(isNull(positions.cashflowsReconciledOn), lt(positions.cashflowsReconciledOn, asOf)),
           ),
         )

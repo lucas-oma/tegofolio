@@ -72,6 +72,12 @@ describe("calculateClaimBalance (ADR-0028 §5)", () => {
     expect(balance([recovery(21.700001)])).toBe("payment_exceeds_claims");
   });
 
+  it("counts a transfer like an insurance payment (ADR-0028 §8)", () => {
+    const transfer: ClaimPayment = { kind: "transfer_out", date: d("2026-12-10"), amount: pyg(128.24) };
+    expect(balance([payout(121.76), transfer])).toEqual([0, 0, 250, undefined]);
+    expect(balance([payout(121.77), transfer])).toBe("payment_exceeds_claims");
+  });
+
   it("counts what the household expects to recover, which falls as it arrives", () => {
     // Expects 8.7M of the 21.7M.
     const loss = pyg(13);

@@ -4,6 +4,7 @@ import {
   calculateClaimBalance,
   createMoney,
   err,
+  isInstrumentType,
   isZeroMoney,
   ok,
   parseIsoDate,
@@ -11,24 +12,36 @@ import {
   subtractMoney,
   sumMoney,
   type ClaimBalance,
+  type ClaimPayment,
   type IsoDate,
   type Money,
   type Result,
   type SettlementPoint,
 } from "@tego/core";
+import { parseFixedRateTerms, serializeFixedRateTerms } from "@tego/db";
 
 import { type AppError } from "../../server/domain-error-mapping";
 import { groupBy } from "../../server/group-by";
 import { type TenantContext } from "../../server/tenant-context";
 import { type BalanceRepository, type PositionWithBalance } from "../balances/balance-repository";
+import { type CashflowRepository } from "../fixed-income/cashflow-repository";
+import { syncPositionCashflows, type CalendarLoader } from "../fixed-income/cashflow-service";
+import { type DepositRepository } from "../fixed-income/deposit-repository";
+import { type InstitutionRepository } from "../institutions/institution-repository";
 import {
   type ResolutionRepository,
   type StoppedPosition,
   type StoppedPositions,
 } from "./resolution-repository";
-import { type RecordClaimPaymentInput, type SetExpectedRecoveryInput } from "./resolution-schemas";
+import {
+  type RecordClaimPaymentInput,
+  type SetExpectedRecoveryInput,
+  type TransferClaimInput,
+} from "./resolution-schemas";
 import {
   type ClaimLedger,
+  type ClaimPosition,
+  type NewAcquirerProduct,
   type SettledClaims,
   type Settlement,
   type SettlementRepository,
@@ -107,7 +120,7 @@ export function sumSettlement(settlement: Settlement): SettlementTotals {
  */
 export async function recordClaimPayment(
   context: TenantContext,
-  input: RecordClaimPaymentInput,
+  input: Omit<RecordClaimPaymentInput, "kind"> & { readonly kind: ClaimPayment["kind"] },
   dependencies: ClaimPaymentDependencies & {
     readonly balances: BalanceRepository;
     readonly resolutions: ResolutionRepository;
@@ -132,36 +145,152 @@ export async function recordClaimPayment(
     tenantId,
     { settlementId: input.settlementId, changedBy: userId },
     async (settlement, ledger): Promise<Result<void, AppError>> => {
-      const share = findShare(settlement, input);
-      if (settlement === undefined || share === undefined) return err({ code: "not_found" });
-      if (receivedOn.value < settlement.resolutionDate) return err({ code: "payment_before_failure" });
-      // An insurance payment goes to the uncovered claim when nothing was thought to be insured.
-      const position =
-        input.kind === "insurance_payout"
-          ? (share.insuredPosition ?? share.uncoveredPosition)
-          : share.uncoveredPosition;
       const payment = { kind: input.kind, date: receivedOn.value, amount };
-      const after = calculateClaimBalance({
-        insured: share.insured,
-        claim: share.claim,
-        payments: [...share.payments, payment],
-        writeDown: undefined,
-      });
-      if (position === undefined || !after.ok) return err({ code: "payment_exceeds_claims" });
-      const activityId = await ledger.addEntry(position, { ...payment, type: input.kind });
+      const paid = await payClaim(settlement, input, payment, ledger);
+      if (!paid.ok) return paid;
       if (product !== undefined) {
         const { positionId, accountId } = product;
-        await ledger.depositPayment(activityId, { positionId, accountId }, payment);
+        await ledger.depositPayment(paid.value.activityId, { positionId, accountId }, payment);
       }
-      const recorded = { ...payment, activityId, depositedIn: undefined };
-      await saveClaimBalances(
-        { ...share, payments: [...share.payments, recorded] },
-        ledger,
-        receivedOn.value,
-      );
       return ok(undefined);
     },
   );
+}
+
+/**
+ * Records money owed to a person that moved to an acquirer (ADR-0028 §6), which can be more than the insurance
+ * covers. It goes into one of their products, a new savings account there, or a deposit that goes on with the
+ * terms of one that closed.
+ */
+export async function transferClaim(
+  context: TenantContext,
+  input: TransferClaimInput,
+  dependencies: Parameters<typeof recordClaimPayment>[2] & {
+    readonly institutions: InstitutionRepository;
+    readonly deposits: DepositRepository;
+    readonly cashflows: CashflowRepository;
+    readonly loadCalendar: CalendarLoader;
+    /** The name of a new savings account, in the household's language. */
+    readonly savingsName: string;
+  },
+): Promise<Result<void, AppError>> {
+  const { tenantId, userId } = context;
+  const { settlements, asOf, deposits, cashflows, loadCalendar, savingsName } = dependencies;
+  const { destination } = input;
+  if (destination.type === "existing") {
+    return recordClaimPayment(
+      context,
+      { ...input, kind: "transfer_out", depositToPositionId: destination.positionId },
+      dependencies,
+    );
+  }
+  const receivedOn = parseIsoDate(input.receivedOn);
+  const amount = roundMoney(createMoney(input.amount, input.currency));
+  if (!receivedOn.ok || isZeroMoney(amount)) return err({ code: "invalid_request" });
+  if (receivedOn.value > asOf) return err({ code: "receipt_in_future" });
+  const acquirer = (await dependencies.institutions.listVisible(tenantId)).find(
+    ({ id }) => id === input.acquirerInstitutionId,
+  );
+  if (acquirer === undefined) return err({ code: "institution_not_found" });
+  const base = {
+    acquirerInstitutionId: acquirer.id,
+    accountName: acquirer.name,
+    openedOn: receivedOn.value,
+    currency: input.currency,
+  };
+  let product: NewAcquirerProduct = {
+    ...base,
+    instrumentType: "savings_account",
+    aliasKey: null,
+    aliasJurisdictionCode: null,
+    name: savingsName,
+    deposit: undefined,
+  };
+  if (destination.type === "same_terms") {
+    const closed = await deposits.findDeposit(tenantId, destination.positionId);
+    const parsed = parseFixedRateTerms(closed?.instrument.terms, input.currency);
+    if (
+      closed === undefined ||
+      !parsed.ok ||
+      closed.instrument.currency !== input.currency ||
+      !isInstrumentType(closed.instrument.instrumentType) ||
+      parsed.value.terms.maturityDate <= receivedOn.value
+    ) {
+      return err({ code: "terms_not_available" });
+    }
+    const { instrumentType, aliasKey, aliasJurisdictionCode, name } = closed.instrument;
+    const { terms, calendar } = parsed.value;
+    product = {
+      ...base,
+      instrumentType,
+      aliasKey,
+      aliasJurisdictionCode,
+      name,
+      deposit: {
+        terms: serializeFixedRateTerms(
+          { ...terms, principal: amount, startDate: receivedOn.value },
+          calendar,
+        ),
+        maturityDate: terms.maturityDate,
+      },
+    };
+  }
+  const outcome = await settlements.changeClaims(
+    tenantId,
+    { settlementId: input.settlementId, changedBy: userId },
+    async (settlement, ledger): Promise<Result<string, AppError>> => {
+      if (settlement?.institutionId === acquirer.id) return err({ code: "invalid_request" });
+      if (
+        destination.type === "same_terms" &&
+        settlement?.closed.some(({ positionId }) => positionId === destination.positionId) !== true
+      ) {
+        return err({ code: "terms_not_available" });
+      }
+      const payment = { kind: "transfer_out" as const, date: receivedOn.value, amount };
+      const paid = await payClaim(settlement, input, payment, ledger);
+      if (!paid.ok) return paid;
+      const opened = await ledger.openProduct(paid.value.position, product);
+      await ledger.depositPayment(paid.value.activityId, opened, payment, {
+        isValuedFromTerms: product.deposit !== undefined,
+      });
+      return ok(opened.positionId);
+    },
+  );
+  if (!outcome.ok) return outcome;
+  if (product.deposit === undefined) return ok(undefined);
+  const synced = await syncPositionCashflows(
+    { tenantId, positionId: outcome.value, asOf },
+    { cashflows, loadCalendar },
+  );
+  return synced.ok ? ok(undefined) : synced;
+}
+
+/** Appends a payment to the right claim and saves what's left of them. */
+async function payClaim(
+  settlement: Settlement | undefined,
+  input: { readonly householdMemberId: string; readonly currency: string },
+  payment: ClaimPayment,
+  ledger: ClaimLedger,
+): Promise<Result<{ readonly activityId: string; readonly position: ClaimPosition }, AppError>> {
+  const share = findShare(settlement, input);
+  if (settlement === undefined || share === undefined) return err({ code: "not_found" });
+  if (payment.date < settlement.resolutionDate) return err({ code: "payment_before_failure" });
+  // Only recoveries belong to the uncovered claim, but it takes the rest when nothing was insured.
+  const position =
+    payment.kind === "claim_recovery"
+      ? share.uncoveredPosition
+      : (share.insuredPosition ?? share.uncoveredPosition);
+  const after = calculateClaimBalance({
+    insured: share.insured,
+    claim: share.claim,
+    payments: [...share.payments, payment],
+    writeDown: undefined,
+  });
+  if (position === undefined || !after.ok) return err({ code: "payment_exceeds_claims" });
+  const activityId = await ledger.addEntry(position, { ...payment, type: payment.kind });
+  const recorded = { ...payment, activityId, depositedIn: undefined };
+  await saveClaimBalances({ ...share, payments: [...share.payments, recorded] }, ledger, payment.date);
+  return ok({ activityId, position });
 }
 
 /** Undoes a payment, and takes it back out of the product it arrived in. The ledger keeps both entries. */
@@ -177,6 +306,7 @@ export async function undoClaimPayment(
       const isUndone = ({ activityId }: { readonly activityId: string }) => activityId === input.activityId;
       const share = settlement?.shares.find(({ payments }) => payments.some(isUndone));
       if (share === undefined) return err({ code: "payment_not_found" });
+      if (!(await ledger.canUndoDeposit(input.activityId))) return err({ code: "transfer_in_use" });
       await ledger.undoDeposit(input.activityId, asOf);
       await ledger.reverseEntry(input.activityId, asOf);
       const payments = share.payments.filter((payment) => !isUndone(payment));

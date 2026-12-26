@@ -74,7 +74,9 @@
     "settlement_has_payments": "Ya registraste pagos. Deshacelos antes de deshacer la confirmación.",
     "payment_exceeds_claims": "Ese monto es mayor que lo que te deben. Si la autoridad te reconoció más, deshacé los pagos y la confirmación, y corregí los montos.",
     "payment_before_failure": "La fecha no puede ser anterior a la resolución de la entidad.",
-    "expected_exceeds_claim": "No podés esperar más de lo que queda por reclamar."
+    "expected_exceeds_claim": "No podés esperar más de lo que queda por reclamar.",
+    "transfer_in_use": "Ya registraste movimientos en el producto nuevo, o ya se cerró. Deshacé eso primero.",
+    "terms_not_available": "Las condiciones de ese depósito no se pueden usar: ya venció para esa fecha o está en otra moneda."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -833,7 +835,8 @@
       "kind": "De dónde viene",
       "kinds": {
         "insurance_payout": "Pago del seguro",
-        "claim_recovery": "Recupero de la liquidación"
+        "claim_recovery": "Recupero de la liquidación",
+        "transfer_out": "Pasó a otra entidad"
       },
       "date": "Fecha en que lo recibiste",
       "amount": "Monto ({currency})",
@@ -875,6 +878,27 @@
       "payout": "Le corresponde a {name}",
       "unknown": "Falta información para calcularlo",
       "remove": "Quitar etapa"
+    },
+    "transfers": {
+      "title": "Pasar a otra entidad",
+      "lead": "Si otra entidad se quedó con tus productos, pasalos acá. Siguen con las mismas condiciones y cuentan para la cobertura de la nueva entidad.",
+      "moveProducts": "Pasar productos a otra entidad",
+      "moveClaim": "Pasar lo que te deben a otra entidad",
+      "products": "Qué productos pasaron",
+      "debt": "{name} (deuda)",
+      "acquirer": "A qué entidad",
+      "choose": "Elegí una entidad",
+      "date": "Fecha del traspaso",
+      "amount": "Monto que pasó ({currency})",
+      "destination": "Dónde quedó",
+      "newSavings": "En una cuenta de ahorro nueva",
+      "sameTerms": "En un depósito nuevo con las condiciones de «{name}»",
+      "claimHint": "Puede ser más que lo que cubre el seguro. Se descuenta primero de lo que te debe el seguro y después de lo que queda por reclamar. Si elegís un producto que ya tenés, su saldo sube.",
+      "submitProducts": "Pasar productos",
+      "submitClaim": "Guardar traspaso",
+      "movedTo": "Pasó a {institution} · {date}",
+      "cameFrom": "Viene de {institution}, desde el {date}.",
+      "undo": "Deshacer traspaso"
     }
   }
 }

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Decimal, type TenantId } from "@tego/core";
 import { activities, expectedCashflows, instruments, positions, type Database } from "@tego/db";
-import { and, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+
+import { isNotTransferred } from "./is-not-transferred";
 
 /** A deposit valued from its terms, with what its returns need. Raw values; the service parses them. */
 export type DepositForReturns = {
@@ -51,6 +53,7 @@ export function createReturnsRepository(db: Database) {
             eq(positions.tenantId, tenantId),
             isNull(positions.deletedAt),
             eq(instruments.valuationMode, "accrual"),
+            isNotTransferred(),
             filter.isOpen === true ? isNull(positions.closedOn) : undefined,
             filter.accountId === undefined ? undefined : eq(positions.accountId, filter.accountId),
             filter.positionId === undefined ? undefined : eq(positions.id, filter.positionId),
@@ -80,24 +83,24 @@ export function createReturnsRepository(db: Database) {
       // Net receipts per payment and day: reversal entries and the entries they reverse are excluded.
       const receipts = await db
         .select({
-          positionId: activities.positionId,
+          positionId: expectedCashflows.positionId,
           cashflowId: activities.expectedCashflowId,
           date: activities.activityDate,
           cash: sql<string>`coalesce(sum(${activities.amount}) filter (where ${activities.type} in ('interest', 'redemption')), 0)`,
           tax: sql<string>`coalesce(sum(${activities.amount}) filter (where ${activities.type} = 'tax_withholding'), 0)`,
         })
         .from(activities)
+        .innerJoin(expectedCashflows, eq(activities.expectedCashflowId, expectedCashflows.id))
         .where(
           and(
             eq(activities.tenantId, tenantId),
-            inArray(activities.positionId, positionIds),
-            isNotNull(activities.expectedCashflowId),
+            inArray(expectedCashflows.positionId, positionIds),
             isNull(activities.reversesActivityId),
             inArray(activities.type, ["interest", "redemption", "tax_withholding"]),
             sql`not exists (select 1 from ${activities} as reversal where reversal.reverses_activity_id = ${activities.id})`,
           ),
         )
-        .groupBy(activities.positionId, activities.expectedCashflowId, activities.activityDate);
+        .groupBy(expectedCashflows.positionId, activities.expectedCashflowId, activities.activityDate);
 
       return held.map((deposit) => ({
         ...deposit,

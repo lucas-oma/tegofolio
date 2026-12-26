@@ -48,6 +48,7 @@ import {
   listStoppedDeposits,
   recordClaimPayment,
   setExpectedRecovery,
+  transferClaim,
   undoClaimPayment,
 } from "./claim-payment-service";
 import { createPayoutStageRepository } from "./payout-stage-repository";
@@ -58,6 +59,8 @@ import {
   markInstitutionStatusInputSchema,
   recordClaimPaymentInputSchema,
   settleInstitutionInputSchema,
+  transferClaimInputSchema,
+  transferPositionsInputSchema,
   type SettleInstitutionInput,
 } from "./resolution-schemas";
 import { markInstitutionStatus, retractInstitutionStatus } from "./resolution-service";
@@ -68,6 +71,8 @@ import {
   settleInstitution,
   undoSettlement,
 } from "./settlement-service";
+import { createTransferRepository } from "./transfer-repository";
+import { transferPositions, undoTransfer } from "./transfer-service";
 
 /* Expected amounts come from ADR-0028 §8: the cap in Paraguay is ₲228,300,000. */
 
@@ -882,5 +887,330 @@ describe("payments after a failure (ADR-0028 §5)", () => {
     expect(await list(person)).toHaveLength(2);
     expect(await undoOnlySettlement(person)).toBeUndefined();
     expect((await list(person)).map(({ payouts }) => payouts)).toEqual([[], []]);
+  });
+});
+
+describe("moving to an acquirer (ADR-0028 §6)", () => {
+  const ACQUIRER = "banco_atlas";
+  const transfers = () => createTransferRepository(connection.db);
+  const cashflows = () => createCashflowRepository(connection.db);
+  const addTimeDeposit = async (context: TenantContext, accountId: string, principalAmount: string) => {
+    const added = await addDeposit(
+      context,
+      addDepositInputSchema.parse({
+        accountId,
+        instrumentType: "time_deposit",
+        name: "Quarterly",
+        currency: "PYG",
+        principalAmount,
+        annualRatePercent: "9.5",
+        startDate: "2026-04-15",
+        maturityDate: "2027-04-15",
+        couponFrequency: "quarterly",
+        dayCount: "act_365_fixed",
+        compounding: "simple",
+        businessDayConvention: "none",
+        earlyRedemption: { type: "not_allowed" },
+      }),
+      {
+        accounts: createAccountRepository(connection.db),
+        deposits: createDepositRepository(connection.db),
+        cashflows: cashflows(),
+        loadCalendar,
+        asOf: AS_OF,
+      },
+    );
+    if (!added.ok) throw new Error(added.error.code);
+    return added.value.positionId;
+  };
+  const move = async (
+    context: TenantContext,
+    positionIds: readonly string[],
+    extra: Record<string, unknown> = {},
+  ) => {
+    const input = transferPositionsInputSchema.parse({
+      institutionId: await findInstitutionId("citibank"),
+      acquirerInstitutionId: await findInstitutionId(ACQUIRER),
+      transferredOn: "2026-11-10",
+      positionIds,
+      ...extra,
+    });
+    const moved = await transferPositions(context, input, {
+      transfers: transfers(),
+      institutions: createInstitutionRepository(connection.db),
+      resolutions: createResolutionRepository(connection.db),
+      asOf: AS_OF,
+    });
+    return moved.ok ? undefined : moved.error.code;
+  };
+  const undoMove = async (context: TenantContext, positionId: string) => {
+    const undone = await undoTransfer(context, positionId, transfers());
+    return undone.ok ? undefined : undone.error.code;
+  };
+  const receive = async (context: TenantContext, cashflowId: string) => {
+    const received = await recordPaymentReceived(
+      context,
+      { cashflowId, receivedOn: "2026-11-15", amount: "2394521" },
+      { receipts: createReceiptRepository(connection.db), cashflows: cashflows(), loadCalendar, asOf: AS_OF },
+    );
+    return received.ok ? undefined : received.error.code;
+  };
+  const returnsOf = async (context: TenantContext) => {
+    const [returns] = await calculateReturnsByCurrency(
+      { tenantId: context.tenantId, asOf: AS_OF },
+      {
+        returns: createReturnsRepository(connection.db),
+        loadCalendar,
+        frozen: await listStoppedDeposits(context, {
+          settlements: settlements(),
+          resolutions: createResolutionRepository(connection.db),
+          asOf: AS_OF,
+        }),
+      },
+    );
+    return returns;
+  };
+  const coverageAt = async (context: TenantContext) => {
+    const coverage = await getHouseholdCoverage(context, createCoverageDependencies(connection.db, AS_OF));
+    if (!coverage.ok) throw new Error(coverage.error.code);
+    return coverage.value.institutions.map(({ name }) => name);
+  };
+
+  it("keeps a deposit's payments and returns, as if the bank hadn't failed, and can be undone", async () => {
+    const ana = await createHousehold("Ana");
+    const beto = await createHousehold("Beto");
+    const bank = await findInstitutionId("citibank");
+    const account = await openAccount(ana, bank);
+    const deposit = await addTimeDeposit(ana, account, "100000000");
+    await add(ana, account, "savings_account", "7000000");
+    await add(ana, account, "liability", "2000000");
+    await createOwnerRepository(connection.db).addOwner(ana.tenantId, account, {
+      kind: "external",
+      name: "Sofía",
+    });
+    const [firstCoupon, secondCoupon] = await cashflows().listExpectedCashflows(ana.tenantId, deposit);
+    expect(await receive(ana, firstCoupon?.id ?? "")).toBeUndefined();
+    const before = await returnsOf(ana);
+    const netWorth = await summarize(ana);
+
+    await markFailure(ana, bank);
+    const frozen = await summarize(ana);
+    const frozenReturns = await returnsOf(ana);
+    expect(frozenReturns?.value.amount.lessThan(before?.value.amount ?? 0)).toBe(true);
+    const all = (
+      await createBalanceRepository(connection.db).listPositionsWithLatestBalance(ana.tenantId)
+    ).map(({ positionId }) => positionId);
+    expect(await move(beto, all)).toBe("settlement_outdated");
+    expect(await move(ana, all, { transferredOn: "2026-11-02" })).toBe("payment_before_failure");
+    expect(await move(ana, all, { transferredOn: "2026-11-21" })).toBe("receipt_in_future");
+    expect(await move(ana, all, { acquirerInstitutionId: bank })).toBe("invalid_request");
+    expect(await move(ana, all)).toBeUndefined();
+    expect(await move(ana, all)).toBe("settlement_outdated");
+
+    expect(await summarize(ana)).toEqual(netWorth);
+    expect(await returnsOf(ana)).toEqual(before);
+    expect(await coverageAt(ana)).toHaveLength(1);
+    const moved = await transfers().listTransfers(ana.tenantId);
+    expect(moved.map(({ name, isFromClaim }) => [name, isFromClaim])).toEqual(
+      [
+        ["liability", false],
+        ["Quarterly", false],
+        ["savings_account", false],
+      ].sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+    );
+    // One account at the acquirer, with the same owners.
+    const accountsNow = await createAccountRepository(connection.db).listAccounts(ana.tenantId);
+    expect(accountsNow).toHaveLength(2);
+    const newAccount = accountsNow.find(({ id }) => id !== account);
+    const owners = (await createOwnerRepository(connection.db).listAccountOwners(ana.tenantId)).filter(
+      ({ accountId }) => accountId === newAccount?.id,
+    );
+    expect(owners.map(({ name }) => name)).toEqual(["Ana", "Sofía"]);
+
+    // The schedule goes on there: the paid coupon stays paid, and later ones can be received.
+    const there = moved.find(({ name }) => name === "Quarterly")?.positionId ?? "";
+    expect(await transfers().findTransferredTo(ana.tenantId, deposit)).toBe(there);
+    await syncPositionCashflows(
+      { tenantId: ana.tenantId, positionId: there, asOf: AS_OF },
+      { cashflows: cashflows(), loadCalendar },
+    );
+    const schedule = await cashflows().listExpectedCashflows(ana.tenantId, there);
+    expect(schedule.map(({ id }) => id)).toContain(firstCoupon?.id);
+    expect(schedule).toHaveLength(5);
+    expect(schedule[0]?.status).not.toBe("missed");
+    expect(await receive(ana, secondCoupon?.id ?? "")).toBeUndefined();
+    expect(await undoMove(ana, there)).toBe("transfer_in_use");
+    const reversed = await createReceiptRepository(connection.db).reverseReceipts(
+      ana.tenantId,
+      secondCoupon?.id ?? "",
+      AS_OF,
+      ana.userId,
+    );
+    expect(reversed).toBe(1);
+
+    expect(await undoMove(beto, there)).toBe("position_not_found");
+    for (const { positionId } of moved) expect(await undoMove(ana, positionId)).toBeUndefined();
+    expect(await summarize(ana)).toEqual(frozen);
+    expect(await returnsOf(ana)).toEqual(frozenReturns);
+    expect(await createAccountRepository(connection.db).listAccounts(ana.tenantId)).toHaveLength(1);
+  });
+
+  it("moves what's owed after an advance, above the cap (ADR-0028 §8)", async () => {
+    const caro = await createHousehold("Caro");
+    const bank = await findInstitutionId("citibank");
+    const account = await openAccount(caro, bank);
+    await add(caro, account, "time_deposit", "300000000");
+    await add(caro, account, "liability", "50000000");
+    await add(caro, await openAccount(caro, await findInstitutionId("banco_basa")), "savings_account", "0");
+    await markFailure(caro, bank);
+    expect(await settle(caro, await propose(caro, bank))).toBeUndefined();
+    const balances = createBalanceRepository(connection.db);
+    const savings = (await balances.listPositionsWithLatestBalance(caro.tenantId)).find(
+      ({ instrument }) => instrument.instrumentType === "savings_account",
+    );
+    const dependencies = {
+      settlements: settlements(),
+      balances,
+      resolutions: createResolutionRepository(connection.db),
+      institutions: createInstitutionRepository(connection.db),
+      deposits: createDepositRepository(connection.db),
+      cashflows: cashflows(),
+      loadCalendar,
+      savingsName: "Savings",
+      asOf: AS_OF,
+    };
+    const [settlement] = await settlements().listSettlements(caro.tenantId);
+    const claim = {
+      settlementId: settlement?.settlementId,
+      householdMemberId: settlement?.shares[0]?.householdMemberId,
+      currency: "PYG",
+      receivedOn: "2026-11-06",
+    };
+    const advance = await recordClaimPayment(
+      caro,
+      recordClaimPaymentInputSchema.parse({
+        ...claim,
+        kind: "insurance_payout",
+        amount: "121760000",
+        depositToPositionId: savings?.positionId,
+      }),
+      dependencies,
+    );
+    expect(advance.ok).toBe(true);
+    const transfer = async (amount: string, destination: Record<string, unknown>) => {
+      const saved = await transferClaim(
+        caro,
+        transferClaimInputSchema.parse({
+          ...claim,
+          receivedOn: "2026-11-18",
+          acquirerInstitutionId: await findInstitutionId(ACQUIRER),
+          amount,
+          destination,
+        }),
+        dependencies,
+      );
+      return saved.ok ? undefined : saved.error.code;
+    };
+    expect(await transfer("128240001", { type: "new_savings" })).toBe("payment_exceeds_claims");
+    expect(await createAccountRepository(connection.db).listAccounts(caro.tenantId)).toHaveLength(3);
+    expect(await transfer("128240000", { type: "new_savings" })).toBeUndefined();
+    expect((await summarize(caro)).netWorth).toBe("250000000");
+    expect(await listOpen(caro)).toEqual([
+      "claim PYG 0",
+      "claim PYG 0",
+      "savings_account PYG 121760000",
+      "savings_account PYG 128240000",
+    ]);
+
+    // Undoing it removes the product and the account it opened; an existing product just gets its money back.
+    const undoLast = async () => {
+      const [now] = await settlements().listSettlements(caro.tenantId);
+      const activityId = now?.shares[0]?.payments.at(-1)?.activityId ?? "";
+      const undone = await undoClaimPayment(
+        caro,
+        { settlementId: now?.settlementId ?? "", activityId },
+        dependencies,
+      );
+      return undone.ok ? undefined : undone.error.code;
+    };
+    expect(await undoLast()).toBeUndefined();
+    expect((await summarize(caro)).netWorth).toBe("228300000");
+    expect(await createAccountRepository(connection.db).listAccounts(caro.tenantId)).toHaveLength(3);
+    const existing = { type: "existing", positionId: savings?.positionId };
+    expect(await transfer("128240000", existing)).toBeUndefined();
+    expect(await listOpen(caro)).toContain("savings_account PYG 250000000");
+    expect(await undoLast()).toBeUndefined();
+    expect(await listOpen(caro)).toContain("savings_account PYG 121760000");
+  });
+
+  it("goes on with part of a deposit on the same terms, and leaves the rest to claim", async () => {
+    const dana = await createHousehold("Dana");
+    const bank = await findInstitutionId("citibank");
+    const deposit = await addTimeDeposit(dana, await openAccount(dana, bank), "300000000");
+    await markFailure(dana, bank);
+    expect(await settle(dana, await propose(dana, bank))).toBeUndefined();
+    const settledReturns = await returnsOf(dana);
+    const [settlement] = await settlements().listSettlements(dana.tenantId);
+    const dependencies = {
+      settlements: settlements(),
+      balances: createBalanceRepository(connection.db),
+      resolutions: createResolutionRepository(connection.db),
+      institutions: createInstitutionRepository(connection.db),
+      deposits: createDepositRepository(connection.db),
+      cashflows: cashflows(),
+      loadCalendar,
+      savingsName: "Savings",
+      asOf: AS_OF,
+    };
+    const transfer = async (amount: string, positionId: string) => {
+      const saved = await transferClaim(
+        dana,
+        transferClaimInputSchema.parse({
+          settlementId: settlement?.settlementId,
+          householdMemberId: settlement?.shares[0]?.householdMemberId,
+          currency: "PYG",
+          receivedOn: "2026-11-20",
+          acquirerInstitutionId: await findInstitutionId(ACQUIRER),
+          amount,
+          destination: { type: "same_terms", positionId },
+        }),
+        dependencies,
+      );
+      return saved.ok ? undefined : saved.error.code;
+    };
+    expect(await transfer("250000000", uuidv7())).toBe("terms_not_available");
+    expect(await transfer("250000000", deposit)).toBeUndefined();
+    const [moved] = await transfers().listTransfers(dana.tenantId);
+    expect(moved).toMatchObject({ name: "Quarterly", isFromClaim: true, source: { institutionId: bank } });
+    const schedule = await cashflows().listExpectedCashflows(dana.tenantId, moved?.positionId ?? "");
+    expect(schedule.map(({ dueDate, kind }) => [dueDate, kind])).toEqual([
+      ["2027-01-15", "coupon"],
+      ["2027-04-15", "coupon"],
+      ["2027-04-15", "principal"],
+    ]);
+    // The money is worth the same the day it moves.
+    const after = await returnsOf(dana);
+    expect(
+      after?.value.amount
+        .minus(settledReturns?.value.amount ?? 0)
+        .abs()
+        .lessThan(1),
+    ).toBe(true);
+    expect(await undoMove(dana, moved?.positionId ?? "")).toBe("position_not_found");
+    expect(await undoOnlySettlement(dana)).toBe("settlement_has_payments");
+
+    const [now] = await settlements().listSettlements(dana.tenantId);
+    const undone = await undoClaimPayment(
+      dana,
+      {
+        settlementId: now?.settlementId ?? "",
+        activityId: now?.shares[0]?.payments[0]?.activityId ?? "",
+      },
+      dependencies,
+    );
+    expect(undone.ok).toBe(true);
+    expect(await transfers().listTransfers(dana.tenantId)).toEqual([]);
+    expect(await returnsOf(dana)).toEqual(settledReturns);
+    expect(await undoOnlySettlement(dana)).toBeUndefined();
   });
 });

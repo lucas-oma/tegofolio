@@ -120,6 +120,18 @@ claim. A failure can combine both: an advance in cash first, then a transfer of 
 **A transfer can go above the cap,** because the acquirer pays with the failed institution's healthy assets, not
 with the fund's money. So a claim, insured or uncovered, can also move to an acquirer after settlement.
 
+How it works:
+
+- **Before the settlement,** whole products move, debts included if the household says so. The expected payments
+  move with the deposit, so paid, late and future ones carry on and returns don't notice the failure. The old
+  position closes and points nowhere; its receipts stay where they were recorded.
+- **After it,** what a person is owed moves, as a `transfer_out` on their claims: like a payout, it takes from the
+  insured claim first and then from the uncovered one. It arrives in a product they already have, a new
+  savings account, or a new deposit with the terms of a closed one, starting that day. That's how part of a deposit
+  moves.
+- The new account has the same owners but no ownership category, since each scheme has its own.
+- Undoing is possible until something is recorded on the new product, or it closes.
+
 ### 7. Database changes and build order
 
 | Step | Delivers                                 | Migration                                                                                                                                                                                                                                                                                                                                                                                                             |

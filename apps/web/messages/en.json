@@ -74,7 +74,9 @@
     "settlement_has_payments": "You already recorded payments. Undo them before undoing the confirmation.",
     "payment_exceeds_claims": "That amount is more than you're owed. If the authority recognised more, undo the payments and the confirmation, and correct the amounts.",
     "payment_before_failure": "The date can't be before the institution's resolution.",
-    "expected_exceeds_claim": "You can't expect more than what's left to claim."
+    "expected_exceeds_claim": "You can't expect more than what's left to claim.",
+    "transfer_in_use": "You already recorded something on the new product, or it was closed. Undo that first.",
+    "terms_not_available": "That deposit's terms can't be used: it had already matured by that date or it's in another currency."
   },
   "shell": {
     "navigation": "Main navigation",
@@ -833,7 +835,8 @@
       "kind": "Where it comes from",
       "kinds": {
         "insurance_payout": "Insurance payment",
-        "claim_recovery": "Recovered in the liquidation"
+        "claim_recovery": "Recovered in the liquidation",
+        "transfer_out": "Moved to another institution"
       },
       "date": "Date you received it",
       "amount": "Amount ({currency})",
@@ -875,6 +878,27 @@
       "payout": "Due to {name}",
       "unknown": "Not enough information to work it out",
       "remove": "Remove stage"
+    },
+    "transfers": {
+      "title": "Move to another institution",
+      "lead": "If another institution took over your products, move them here. They keep the same terms and count toward the new institution's coverage.",
+      "moveProducts": "Move products to another institution",
+      "moveClaim": "Move what you're owed to another institution",
+      "products": "Which products moved",
+      "debt": "{name} (debt)",
+      "acquirer": "To which institution",
+      "choose": "Choose an institution",
+      "date": "Date of the move",
+      "amount": "Amount moved ({currency})",
+      "destination": "Where it is now",
+      "newSavings": "In a new savings account",
+      "sameTerms": "In a new deposit with the terms of “{name}”",
+      "claimHint": "It can be more than the insurance covers. It's taken first from what the insurance owes you, then from what's left to claim. If you choose a product you already have, its balance goes up.",
+      "submitProducts": "Move products",
+      "submitClaim": "Save move",
+      "movedTo": "Moved to {institution} · {date}",
+      "cameFrom": "Came from {institution}, on {date}.",
+      "undo": "Undo move"
     }
   }
 }

@@ -3,6 +3,8 @@ import { type TenantId } from "@tego/core";
 import { accounts, activities, institutions, instruments, positions, type Database } from "@tego/db";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
+import { isNotTransferred } from "../fixed-income/is-not-transferred";
+
 /** Export and import data access, scoped to one household. */
 export function createDataTransferRepository(db: Database) {
   return {
@@ -31,6 +33,7 @@ export function createDataTransferRepository(db: Database) {
             eq(positions.tenantId, tenantId),
             isNull(positions.deletedAt),
             eq(instruments.valuationMode, "accrual"),
+            isNotTransferred(),
           ),
         )
         .orderBy(asc(accounts.name), asc(instruments.name), asc(positions.openedOn));

@@ -20,6 +20,8 @@ export type AppErrorCode =
   | "already_settled"
   | "settlement_has_payments"
   | "payment_exceeds_claims"
+  | "transfer_in_use"
+  | "terms_not_available"
   | "payment_before_failure"
   | "expected_exceeds_claim"
   | "invalid_stored_terms"
@@ -75,6 +77,8 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "status_in_future":
     case "netted_exceeds_debts":
     case "payment_exceeds_claims":
+    case "transfer_in_use":
+    case "terms_not_available":
     case "payment_before_failure":
     case "expected_exceeds_claim":
       return 422;

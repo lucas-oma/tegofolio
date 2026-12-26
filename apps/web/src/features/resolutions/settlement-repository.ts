@@ -8,6 +8,7 @@ import {
   type ClaimPayment,
   type ClaimWriteDown,
   type CurrencyCode,
+  type InstrumentType,
   type IsoDate,
   type Money,
   type TenantId,
@@ -26,7 +27,10 @@ import {
   type Database,
 } from "@tego/db";
 import { and, asc, desc, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
+
+import { openAcquirerAccount, removeTransferredPosition, type Transaction } from "./acquirer-accounts";
 
 /** One person's part of a settlement, in one currency. */
 export type SettledShare = {
@@ -54,7 +58,7 @@ export type SettledClaims = SettledShare & {
   readonly payments: readonly RecordedPayment[];
   readonly writeDowns: readonly (ClaimWriteDown & { readonly activityId: string })[];
 };
-type ClaimPosition = { readonly positionId: string; readonly accountId: string };
+export type ClaimPosition = { readonly positionId: string; readonly accountId: string };
 
 /** A settlement that counts. */
 export type Settlement = {
@@ -103,7 +107,6 @@ export type NewSettlement = {
 
 /** The connection, or a transaction on it. */
 type Executor = Pick<Database, "select">;
-type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 /** Settlements that count, by institution name. */
 async function loadSettlements(
@@ -316,7 +319,8 @@ function toSettledClaims(
     uncoveredPosition: find("uncovered"),
     payments: originals
       .flatMap(({ id, type, activityDate, amount }): RecordedPayment[] =>
-        (type === "insurance_payout" || type === "claim_recovery") && !reversals.has(id)
+        (type === "insurance_payout" || type === "claim_recovery" || type === "transfer_out") &&
+        !reversals.has(id)
           ? [
               {
                 activityId: id,
@@ -373,6 +377,51 @@ function createClaimLedger(transaction: Transaction, tenantId: TenantId, created
       });
   };
 
+  /** The product a claim's money arrived in, when a transfer out of the claim opened it. */
+  const findOpenedProduct = async (paymentId: string) => {
+    const source = alias(positions, "source");
+    const sourceInstrument = alias(instruments, "source_instrument");
+    const [row] = await transaction
+      .select({
+        depositId: activities.id,
+        positionId: positions.id,
+        closedOn: positions.closedOn,
+        valuationMode: instruments.valuationMode,
+      })
+      .from(activities)
+      .innerJoin(positions, eq(activities.positionId, positions.id))
+      .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+      .innerJoin(source, eq(positions.transferredFromPositionId, source.id))
+      .innerJoin(sourceInstrument, eq(source.instrumentId, sourceInstrument.id))
+      .where(
+        and(
+          eq(activities.tenantId, tenantId),
+          eq(activities.idempotencyKey, toDepositKey(paymentId)),
+          eq(sourceInstrument.instrumentType, "claim"),
+        ),
+      )
+      .limit(1);
+    if (row === undefined) return undefined;
+    const others = await transaction
+      .select({ id: activities.id })
+      .from(activities)
+      .where(
+        and(
+          eq(activities.tenantId, tenantId),
+          eq(activities.positionId, row.positionId),
+          ne(activities.id, row.depositId),
+          isNull(activities.reversesActivityId),
+          isNotReversed(),
+        ),
+      )
+      .limit(1);
+    return {
+      isClosed: row.closedOn !== null,
+      isAccrual: row.valuationMode === "accrual",
+      hasOtherEntries: others.length > 0,
+    };
+  };
+
   return {
     /** Appends a payment or a loss to a claim. Returns its id. */
     async addEntry(
@@ -425,9 +474,11 @@ function createClaimLedger(transaction: Transaction, tenantId: TenantId, created
       paymentId: string,
       target: ClaimPosition,
       payment: { readonly date: IsoDate; readonly amount: Money },
+      options: { readonly isValuedFromTerms: boolean } = { isValuedFromTerms: false },
     ): Promise<void> {
       const latest = await findLatestSnapshot(target.positionId);
-      const isIncluded = latest !== undefined && latest.asOfDate > payment.date;
+      const isIncluded =
+        options.isValuedFromTerms || (latest !== undefined && latest.asOfDate > payment.date);
       await transaction.insert(activities).values({
         tenantId,
         ...target,
@@ -444,6 +495,48 @@ function createClaimLedger(transaction: Transaction, tenantId: TenantId, created
       await saveBalance(target.positionId, payment.date, addMoney(previous, payment.amount));
     },
 
+    /** Opens a product at the acquirer for money that leaves a claim, in an account of the same person. */
+    async openProduct(from: ClaimPosition, product: NewAcquirerProduct): Promise<ClaimPosition> {
+      const { acquirerInstitutionId, accountName, openedOn, deposit, ...instrument } = product;
+      const accountId = await openAcquirerAccount(transaction, tenantId, {
+        sourceAccountId: from.accountId,
+        acquirerInstitutionId,
+        accountName,
+      });
+      const [created] = await transaction
+        .insert(instruments)
+        .values({
+          tenantId,
+          ...instrument,
+          ...(deposit === undefined
+            ? { valuationMode: "manual_price", terms: {} }
+            : { valuationMode: "accrual", startDate: openedOn, ...deposit }),
+        })
+        .returning({ id: instruments.id });
+      if (created === undefined) throw new Error("Instrument insert returned no row");
+      const [position] = await transaction
+        .insert(positions)
+        .values({
+          tenantId,
+          accountId,
+          instrumentId: created.id,
+          openedOn,
+          transferredFromPositionId: from.positionId,
+        })
+        .returning({ id: positions.id });
+      if (position === undefined) throw new Error("Position insert returned no row");
+      return { positionId: position.id, accountId };
+    },
+
+    /**
+     * Whether a payment can be undone: not if it opened a product that was renewed, moved or closed since, or a
+     * deposit with payments received.
+     */
+    async canUndoDeposit(paymentId: string): Promise<boolean> {
+      const opened = await findOpenedProduct(paymentId);
+      return opened === undefined || (!opened.isClosed && !(opened.isAccrual && opened.hasOtherEntries));
+    },
+
     /**
      * Takes a payment back out of the product it arrived in: from the balances payments produced since that
      * day, up to the first one the household recorded itself.
@@ -456,6 +549,7 @@ function createClaimLedger(transaction: Transaction, tenantId: TenantId, created
         .limit(1);
       if (deposit === undefined || deposit.positionId === null) return;
       const { positionId } = deposit;
+      const opened = await findOpenedProduct(paymentId);
       if (deposit.note === BALANCE_UPDATED) {
         const updates = await transaction
           .select({ date: activities.activityDate })
@@ -495,9 +589,29 @@ function createClaimLedger(transaction: Transaction, tenantId: TenantId, created
         }
       }
       await transaction.insert(activities).values(toReversal(deposit, reversedOn, createdBy));
+      // The product it opened goes too, unless the household has something else in it.
+      if (opened === undefined || opened.hasOtherEntries) return;
+      const left = await findLatestSnapshot(positionId);
+      if (left === undefined || new Decimal(left.principalAmount).isZero()) {
+        await removeTransferredPosition(transaction, tenantId, { positionId, accountId: deposit.accountId });
+      }
     },
   };
 }
+
+/** A product to open at the acquirer: a balance, or a deposit with terms. */
+export type NewAcquirerProduct = {
+  readonly acquirerInstitutionId: string;
+  readonly accountName: string;
+  readonly openedOn: IsoDate;
+  readonly instrumentType: InstrumentType;
+  readonly aliasKey: string | null;
+  readonly aliasJurisdictionCode: string | null;
+  readonly name: string;
+  readonly currency: CurrencyCode;
+  /** Stored terms (`schemaVersion: 1`), already validated; `undefined` for a balance. */
+  readonly deposit: { readonly terms: Record<string, unknown>; readonly maturityDate: IsoDate } | undefined;
+};
 
 /** Marks a deposit that also raised its product's balance. */
 const BALANCE_UPDATED = "balance_updated";

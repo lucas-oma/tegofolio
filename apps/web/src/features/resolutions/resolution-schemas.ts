@@ -82,6 +82,37 @@ export const recordClaimPaymentInputSchema = z.object({
 });
 export type RecordClaimPaymentInput = z.infer<typeof recordClaimPaymentInputSchema>;
 
+/** Input to move what a person is owed to an acquirer. */
+export const transferClaimInputSchema = z.object({
+  ...personalClaim,
+  receivedOn: isoDate,
+  amount: decimalAmount,
+  acquirerInstitutionId: z.uuid(),
+  destination: z.discriminatedUnion("type", [
+    z.object({ type: z.literal("new_savings") }),
+    /** Goes on with the terms of a deposit the settlement closed. */
+    z.object({ type: z.literal("same_terms"), positionId: z.uuid() }),
+    z.object({ type: z.literal("existing"), positionId: z.uuid() }),
+  ]),
+});
+export type TransferClaimInput = z.infer<typeof transferClaimInputSchema>;
+
+/** Input to move whole products to an acquirer. */
+export const transferPositionsInputSchema = z.object({
+  institutionId: z.uuid(),
+  acquirerInstitutionId: z.uuid(),
+  transferredOn: isoDate,
+  positionIds: z
+    .array(z.uuid())
+    .min(1)
+    .max(500)
+    .transform((ids) => [...new Set(ids)]),
+});
+export type TransferPositionsInput = z.infer<typeof transferPositionsInputSchema>;
+
+/** Input to undo the move of a product. */
+export const undoTransferInputSchema = z.object({ positionId: z.uuid() });
+
 /** Input to undo a payment. */
 export const undoClaimPaymentInputSchema = z.object({ settlementId: z.uuid(), activityId: z.uuid() });
 

@@ -7,9 +7,9 @@ import { type PayoutDebtTreatment } from "./ledger-vocabulary";
 import { createMoney, sumMoney, type Money } from "./money";
 import { err, ok, type Result } from "./result";
 
-/** Money received for a claim: from the insurance, or recovered in the liquidation. */
+/** What reduced a claim: an insurance payment, money recovered in the liquidation, or a move to an acquirer. */
 export type ClaimPayment = {
-  readonly kind: "insurance_payout" | "claim_recovery";
+  readonly kind: "insurance_payout" | "claim_recovery" | "transfer_out";
   readonly date: IsoDate;
   readonly amount: Money;
 };
@@ -34,7 +34,7 @@ export type ClaimBalance = {
 };
 
 /**
- * What's left of a person's claims. An insurance payment above the insured claim lowers the uncovered one;
+ * What's left of a person's claims. An insurance payment or a transfer above the insured claim lowers the uncovered one;
  * together they can't go below zero. `writeDown` is the loss the household expects on the uncovered claim.
  */
 export function calculateClaimBalance(options: {
@@ -50,7 +50,7 @@ export function calculateClaimBalance(options: {
       payments.filter((payment) => payment.kind === kind).map(({ amount }) => amount),
       currency,
     ).amount;
-  const paid = sumOf("insurance_payout");
+  const paid = sumOf("insurance_payout").plus(sumOf("transfer_out"));
   const recovered = sumOf("claim_recovery");
   const aboveInsured = Decimal.max(paid.minus(insured.amount), 0);
   const claimLeft = claim.amount.minus(aboveInsured).minus(recovered);
