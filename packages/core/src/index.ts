@@ -306,4 +306,5 @@ export {
   type UnitHolding,
   type UnitsNotHeldError,
 } from "./unit-holding";
+export { findPossibleSplit, type PossibleSplit } from "./possible-split";
 export { calculateUnitReturns, type UnitIncome, type UnitReturns } from "./unit-returns";
