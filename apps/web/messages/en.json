@@ -426,7 +426,7 @@
   },
   "dataTransfer": {
     "title": "Your data",
-    "lead": "Download everything you entered, or import your investments from a spreadsheet.",
+    "lead": "Download your investments with terms, their payments and the activity, or import investments from a spreadsheet.",
     "export": "Download",
     "exportLead": "CSV files that open in any spreadsheet. They're yours: take them anywhere.",
     "files": {

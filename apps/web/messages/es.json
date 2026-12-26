@@ -154,7 +154,7 @@
     },
     "accruedInterest": {
       "term": "Intereses devengados",
-      "definition": "Intereses que tu inversión ya ganó pero que todavía no te pagaron. Algunos fondos de garantía los cubren hasta la fecha de la intervención del banco."
+      "definition": "Intereses que tu inversión ya ganó pero que todavía no te pagaron. Algunos seguros de depósitos los cubren hasta la fecha de resolución de la entidad."
     },
     "exchangeRate": {
       "term": "Tipo de cambio",
@@ -426,7 +426,7 @@
   },
   "dataTransfer": {
     "title": "Tus datos",
-    "lead": "Descargá todo lo que cargaste o importá tus inversiones desde una planilla.",
+    "lead": "Descargá tus inversiones con condiciones, sus pagos y los movimientos, o importá inversiones desde una planilla.",
     "export": "Descargar",
     "exportLead": "Archivos CSV que se abren con cualquier planilla. Son tuyos: llevalos a donde quieras.",
     "files": {

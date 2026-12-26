@@ -12,10 +12,10 @@ deposits:
 - **It records bank failures.** When an institution fails, Tego records what actually happens (a transfer
   to another bank, payouts in tranches, a claim in liquidation), so your net worth stays honest.
 
-It also tracks stocks, ETFs, funds, crypto, real estate, valuables, and liabilities across any number of
-countries and currencies.
+It also tracks savings, bonds, funds, cash and debts, in several currencies. Stocks, ETFs, crypto, real estate and
+valuables are planned.
 
-> **Status:** early development (Phase 0, foundations). Not ready for use yet.
+> **Status:** early development (Phase 2, coverage and bank failures). Not ready for use yet.
 
 ## Principles
 
