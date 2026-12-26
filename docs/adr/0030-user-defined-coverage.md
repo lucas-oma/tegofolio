@@ -1,6 +1,6 @@
 # ADR-0030: Coverage a household defines
 
-- **Status:** proposed
+- **Status:** accepted (owner, 2026-12-26)
 - **Date:** 2026-12-26
 
 ## Context
@@ -53,7 +53,7 @@ When the terms change on a date, the household ends the old one and adds another
 - **What-if** shows it on its own line too, without a payment deadline, since nobody confirmed one.
 - **Real failures:** it isn't in the proposed split and doesn't count in net worth on its own. A guarantor may not
   pay. The household can count on it through what it expects to recover (ADR-0028 §5), and records what arrives.
-- **Alerts** still follow official coverage, and say how much the household's own covers. _(Question 1.)_
+- **Alerts** still follow official coverage, and say how much the household's own covers.
 - If the guarantor is the institution itself, Tego warns that this protection may be lost if it fails.
 - No advice: Tego doesn't say whether it's worth having, or how reliable the guarantor is.
 
@@ -99,9 +99,8 @@ official coverage leaves; official + own + uncovered + netted equals the total.
 
 ## Questions for the owner
 
-1. **Should an alert disappear when the household's own coverage covers the rest?** Proposed: no. The alert stays and
-   says how much is covered by their own, because Tego can't check it. The other option is to close it when nothing
-   is left uncovered.
+1. **Should an alert disappear when the household's own coverage covers the rest? Answered** (owner, 2026-12-26): no.
+   The alert stays and says how much is covered by their own, because Tego can't check it.
 
 ## Consequences
 
