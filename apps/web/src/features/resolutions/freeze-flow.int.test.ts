@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { parseCurrencyCode, parseEntityId, parseIsoDate, type IsoDate } from "@tego/core";
+import {
+  parseCurrencyCode,
+  parseEntityId,
+  parseIsoDate,
+  roundMoney,
+  sumMoney,
+  type IsoDate,
+} from "@tego/core";
 import {
   activities,
   createDatabaseConnection,
@@ -27,6 +34,8 @@ import { refreshAlerts } from "../alerts/alert-service";
 import { createBalanceRepository } from "../balances/balance-repository";
 import { addBalanceInputSchema } from "../balances/balance-schemas";
 import { addBalance, recordBalance } from "../balances/balance-service";
+import { BREAKDOWN_DIMENSIONS, type BreakdownDimension } from "../breakdown/breakdown-dimension";
+import { getBreakdown } from "../breakdown/breakdown-service";
 import { createCashflowRepository } from "../fixed-income/cashflow-repository";
 import { syncPositionCashflows } from "../fixed-income/cashflow-service";
 import { createDepositRepository } from "../fixed-income/deposit-repository";
@@ -259,6 +268,17 @@ async function summarize(context: TenantContext, asOf = AS_OF) {
   const exposure = await getHouseholdExposure(context, coverage.value, dependencies);
   if (!netWorth.ok || !exposure.ok) return { error: "missing_fx_rate" };
   expect(exposure.value.netWorth.amount.equals(netWorth.value.total.amount)).toBe(true);
+  // However it's divided, it adds up to the same.
+  for (const dimension of BREAKDOWN_DIMENSIONS) {
+    const breakdown = await getBreakdown(context, coverage.value, dimension, dependencies);
+    if (!breakdown.ok) throw new Error(breakdown.error.code);
+    const parts = sumMoney(
+      breakdown.value.parts.map(({ total }) => total),
+      PYG,
+    );
+    expect(roundMoney(parts)).toEqual(roundMoney(breakdown.value.owned));
+    expect(roundMoney(breakdown.value.netWorth)).toEqual(roundMoney(netWorth.value.total));
+  }
   const plain = (amounts: readonly { amount: { toFixed(): string } }[]) =>
     amounts.map(({ amount }) => amount.toFixed());
   return {
@@ -270,6 +290,18 @@ async function summarize(context: TenantContext, asOf = AS_OF) {
       toClaim: plain(toClaim),
     })),
   };
+}
+
+/** The parts of what's owned, as `part amount`. */
+async function divide(context: TenantContext, dimension: BreakdownDimension): Promise<string[]> {
+  const coverage = await getHouseholdCoverage(context, createCoverageDependencies(connection.db, AS_OF));
+  if (!coverage.ok) throw new Error(coverage.error.code);
+  const breakdown = await getBreakdown(context, coverage.value, dimension, {
+    baseCurrency: PYG,
+    fxRates: createFxRateRepository(connection.db),
+  });
+  if (!breakdown.ok) throw new Error(breakdown.error.code);
+  return breakdown.value.parts.map(({ key, total }) => `${key} ${total.amount.toFixed(0)}`);
 }
 
 describe("a frozen institution (ADR-0028 §3)", () => {
@@ -453,6 +485,8 @@ describe("settling a failure (ADR-0028 §4)", () => {
     }
     await markFailure(ana, bank);
     const frozen = await summarize(ana);
+    expect(await divide(ana, "coverage")).toEqual(["covered 228300000", "netted 50000000"]);
+    expect(await divide(ana, "institution")).toEqual([`${bank} 278300000`]);
     const input = await propose(ana, bank);
     expect(input.shares).toMatchObject([{ insured: "228300000", netted: "50000000", claim: "21700000" }]);
     expect(await settle(beto, input)).toBe("nothing_to_settle");
@@ -461,6 +495,10 @@ describe("settling a failure (ADR-0028 §4)", () => {
 
     expect(await summarize(ana)).toEqual({ netWorth: "228300000", failed: [] });
     expect(await listOpen(ana)).toEqual(["claim PYG 0", "claim PYG 228300000"]);
+    // The insurance owes it now, so no insurance covers it, and it's still from the bank's country.
+    expect(await divide(ana, "coverage")).toEqual(["claimed 228300000"]);
+    expect(await divide(ana, "institution")).toEqual(["failed 228300000"]);
+    expect(await divide(ana, "country")).toEqual(["PY 228300000"]);
     expect(await listOpen(beto)).toEqual(["liability PYG 50000000", "time_deposit PYG 300000000"]);
     const [settlement] = await settlements().listSettlements(ana.tenantId);
     expect(settlement).toMatchObject({ resolutionDate: "2026-11-03", institutionId: bank });

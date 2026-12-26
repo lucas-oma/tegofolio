@@ -34,6 +34,8 @@ export type PositionWithBalance = {
     readonly terms: unknown;
     /** Who owes the money, when it isn't the account's institution. */
     readonly issuerInstitutionId: string | null;
+    /** The country it's counted under, chosen by the person. */
+    readonly countryCode: string | null;
   };
   readonly latest: {
     readonly asOfDate: string;
@@ -259,6 +261,7 @@ export function createBalanceRepository(db: Database) {
             valuationMode: instrument.valuationMode,
             terms: instrument.terms,
             issuerInstitutionId: instrument.issuerInstitutionId,
+            countryCode: instrument.countryCode,
           },
           latest:
             instrument.valuationMode === "market_price"

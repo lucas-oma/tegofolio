@@ -17,9 +17,10 @@ import { createProductRepository } from "./product-repository";
 import {
   deleteProductInputSchema,
   renameProductInputSchema,
+  setProductCountryInputSchema,
   setProductIssuerInputSchema,
 } from "./product-schemas";
-import { deleteProduct, renameProduct, setProductIssuer } from "./product-service";
+import { deleteProduct, renameProduct, setProductCountry, setProductIssuer } from "./product-service";
 
 const today = () => getBusinessDate({ now: new Date(), timeZone: getServerEnv().BUSINESS_TIME_ZONE });
 
@@ -64,6 +65,25 @@ export async function renameProductAction(
   if (!input.success) return { ok: false, code: "invalid_request" };
   const renamed = await renameProduct(context.value, input.data, createProductRepository(getDatabase()));
   if (!renamed.ok) return { ok: false, code: renamed.error.code };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Saves the country a product is counted under; an empty choice means none. */
+export async function setProductCountryAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const countryCode = formData.get("countryCode");
+  const input = setProductCountryInputSchema.safeParse({
+    positionId: formData.get("positionId"),
+    countryCode: countryCode === "" ? null : countryCode,
+  });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const saved = await setProductCountry(context.value, input.data, createProductRepository(getDatabase()));
+  if (!saved.ok) return { ok: false, code: saved.error.code };
   revalidatePath("/", "layout");
   return { ok: true };
 }

@@ -26,6 +26,8 @@ export type PhysicalAsset = {
   readonly instrumentType: string;
   readonly currency: string;
   readonly openedOn: string;
+  /** The country it's counted under, chosen by the person. */
+  readonly countryCode: string | null;
   /** Since then it doesn't count; `null` while it's owned. */
   readonly soldOn: string | null;
 };
@@ -56,6 +58,7 @@ export function createPhysicalAssetRepository(db: Database) {
         instrumentType: instruments.instrumentType,
         currency: instruments.currency,
         openedOn: positions.openedOn,
+        countryCode: instruments.countryCode,
         soldOn: positions.closedOn,
       })
       .from(positions)

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { isCountryCode } from "@tego/core";
 import { z } from "zod";
 
 /** Input to rename a product. */
@@ -18,3 +19,10 @@ export const setProductIssuerInputSchema = z.object({
   issuerInstitutionId: z.uuid().nullable(),
 });
 export type SetProductIssuerInput = z.infer<typeof setProductIssuerInputSchema>;
+
+/** Input to say which country a product is counted under; `null` means none chosen. */
+export const setProductCountryInputSchema = z.object({
+  positionId: z.uuid(),
+  countryCode: z.string().refine(isCountryCode, { error: "invalid_country" }).nullable(),
+});
+export type SetProductCountryInput = z.infer<typeof setProductCountryInputSchema>;

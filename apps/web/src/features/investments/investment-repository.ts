@@ -33,6 +33,8 @@ export type Investment = {
   readonly symbol: string | null;
   /** Where its prices come from; `null` if they're typed. */
   readonly priceSource: string | null;
+  /** The country it's counted under, chosen by the person. */
+  readonly countryCode: string | null;
   readonly history: UnitHistory;
 };
 
@@ -80,6 +82,7 @@ async function findInvestment(
       name: instruments.name,
       symbol: instruments.symbol,
       priceSource: instruments.priceSource,
+      countryCode: instruments.countryCode,
     })
     .from(positions)
     .innerJoin(instruments, eq(positions.instrumentId, instruments.id))

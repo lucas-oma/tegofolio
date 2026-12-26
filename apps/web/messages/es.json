@@ -450,7 +450,7 @@
     "twrValue": "{rate} en total",
     "twrValueAnnualized": "{rate} en total ({annualized} anual)",
     "notEnoughData": "Todavía no hay datos suficientes para calcularlo.",
-    "returnsNote": "Solo incluye inversiones cargadas con sus condiciones. Cada moneda se calcula por separado.",
+    "returnsNote": "Solo incluye inversiones cargadas con sus condiciones.",
     "renew": "Renovar",
     "renewIntro": "Esta inversión ya venció. Si el banco la renovó, cargá las condiciones del nuevo certificado: seguimos el rendimiento sin cortes.",
     "renewReinvest": "Reinvertir los intereses",
@@ -1095,7 +1095,11 @@
     "termsSaved": "Condiciones corregidas.",
     "delete": "Eliminar producto",
     "deleteHint": "Deja de contar en todas las fechas, como si no lo hubieras agregado. No se puede deshacer.",
-    "confirmDelete": "Sí, eliminar producto"
+    "confirmDelete": "Sí, eliminar producto",
+    "country": "País",
+    "noCountry": "Sin elegir",
+    "countryHint": "Para saber cuánto tenés en cada país. En un fondo, elegí dónde está la mayor parte de lo que compra.",
+    "saveCountry": "Guardar país"
   },
   "example": {
     "offer": "Mirá Tego con datos de ejemplo",
@@ -1298,5 +1302,70 @@
       "splitBody": "El {date} el precio pasó de {before} a {after}. Si fue un split, registralo abajo para que las unidades y la ganancia queden bien. Si no, no hace falta hacer nada."
     },
     "totalGainIn": "Ganancia total en {currency}"
+  },
+  "breakdown": {
+    "title": "Cómo se divide lo que tenés",
+    "view": "Ver cómo se divide",
+    "lead": "Todo lo que tenés, en {currency}. Las deudas van aparte.",
+    "by": "Dividir por",
+    "dimensions": {
+      "type": "Tipo",
+      "currency": "Moneda",
+      "country": "País",
+      "institution": "Entidad",
+      "coverage": "Seguro"
+    },
+    "hints": {
+      "type": "Por tipo de producto.",
+      "currency": "Por la moneda de cada producto.",
+      "country": "Por el país de la entidad que te debe el dinero, o el que elegiste en cada inversión o bien.",
+      "institution": "Por la entidad que te debe el dinero o donde está guardado.",
+      "coverage": "Por lo que hace el seguro de depósitos con cada parte."
+    },
+    "part": "Parte",
+    "share": "%",
+    "amount": "Monto",
+    "owned": "Lo que tenés",
+    "debts": "Deudas",
+    "netWorth": "Patrimonio neto",
+    "chart": "Cómo se divide lo que tenés: {parts}",
+    "empty": "Cuando cargues tus cuentas y bienes, acá vas a ver cómo se dividen.",
+    "missingRate": "Falta el tipo de cambio de {currencies}, así que no se puede sumar todo.",
+    "addRate": "Cargar tipo de cambio",
+    "missingValue": "Sin contar, porque no se sabe cuánto valen: {products}.",
+    "coverageParts": {
+      "covered": "Cubierto por el seguro",
+      "own_covered": "Cubierto por tu cobertura propia",
+      "uncovered": "Sin cobertura",
+      "netted": "Paga tus deudas en la entidad",
+      "unknown": "No se puede saber",
+      "not_applicable": "El seguro no corresponde",
+      "claimed": "A cobrar por una quiebra"
+    },
+    "keys": {
+      "failed": "A cobrar de entidades en quiebra",
+      "no_institution": "Fuera de entidades",
+      "no_country": "Sin país"
+    }
+  },
+  "income": {
+    "title": "Ingresos",
+    "view": "Ver ingresos",
+    "lead": "Intereses y dividendos que recibiste, y los intereses que esperás cobrar.",
+    "empty": "Cuando registres un interés o un dividendo, o tengas un depósito que pague intereses, lo vas a ver acá.",
+    "recent": "Recibido en los últimos 12 meses",
+    "upcoming": "Por cobrar en los próximos 12 meses",
+    "chart": "Ingresos en {currency} por mes: recibidos y por cobrar",
+    "month": "Mes",
+    "received": "Recibido",
+    "expected": "Por cobrar",
+    "byYear": "Por año",
+    "byMonth": "Mes a mes",
+    "year": "Año",
+    "interest": "Intereses",
+    "dividends": "Dividendos",
+    "total": "Total",
+    "note": "Los montos recibidos ya tienen descontado el impuesto retenido. Solo cuenta la parte de tu hogar. Los intereses de cuentas de ahorro no aparecen, porque ahí solo cargás el saldo. Los dividendos futuros no se estiman.",
+    "calendar": "Ver cada pago en el calendario"
   }
 }

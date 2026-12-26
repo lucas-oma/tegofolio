@@ -450,7 +450,7 @@
     "twrValue": "{rate} in total",
     "twrValueAnnualized": "{rate} in total ({annualized} a year)",
     "notEnoughData": "There isn't enough data to calculate it yet.",
-    "returnsNote": "Only includes investments entered with their terms. Each currency is calculated separately.",
+    "returnsNote": "Only includes investments entered with their terms.",
     "renew": "Renew",
     "renewIntro": "This investment has matured. If the bank renewed it, enter the new certificate's terms: we keep tracking the return without a break.",
     "renewReinvest": "Reinvest the interest",
@@ -1095,7 +1095,11 @@
     "termsSaved": "Terms corrected.",
     "delete": "Delete product",
     "deleteHint": "It stops counting on every date, as if you had never added it. This can't be undone.",
-    "confirmDelete": "Yes, delete product"
+    "confirmDelete": "Yes, delete product",
+    "country": "Country",
+    "noCountry": "Not chosen",
+    "countryHint": "To know how much you have in each country. For a fund, choose where most of what it buys is.",
+    "saveCountry": "Save country"
   },
   "example": {
     "offer": "See Tego with example data",
@@ -1298,5 +1302,70 @@
       "splitBody": "On {date} the price went from {before} to {after}. If it was a split, record it below so the units and the gain are right. If not, you don't need to do anything."
     },
     "totalGainIn": "Total gain in {currency}"
+  },
+  "breakdown": {
+    "title": "How what you own is divided",
+    "view": "See how it's divided",
+    "lead": "Everything you own, in {currency}. Debts are shown apart.",
+    "by": "Divide by",
+    "dimensions": {
+      "type": "Type",
+      "currency": "Currency",
+      "country": "Country",
+      "institution": "Institution",
+      "coverage": "Insurance"
+    },
+    "hints": {
+      "type": "By type of product.",
+      "currency": "By each product's currency.",
+      "country": "By the country of the institution that owes you the money, or the one you chose for each investment or asset.",
+      "institution": "By the institution that owes you the money or keeps it.",
+      "coverage": "By what deposit insurance does for each part."
+    },
+    "part": "Part",
+    "share": "%",
+    "amount": "Amount",
+    "owned": "What you own",
+    "debts": "Debts",
+    "netWorth": "Net worth",
+    "chart": "How what you own is divided: {parts}",
+    "empty": "Once you add your accounts and property, you'll see here how they're divided.",
+    "missingRate": "The exchange rate for {currencies} is missing, so not everything can be added up.",
+    "addRate": "Add exchange rate",
+    "missingValue": "Not counted, because their value isn't known: {products}.",
+    "coverageParts": {
+      "covered": "Covered by insurance",
+      "own_covered": "Covered by your own coverage",
+      "uncovered": "Not covered",
+      "netted": "Pays your debts at the institution",
+      "unknown": "Can't be known",
+      "not_applicable": "Insurance doesn't apply",
+      "claimed": "Due after a failure"
+    },
+    "keys": {
+      "failed": "Due from failed institutions",
+      "no_institution": "Outside institutions",
+      "no_country": "No country"
+    }
+  },
+  "income": {
+    "title": "Income",
+    "view": "See income",
+    "lead": "Interest and dividends you received, and the interest you expect to be paid.",
+    "empty": "Once you record interest or a dividend, or have a deposit that pays interest, you'll see it here.",
+    "recent": "Received in the last 12 months",
+    "upcoming": "Expected in the next 12 months",
+    "chart": "Income in {currency} by month: received and expected",
+    "month": "Month",
+    "received": "Received",
+    "expected": "Expected",
+    "byYear": "By year",
+    "byMonth": "Month by month",
+    "year": "Year",
+    "interest": "Interest",
+    "dividends": "Dividends",
+    "total": "Total",
+    "note": "Amounts received already have the withheld tax taken off. Only your household's part counts. Interest from savings accounts isn't shown, because you only enter their balance. Future dividends aren't estimated.",
+    "calendar": "See each payment in the calendar"
   }
 }

@@ -18,6 +18,7 @@ import { and, asc, eq, isNull, ne } from "drizzle-orm";
 export type CalendarPayment = {
   readonly id: string;
   readonly positionId: string;
+  readonly accountId: string;
   readonly depositName: string;
   readonly kind: CashflowKind;
   readonly dueDate: IsoDate;
@@ -34,6 +35,7 @@ export function createCalendarRepository(db: Database) {
         .select({
           id: expectedCashflows.id,
           positionId: expectedCashflows.positionId,
+          accountId: positions.accountId,
           depositName: instruments.name,
           kind: expectedCashflows.kind,
           dueDate: expectedCashflows.dueDate,
@@ -61,6 +63,7 @@ export function createCalendarRepository(db: Database) {
           {
             id: row.id,
             positionId: row.positionId,
+            accountId: row.accountId,
             depositName: row.depositName,
             kind: row.kind,
             dueDate: dueDate.value,
@@ -72,3 +75,5 @@ export function createCalendarRepository(db: Database) {
     },
   };
 }
+
+export type CalendarRepository = ReturnType<typeof createCalendarRepository>;

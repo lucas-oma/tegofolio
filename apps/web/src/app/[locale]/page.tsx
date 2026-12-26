@@ -220,12 +220,19 @@ export default async function HomePage() {
           </>
         ) : null}
         {positions.length === 0 ? null : (
-          <Link
-            href="/net-worth"
-            className="self-start text-sm text-brand-foreground underline-offset-4 hover:underline"
-          >
-            {t("netWorth.history.view")}
-          </Link>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {[
+              { href: "/net-worth", label: t("netWorth.history.view") },
+              { href: "/breakdown", label: t("breakdown.view") },
+              { href: "/income", label: t("income.view") },
+            ].map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href} className="text-brand-foreground underline-offset-4 hover:underline">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
         {netWorth?.ok === true ? <FrozenMoneyNotice frozen={netWorth.value.frozen} /> : null}
         <SettledMoneyNotice settlements={settlements} />

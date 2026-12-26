@@ -98,6 +98,26 @@ export function createProductRepository(db: Database) {
     },
 
     /** `false` if the product isn't the household's. */
+    async updateCountry(
+      tenantId: TenantId,
+      positionId: string,
+      countryCode: string | null,
+    ): Promise<boolean> {
+      const rows = await db
+        .update(instruments)
+        .set({ countryCode })
+        .where(
+          and(
+            eq(instruments.tenantId, tenantId),
+            isNull(instruments.deletedAt),
+            instrumentOf(tenantId, positionId),
+          ),
+        )
+        .returning({ id: instruments.id });
+      return rows.length > 0;
+    },
+
+    /** `false` if the product isn't the household's. */
     async rename(tenantId: TenantId, positionId: string, name: string): Promise<boolean> {
       const rows = await db
         .update(instruments)

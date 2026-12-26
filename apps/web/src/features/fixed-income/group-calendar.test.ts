@@ -30,6 +30,7 @@ function payment(
   return {
     id,
     positionId: "p",
+    accountId: "account",
     depositName: "CDA",
     kind: options.kind ?? "coupon",
     dueDate: d(dueDate),

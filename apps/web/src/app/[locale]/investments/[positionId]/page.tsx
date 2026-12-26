@@ -37,6 +37,8 @@ import { createMarketDataProvider } from "../../../../features/investments/marke
 import { type RecordedEntry } from "../../../../features/investments/unit-history";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { deleteProductAction, renameProductAction } from "../../../../features/products/actions";
+import { CountryForm } from "../../../../features/products/components/country-form";
+import { listCountryOptions } from "../../../../features/products/country-options";
 import { listPaymentProducts } from "../../../../features/resolutions/claim-payment-service";
 import { createResolutionRepository } from "../../../../features/resolutions/resolution-repository";
 import { formatDecimal } from "../../../../i18n/format-decimal";
@@ -365,6 +367,11 @@ export default async function InvestmentPage({ params }: InvestmentPageProps) {
           {history.entries.length > 0 ? null : (
             <SetUnitsForm positionId={positionId} today={today} since={since} />
           )}
+          <CountryForm
+            positionId={positionId}
+            countryCode={investment.countryCode}
+            countries={listCountryOptions(locale)}
+          />
           <RenameForm id={positionId} name={investment.name} action={renameProductAction} />
           <DeleteForm
             id={positionId}

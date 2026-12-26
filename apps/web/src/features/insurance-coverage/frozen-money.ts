@@ -82,6 +82,13 @@ export type NetWorthItem = {
   readonly isDebt: boolean;
   /** `undefined` for money that no longer depends on a failed institution. */
   readonly holding: HouseholdHolding | undefined;
+  /** Set for what a failed institution's money became. */
+  readonly failed?: {
+    readonly institutionId: string;
+    readonly name: string;
+    /** Paid by the insurance, or used to pay off the debts there. */
+    readonly part: "insured" | "netted";
+  };
 };
 
 /**
@@ -96,9 +103,17 @@ export function listNetWorthItems(coverage: HouseholdCoverage): readonly NetWort
       const isDebt = holding.instrumentType === "liability";
       return isDebt || !replaced.has(holding.positionId) ? [{ value: holding.value, isDebt, holding }] : [];
     }),
-    ...settled
-      .flatMap(({ insured, netted }) => [...insured, ...netted])
-      .map((value): NetWorthItem => ({ value, isDebt: false, holding: undefined })),
+    ...settled.flatMap(({ insured, netted, name, resolution: { institutionId } }) => {
+      const toItem =
+        (part: "insured" | "netted") =>
+        (value: Money): NetWorthItem => ({
+          value,
+          isDebt: false,
+          holding: undefined,
+          failed: { institutionId, name, part },
+        });
+      return [...insured.map(toItem("insured")), ...netted.map(toItem("netted"))];
+    }),
   ];
 }
 

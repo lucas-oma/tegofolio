@@ -24,6 +24,8 @@ import { UndoSaleForm } from "../../../../features/physical-assets/components/un
 import { createPhysicalAssetRepository } from "../../../../features/physical-assets/physical-asset-repository";
 import { getPhysicalAsset } from "../../../../features/physical-assets/physical-asset-service";
 import { PrivateValue } from "../../../../features/privacy/private-value";
+import { CountryForm } from "../../../../features/products/components/country-form";
+import { listCountryOptions } from "../../../../features/products/country-options";
 import { listPaymentProducts } from "../../../../features/resolutions/claim-payment-service";
 import { createResolutionRepository } from "../../../../features/resolutions/resolution-repository";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
@@ -187,6 +189,11 @@ export default async function AssetPage({ params }: AssetPageProps) {
       <details className="mt-8">
         <summary className="cursor-pointer text-sm font-medium">{t("assets.manage")}</summary>
         <Card className="mt-4 flex flex-col gap-6">
+          <CountryForm
+            positionId={asset.positionId}
+            countryCode={asset.countryCode}
+            countries={listCountryOptions(locale)}
+          />
           <RenameForm id={assetId} name={asset.name} action={renamePhysicalAssetAction} />
           <DeleteForm
             id={assetId}

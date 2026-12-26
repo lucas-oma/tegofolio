@@ -3,14 +3,18 @@ import { parseCurrencyCode, subtractMoney, type IsoDate } from "@tego/core";
 import { Card } from "@tego/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { AddressSelector } from "../../../components/address-selector";
 import { AppShell } from "../../../components/shell/app-shell";
 import { getServerEnv } from "../../../env";
 import { createBalanceRepository } from "../../../features/balances/balance-repository";
 import { SetRateForm } from "../../../features/fx/components/set-rate-form";
 import { createCoverageDependencies } from "../../../features/insurance-coverage/create-coverage-dependencies";
-import { HistoryRangeSelector } from "../../../features/net-worth/components/history-range-selector";
 import { NetWorthChart } from "../../../features/net-worth/components/net-worth-chart";
-import { MONTHS_BY_HISTORY_RANGE, parseHistoryRange } from "../../../features/net-worth/history-range";
+import {
+  HISTORY_RANGES,
+  MONTHS_BY_HISTORY_RANGE,
+  parseHistoryRange,
+} from "../../../features/net-worth/history-range";
 import {
   getNetWorthHistory,
   type NetWorthPoint,
@@ -122,7 +126,13 @@ export default async function NetWorthPage({ searchParams }: NetWorthPageProps) 
                 <p className="text-meta text-muted-foreground">{t("netWorth.history.changeNote")}</p>
               </div>
             )}
-            <HistoryRangeSelector range={range} />
+            <AddressSelector
+              options={HISTORY_RANGES.map((value) => ({ value, label: t(`ranges.${value}`) }))}
+              value={range}
+              label={t("ranges.label")}
+              path="/net-worth"
+              parameter="range"
+            />
             <Card>
               <NetWorthChart
                 label={t("netWorth.history.chart")}

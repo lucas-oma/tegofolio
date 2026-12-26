@@ -10,6 +10,7 @@ import { type ProductHistory, type ProductRepository } from "./product-repositor
 import {
   type DeleteProductInput,
   type RenameProductInput,
+  type SetProductCountryInput,
   type SetProductIssuerInput,
 } from "./product-schemas";
 
@@ -54,6 +55,16 @@ export async function renameProduct(
 ): Promise<Result<void, AppError>> {
   const isRenamed = await products.rename(context.tenantId, input.positionId, input.name);
   return isRenamed ? ok(undefined) : err({ code: "position_not_found" });
+}
+
+/** Sets the country a product is counted under. */
+export async function setProductCountry(
+  context: TenantContext,
+  input: SetProductCountryInput,
+  products: ProductRepository,
+): Promise<Result<void, AppError>> {
+  const isSaved = await products.updateCountry(context.tenantId, input.positionId, input.countryCode);
+  return isSaved ? ok(undefined) : err({ code: "position_not_found" });
 }
 
 /** What has to be undone before deleting a product, if anything. */
