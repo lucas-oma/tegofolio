@@ -44,6 +44,10 @@ cobertura va a estar mal. Por ahora los únicos países son Paraguay y Estados U
 - Tego completa las condiciones habituales de algunos productos. Son un punto de partida **[sin confirmar]**: comparalas
   con tu certificado.
 
+**Quién lo emitió.** Si tenés un depósito o bono en una casa de bolsa, indicá qué entidad lo emitió. Esa es la que te
+debe el dinero, así que cuentan su seguro, su tope y su quiebra. Si lo dejás vacío, Tego usa la entidad de la cuenta.
+Podés cambiarlo después, salvo mientras la entidad que lo emitió esté marcada en quiebra.
+
 **Pagos**
 
 - Un pago está **atrasado** desde el día siguiente a su fecha y **no cobrado** pasados más de 30 días. Si llegó una
@@ -56,6 +60,21 @@ cobertura va a estar mal. Por ahora los únicos países son Paraguay y Estados U
 
 **Renovaciones.** Desde la fecha de vencimiento podés renovar un depósito. El nuevo empieza en la fecha de pago del
 anterior, y el rendimiento sigue sin cortes. Si no reinvertís los intereses, quedan como un pago pendiente.
+
+**Corregir o eliminar**
+
+- Podés cambiarle el nombre a cualquier cuenta o producto.
+- **Corregir las condiciones** es para errores al cargar. Los pagos pendientes se calculan de nuevo y los que registraste
+  no cambian. Si uno de esos no coincide con las condiciones nuevas, Tego te pide deshacerlo, corregir y registrarlo de
+  nuevo.
+- La moneda y el tipo de producto no se pueden corregir. Eliminá el producto y agregalo de nuevo.
+- **Eliminar un producto** hace que deje de contar en todas las fechas, y no se puede deshacer. Tego no lo permite si el
+  producto tiene pagos registrados, se renovó, pasó a otra entidad o es parte de una quiebra. Te dice qué deshacer
+  primero.
+- Una cuenta solo se puede eliminar cuando no tiene productos.
+
+**Descarga.** En **Tus datos** podés descargar tus cuentas y cotitulares, depósitos y bonos, saldos y deudas, pagos,
+movimientos y tu propia cobertura. Solo el archivo de depósitos y bonos se puede volver a importar.
 
 **Rendimiento.** Tego muestra XIRR y TWR, después de los impuestos que registraste y por separado para cada moneda. Solo
 incluyen productos cargados con sus condiciones.
@@ -72,21 +91,17 @@ Después de una semana, Tego te avisa que la cotización está vieja. Si falta u
 
 **Lo que todavía no hace**
 
-- No podés corregir las condiciones de un depósito, ni renombrar o eliminar una cuenta o un producto. Revisá las
-  condiciones antes de guardar.
+- No podés deshacer una renovación, ni corregir un depósito que ya se renovó. Revisá las condiciones antes de renovar.
 - No podés agregar acciones, criptomonedas, inmuebles ni objetos de valor.
-- No podés indicar quién emitió un producto que tenés en una casa de bolsa. Tego lo trata como si lo debiera la casa de
-  bolsa, así que su cobertura y su concentración van a estar mal. Para verlas bien, cargalo en una cuenta de la entidad
-  que lo emitió.
 - Muestra las reglas de cancelación anticipada, pero no calcula cuánto te darían.
-- La descarga tiene tus inversiones con condiciones, sus pagos y los movimientos. No incluye los productos cargados solo
-  con saldo, las deudas, los cotitulares ni tu propia cobertura.
+- La descarga no incluye las quiebras que marcaste ni los tipos de cambio que cargaste.
 
 _Notas de diseño (en inglés): [valuación](adr/0009-valuation-model.md), [condiciones](adr/0019-fixed-rate-terms.md),
 [pagos](adr/0020-expected-cashflow-sync.md), [condiciones habituales](adr/0021-product-term-defaults.md),
 [tipos de cambio](adr/0022-official-exchange-rates.md), [rendimiento](adr/0023-returns.md),
 [calendario y renovaciones](adr/0024-income-calendar-and-rollovers.md),
-[importar y exportar](adr/0025-csv-export-and-import.md)._
+[importar y exportar](adr/0025-csv-export-and-import.md),
+[emisor y correcciones](adr/0031-changing-products.md)._
 
 ## 2. Cobertura
 

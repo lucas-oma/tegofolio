@@ -44,6 +44,10 @@ it's a cooperative, the coverage will be wrong. For now the only countries are P
 - Tego fills in the usual terms for some products. They're a starting point **[unconfirmed]**: check them against your
   certificate.
 
+**Who issued it.** If you keep a deposit or bond at a broker, say which institution issued it. That's the one that owes
+you the money, so its insurance, its cap and its failure are the ones that count. If you leave it empty, Tego uses the
+account's institution. You can change it later, except while the issuer is marked as failed.
+
 **Payments**
 
 - A payment is **late** the day after its due date and **not received** after more than 30 days. If part of it arrived,
@@ -56,6 +60,20 @@ it's a cooperative, the coverage will be wrong. For now the only countries are P
 
 **Renewals.** From the maturity date you can renew a deposit. The new one starts on the old one's payment date, and the
 return continues without a break. If you don't reinvest the interest, it stays as a pending payment.
+
+**Correct or delete**
+
+- You can rename any account or product.
+- **Correcting terms** is for typing mistakes. Pending payments are worked out again, and the ones you recorded don't
+  change. If one of those doesn't fit the new terms, Tego asks you to undo it, correct the terms and record it again.
+- The currency and the type of product can't be corrected. Delete the product and add it again.
+- **Deleting a product** makes it stop counting on every date, and can't be undone. Tego doesn't allow it if the product
+  has recorded payments, was renewed, was moved to another institution or is part of a failure. It says what to undo
+  first.
+- An account can only be deleted once it has no products.
+
+**Download.** In **Your data** you can download your accounts and co-owners, deposits and bonds, balances and debts,
+payments, activity and your own coverage. Only the deposits and bonds file can be imported again.
 
 **Returns.** Tego shows XIRR and TWR, after the taxes you recorded and separately for each currency. They only include
 products entered with their terms.
@@ -71,19 +89,17 @@ old. If a rate is missing, Tego asks for it instead of guessing. Net worth is sh
 
 **What it doesn't do yet**
 
-- You can't correct a deposit's terms, or rename or delete an account or a product. Check the terms before saving.
+- You can't undo a renewal, or correct a deposit that was already renewed. Check the terms before renewing.
 - You can't add shares, crypto, real estate or valuables.
-- You can't say who issued a product you keep at a broker. Tego treats it as if the broker owed it, so its coverage and
-  concentration will be wrong. To see them right, add it to an account at the institution that issued it.
 - It shows the rules for early redemption, but doesn't work out what you'd get.
-- The download has your investments with terms, their payments and the activity. It doesn't include balance-only
-  products, debts, co-owners or your own coverage.
+- The download doesn't include the failures you marked or the exchange rates you entered.
 
 _Design notes: [valuation](adr/0009-valuation-model.md), [terms](adr/0019-fixed-rate-terms.md),
 [payments](adr/0020-expected-cashflow-sync.md), [usual terms](adr/0021-product-term-defaults.md),
 [exchange rates](adr/0022-official-exchange-rates.md), [returns](adr/0023-returns.md),
 [calendar and renewals](adr/0024-income-calendar-and-rollovers.md),
-[import and export](adr/0025-csv-export-and-import.md)._
+[import and export](adr/0025-csv-export-and-import.md),
+[issuers and corrections](adr/0031-changing-products.md)._
 
 ## 2. Coverage
 
