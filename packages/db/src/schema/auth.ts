@@ -92,6 +92,8 @@ export const tenants = pgTable("tenants", {
   logo: text("logo"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   metadata: text("metadata"),
+  /** A household with example data: the only kind that can be deleted whole (ADR-0032). */
+  isExample: boolean("is_example").default(false).notNull(),
 });
 
 export const tenantMembers = pgTable(

@@ -92,6 +92,13 @@
       "when": 1798267137479,
       "tag": "0012_household_schemes",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798271045917,
+      "tag": "0013_example_households",
+      "breakpoints": true
     }
   ]
 }
