@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
   addDays,
+  calculateConvertedUnitReturns,
   calculateUnitHolding,
   calculateUnitReturns,
   createMoney,
@@ -9,6 +10,7 @@ import {
   findPossibleSplit,
   ok,
   parseIsoDate,
+  type CurrencyCode,
   type DatedPrice,
   type IsoDate,
   type PossibleSplit,
@@ -21,6 +23,8 @@ import { type AppError } from "../../server/domain-error-mapping";
 import { type TenantContext } from "../../server/tenant-context";
 import { type AccountRepository } from "../accounts/account-repository";
 import { type BalanceRepository } from "../balances/balance-repository";
+import { type FxRateRepository } from "../fx/fx-rate-repository";
+import { loadRateFinder } from "../fx/load-rate-finder";
 import { resolveProductAlias } from "../products/resolve-product-alias";
 import { listPaymentProducts } from "../resolutions/claim-payment-service";
 import { type ResolutionRepository } from "../resolutions/resolution-repository";
@@ -95,6 +99,55 @@ export async function addInvestment(
   return ok({ positionId });
 }
 
+function toReturnsInput(history: UnitHistory, asOf: IsoDate): Parameters<typeof calculateUnitReturns>[0] {
+  const { currency, opening, entries, hasEarlierUnits } = history;
+  return {
+    currency,
+    opening:
+      opening === undefined ? undefined : { ...opening, date: hasEarlierUnits ? undefined : opening.date },
+    entries: entries.filter(isUnitEntry),
+    income: entries.flatMap((entry) => (isUnitEntry(entry) ? [] : [entry])),
+    price: findLatestPrice(history)?.price,
+    asOf,
+  };
+}
+
+/** Gains in the household's currency; without `returns`, an exchange rate is missing. */
+export type ConvertedUnitReturns = {
+  readonly currency: CurrencyCode;
+  readonly returns: UnitReturns | undefined;
+};
+
+/**
+ * An investment's gains in the household's currency, exchange-rate effect included (ADR-0037 §4).
+ * `undefined` when it's in that currency already.
+ */
+export async function calculateInvestmentReturnsInBaseCurrency(
+  context: TenantContext,
+  { history }: Pick<Investment, "history">,
+  dependencies: {
+    readonly fxRates: FxRateRepository;
+    readonly baseCurrency: CurrencyCode;
+    readonly asOf: IsoDate;
+  },
+): Promise<ConvertedUnitReturns | undefined> {
+  const { fxRates, baseCurrency, asOf } = dependencies;
+  if (history.currency === baseCurrency) return undefined;
+  const input = toReturnsInput(history, asOf);
+  const [from = asOf] = [
+    ...(history.opening === undefined ? [] : [history.opening.date]),
+    ...history.entries.map(({ date }) => date),
+  ].sort();
+  const rateOn = await loadRateFinder(fxRates, context.tenantId, {
+    to: baseCurrency,
+    currencies: [history.currency],
+    from,
+    until: asOf,
+  });
+  const converted = calculateConvertedUnitReturns({ ...input, to: baseCurrency, rateOn });
+  return { currency: baseCurrency, returns: converted.ok ? converted.value : undefined };
+}
+
 /** An investment with its value and gains today. */
 export async function getInvestment(
   context: TenantContext,
@@ -103,17 +156,9 @@ export async function getInvestment(
 ): Promise<Result<InvestmentSummary, AppError>> {
   const investment = await investments.findInvestment(context.tenantId, positionId);
   if (investment === undefined) return err({ code: "position_not_found" });
-  const { currency, opening, entries, hasEarlierUnits } = investment.history;
+  const { entries } = investment.history;
   const latestPrice = findLatestPrice(investment.history);
-  const returns = calculateUnitReturns({
-    currency,
-    opening:
-      opening === undefined ? undefined : { ...opening, date: hasEarlierUnits ? undefined : opening.date },
-    entries: entries.filter(isUnitEntry),
-    income: entries.flatMap((entry) => (isUnitEntry(entry) ? [] : [entry])),
-    price: latestPrice?.price,
-    asOf,
-  });
+  const returns = calculateUnitReturns(toReturnsInput(investment.history, asOf));
   if (!returns.ok) return returns;
   const moneyProducts = await investments.listMoneyProducts(
     context.tenantId,

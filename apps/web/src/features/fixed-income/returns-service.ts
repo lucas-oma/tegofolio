@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
+  calculateConvertedFixedIncomeReturns,
   calculateFixedIncomeReturns,
   createFixedIncomeValuation,
   createMoney,
@@ -17,6 +18,8 @@ import {
 } from "@tego/core";
 import { parseFixedRateTerms, type CalendarReference, type LoadedBusinessDayCalendar } from "@tego/db";
 
+import { type FxRateRepository } from "../fx/fx-rate-repository";
+import { loadRateFinder } from "../fx/load-rate-finder";
 import { calculateDepositValue, type DepositValue } from "./calculate-deposit-value";
 import { type CalendarLoader } from "./cashflow-service";
 import { type DepositForReturns, type ReturnsRepository } from "./returns-repository";
@@ -86,42 +89,90 @@ async function toValuations(
   return valuations;
 }
 
-/**
- * XIRR and TWR of the household's deposits valued from their terms, one result per currency (mixing
- * currencies needs historical exchange rates; ADR-0023). Optionally for one account or one position.
- * Balances-only products have no recorded flows and aren't included. A deposit at a failed institution keeps
- * its value from the resolution date; once settled, it follows what was paid or lost (ADR-0028 §5).
- */
-export async function calculateReturnsByCurrency(
-  input: {
-    readonly tenantId: TenantId;
-    readonly asOf: IsoDate;
-    readonly accountId?: string;
-    readonly positionId?: string;
-    readonly positionIds?: readonly string[];
-  },
-  dependencies: {
-    readonly returns: ReturnsRepository;
-    readonly loadCalendar: CalendarLoader;
-    readonly frozen: StoppedDeposits;
-  },
-): Promise<CurrencyReturns[]> {
+type ReturnsInput = {
+  readonly tenantId: TenantId;
+  readonly asOf: IsoDate;
+  readonly accountId?: string;
+  readonly positionId?: string;
+  readonly positionIds?: readonly string[];
+};
+
+type ReturnsDependencies = {
+  readonly returns: ReturnsRepository;
+  readonly loadCalendar: CalendarLoader;
+  readonly frozen: StoppedDeposits;
+};
+
+async function loadValuations(
+  input: ReturnsInput,
+  dependencies: ReturnsDependencies,
+): Promise<readonly FixedIncomeValuation[]> {
   const deposits = await dependencies.returns.listDepositsForReturns(input.tenantId, {
     ...(input.accountId === undefined ? {} : { accountId: input.accountId }),
     ...(input.positionId === undefined ? {} : { positionId: input.positionId }),
     ...(input.positionIds === undefined ? {} : { positionIds: input.positionIds }),
   });
-  const valuations = (await toValuations(deposits, dependencies.loadCalendar, dependencies.frozen)).map(
+  return (await toValuations(deposits, dependencies.loadCalendar, dependencies.frozen)).map(
     ({ deposit, valuation }) => {
       const points = dependencies.frozen.get(deposit.positionId)?.points;
       return points === undefined ? valuation : createSettledValuation(valuation, points);
     },
   );
+}
+
+/**
+ * XIRR and TWR of the household's deposits valued from their terms, one result per currency (ADR-0023).
+ * Optionally for one account or one position. Balances-only products have no recorded flows and aren't
+ * included. A deposit at a failed institution keeps its value from the resolution date; once settled, it
+ * follows what was paid or lost (ADR-0028 §5).
+ */
+export async function calculateReturnsByCurrency(
+  input: ReturnsInput,
+  dependencies: ReturnsDependencies,
+): Promise<CurrencyReturns[]> {
+  const valuations = await loadValuations(input, dependencies);
   const currencies = [...new Set(valuations.map(({ terms }) => terms.principal.currency))].sort();
   return currencies.map((currency) => ({
     currency,
     ...calculateFixedIncomeReturns({ valuations, currency, asOf: input.asOf }),
   }));
+}
+
+/** Returns in the household's currency; without `returns`, an exchange rate is missing. */
+export type ConvertedReturns = {
+  readonly currency: CurrencyCode;
+  readonly returns: FixedIncomeReturns | undefined;
+};
+
+/**
+ * The same deposits together in the household's currency, exchange-rate effect included (ADR-0037 §4).
+ * `undefined` when all of them are in that currency already: there's nothing to add.
+ */
+export async function calculateReturnsInBaseCurrency(
+  input: ReturnsInput,
+  dependencies: ReturnsDependencies & {
+    readonly fxRates: FxRateRepository;
+    readonly baseCurrency: CurrencyCode;
+  },
+): Promise<ConvertedReturns | undefined> {
+  const { baseCurrency } = dependencies;
+  const valuations = await loadValuations(input, dependencies);
+  const currencies = valuations.map(({ terms }) => terms.principal.currency);
+  const [from] = valuations.map(({ terms }) => terms.startDate).sort();
+  if (from === undefined || currencies.every((currency) => currency === baseCurrency)) return undefined;
+  const rateOn = await loadRateFinder(dependencies.fxRates, input.tenantId, {
+    to: baseCurrency,
+    currencies,
+    from,
+    until: input.asOf,
+  });
+  const converted = calculateConvertedFixedIncomeReturns({
+    valuations,
+    currency: baseCurrency,
+    asOf: input.asOf,
+    rateOn,
+  });
+  return { currency: baseCurrency, returns: converted.ok ? converted.value : undefined };
 }
 
 /**

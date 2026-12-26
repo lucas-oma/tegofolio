@@ -131,7 +131,8 @@
     "threeMonths": "3M",
     "sixMonths": "6M",
     "oneYear": "1Y",
-    "all": "All"
+    "all": "All",
+    "fiveYears": "5Y"
   },
   "design": {
     "title": "Design system",
@@ -334,6 +335,25 @@
       "label": "1 {currency} in {base}",
       "date": "Date",
       "submit": "Save"
+    },
+    "history": {
+      "title": "Net worth over time",
+      "view": "See how it changed",
+      "lead": "What you had at the end of each month, at that moment's values and exchange rates.",
+      "empty": "Once you add your accounts and property, you'll see here how your net worth changes.",
+      "since": "since {date}",
+      "changeNote": "Includes money you added or took out, not just what you earned.",
+      "chart": "Net worth at the end of each month",
+      "byMonth": "Month by month",
+      "date": "Date",
+      "amount": "Net worth",
+      "unknown": "Can't be worked out",
+      "missingRate": "The exchange rate for {currencies} is missing.",
+      "missingValue": "Not counted, because its value then isn't known: {products}.",
+      "oldRate": "With an exchange rate from more than a month before.",
+      "ratesTitle": "Exchange rate for another date",
+      "ratesLead": "If a date has none, or you used a different one, enter it here. It applies from that day until the next exchange rate there is.",
+      "hollowPoints": "At hollow points something is missing or the exchange rate is old. The details are below."
     }
   },
   "forms": {
@@ -446,7 +466,10 @@
     "undoRenewal": "Undo renewal",
     "undoRenewalHint": "This deposit stops counting and the previous one goes back to how it was before you renewed it. Both steps stay in the history.",
     "confirmUndoRenewal": "Yes, undo renewal",
-    "modeUnits": "In units"
+    "modeUnits": "In units",
+    "returnsConverted": "Everything in {currency}",
+    "returnsConvertedNote": "Includes what you gained or lost through the exchange rate.",
+    "returnsMissingRate": "The exchange rate of some date is missing to work it out."
   },
   "calendar": {
     "title": "Calendar",
@@ -1273,6 +1296,7 @@
       "automatic": "automatic",
       "splitTitle": "Did the number of shares change?",
       "splitBody": "On {date} the price went from {before} to {after}. If it was a split, record it below so the units and the gain are right. If not, you don't need to do anything."
-    }
+    },
+    "totalGainIn": "Total gain in {currency}"
   }
 }

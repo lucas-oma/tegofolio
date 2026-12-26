@@ -2,6 +2,7 @@
 import {
   calculateDaysBetween,
   createRate,
+  parseCurrencyCode,
   type DatedPrice,
   type InstrumentType,
   type IsoDate,
@@ -21,13 +22,17 @@ import { getServerEnv } from "../../../../env";
 import { createAccountRepository } from "../../../../features/accounts/account-repository";
 import { createBalanceRepository } from "../../../../features/balances/balance-repository";
 import { getProductLabel } from "../../../../features/balances/product-labels";
+import { createFxRateRepository } from "../../../../features/fx/fx-rate-repository";
 import { PriceSourcePanel } from "../../../../features/investments/components/price-source-panel";
 import { RecordEntryForm } from "../../../../features/investments/components/record-entry-form";
 import { SetPriceForm } from "../../../../features/investments/components/set-price-form";
 import { SetUnitsForm } from "../../../../features/investments/components/set-units-form";
 import { UndoEntryForm } from "../../../../features/investments/components/undo-entry-form";
 import { createInvestmentRepository } from "../../../../features/investments/investment-repository";
-import { getInvestment } from "../../../../features/investments/investment-service";
+import {
+  calculateInvestmentReturnsInBaseCurrency,
+  getInvestment,
+} from "../../../../features/investments/investment-service";
 import { createMarketDataProvider } from "../../../../features/investments/market-data";
 import { type RecordedEntry } from "../../../../features/investments/unit-history";
 import { PrivateValue } from "../../../../features/privacy/private-value";
@@ -85,6 +90,14 @@ export default async function InvestmentPage({ params }: InvestmentPageProps) {
   const hasAutomaticPrices = createMarketDataProvider(getServerEnv()) !== undefined;
   const followedSymbol = investment.priceSource === null ? undefined : (investment.symbol ?? undefined);
   const { holding } = returns;
+  const baseCurrency = parseCurrencyCode(getServerEnv().DEFAULT_BASE_CURRENCY);
+  const converted = baseCurrency.ok
+    ? await calculateInvestmentReturnsInBaseCurrency(context.value, investment, {
+        fxRates: createFxRateRepository(db),
+        baseCurrency: baseCurrency.value,
+        asOf: today,
+      })
+    : undefined;
   const since = history.opening?.date;
   const accountNames = new Map(
     (await createAccountRepository(db).listAccounts(tenantId)).map(({ id, name }) => [id, name]),
@@ -233,6 +246,15 @@ export default async function InvestmentPage({ params }: InvestmentPageProps) {
             {gain(holding.realizedGain, t("investments.missingCost"))}
           </Figure>
           <Figure label={t("investments.income")}>{gain(returns.income, "")}</Figure>
+          {converted === undefined ? null : (
+            <Figure label={t("investments.totalGainIn", { currency: converted.currency })}>
+              {gain(
+                converted.returns?.totalGain,
+                converted.returns === undefined ? t("deposits.returnsMissingRate") : missing,
+              )}
+              <span className="text-meta text-muted-foreground">{t("deposits.returnsConvertedNote")}</span>
+            </Figure>
+          )}
           <Figure label={<GlossaryTerm termKey="averageCost" />}>
             {holding.averageCost === undefined ? (
               <span className="text-muted-foreground">

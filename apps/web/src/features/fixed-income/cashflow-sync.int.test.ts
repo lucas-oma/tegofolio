@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { parseEntityId, parseIsoDate, type IsoDate } from "@tego/core";
+import { Decimal, parseCurrencyCode, parseEntityId, parseIsoDate, type IsoDate } from "@tego/core";
 import {
   activities,
   createDatabaseConnection,
@@ -22,6 +22,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type TenantContext } from "../../server/tenant-context";
 import { createAccountRepository } from "../accounts/account-repository";
 import { createAccount } from "../accounts/account-service";
+import { createFxRateRepository } from "../fx/fx-rate-repository";
 import { createInstitutionRepository } from "../institutions/institution-repository";
 import { createCashflowRepository, type CashflowRepository } from "./cashflow-repository";
 import { syncPositionCashflows, type CalendarLoader } from "./cashflow-service";
@@ -33,7 +34,11 @@ import { recordReceiptInputSchema } from "./receipt-schemas";
 import { recordPaymentReceived, undoPaymentReceived } from "./receipt-service";
 import { createReconcileBatch } from "./reconcile-job";
 import { createReturnsRepository } from "./returns-repository";
-import { calculateDepositValues, calculateReturnsByCurrency } from "./returns-service";
+import {
+  calculateDepositValues,
+  calculateReturnsByCurrency,
+  calculateReturnsInBaseCurrency,
+} from "./returns-service";
 import { createRolloverRepository } from "./rollover-repository";
 import { rolloverInputSchema } from "./rollover-schemas";
 import { renewDeposit } from "./rollover-service";
@@ -476,6 +481,40 @@ describe("returns (ADR-0023)", () => {
       true,
     );
     expect(returns?.value.amount.isZero()).toBe(true);
+
+    // In dollars, only once the rate of every date is known: the guaraní went from 7,000 to 7,700.
+    const [usd, pyg] = [parseCurrencyCode("USD"), parseCurrencyCode("PYG")];
+    if (!usd.ok || !pyg.ok) throw new Error("currency");
+    const fxRates = createFxRateRepository(connection.db);
+    const returnsIn = (baseCurrency: typeof usd.value, asOf: string) =>
+      calculateReturnsInBaseCurrency(
+        { tenantId: ana.tenantId, asOf: d(asOf), positionId },
+        {
+          returns: createReturnsRepository(connection.db),
+          loadCalendar,
+          frozen: new Map(),
+          fxRates,
+          baseCurrency,
+        },
+      );
+    expect(await returnsIn(pyg.value, "2026-01-05")).toBeUndefined();
+    expect(await returnsIn(usd.value, "2026-01-05")).toEqual({ currency: "USD", returns: undefined });
+    await fxRates.setManualRate(ana.tenantId, {
+      base: usd.value,
+      quote: pyg.value,
+      rateDate: d("2025-01-02"),
+      rate: "7000",
+    });
+    await fxRates.setManualRate(ana.tenantId, {
+      base: usd.value,
+      quote: pyg.value,
+      rateDate: d("2026-01-02"),
+      rate: "7700",
+    });
+    const inDollars = (await returnsIn(usd.value, "2026-01-05"))?.returns;
+    // 1.0855 × 7,000 / 7,700 − 1
+    const expected = new Decimal("1.0855").times(7000).dividedBy(7700).minus(1);
+    expect(inDollars?.xirr.ok && inDollars.xirr.value.minus(expected).abs().lessThan("1e-10")).toBe(true);
 
     // Another household sees nothing.
     expect(

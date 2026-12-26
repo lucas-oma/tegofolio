@@ -2,7 +2,7 @@
 import { parseIsoDate, type CurrencyCode, type IsoDate, type TenantId } from "@tego/core";
 import { fxRates, instruments, positions, type Database } from "@tego/db";
 import { type FxQuote } from "@tego/providers";
-import { and, desc, eq, isNull, lte, max, min, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lte, max, min, or, sql } from "drizzle-orm";
 
 const ROWS_PER_INSERT = 1_000;
 
@@ -103,6 +103,30 @@ export function createFxRateRepository(db: Database) {
           target: [fxRates.tenantId, fxRates.source, fxRates.base, fxRates.quote, fxRates.rateDate],
           set: { rate: sql`excluded.rate`, updatedAt: sql`now()` },
         });
+    },
+
+    /** Every rate of a pair visible to the household in a period, oldest first; manual ones after others. */
+    async listRates(
+      tenantId: TenantId,
+      a: CurrencyCode,
+      b: CurrencyCode,
+      period: { readonly from: IsoDate; readonly to: IsoDate },
+    ) {
+      return db
+        .select({ base: fxRates.base, quote: fxRates.quote, rateDate: fxRates.rateDate, rate: fxRates.rate })
+        .from(fxRates)
+        .where(
+          and(
+            or(isNull(fxRates.tenantId), eq(fxRates.tenantId, tenantId)),
+            or(
+              and(eq(fxRates.base, a), eq(fxRates.quote, b)),
+              and(eq(fxRates.base, b), eq(fxRates.quote, a)),
+            ),
+            gte(fxRates.rateDate, period.from),
+            lte(fxRates.rateDate, period.to),
+          ),
+        )
+        .orderBy(asc(fxRates.rateDate), sql`case when ${fxRates.origin} = 'manual' then 1 else 0 end`);
     },
 
     /**

@@ -26,7 +26,10 @@ import { ExampleOffer } from "../../features/example-household/components/exampl
 import { createCashflowRepository } from "../../features/fixed-income/cashflow-repository";
 import { ReturnsSummary } from "../../features/fixed-income/components/returns-summary";
 import { createReturnsRepository } from "../../features/fixed-income/returns-repository";
-import { calculateReturnsByCurrency } from "../../features/fixed-income/returns-service";
+import {
+  calculateReturnsByCurrency,
+  calculateReturnsInBaseCurrency,
+} from "../../features/fixed-income/returns-service";
 import { SetRateForm } from "../../features/fx/components/set-rate-form";
 import { createFxRateRepository } from "../../features/fx/fx-rate-repository";
 import { createHouseholdRepository } from "../../features/households/household-repository";
@@ -120,18 +123,25 @@ export default async function HomePage() {
   const overdueCount = (
     await createCashflowRepository(db).listOverdueCashflows(context.value.tenantId)
   ).filter((payment) => !isPaymentPaused(stopped, payment)).length;
-  const returns = await calculateReturnsByCurrency(
-    { tenantId: context.value.tenantId, asOf: today },
-    {
-      returns: createReturnsRepository(db),
-      loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
-      frozen: await listStoppedDeposits(context.value, {
-        settlements: createSettlementRepository(db),
-        resolutions,
-        asOf: today,
-      }),
-    },
-  );
+  const returnsInput = { tenantId: context.value.tenantId, asOf: today };
+  const returnsDependencies = {
+    returns: createReturnsRepository(db),
+    loadCalendar: (reference: Parameters<typeof findBusinessDayCalendar>[1]) =>
+      findBusinessDayCalendar(db, reference),
+    frozen: await listStoppedDeposits(context.value, {
+      settlements: createSettlementRepository(db),
+      resolutions,
+      asOf: today,
+    }),
+  };
+  const returns = await calculateReturnsByCurrency(returnsInput, returnsDependencies);
+  const converted = baseCurrency.ok
+    ? await calculateReturnsInBaseCurrency(returnsInput, {
+        ...returnsDependencies,
+        fxRates: createFxRateRepository(db),
+        baseCurrency: baseCurrency.value,
+      })
+    : undefined;
 
   const missingCurrencies =
     netWorth !== undefined && !netWorth.ok && netWorth.error.code === "missing_fx_rate"
@@ -209,6 +219,14 @@ export default async function HomePage() {
             })}
           </>
         ) : null}
+        {positions.length === 0 ? null : (
+          <Link
+            href="/net-worth"
+            className="self-start text-sm text-brand-foreground underline-offset-4 hover:underline"
+          >
+            {t("netWorth.history.view")}
+          </Link>
+        )}
         {netWorth?.ok === true ? <FrozenMoneyNotice frozen={netWorth.value.frozen} /> : null}
         <SettledMoneyNotice settlements={settlements} />
         {alertCounts.open > 0 ? (
@@ -248,7 +266,7 @@ export default async function HomePage() {
       {returns.length === 0 ? null : (
         <section className="mt-10 flex flex-col gap-4">
           <h2 className="font-serif text-insight font-medium">{t("deposits.returns")}</h2>
-          <ReturnsSummary returns={returns} formatLocale={formatLocale} showCurrency />
+          <ReturnsSummary returns={returns} converted={converted} formatLocale={formatLocale} showCurrency />
           <p className="text-meta text-muted-foreground">{t("deposits.returnsNote")}</p>
         </section>
       )}

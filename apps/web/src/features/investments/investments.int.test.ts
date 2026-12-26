@@ -35,6 +35,7 @@ import {
 } from "./investment-schemas";
 import {
   addInvestment,
+  calculateInvestmentReturnsInBaseCurrency,
   getInvestment,
   recordInvestmentEntry,
   setPrice,
@@ -200,6 +201,34 @@ describe("investments", () => {
     expect(returns.totalGain?.amount.toString()).toBe("1522");
     expect(returns.xirr?.isPositive()).toBe(true);
     expect((await evaluate(ana)).total).toBe("2200");
+  });
+
+  it("show the gain in the household's currency, exchange rate included", async () => {
+    const ana = await createHousehold("Ana");
+    const positionId = await add(ana);
+    const [usd, pyg] = [parseCurrencyCode("USD"), parseCurrencyCode("PYG")];
+    if (!usd.ok || !pyg.ok) throw new Error("currency");
+    const fxRates = createFxRateRepository(connection.db);
+    const gainIn = async (baseCurrency: typeof usd.value) =>
+      calculateInvestmentReturnsInBaseCurrency(ana, await get(ana, positionId), {
+        fxRates,
+        baseCurrency,
+        asOf,
+      });
+    const setRate = async (date: string, rate: string) => {
+      const rateDate = parseIsoDate(date);
+      if (!rateDate.ok) throw new Error(date);
+      const manual = { base: usd.value, quote: pyg.value, rateDate: rateDate.value, rate };
+      await fxRates.setManualRate(ana.tenantId, manual);
+    };
+    expect(await gainIn(usd.value)).toBeUndefined();
+    await setRate("2026-12-20", "6000");
+    // The rate of the day they were bought is missing, so it isn't guessed.
+    expect(await gainIn(pyg.value)).toEqual({ currency: "PYG", returns: undefined });
+    await setRate("2025-12-20", "7000");
+    // 1,000 × 7,000 became 1,100 × 6,000: a gain in dollars, a loss in guaraníes.
+    expect((await get(ana, positionId)).returns.totalGain?.amount.toString()).toBe("100");
+    expect((await gainIn(pyg.value))?.returns?.totalGain?.amount.toString()).toBe("-400000");
   });
 
   it("without a price, the value is unknown instead of zero", async () => {

@@ -131,7 +131,8 @@
     "threeMonths": "3M",
     "sixMonths": "6M",
     "oneYear": "1A",
-    "all": "Todo"
+    "all": "Todo",
+    "fiveYears": "5A"
   },
   "design": {
     "title": "Sistema de diseño",
@@ -334,6 +335,25 @@
       "label": "1 {currency} en {base}",
       "date": "Fecha",
       "submit": "Guardar"
+    },
+    "history": {
+      "title": "Evolución del patrimonio neto",
+      "view": "Ver cómo cambió",
+      "lead": "Lo que tenías a fin de cada mes, con los valores y tipos de cambio de ese momento.",
+      "empty": "Cuando cargues tus cuentas y bienes, acá vas a ver cómo cambia tu patrimonio neto.",
+      "since": "desde el {date}",
+      "changeNote": "Incluye el dinero que agregaste o sacaste, no solo lo que ganaste.",
+      "chart": "Patrimonio neto a fin de cada mes",
+      "byMonth": "Mes a mes",
+      "date": "Fecha",
+      "amount": "Patrimonio neto",
+      "unknown": "No se puede calcular",
+      "missingRate": "Falta el tipo de cambio de {currencies}.",
+      "missingValue": "Sin contar, porque no se sabe cuánto valía: {products}.",
+      "oldRate": "Con un tipo de cambio de más de un mes antes.",
+      "ratesTitle": "Tipo de cambio de otra fecha",
+      "ratesLead": "Si falta el de alguna fecha, o usaste otro, cargalo acá. Vale desde ese día hasta el próximo tipo de cambio que haya.",
+      "hollowPoints": "En los puntos vacíos falta algo o el tipo de cambio es viejo. Abajo está el detalle."
     }
   },
   "forms": {
@@ -446,7 +466,10 @@
     "undoRenewal": "Deshacer renovación",
     "undoRenewalHint": "Este depósito deja de contar y el anterior vuelve a estar como antes de renovarlo. Las dos cosas quedan en el historial.",
     "confirmUndoRenewal": "Sí, deshacer renovación",
-    "modeUnits": "En unidades"
+    "modeUnits": "En unidades",
+    "returnsConverted": "Todo en {currency}",
+    "returnsConvertedNote": "Incluye lo que ganaste o perdiste por el tipo de cambio.",
+    "returnsMissingRate": "Falta el tipo de cambio de alguna fecha para calcularlo."
   },
   "calendar": {
     "title": "Calendario",
@@ -1273,6 +1296,7 @@
       "automatic": "automático",
       "splitTitle": "¿Hubo un cambio en la cantidad de acciones?",
       "splitBody": "El {date} el precio pasó de {before} a {after}. Si fue un split, registralo abajo para que las unidades y la ganancia queden bien. Si no, no hace falta hacer nada."
-    }
+    },
+    "totalGainIn": "Ganancia total en {currency}"
   }
 }

@@ -28,11 +28,13 @@ import { createReturnsRepository } from "../../../../features/fixed-income/retur
 import {
   calculateDepositValues,
   calculateReturnsByCurrency,
+  calculateReturnsInBaseCurrency,
 } from "../../../../features/fixed-income/returns-service";
 import { undoRenewalAction } from "../../../../features/fixed-income/rollover-actions";
 import { createRolloverRepository } from "../../../../features/fixed-income/rollover-repository";
 import { calculateDefaultRenewalPrincipal } from "../../../../features/fixed-income/rollover-service";
 import { toFormTerms } from "../../../../features/fixed-income/to-form-terms";
+import { createFxRateRepository } from "../../../../features/fx/fx-rate-repository";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { deleteProductAction, renameProductAction } from "../../../../features/products/actions";
 import { listStoppedDeposits } from "../../../../features/resolutions/claim-payment-service";
@@ -130,22 +132,29 @@ export default async function PositionPage({ params }: PositionPageProps) {
   const rollovers = createRolloverRepository(db);
   const renewal = await rollovers.findRenewal(context.value.tenantId, positionId);
   const previous = await rollovers.listChain(context.value.tenantId, positionId);
-  const returns = await calculateReturnsByCurrency(
-    {
-      tenantId: context.value.tenantId,
+  const baseCurrency = parseCurrencyCode(getServerEnv().DEFAULT_BASE_CURRENCY);
+  const returnsInput = {
+    tenantId: context.value.tenantId,
+    asOf: today,
+    positionIds: [positionId, ...previous.map(({ positionId: id }) => id)],
+  };
+  const returnsDependencies = {
+    returns: returnsRepository,
+    loadCalendar,
+    frozen: await listStoppedDeposits(context.value, {
+      settlements: createSettlementRepository(db),
+      resolutions: createResolutionRepository(db),
       asOf: today,
-      positionIds: [positionId, ...previous.map(({ positionId: id }) => id)],
-    },
-    {
-      returns: returnsRepository,
-      loadCalendar,
-      frozen: await listStoppedDeposits(context.value, {
-        settlements: createSettlementRepository(db),
-        resolutions: createResolutionRepository(db),
-        asOf: today,
-      }),
-    },
-  );
+    }),
+  };
+  const returns = await calculateReturnsByCurrency(returnsInput, returnsDependencies);
+  const converted = baseCurrency.ok
+    ? await calculateReturnsInBaseCurrency(returnsInput, {
+        ...returnsDependencies,
+        fxRates: createFxRateRepository(db),
+        baseCurrency: baseCurrency.value,
+      })
+    : undefined;
   const finalCoupon = payments.find(
     ({ kind, unadjustedDate }) => kind === "coupon" && unadjustedDate === terms.maturityDate,
   );
@@ -294,7 +303,12 @@ export default async function PositionPage({ params }: PositionPageProps) {
       {returns.length === 0 ? null : (
         <section className="mt-8 flex flex-col gap-4">
           <h2 className="font-serif text-insight font-medium">{t("deposits.returns")}</h2>
-          <ReturnsSummary returns={returns} formatLocale={formatLocale} showCurrency={false} />
+          <ReturnsSummary
+            returns={returns}
+            converted={converted}
+            formatLocale={formatLocale}
+            showCurrency={false}
+          />
           {previous.length === 0 ? null : (
             <p className="text-meta text-muted-foreground">{t("deposits.returnsChainNote")}</p>
           )}

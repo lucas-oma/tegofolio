@@ -33,7 +33,9 @@ import { createReturnsRepository } from "../../../../features/fixed-income/retur
 import {
   calculateDepositValues,
   calculateReturnsByCurrency,
+  calculateReturnsInBaseCurrency,
 } from "../../../../features/fixed-income/returns-service";
+import { createFxRateRepository } from "../../../../features/fx/fx-rate-repository";
 import { listInstitutionChoices } from "../../../../features/institutions/institution-options";
 import { createInstitutionRepository } from "../../../../features/institutions/institution-repository";
 import { DepositPurposeForm } from "../../../../features/insurance-coverage/components/deposit-purpose-form";
@@ -147,18 +149,25 @@ export default async function AccountPage({ params }: AccountPageProps) {
       (transfer) => [transfer.positionId, transfer] as const,
     ),
   );
-  const returns = await calculateReturnsByCurrency(
-    { tenantId: context.value.tenantId, asOf: today, accountId: account.id },
-    {
-      returns: returnsRepository,
-      loadCalendar,
-      frozen: await listStoppedDeposits(context.value, {
-        settlements: createSettlementRepository(db),
-        resolutions: createResolutionRepository(db),
-        asOf: today,
-      }),
-    },
-  );
+  const baseCurrency = parseCurrencyCode(getServerEnv().DEFAULT_BASE_CURRENCY);
+  const returnsInput = { tenantId: context.value.tenantId, asOf: today, accountId: account.id };
+  const returnsDependencies = {
+    returns: returnsRepository,
+    loadCalendar,
+    frozen: await listStoppedDeposits(context.value, {
+      settlements: createSettlementRepository(db),
+      resolutions: createResolutionRepository(db),
+      asOf: today,
+    }),
+  };
+  const returns = await calculateReturnsByCurrency(returnsInput, returnsDependencies);
+  const converted = baseCurrency.ok
+    ? await calculateReturnsInBaseCurrency(returnsInput, {
+        ...returnsDependencies,
+        fxRates: createFxRateRepository(db),
+        baseCurrency: baseCurrency.value,
+      })
+    : undefined;
 
   return (
     <AppShell>
@@ -351,7 +360,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
       {returns.length === 0 ? null : (
         <section className="mt-8 flex flex-col gap-4">
           <h2 className="font-serif text-insight font-medium">{t("deposits.returns")}</h2>
-          <ReturnsSummary returns={returns} formatLocale={formatLocale} showCurrency />
+          <ReturnsSummary returns={returns} converted={converted} formatLocale={formatLocale} showCurrency />
           <p className="text-meta text-muted-foreground">{t("deposits.returnsNote")}</p>
         </section>
       )}
