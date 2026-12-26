@@ -1,6 +1,6 @@
 # ADR-0038: Automatic prices
 
-- **Status:** proposed
+- **Status:** accepted (owner, 2026-12-26; the migration is shown to the owner before it is applied)
 - **Date:** 2026-12-26
 
 ## Context
@@ -31,7 +31,8 @@ No source with prices for Paraguay's exchange or funds was found (ADR-0037 §3).
    person picks it. Some exchanges quote in hundredths (London in pence): those are refused, with the reason, because
    reading them as pounds would show 100 times the value.
 5. **A daily job, `prices`,** makes one request per symbol, for all households together, starting with the symbols that
-   have waited longest. It stops at the daily limit and leaves some requests for searches. Each answer has the latest 100
+   have waited longest. It stops at the daily limit (`PRICE_DAILY_REQUESTS`, 25 by
+   default) and leaves some requests for searches. A symbol is asked for once a day, even if it had no prices. Each answer has the latest 100
    days, so missed days fill in by themselves, and more than 25 products take turns.
 6. **Only finished days are stored.** The current day is left out, since its price can still change.
 7. **A typed price wins** over an automatic one on the same date. A failure keeps the last price, with its date.
@@ -45,6 +46,9 @@ No source with prices for Paraguay's exchange or funds was found (ADR-0037 §3).
 `instruments.price_source`, optional: which source its symbol belongs to. Empty means typed prices. The `prices` table
 already holds shared rows by source and symbol.
 
+`instruments.price_checked_on`, optional: the last day its price was asked for. Without it, a symbol that never has
+prices would be asked for first every day.
+
 ## Consequences
 
 - Shares, ETFs and crypto can update themselves at no cost. Paraguayan funds and shares are still typed.
@@ -52,6 +56,16 @@ already holds shared rows by source and symbol.
 - The terms can change. The date they were read is noted here, and they're read again before the paid version.
 - Not confirmed, because it needs a key: which funds have daily prices, and whether the free key's limit is also per
   minute. The job waits between requests, and a product without prices says so.
+
+### For the paid version
+
+Compare before launch, with the answer in writing: may customers see the prices, may Tego store them, and what happens to
+them if the plan ends? Noted on 2026-12-26:
+
+- **Twelve Data:** business plans from $149 a month that include showing data to customers. Markets outside the United
+  States need extra approval, and stored data is deleted when the plan ends.
+- **Marketstack:** paid plans from $9.99 a month, with commercial use. Whether customers may see the prices isn't stated.
+- **Alpha Vantage:** by written agreement, with no public price.
 
 ## Alternatives considered
 
