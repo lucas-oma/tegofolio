@@ -7,6 +7,7 @@ LICENSE
 /packages/*/coverage
 /packages/jurisdictions/*/coverage
 docs/verification.md
+apps/web/src/features/guide/guide-content.generated.ts
 packages/ui/src/styles/tokens.css
 packages/jurisdictions/loader/src/catalog/pack-catalog.generated.ts
 packages/jurisdictions/loader/src/catalog/demo-catalog.generated.ts

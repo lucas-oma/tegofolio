@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AppShell } from "../../../components/shell/app-shell";
 import { getServerEnv } from "../../../env";
 import { SetRateForm } from "../../../features/fx/components/set-rate-form";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { CoverageExposure } from "../../../features/insurance-coverage/components/coverage-exposure";
 import { CoverageInstitutionCard } from "../../../features/insurance-coverage/components/coverage-institution-card";
 import { CoverageSources } from "../../../features/insurance-coverage/components/coverage-sources";
@@ -76,6 +77,7 @@ export default async function CoveragePage() {
       <header className="flex flex-col gap-2">
         <h1 className="font-serif text-page-title font-bold">{t("coverage.title")}</h1>
         <p className="text-lead text-muted-foreground">{t("coverage.lead")}</p>
+        <GuideLink topic="coverage" />
         <p className="text-meta text-muted-foreground">
           {t("coverage.asOf", {
             date: formatIsoDate(coverage.asOf, { locale: formatLocale, dateStyle: "medium" }),

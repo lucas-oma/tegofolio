@@ -11,6 +11,7 @@ import { LocaleSwitcher } from "../../../components/locale-switcher";
 import { getServerEnv } from "../../../env";
 import { loadCalculatorData } from "../../../features/coverage-calculator/calculator-repository";
 import { CoverageCalculator } from "../../../features/coverage-calculator/components/coverage-calculator";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { formatIsoDate } from "../../../i18n/format-iso-date";
 import { Link } from "../../../i18n/navigation";
 import { FORMAT_LOCALE_BY_LOCALE } from "../../../i18n/routing";
@@ -73,7 +74,8 @@ export default async function CalculatorPage() {
           {t("createAccount")}
         </Link>
       </Card>
-      <footer className="flex justify-end">
+      <footer className="flex items-center justify-between gap-4">
+        <GuideLink />
         <LocaleSwitcher />
       </footer>
     </main>

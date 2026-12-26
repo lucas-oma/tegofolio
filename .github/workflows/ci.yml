@@ -33,6 +33,7 @@ jobs:
       - run: pnpm packs:validate
       - run: pnpm verification:check
       - run: pnpm packs:compile:check
+      - run: pnpm guide:compile:check
       - run: pnpm messages:check
       - run: pnpm spdx:check
       - run: pnpm licenses:check

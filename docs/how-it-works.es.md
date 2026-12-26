@@ -19,7 +19,7 @@ pueden sorprenderte.
 - Tego no se conecta con tu banco. Solo sabe lo que cargás.
 - Los montos de cobertura son estimaciones. Si una entidad quiebra, los finales los define la autoridad.
 - **[sin confirmar]** marca una cifra o regla legal que una persona todavía no confirmó con una fuente oficial. La
-  aplicación también las marca, y [la lista completa](verification.md) (en inglés) es pública.
+  aplicación también las marca. _[Lista completa, en inglés](verification.md)._
 
 **Probalo con datos de ejemplo.** En el inicio, mientras no tengas cuentas, o al final de **Tus datos**, podés abrir un
 ejemplo de Paraguay o de Estados Unidos. Es un hogar aparte, con bancos y montos inventados, así que nunca se mezcla con
@@ -38,8 +38,8 @@ Una **cuenta** pertenece a una entidad, o a ninguna si es efectivo en casa. Aden
 ahorros, bonos, fondos o deudas.
 
 **Entidades.** Las de Paraguay ya están en la lista. Para Estados Unidos, elegí otra entidad y
-el país, y buscá en la lista oficial de bancos con seguro (_nota de diseño, en inglés:
-[directorio de entidades](adr/0035-institution-directory.md)_). Las cooperativas de crédito y las casas de bolsa no están,
+el país, y buscá en la lista oficial de bancos con seguro.
+_Nota de diseño (en inglés): [directorio de entidades](adr/0035-institution-directory.md)._ Las cooperativas de crédito y las casas de bolsa no están,
 así que esas las escribís. Una entidad que agregás la ve
 solo tu hogar, y Tego deduce su seguro según el **tipo y país** que elijas. Si ponés «banco» y es una cooperativa, la
 cobertura va a estar mal. Por ahora los únicos países son Paraguay y Estados Unidos.
@@ -158,7 +158,7 @@ Ningún seguro tiene todas sus reglas confirmadas por una persona todavía, así
   que no sabe.
 - **El efectivo en casa** aparece como «fuera de entidades». Ningún seguro lo alcanza.
 
-Al final de la página están cada regla, su fuente y si está confirmada.
+Al final de la página de cobertura de la aplicación están cada regla, su fuente y si está confirmada.
 
 _Notas de diseño (en inglés): [cobertura](adr/0027-coverage-and-resolution.md),
 [reglas de los seguros](adr/0007-insurance-scheme-rule-schema.md),
@@ -276,7 +276,7 @@ Cargá lo que debés en la cuenta de la entidad a la que se lo debés: un prést
 depósitos y un préstamo de ₲50M en el mismo banco, ₲50M pagan el préstamo. De los otros ₲250M, el FGD cubre ₲228,3M y
 ₲21,7M quedan sin cobertura.
 
-- **No está confirmado si el FGD descuenta todas tus deudas o solo las vencidas [sin confirmar].** Tego descuenta todas.
+- **No está confirmado si el FGD descuenta todas tus deudas o solo las vencidas** **[sin confirmar]**. Tego descuenta todas.
   Si descontar solo las vencidas dejara más dinero sin cobertura, te muestra los dos resultados.
 - Para la garantía del Estado en el BNF y para la FDIC, Tego no descuenta nada. Para la SIPC, descuenta todo **[sin confirmar]**.
 - Solo se descuentan las deudas en **esa** entidad. Las de otras no cambian nada.

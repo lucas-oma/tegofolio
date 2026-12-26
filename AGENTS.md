@@ -113,6 +113,7 @@ pnpm packs:validate              # jurisdiction packs
 pnpm verification:generate       # after changing any todo_verify / source
 pnpm db:up && pnpm db:migrate && pnpm db:seed   # local database
 pnpm db:generate                 # new migration after a schema change (never edit merged ones)
+pnpm guide:compile               # after changing docs/how-it-works*.md (the /docs pages)
 pnpm tokens:generate             # after changing packages/ui/src/tokens.ts
 pnpm messages:check && pnpm spdx:check && pnpm licenses:check
 pnpm --filter @tego/web build && pnpm --filter @tego/web test:e2e   # browser tests (needs DB + .env)

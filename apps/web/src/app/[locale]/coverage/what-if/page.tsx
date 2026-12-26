@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { AppShell } from "../../../../components/shell/app-shell";
 import { getServerEnv } from "../../../../env";
+import { GuideLink } from "../../../../features/guide/components/guide-link";
 import { CoverageSources } from "../../../../features/insurance-coverage/components/coverage-sources";
 import { FailureOutcomeCard } from "../../../../features/insurance-coverage/components/failure-outcome-card";
 import { getHouseholdCoverage } from "../../../../features/insurance-coverage/coverage-service";
@@ -72,6 +73,7 @@ export default async function WhatIfPage({ searchParams }: WhatIfPageProps) {
       <header className="mt-3 flex flex-col gap-2">
         <h1 className="font-serif text-page-title font-bold">{t("whatIf.title")}</h1>
         <p className="text-lead text-muted-foreground">{t("whatIf.lead")}</p>
+        <GuideLink topic="failures" />
       </header>
 
       {candidates.length === 0 ? (

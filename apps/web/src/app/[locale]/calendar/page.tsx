@@ -16,6 +16,7 @@ import {
   groupMaturityLadder,
   listMonthsBetween,
 } from "../../../features/fixed-income/group-calendar";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { PrivateValue } from "../../../features/privacy/private-value";
 import {
   createResolutionRepository,
@@ -98,6 +99,7 @@ export default async function CalendarPage() {
       <header className="flex flex-col gap-1">
         <h1 className="font-serif text-page-title font-bold">{t("calendar.title")}</h1>
         <p className="text-lead text-muted-foreground">{t("calendar.lead")}</p>
+        <GuideLink topic="accounts" />
       </header>
 
       {income.overdue.length === 0 ? null : (

@@ -6,6 +6,7 @@ import { type ReactNode } from "react";
 
 import { SignOutButton } from "../../features/auth/components/sign-out-button";
 import { ExampleNotice } from "../../features/example-household/components/example-notice";
+import { GuideLink } from "../../features/guide/components/guide-link";
 import { PrivacyToggle } from "../../features/privacy/privacy-toggle";
 import { ThemeToggle } from "../../features/theme/theme-toggle";
 import { Link } from "../../i18n/navigation";
@@ -83,7 +84,8 @@ export async function AppShell({ children }: { readonly children: ReactNode }) {
       <main className="mx-auto max-w-[1200px] px-4 pt-8 pb-28 sm:px-6 md:pb-12 md:pl-24">
         <ExampleNotice />
         {children}
-        <footer className="mt-16 flex justify-end border-t border-border pt-6">
+        <footer className="mt-16 flex items-center justify-between gap-4 border-t border-border pt-6">
+          <GuideLink />
           <LocaleSwitcher />
         </footer>
       </main>

@@ -1099,5 +1099,17 @@
   "institutionSearch": {
     "hint": "Escribí el nombre y elegilo de la lista de bancos con seguro de depósitos. Si no aparece, escribilo igual en todos tus productos y revisá el tipo.",
     "suggestions": "Bancos encontrados"
+  },
+  "guide": {
+    "title": "Guía",
+    "howItWorks": "Cómo funciona",
+    "metaDescription": "Cómo funciona Tego: cuentas, cobertura, quiebras, deudas y avisos, en palabras simples.",
+    "topics": "Temas",
+    "introduction": "Introducción",
+    "onThisPage": "En esta página",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "openApp": "Ir a Tego",
+    "currentTopic": "Temas: {title}"
   }
 }

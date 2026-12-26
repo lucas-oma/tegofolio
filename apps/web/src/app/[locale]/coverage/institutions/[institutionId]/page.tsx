@@ -10,6 +10,7 @@ import { AppShell } from "../../../../../components/shell/app-shell";
 import { getServerEnv } from "../../../../../env";
 import { createAccountRepository } from "../../../../../features/accounts/account-repository";
 import { createBalanceRepository } from "../../../../../features/balances/balance-repository";
+import { GuideLink } from "../../../../../features/guide/components/guide-link";
 import { createInstitutionRepository } from "../../../../../features/institutions/institution-repository";
 import { getHouseholdCoverage } from "../../../../../features/insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../../../../../features/insurance-coverage/create-coverage-dependencies";
@@ -121,6 +122,7 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
         <StatusPill tone={status === "active" ? "covered" : "uncovered"}>
           {t(`institutionStatuses.${status}`)}
         </StatusPill>
+        <GuideLink topic="failures" />
       </header>
 
       {settlement === undefined ? null : (

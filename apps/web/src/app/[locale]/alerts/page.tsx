@@ -10,6 +10,7 @@ import { createAlertRepository } from "../../../features/alerts/alert-repository
 import { refreshAlerts } from "../../../features/alerts/alert-service";
 import { AlertCard } from "../../../features/alerts/components/alert-card";
 import { AlertThresholdsForm } from "../../../features/alerts/components/alert-thresholds-form";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { createCoverageDependencies } from "../../../features/insurance-coverage/create-coverage-dependencies";
 import { formatDecimal } from "../../../i18n/format-decimal";
 import { redirect } from "../../../i18n/navigation";
@@ -61,6 +62,7 @@ export default async function AlertsPage() {
       <header className="flex flex-col gap-2">
         <h1 className="font-serif text-page-title font-bold">{t("alerts.title")}</h1>
         <p className="text-lead text-muted-foreground">{t("alerts.lead")}</p>
+        <GuideLink topic="alerts" />
       </header>
 
       {open.length === 0 ? (

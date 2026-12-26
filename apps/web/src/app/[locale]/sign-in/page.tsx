@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "../../../components/locale-switcher";
 import { getServerEnv } from "../../../env";
 import { SignInForm } from "../../../features/auth/components/sign-in-form";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { Link } from "../../../i18n/navigation";
 
 export default async function SignInPage() {
@@ -21,7 +22,10 @@ export default async function SignInPage() {
           {t("open")}
         </Link>
       )}
-      <LocaleSwitcher />
+      <div className="flex items-center gap-6">
+        <GuideLink />
+        <LocaleSwitcher />
+      </div>
     </main>
   );
 }

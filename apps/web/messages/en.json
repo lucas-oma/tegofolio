@@ -1099,5 +1099,17 @@
   "institutionSearch": {
     "hint": "Type the name and choose it from the list of insured banks. If it isn't there, write it the same way for all your products and check the type.",
     "suggestions": "Banks found"
+  },
+  "guide": {
+    "title": "Guide",
+    "howItWorks": "How this works",
+    "metaDescription": "How Tego works: accounts, coverage, failures, debts and alerts, in plain words.",
+    "topics": "Topics",
+    "introduction": "Introduction",
+    "onThisPage": "On this page",
+    "previous": "Previous",
+    "next": "Next",
+    "openApp": "Go to Tego",
+    "currentTopic": "Topics: {title}"
   }
 }

@@ -19,7 +19,7 @@ small behaviours that can surprise you.
 - Tego doesn't connect to your bank. It only knows what you enter.
 - Coverage amounts are estimates. If an institution fails, the authority sets the final ones.
 - **[unconfirmed]** marks a legal figure or rule that a person hasn't yet confirmed against an official source. The app
-  marks them too, and [the full list](verification.md) is public.
+  marks them too. _[Full list](verification.md)._
 
 **Try it with example data.** On the home page, while you have no accounts, or at the end of **Your data**, you can open
 an example for Paraguay or the United States. It's a separate household with invented banks and amounts, so it never
@@ -37,8 +37,8 @@ An **account** belongs to an institution, or to none if it's cash at home. Insid
 savings, bonds, funds or debts.
 
 **Institutions.** Paraguay's are already listed. For the United States, choose another
-institution and the country, and search the official list of insured banks (_design note:
-[institution directory](adr/0035-institution-directory.md)_). Credit unions and brokers aren't on it, so you type those. An institution you add is seen
+institution and the country, and search the official list of insured banks.
+_Design note: [institution directory](adr/0035-institution-directory.md)._ Credit unions and brokers aren't on it, so you type those. An institution you add is seen
 only by your household, and Tego works out its insurance from the **type and country** you choose. If you say "bank" when
 it's a cooperative, the coverage will be wrong. For now the only countries are Paraguay and the United States.
 
@@ -152,7 +152,7 @@ No insurance has all its rules confirmed by a person yet, so treat everything in
 - **Rules have dates.** Paraguay's data starts on 1 July 2025. For earlier dates, Tego says it doesn't know.
 - **Cash at home** appears as "outside institutions". No insurance reaches it.
 
-At the end of the page you'll find each rule, its source and whether it's confirmed.
+At the end of the app's coverage page you'll find each rule, its source and whether it's confirmed.
 
 _Design notes: [coverage](adr/0027-coverage-and-resolution.md), [insurance rules](adr/0007-insurance-scheme-rule-schema.md),
 [no cap and State guarantee](adr/0017-unlimited-cap-and-state-guarantees.md)._
@@ -270,7 +270,7 @@ Add what you owe in the account of the institution you owe it to: a loan, a card
 deposits and a ₲50M loan at the same bank, ₲50M pays off the loan. Of the other ₲250M, the FGD covers ₲228.3M, and
 ₲21.7M is left uncovered.
 
-- **It isn't confirmed whether the FGD deducts all your debts or only the overdue ones [unconfirmed].** Tego deducts all
+- **It isn't confirmed whether the FGD deducts all your debts or only the overdue ones** **[unconfirmed]**. Tego deducts all
   of them. If deducting only the overdue ones would leave more money uncovered, it shows you both results.
 - For the State guarantee at the BNF and for the FDIC, Tego deducts nothing. For SIPC, it deducts everything **[unconfirmed]**.
 - Only debts at **that** institution are deducted. Those elsewhere don't change anything.
