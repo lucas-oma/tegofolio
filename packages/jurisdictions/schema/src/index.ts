@@ -15,6 +15,12 @@ export {
   type DemoHousehold,
   type DemoProduct,
 } from "./demo-household-schema";
+export {
+  parseInsuranceRules,
+  type InsuranceRules,
+  type InsuranceRulesData,
+  type StoredInsuranceScheme,
+} from "./insurance-rules";
 export { insuranceSchemeSchema, schemeOverrideSchema, schemeVersionSchema } from "./insurance-scheme-schema";
 export {
   contributionLimitsFileSchema,

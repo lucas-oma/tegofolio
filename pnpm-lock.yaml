@@ -83,6 +83,9 @@ importers:
       '@tego/jurisdictions-loader':
         specifier: workspace:*
         version: link:../../packages/jurisdictions/loader
+      '@tego/jurisdictions-schema':
+        specifier: workspace:*
+        version: link:../../packages/jurisdictions/schema
       '@tego/providers':
         specifier: workspace:*
         version: link:../../packages/providers

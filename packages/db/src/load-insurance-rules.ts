@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { type CurrencyCode, type InsuranceScheme, type ParameterSeries } from "@tego/core";
-import { currencyCodeSchema, insuranceSchemeSchema, parameterSeriesSchema } from "@tego/jurisdictions-schema";
+import {
+  parseInsuranceRules,
+  type InsuranceRules,
+  type InsuranceRulesData,
+} from "@tego/jurisdictions-schema";
 import { asc, eq } from "drizzle-orm";
 
 import { type Database } from "./database";
@@ -12,26 +15,17 @@ import {
   parameterValues,
 } from "./schema";
 
-/** A scheme read from the reference tables. */
-export type StoredInsuranceScheme = {
-  readonly scheme: InsuranceScheme;
-  /** Its jurisdiction's currency: the one to report in when the scheme has no cap. */
-  readonly currency: CurrencyCode;
-  /** Fingerprint of each version's rules, by `effectiveFrom`. */
-  readonly rulesHashByEffectiveFrom: ReadonlyMap<string, string>;
-};
-
-export type InsuranceRules = {
-  readonly schemes: readonly StoredInsuranceScheme[];
-  readonly parameterSeries: readonly ParameterSeries[];
-};
-
 /**
  * Every enabled scheme with its versions and overrides, plus the parameter series behind their caps, in the
  * form the coverage evaluator takes. The stored JSON goes through the packs' own schema, so rows that don't
  * match it fail loudly instead of giving a wrong coverage number. Shared reference data.
  */
 export async function loadInsuranceRules(db: Database): Promise<InsuranceRules> {
+  return parseInsuranceRules(await loadInsuranceRulesData(db));
+}
+
+/** The same rules as plain data, not checked yet. */
+export async function loadInsuranceRulesData(db: Database): Promise<InsuranceRulesData> {
   const schemeRows = await db
     .select({ scheme: insuranceSchemes, currency: jurisdictions.currency })
     .from(insuranceSchemes)
@@ -47,10 +41,10 @@ export async function loadInsuranceRules(db: Database): Promise<InsuranceRules> 
     .orderBy(asc(insuranceSchemeOverrides.effectiveFrom));
   const valueRows = await db.select().from(parameterValues).orderBy(asc(parameterValues.effectiveFrom));
 
-  const schemes = schemeRows.map(({ scheme, currency }): StoredInsuranceScheme => {
+  const schemes = schemeRows.map(({ scheme, currency }) => {
     const versions = versionRows.filter(({ schemeId }) => schemeId === scheme.id);
     return {
-      scheme: insuranceSchemeSchema.parse({
+      scheme: {
         id: scheme.id,
         jurisdiction: scheme.jurisdictionCode,
         name: scheme.name,
@@ -71,11 +65,9 @@ export async function loadInsuranceRules(db: Database): Promise<InsuranceRules> 
             effectiveFrom,
             effectiveTo: effectiveTo ?? undefined,
           })),
-      }),
-      currency: currencyCodeSchema.parse(currency),
-      rulesHashByEffectiveFrom: new Map(
-        versions.map(({ effectiveFrom, rulesHash }) => [effectiveFrom, rulesHash]),
-      ),
+      },
+      currency,
+      rulesHashes: versions.map(({ effectiveFrom, rulesHash }) => [effectiveFrom, rulesHash] as const),
     };
   });
 
@@ -84,7 +76,7 @@ export async function loadInsuranceRules(db: Database): Promise<InsuranceRules> 
     const [first] = values;
     if (first === undefined) return [];
     return [
-      parameterSeriesSchema.parse({
+      {
         id: seriesId,
         jurisdiction: first.jurisdictionCode,
         // The description stays in the pack; only the values are stored.
@@ -96,7 +88,7 @@ export async function loadInsuranceRules(db: Database): Promise<InsuranceRules> 
           amount,
           source,
         })),
-      }),
+      },
     ];
   });
   return { schemes, parameterSeries };

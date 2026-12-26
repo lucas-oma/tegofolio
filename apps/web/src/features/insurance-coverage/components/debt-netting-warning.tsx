@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { subtractMoney, type Money } from "@tego/core";
-import { getLocale, getTranslations } from "next-intl/server";
+import { useLocale, useTranslations } from "next-intl";
 
 import { formatMoney } from "../../../i18n/format-money";
 import { FORMAT_LOCALE_BY_LOCALE } from "../../../i18n/routing";
 import { PrivateValue } from "../../privacy/private-value";
-import { type HouseholdCoverageUnit } from "../coverage-service";
+import { type EvaluatedUnit } from "../evaluate-scheme-group";
 
 /** Both results for a person with debts, while it isn't confirmed that every debt is deducted. */
-export async function DebtNettingWarning({ unit }: { readonly unit: HouseholdCoverageUnit }) {
+export function DebtNettingWarning({ unit }: { readonly unit: EvaluatedUnit }) {
+  const locale = useLocale();
+  const t = useTranslations("coverage");
   const other = unit.ifOnlyOverdueNetted;
   if (other === undefined) return null;
-  const locale = await getLocale();
-  const t = await getTranslations("coverage");
   const amount = (value: Money) => (
     <PrivateValue
       value={formatMoney(value, { locale: FORMAT_LOCALE_BY_LOCALE[locale] })}

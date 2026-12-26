@@ -11,6 +11,7 @@ import {
 import { z } from "zod";
 
 import { type HouseholdCoverage, type HouseholdHolding, type OwnCovered } from "./coverage-service";
+import { listUnverifiedRules } from "./evaluate-scheme-group";
 import { type FailureSimulation } from "./failure-service";
 
 const moneySchema = z.object({
@@ -136,11 +137,6 @@ const toOwnCovered = ({ covered, uncovered, lines }: OwnCovered) => ({
   lines: lines.map(({ ownCoverageId, name, amount }) => ({ ownCoverageId, name, amount: toMoney(amount) })),
 });
 
-/** The rules of a version whose source still has an open question. */
-export function listUnverifiedRules(sources: HouseholdCoverage["schemes"][number]["version"]["sources"]) {
-  return Object.entries(sources).flatMap(([rule, source]) => (source.todoVerify === undefined ? [] : [rule]));
-}
-
 export function toCoverageResponse(coverage: HouseholdCoverage): CoverageResponse {
   return {
     asOf: coverage.asOf,
@@ -194,7 +190,7 @@ export function toCoverageResponse(coverage: HouseholdCoverage): CoverageRespons
       effectiveFrom: version.effectiveFrom,
       rulesHash,
       activeOverrideIds: [...activeOverrideIds],
-      unverifiedRules: listUnverifiedRules(version.sources),
+      unverifiedRules: [...listUnverifiedRules(version.sources)],
     })),
     rates: coverage.rates.map(({ base, quote, rate, rateDate, source }) => ({
       base,

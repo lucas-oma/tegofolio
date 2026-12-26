@@ -24,6 +24,7 @@
     "@tego/core": "workspace:*",
     "@tego/db": "workspace:*",
     "@tego/jurisdictions-loader": "workspace:*",
+    "@tego/jurisdictions-schema": "workspace:*",
     "@tego/providers": "workspace:*",
     "@tego/ui": "workspace:*",
     "better-auth": "1.7.25",

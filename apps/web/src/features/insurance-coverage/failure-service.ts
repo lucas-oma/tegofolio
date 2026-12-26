@@ -5,12 +5,12 @@ import { type PositionWithBalance } from "../balances/balance-repository";
 import { type InstitutionResolution } from "../resolutions/resolution-repository";
 import { type NamedInstitution } from "./coverage-repository";
 import {
-  type AppliedScheme,
   type HouseholdCoverage,
   type HouseholdHolding,
   type InstitutionCoverage,
   type OwnOnlyCoverage,
 } from "./coverage-service";
+import { type AppliedScheme } from "./evaluate-scheme-group";
 
 /** An institution whose failure can be simulated. */
 export type FailureCandidate = { readonly institutionKey: string; readonly name: string };

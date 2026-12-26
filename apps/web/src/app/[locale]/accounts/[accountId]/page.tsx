@@ -36,10 +36,8 @@ import { SecondaryMarketForm } from "../../../../features/insurance-coverage/com
 import { createCoverageDetailRepository } from "../../../../features/insurance-coverage/coverage-detail-repository";
 import { isDepositType } from "../../../../features/insurance-coverage/coverage-detail-schemas";
 import { createCoverageRepository } from "../../../../features/insurance-coverage/coverage-repository";
-import {
-  listAccountInstitutions,
-  listOwnershipCategoryIds,
-} from "../../../../features/insurance-coverage/coverage-service";
+import { listAccountInstitutions } from "../../../../features/insurance-coverage/coverage-service";
+import { listOwnershipCategoryIds } from "../../../../features/insurance-coverage/evaluate-scheme-group";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { deleteProductAction, renameProductAction } from "../../../../features/products/actions";
 import { canHaveIssuer } from "../../../../features/products/can-have-issuer";

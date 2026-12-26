@@ -2,14 +2,13 @@
 import { parseIsoDate } from "@tego/core";
 import { getSchemeLabel } from "@tego/jurisdictions-loader/catalog";
 import { Card, StatusPill } from "@tego/ui";
-import { getLocale, getTranslations } from "next-intl/server";
+import { useLocale, useTranslations } from "next-intl";
 
 import { formatDecimal } from "../../../i18n/format-decimal";
 import { formatIsoDate } from "../../../i18n/format-iso-date";
 import { formatMoney } from "../../../i18n/format-money";
 import { FORMAT_LOCALE_BY_LOCALE } from "../../../i18n/routing";
-import { listUnverifiedRules } from "../coverage-schemas";
-import { toAppliedSchemeKey, type AppliedScheme } from "../coverage-service";
+import { listUnverifiedRules, toAppliedSchemeKey, type AppliedScheme } from "../evaluate-scheme-group";
 
 /** Every rule a scheme version can have, in the order shown. */
 const RULES = [
@@ -37,10 +36,15 @@ const RULES = [
   "resolutionMechanisms",
 ] as const;
 
-/** The rules applied and where each one comes from, flagging those not confirmed yet. */
-export async function CoverageSources({ schemes }: { readonly schemes: readonly AppliedScheme[] }) {
-  const locale = await getLocale();
-  const t = await getTranslations("coverage");
+type CoverageRulesInForce = Pick<AppliedScheme, "scheme" | "version" | "capParameter">;
+
+/**
+ * The rules applied and where each one comes from, flagging those not confirmed yet. Also used in the
+ * browser by the public calculator.
+ */
+export function CoverageSources({ schemes }: { readonly schemes: readonly CoverageRulesInForce[] }) {
+  const locale = useLocale();
+  const t = useTranslations("coverage");
   const formatLocale = FORMAT_LOCALE_BY_LOCALE[locale];
   const date = (value: string) => {
     const parsed = parseIsoDate(value);
