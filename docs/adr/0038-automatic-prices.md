@@ -49,6 +49,19 @@ already holds shared rows by source and symbol.
 `instruments.price_checked_on`, optional: the last day its price was asked for. Without it, a symbol that never has
 prices would be asked for first every day.
 
+### As built (2026-12-26)
+
+- **Coins have their own source name,** `alpha_vantage_crypto`. A fund and a coin can share a symbol (BTC is both), and
+  their shared prices would overwrite each other.
+- **Shares and funds are searched; a coin is chosen by its code,** as its prices are asked for directly.
+- **Choosing a symbol asks for its prices at once,** so one without prices is never followed. It uses one request.
+- **A fifth of the daily limit, up to five requests, is left for searches.** Searches aren't counted: if they use more, the
+  source refuses and the job stops after two refusals in a row. A symbol asked for counts even if it failed, and goes to
+  the back of the queue.
+- **Going back to typed prices keeps the latest one,** saved as typed. Earlier automatic ones stop showing.
+- **The split question** appears for 30 days, never for coins, and goes away when a split is recorded within 7 days of the
+  jump.
+
 ## Consequences
 
 - Shares, ETFs and crypto can update themselves at no cost. Paraguayan funds and shares are still typed.

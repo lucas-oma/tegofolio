@@ -471,6 +471,7 @@ Start every function name with a verb that states its intent:
 | Share of net worth above which a rule alerts        | `threshold`                           | limit, cap (insurance only)               |
 | Shares, fund units or coins held                    | `units` / `quantity`                  | amount (money), size                      |
 | Units held when entries start                       | `opening`                             | initial lot, seed                         |
+| A price jump that may be a split nobody recorded    | `possibleSplit`                       | split alert, corporate action             |
 | Paid on average for each unit held, fees included   | `averageCost`                         | cost basis per share, PMC                 |
 | Gain on units still held / already sold             | `unrealizedGain` / `realizedGain`     | paper profit, P&L                         |
 

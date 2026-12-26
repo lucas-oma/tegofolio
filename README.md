@@ -44,6 +44,11 @@ runs the app, Postgres, a one-shot migration and data-pack loader, and a small s
 Data lives in the `tego-postgres-data` volume. To update: pull, then run the same `up` command again
 (migrations run automatically).
 
+Prices of shares, funds and crypto are typed by hand. To look them up once a day instead, get your own
+[Alpha Vantage](https://www.alphavantage.co/support/#api-key) key and set `PRICE_PROVIDER=alpha_vantage` and
+`ALPHA_VANTAGE_API_KEY` in `docker/.env`. The free key is for personal, non-commercial use by an individual
+([terms](https://www.alphavantage.co/terms_of_service/)).
+
 For production, put it behind HTTPS and set `APP_URL=https://your-domain` in `docker/.env`.
 
 ## Development
