@@ -85,6 +85,13 @@
       "when": 1798265117239,
       "tag": "0011_resolution_payout_stages",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798267137479,
+      "tag": "0012_household_schemes",
+      "breakpoints": true
     }
   ]
 }

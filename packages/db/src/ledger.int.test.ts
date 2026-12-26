@@ -15,6 +15,8 @@ import {
   fxRates,
   holdingsSnapshots,
   householdMembers,
+  householdSchemeAssignments,
+  householdSchemes,
   institutionStatusEvents,
   institutions,
   instruments,
@@ -216,6 +218,55 @@ describe("payout stages (ADR-0028 §5)", () => {
 
     await connection.db.delete(institutionStatusEvents).where(eq(institutionStatusEvents.id, event.id));
     expect(await connection.db.select().from(resolutionPayoutStages)).toEqual([]);
+  });
+});
+
+describe("a household's own coverage (ADR-0030)", () => {
+  it("needs a name, one guarantor and valid dates, and applies to an institution or an account", async () => {
+    const [institution] = await connection.db
+      .select()
+      .from(institutions)
+      .where(eq(institutions.packKey, "banco_nacional_de_fomento"));
+    const [account] = await connection.db
+      .insert(accounts)
+      .values({ tenantId, name: "Insured", kind: "bank" })
+      .returning();
+    if (institution === undefined || account === undefined) throw new Error("missing rows");
+    const values = {
+      tenantId,
+      name: "Private policy",
+      currency: "PYG",
+      effectiveFrom: "2026-01-01",
+      rules: {},
+      rulesHash: "hash",
+    };
+    const add = (extra: Partial<typeof householdSchemes.$inferInsert>) =>
+      rejectionCode(connection.db.insert(householdSchemes).values({ ...values, ...extra }));
+    expect(await add({ guarantorName: "Insurer" })).toBeUndefined();
+    expect(await add({ guarantorInstitutionId: institution.id, effectiveTo: "2026-01-01" })).toBeUndefined();
+    expect(await add({ name: " " })).toBe("23514");
+    expect(await add({ guarantorName: "Insurer", guarantorInstitutionId: institution.id })).toBe("23514");
+    expect(await add({ guarantorName: "" })).toBe("23514");
+    expect(await add({ currency: "pyg" })).toBe("23514");
+    expect(await add({ effectiveTo: "2025-12-31" })).toBe("23514");
+
+    const [scheme] = await connection.db.select().from(householdSchemes).limit(1);
+    if (scheme === undefined) throw new Error("missing scheme");
+    const assign = (target: { institutionId?: string; accountId?: string }) =>
+      rejectionCode(
+        connection.db
+          .insert(householdSchemeAssignments)
+          .values({ tenantId, householdSchemeId: scheme.id, ...target }),
+      );
+    expect(await assign({ institutionId: institution.id })).toBeUndefined();
+    expect(await assign({ accountId: account.id })).toBeUndefined();
+    expect(await assign({ institutionId: institution.id })).toBe("23505");
+    expect(await assign({ accountId: account.id })).toBe("23505");
+    expect(await assign({})).toBe("23514");
+    expect(await assign({ institutionId: institution.id, accountId: account.id })).toBe("23514");
+
+    await connection.db.delete(householdSchemes);
+    expect(await connection.db.select().from(householdSchemeAssignments)).toEqual([]);
   });
 });
 

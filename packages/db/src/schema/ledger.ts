@@ -366,6 +366,70 @@ export const accountOwners = pgTable(
   ],
 );
 
+/**
+ * Protection a household defines itself, such as a private policy (ADR-0030). It applies to what official
+ * coverage leaves out, in the order added, and is always shown apart. New terms are a new row, not a version.
+ */
+export const householdSchemes = pgTable(
+  "household_schemes",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    name: text().notNull(),
+    /** Who guarantees it: someone by name, or an institution Tego knows. */
+    guarantorName: text(),
+    guarantorInstitutionId: uuid().references(() => institutions.id),
+    /** Of its limit, or of its results when it has none. */
+    currency: currencyColumn().notNull(),
+    effectiveFrom: businessDateColumn().notNull(),
+    effectiveTo: businessDateColumn(),
+    /** A complete scheme version, in the same format as a pack's. */
+    rules: jsonb().notNull(),
+    rulesHash: text().notNull(),
+    source: jsonb().notNull().default({}),
+    createdBy: text().references(() => users.id, { onDelete: "set null" }),
+    ...timestampColumns(),
+    deletedAt: deletedAt(),
+  },
+  (table) => [
+    check("household_schemes_name_check", sql`btrim(${table.name}) <> ''`),
+    check(
+      "household_schemes_guarantor_check",
+      sql`${table.guarantorName} is null or (${table.guarantorInstitutionId} is null and btrim(${table.guarantorName}) <> '')`,
+    ),
+    currencyCheck("household_schemes_currency_check", table.currency),
+    checkDateRange("household_schemes_effective_range_check", table.effectiveFrom, table.effectiveTo),
+    index("household_schemes_tenant_id_idx").on(table.tenantId),
+  ],
+);
+
+/** Where a household's own coverage applies: a whole institution or one account. */
+export const householdSchemeAssignments = pgTable(
+  "household_scheme_assignments",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    householdSchemeId: uuid()
+      .notNull()
+      .references(() => householdSchemes.id, { onDelete: "cascade" }),
+    institutionId: uuid().references(() => institutions.id),
+    accountId: uuid().references(() => accounts.id),
+    ...timestampColumns(),
+  },
+  (table) => [
+    check(
+      "household_scheme_assignments_target_check",
+      sql`(${table.institutionId} is null) <> (${table.accountId} is null)`,
+    ),
+    unique("household_scheme_assignments_scheme_institution_unique").on(
+      table.householdSchemeId,
+      table.institutionId,
+    ),
+    unique("household_scheme_assignments_scheme_account_unique").on(table.householdSchemeId, table.accountId),
+    index("household_scheme_assignments_tenant_id_idx").on(table.tenantId),
+  ],
+);
+
 /** Household members whose deposits at an institution its insurance scheme excludes (e.g. its directors). */
 export const depositorExclusions = pgTable(
   "depositor_exclusions",

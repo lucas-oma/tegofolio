@@ -13,6 +13,8 @@ export {
   fxRates,
   holdingsSnapshots,
   householdMembers,
+  householdSchemeAssignments,
+  householdSchemes,
   institutionStatusEvents,
   institutions,
   instruments,
