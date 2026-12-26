@@ -78,7 +78,7 @@ export async function buildExport(
     }
     case "payments": {
       const payments = await dependencies.calendar.listPayments(input.tenantId);
-      const frozen = await dependencies.resolutions.listFrozenPositions(input.tenantId, input.asOf);
+      const stopped = await dependencies.resolutions.listStoppedPositions(input.tenantId, input.asOf);
       const rows = [
         (["deposit", "kind", "due_date", "amount", "currency", "status"] as const).map((column) =>
           t(`dataTransfer.columns.${column}`),
@@ -89,7 +89,7 @@ export async function buildExport(
           payment.dueDate,
           plain(payment.amount.amount.toFixed(), delimiter),
           payment.amount.currency,
-          payment.status !== "paid" && isPaymentPaused(frozen, payment)
+          payment.status !== "paid" && isPaymentPaused(stopped, payment)
             ? t("resolutions.paused")
             : t(`deposits.statuses.${payment.status}`),
         ]),

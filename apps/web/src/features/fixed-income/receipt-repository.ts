@@ -13,6 +13,8 @@ export type ReceivableCashflow = {
   readonly kind: string;
   readonly currency: string;
   readonly status: string;
+  /** Its deposit was closed by settling a failure, so its payments are final. */
+  readonly isSettled: boolean;
 };
 
 /** A receipt to append to the ledger. Amounts are decimal strings in the payment's currency. */
@@ -39,6 +41,7 @@ export function createReceiptRepository(db: Database) {
           kind: expectedCashflows.kind,
           currency: expectedCashflows.currency,
           status: expectedCashflows.status,
+          isSettled: sql<boolean>`${positions.closedBySettlementId} is not null`,
         })
         .from(expectedCashflows)
         .innerJoin(positions, eq(expectedCashflows.positionId, positions.id))

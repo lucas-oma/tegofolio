@@ -54,8 +54,8 @@ export default async function CalendarPage() {
   const today = getBusinessDate({ now: new Date(), timeZone: getServerEnv().BUSINESS_TIME_ZONE });
   const db = getDatabase();
   const all = await createCalendarRepository(db).listPayments(context.value.tenantId);
-  const frozen = await createResolutionRepository(db).listFrozenPositions(context.value.tenantId, today);
-  const paused = all.filter((payment) => payment.status !== "paid" && isPaymentPaused(frozen, payment));
+  const stopped = await createResolutionRepository(db).listStoppedPositions(context.value.tenantId, today);
+  const paused = all.filter((payment) => payment.status !== "paid" && isPaymentPaused(stopped, payment));
   const payments = all.filter((payment) => !paused.includes(payment));
   const income = groupIncomeCalendar(payments, today);
   const ladder = groupMaturityLadder(payments, today);

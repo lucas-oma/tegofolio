@@ -18,6 +18,8 @@ export async function addBalance(
   input: AddBalanceInput,
   repositories: { readonly accounts: AccountRepository; readonly balances: BalanceRepository },
 ): Promise<Result<{ readonly positionId: string }, AppError>> {
+  // Claims only come from settling a failure (ADR-0028 §4).
+  if (input.instrumentType === "claim") return err({ code: "invalid_request" });
   if (input.overdueAmount !== undefined && input.instrumentType !== "liability") {
     return err({ code: "invalid_request" });
   }

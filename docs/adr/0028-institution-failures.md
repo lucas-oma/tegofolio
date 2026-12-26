@@ -74,7 +74,8 @@ transaction:
    left for the liquidation).
 
 The split is kept per person and currency. A joint account that its scheme covers as a whole is divided among its
-owners by their shares. Bonds the institution issued but kept elsewhere are uncovered, in their own currency.
+owners by their shares. Bonds the institution issued but kept at a broker
+are left to claim in full.
 
 A co-owner outside the household gets no claim: their part isn't the household's money. The settlement keeps
 the scheme version and rules hash, as ADR-0009 requires.

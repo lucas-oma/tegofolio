@@ -38,5 +38,32 @@ export const markInstitutionStatusInputSchema = z
   );
 export type MarkInstitutionStatusInput = z.infer<typeof markInstitutionStatusInputSchema>;
 
+const decimalAmount = z
+  .string()
+  .trim()
+  .regex(/^\d{1,18}(\.\d{1,10})?$/);
+
+/** The split a household confirms after a failure, per person and currency. */
+export const settleInstitutionInputSchema = z.object({
+  institutionId: z.uuid(),
+  /** The products the person saw when confirming; if they changed since, the split is out of date. */
+  positionIds: z.array(z.uuid()).min(1).max(500),
+  shares: z
+    .array(
+      z.object({
+        householdMemberId: z.uuid(),
+        currency: currencyCode,
+        insured: decimalAmount,
+        netted: decimalAmount,
+        claim: decimalAmount,
+      }),
+    )
+    .max(200),
+});
+export type SettleInstitutionInput = z.infer<typeof settleInstitutionInputSchema>;
+
+/** Input to undo a settlement. */
+export const undoSettlementInputSchema = z.object({ settlementId: z.uuid() });
+
 /** Input to undo one of the household's own markings. */
 export const retractInstitutionStatusInputSchema = z.object({ eventId: z.uuid() });

@@ -3,7 +3,7 @@ import { isZeroMoney, sumMoney, type Money } from "@tego/core";
 
 import { groupBy } from "../../server/group-by";
 import { type InstitutionResolution } from "../resolutions/resolution-repository";
-import { type HouseholdCoverage, type HouseholdHolding } from "./coverage-service";
+import { type HouseholdCoverage, type HouseholdHolding, type InstitutionCoverage } from "./coverage-service";
 
 /** The household's money at a failed institution, until it's settled (ADR-0028 §3). */
 export type FrozenInstitution = {
@@ -21,6 +21,10 @@ export type FrozenInstitution = {
   /** Left to claim, counted as zero until the household estimates what it will recover. */
   readonly toClaim: readonly Money[];
   readonly positionIds: readonly string[];
+  /** The evaluations behind the split, one per scheme. */
+  readonly evaluations: readonly InstitutionCoverage[];
+  /** Issued by it but kept elsewhere (e.g. its bonds at a broker): nobody insures them. */
+  readonly elsewhere: readonly HouseholdHolding[];
 };
 
 /** What the household has at each failed institution, by name. */
@@ -38,17 +42,19 @@ export function listFrozenInstitutions(coverage: HouseholdCoverage): readonly Fr
         name: holdings.find(({ issuer }) => issuer !== undefined)?.issuer?.name ?? "",
         resolution,
         positionIds,
+        evaluations: [],
+        elsewhere: [],
       };
       if (positionIds.some((positionId) => undetermined.has(positionId))) {
         return [{ ...base, isComplete: false, insured: [], netted: [], toClaim: [] }];
       }
-      const units = coverage.institutions
-        .filter((entry) => entry.resolution?.eventId === resolution.eventId)
-        .flatMap((entry) => entry.units);
+      const evaluations = coverage.institutions.filter(
+        (entry) => entry.resolution?.eventId === resolution.eventId,
+      );
+      const units = evaluations.flatMap((entry) => entry.units);
       const evaluated = new Set(
         units.flatMap(({ positions }) => positions.map(({ positionId }) => positionId)),
       );
-      // Issued by the institution but kept elsewhere (e.g. its bonds at a broker): nobody insures them.
       const elsewhere = holdings.filter(
         ({ positionId, instrumentType }) => instrumentType !== "liability" && !evaluated.has(positionId),
       );
@@ -56,6 +62,8 @@ export function listFrozenInstitutions(coverage: HouseholdCoverage): readonly Fr
         {
           ...base,
           isComplete: true,
+          evaluations,
+          elsewhere,
           insured: sumPerCurrency(units.map(({ covered }) => covered)),
           netted: sumPerCurrency(units.map(({ netted }) => netted)),
           toClaim: sumPerCurrency([

@@ -34,10 +34,13 @@ import { createCoverageDependencies } from "../../features/insurance-coverage/cr
 import { getNetWorth } from "../../features/net-worth/net-worth-service";
 import { PrivateValue } from "../../features/privacy/private-value";
 import { FrozenMoneyNotice } from "../../features/resolutions/components/frozen-money-notice";
+import { SettledMoneyNotice } from "../../features/resolutions/components/settled-money-notice";
 import {
+  createResolutionRepository,
   isPaymentPaused,
-  type InstitutionResolution,
 } from "../../features/resolutions/resolution-repository";
+import { createSettlementRepository } from "../../features/resolutions/settlement-repository";
+import { listSettlementSummaries } from "../../features/resolutions/settlement-service";
 import { formatDecimal } from "../../i18n/format-decimal";
 import { formatIsoDate } from "../../i18n/format-iso-date";
 import { formatMoney } from "../../i18n/format-money";
@@ -100,16 +103,22 @@ export default async function HomePage() {
     });
   }
   const alertCounts = await alerts.countOpenAlerts(context.value.tenantId);
-  const frozen = coverage.ok ? coverage.value.frozen : new Map<string, InstitutionResolution>();
+  const resolutions = createResolutionRepository(db);
+  const stopped = await resolutions.listStoppedPositions(context.value.tenantId, today);
+  const settlements = await listSettlementSummaries(context.value, {
+    settlements: createSettlementRepository(db),
+    resolutions,
+    asOf: today,
+  });
   const overdueCount = (
     await createCashflowRepository(db).listOverdueCashflows(context.value.tenantId)
-  ).filter((payment) => !isPaymentPaused(frozen, payment)).length;
+  ).filter((payment) => !isPaymentPaused(stopped, payment)).length;
   const returns = await calculateReturnsByCurrency(
     { tenantId: context.value.tenantId, asOf: today },
     {
       returns: createReturnsRepository(db),
       loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
-      frozen,
+      frozen: stopped,
     },
   );
 
@@ -190,6 +199,7 @@ export default async function HomePage() {
           </>
         ) : null}
         {netWorth?.ok === true ? <FrozenMoneyNotice frozen={netWorth.value.frozen} /> : null}
+        <SettledMoneyNotice settlements={settlements} />
         {alertCounts.open > 0 ? (
           <Card className="mt-2 flex flex-wrap items-center justify-between gap-3 bg-uncovered-soft shadow-none">
             <p className="text-uncovered-foreground">
@@ -270,7 +280,13 @@ export default async function HomePage() {
                               className="flex items-baseline justify-between gap-4 text-sm"
                             >
                               <span className="text-muted-foreground">
-                                {getProductLabel({ ...position.instrument, language: locale, translateType })}
+                                {position.instrument.instrumentType === "claim"
+                                  ? position.instrument.name
+                                  : getProductLabel({
+                                      ...position.instrument,
+                                      language: locale,
+                                      translateType,
+                                    })}
                               </span>
                               {principal === undefined ? null : (
                                 <PrivateValue

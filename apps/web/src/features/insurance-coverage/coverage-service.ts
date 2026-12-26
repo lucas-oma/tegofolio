@@ -54,6 +54,7 @@ import {
   type FrozenPositions,
   type InstitutionResolution,
   type ResolutionRepository,
+  type StoppedPositions,
 } from "../resolutions/resolution-repository";
 import { type CoverageDetailRepository } from "./coverage-detail-repository";
 import { type SetOwnershipCategoryInput } from "./coverage-detail-schemas";
@@ -125,6 +126,8 @@ export type HouseholdCoverage = {
   readonly missingRates: readonly { readonly base: CurrencyCode; readonly quote: CurrencyCode }[];
   /** Positions and debts at failed institutions (ADR-0028 §3). */
   readonly frozen: FrozenPositions;
+  /** The same, plus what a settlement already closed. */
+  readonly stopped: StoppedPositions;
   /** The household's open positions, by id. */
   readonly positions: ReadonlyMap<string, PositionWithBalance>;
 };
@@ -206,6 +209,18 @@ export async function getHouseholdCoverage(
     }
 
     const accountInstitution = institutionById.get(account.institutionId ?? "");
+    // Owed by the insurance or the liquidation, so it depends on no institution and no scheme covers it.
+    if (instrumentType === "claim") {
+      const claimed = multiplyMoney(value.principal, fractionByAccount.get(accountId) ?? new Decimal(1));
+      holdings.push({
+        positionId,
+        instrumentType,
+        value: claimed,
+        issuer: undefined,
+        holder: accountInstitution,
+      });
+      continue;
+    }
     const issuer = institutionById.get(instrument.issuerInstitutionId ?? "") ?? accountInstitution;
     const whole = sumMoney([value.principal, value.accruedInterest], value.principal.currency);
     const householdValue = multiplyMoney(whole, fractionByAccount.get(accountId) ?? new Decimal(1));
@@ -408,6 +423,7 @@ export async function getHouseholdCoverage(
     rates: [...rates.values()],
     missingRates: [...missingRates.values()],
     frozen,
+    stopped: await dependencies.resolutions.listStoppedPositions(tenantId, asOf),
     positions: new Map(positions.map((position) => [position.positionId, position])),
   });
 }
@@ -525,7 +541,7 @@ function findOrAddGroup(
 }
 
 /** Owners as the evaluator takes them. Each outside co-owner is a separate person. */
-function toCoverageOwners(owners: readonly AccountOwner[]): readonly CoverageOwner[] {
+export function toCoverageOwners(owners: readonly AccountOwner[]): readonly CoverageOwner[] {
   return owners.map((owner) => ({
     ownerId: owner.householdMemberId ?? owner.accountOwnerId,
     shareFraction: calculateHouseholdFraction(

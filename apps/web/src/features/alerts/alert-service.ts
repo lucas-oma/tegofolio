@@ -56,7 +56,7 @@ export async function refreshAlerts(
     ({ institutionId }) => institutionId,
   );
   const missedPayments = (await alerts.listMissedPayments(tenantId)).flatMap((payment) => {
-    if (isPaymentPaused(coverage.value.frozen, payment)) return [];
+    if (isPaymentPaused(coverage.value.stopped, payment)) return [];
     const currency = parseCurrencyCode(payment.currency);
     return currency.ok ? [{ ...payment, amount: createMoney(payment.amount, currency.value) }] : [];
   });

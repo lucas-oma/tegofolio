@@ -13,6 +13,10 @@ import { CoverageSources } from "../../../features/insurance-coverage/components
 import { getHouseholdCoverage } from "../../../features/insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../../../features/insurance-coverage/create-coverage-dependencies";
 import { PrivateValue } from "../../../features/privacy/private-value";
+import { SettledMoneyNotice } from "../../../features/resolutions/components/settled-money-notice";
+import { createResolutionRepository } from "../../../features/resolutions/resolution-repository";
+import { createSettlementRepository } from "../../../features/resolutions/settlement-repository";
+import { listSettlementSummaries } from "../../../features/resolutions/settlement-service";
 import { formatDecimal } from "../../../i18n/format-decimal";
 import { formatIsoDate } from "../../../i18n/format-iso-date";
 import { formatMoney } from "../../../i18n/format-money";
@@ -45,6 +49,11 @@ export default async function CoveragePage() {
     );
   }
   const coverage = result.value;
+  const settlements = await listSettlementSummaries(context.value, {
+    settlements: createSettlementRepository(getDatabase()),
+    resolutions: createResolutionRepository(getDatabase()),
+    asOf: today,
+  });
   const baseCurrency = parseCurrencyCode(getServerEnv().DEFAULT_BASE_CURRENCY);
   const jurisdictionByScheme = new Map(
     coverage.schemes.map(({ scheme }) => [scheme.id, scheme.jurisdiction]),
@@ -56,6 +65,7 @@ export default async function CoveragePage() {
     />
   );
   const isEmpty =
+    settlements.length === 0 &&
     coverage.institutions.length === 0 &&
     coverage.undetermined.length === 0 &&
     coverage.outsideInstitutions.length === 0;
@@ -129,6 +139,12 @@ export default async function CoveragePage() {
             />
           ))}
         </Tray>
+      )}
+
+      {settlements.length === 0 ? null : (
+        <div className="mt-8 flex flex-col">
+          <SettledMoneyNotice settlements={settlements} />
+        </div>
       )}
 
       {coverage.outsideInstitutions.length === 0 ? null : (

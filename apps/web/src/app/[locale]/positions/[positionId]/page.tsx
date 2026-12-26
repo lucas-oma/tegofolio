@@ -84,17 +84,18 @@ export default async function PositionPage({ params }: PositionPageProps) {
 
   const loadCalendar = (reference: CalendarReference) => findBusinessDayCalendar(db, reference);
   const returnsRepository = createReturnsRepository(db);
-  const frozen = await createResolutionRepository(db).listFrozenPositions(context.value.tenantId, today);
-  const resolution = frozen.get(positionId);
+  const stopped = await createResolutionRepository(db).listStoppedPositions(context.value.tenantId, today);
+  const resolution = stopped.get(positionId);
   const isPaused = (payment: { readonly dueDate: IsoDate; readonly status: CashflowStatus }) =>
-    payment.status !== "paid" && isPaymentPaused(frozen, { positionId, dueDate: payment.dueDate });
+    payment.status !== "paid" && isPaymentPaused(stopped, { positionId, dueDate: payment.dueDate });
   const value =
     (
       await calculateDepositValues(context.value.tenantId, {
         returns: returnsRepository,
         loadCalendar,
-        frozen,
+        frozen: stopped,
         asOf: today,
+        ...(resolution?.isSettled === true ? { positionId } : {}),
       })
     ).get(positionId) ??
     // A deposit already renewed is closed; only its terms still say something.
@@ -120,7 +121,7 @@ export default async function PositionPage({ params }: PositionPageProps) {
       asOf: today,
       positionIds: [positionId, ...previous.map(({ positionId: id }) => id)],
     },
-    { returns: returnsRepository, loadCalendar, frozen },
+    { returns: returnsRepository, loadCalendar, frozen: stopped },
   );
   const finalCoupon = payments.find(
     ({ kind, unadjustedDate }) => kind === "coupon" && unadjustedDate === terms.maturityDate,
@@ -150,7 +151,11 @@ export default async function PositionPage({ params }: PositionPageProps) {
 
       {resolution === undefined ? null : (
         <Card className="mt-6 bg-uncovered-soft text-uncovered-foreground shadow-none">
-          <p>{t("resolutions.depositFrozen", { date: date(resolution.resolutionDate) })}</p>
+          <p>
+            {t(resolution.isSettled ? "settlement.depositSettled" : "resolutions.depositFrozen", {
+              date: date(resolution.resolutionDate),
+            })}
+          </p>
         </Card>
       )}
       {renewal === undefined ? null : (
@@ -285,14 +290,16 @@ export default async function PositionPage({ params }: PositionPageProps) {
                   </StatusPill>
                 )}
               </div>
-              <PaymentReceiptControls
-                cashflowId={payment.id}
-                hasReceipt={payment.status === "paid" || payment.status === "partial"}
-                canRecord={payment.status !== "paid"}
-                defaultAmount={formatDecimal(payment.amount.amount, { locale: formatLocale })}
-                defaultDate={payment.dueDate <= today ? payment.dueDate : today}
-                today={today}
-              />
+              {resolution?.isSettled === true ? null : (
+                <PaymentReceiptControls
+                  cashflowId={payment.id}
+                  hasReceipt={payment.status === "paid" || payment.status === "partial"}
+                  canRecord={payment.status !== "paid"}
+                  defaultAmount={formatDecimal(payment.amount.amount, { locale: formatLocale })}
+                  defaultDate={payment.dueDate <= today ? payment.dueDate : today}
+                  today={today}
+                />
+              )}
             </Card>
           ))}
         </Tray>

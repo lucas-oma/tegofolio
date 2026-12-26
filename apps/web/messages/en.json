@@ -65,7 +65,13 @@
     "last_household_owner": "The account needs at least one owner from your household.",
     "overdue_exceeds_debt": "The overdue amount can't be more than the whole debt.",
     "status_in_future": "The date can't be in the future.",
-    "status_already_marked": "You already marked that status on that date."
+    "status_already_marked": "You already marked that status on that date.",
+    "nothing_to_settle": "You have no products to confirm at this institution.",
+    "settlement_incomplete": "Some information is still missing to work out the amounts. Coverage shows what's missing.",
+    "settlement_outdated": "Your products changed in the meantime. Check the amounts again.",
+    "netted_exceeds_debts": "You can't deduct more than that person owes there.",
+    "already_settled": "This institution's amounts are already confirmed. To change them, undo the confirmation.",
+    "settlement_has_payments": "You already recorded payments. Undo them before undoing the confirmation."
   },
   "shell": {
     "navigation": "Main navigation",
@@ -784,5 +790,37 @@
       "note": "Note (optional)",
       "submit": "Mark status"
     }
+  },
+  "settlement": {
+    "title": "Confirm the amounts",
+    "lead": "This is what Tego works out. Compare it with what the authority tells you, correct what's needed and confirm. You can undo it.",
+    "fields": {
+      "insured": "The insurance owes you",
+      "netted": "Deducted from your debts",
+      "claim": "Left to claim"
+    },
+    "debtHint": "Debt there: {amount}",
+    "submit": "Confirm amounts",
+    "settledTitle": "Confirmed amounts",
+    "settledLead": "These products were closed and now you have what you're owed. You'll be able to record the payments when they arrive.",
+    "settledOn": "{institution}: amounts confirmed as of {date}",
+    "summary": {
+      "insured": "The insurance owes you",
+      "netted": "Deducted from your debts",
+      "claim": "To claim (counts as zero for now)"
+    },
+    "closed": "Closed products",
+    "undo": "Undo the confirmation",
+    "open": "See the details",
+    "notInForce": "This institution is no longer listed as in resolution. If that was a mistake, undo the confirmation to get your products back.",
+    "moreProducts": "You have other products there that weren't part of this confirmation. Undo it and confirm again to include them.",
+    "depositSettled": "The institution entered resolution on {date} and you already confirmed the amounts. This deposit is closed: what you're owed is listed separately.",
+    "claimHint": "It's what you're owed because of the failure. What the insurance doesn't cover counts as zero until it's known how much is recovered.",
+    "names": {
+      "account": "{institution} (in resolution)",
+      "insured": "Insurance to be paid",
+      "uncovered": "To claim in the liquidation"
+    },
+    "person": "{name} · {currency}"
   }
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { findEffectiveStatusEvent } from "@tego/core";
+import { findEffectiveStatusEvent, isZeroMoney, type Money } from "@tego/core";
 import { findPackCatalogEntry } from "@tego/jurisdictions-loader/catalog";
 import { Card, StatusPill, Tray } from "@tego/ui";
 import { notFound } from "next/navigation";
@@ -11,10 +11,22 @@ import { getServerEnv } from "../../../../../env";
 import { createAccountRepository } from "../../../../../features/accounts/account-repository";
 import { createBalanceRepository } from "../../../../../features/balances/balance-repository";
 import { createInstitutionRepository } from "../../../../../features/institutions/institution-repository";
+import { getHouseholdCoverage } from "../../../../../features/insurance-coverage/coverage-service";
+import { createCoverageDependencies } from "../../../../../features/insurance-coverage/create-coverage-dependencies";
+import { PrivateValue } from "../../../../../features/privacy/private-value";
 import { MarkStatusForm } from "../../../../../features/resolutions/components/mark-status-form";
 import { RetractStatusForm } from "../../../../../features/resolutions/components/retract-status-form";
+import { SettleForm } from "../../../../../features/resolutions/components/settle-form";
+import { UndoSettlementForm } from "../../../../../features/resolutions/components/undo-settlement-form";
 import { createResolutionRepository } from "../../../../../features/resolutions/resolution-repository";
+import { createSettlementRepository } from "../../../../../features/resolutions/settlement-repository";
+import {
+  getSettlementProposal,
+  listSettlementSummaries,
+} from "../../../../../features/resolutions/settlement-service";
+import { formatDecimal } from "../../../../../i18n/format-decimal";
 import { formatIsoDate } from "../../../../../i18n/format-iso-date";
+import { formatMoney } from "../../../../../i18n/format-money";
 import { Link, redirect } from "../../../../../i18n/navigation";
 import { FORMAT_LOCALE_BY_LOCALE } from "../../../../../i18n/routing";
 import { getBusinessDate } from "../../../../../server/business-date";
@@ -63,6 +75,20 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
     ),
   ].filter((currency) => currency !== quoteCurrency);
 
+  const coverageDependencies = createCoverageDependencies(db, today);
+  const coverage = await getHouseholdCoverage(context.value, coverageDependencies);
+  const proposal = coverage.ok
+    ? await getSettlementProposal(context.value, coverage.value, institution.id, coverageDependencies)
+    : undefined;
+  const settlement = (
+    await listSettlementSummaries(context.value, {
+      settlements: createSettlementRepository(db),
+      resolutions: coverageDependencies.resolutions,
+      asOf: today,
+    })
+  ).find((entry) => entry.institutionId === institution.id);
+  const typed = ({ amount }: Money) => formatDecimal(amount, { locale: formatLocale });
+
   return (
     <AppShell>
       <Link href="/coverage" className="text-meta text-brand-foreground underline underline-offset-4">
@@ -74,6 +100,91 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
           {t(`institutionStatuses.${status}`)}
         </StatusPill>
       </header>
+
+      {settlement === undefined ? null : (
+        <section className="mt-8 flex flex-col gap-4">
+          <h2 className="font-serif text-insight font-medium">{t("settlement.settledTitle")}</h2>
+          <Card className="flex flex-col gap-4">
+            <p className="text-meta text-muted-foreground">{t("settlement.settledLead")}</p>
+            {settlement.isFailureInForce ? null : (
+              <p className="text-sm text-uncovered-foreground">{t("settlement.notInForce")}</p>
+            )}
+            {proposal?.ok === true ? (
+              <p className="text-sm text-uncovered-foreground">{t("settlement.moreProducts")}</p>
+            ) : null}
+            {settlement.shares.map((share) => (
+              <div
+                key={`${share.householdMemberId}/${share.currency}`}
+                className="flex flex-col gap-1 text-sm"
+              >
+                <h3 className="font-semibold">{share.ownerName}</h3>
+                <dl className="flex flex-col gap-1">
+                  {(["insured", "netted", "claim"] as const).map((bucket) => (
+                    <div key={bucket} className="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <dt className="text-muted-foreground">{t(`settlement.summary.${bucket}`)}</dt>
+                      <dd>
+                        <PrivateValue
+                          value={formatMoney(share[bucket], { locale: formatLocale })}
+                          className="font-semibold tabular-nums"
+                        />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+            <div className="flex flex-col gap-1 text-sm">
+              <h3 className="font-semibold">{t("settlement.closed")}</h3>
+              <ul className="flex flex-col gap-1">
+                {settlement.closed.map(({ positionId, name, hasPage }) => (
+                  <li key={positionId}>
+                    {hasPage ? (
+                      <Link href={`/positions/${positionId}`} className="underline underline-offset-4">
+                        {name}
+                      </Link>
+                    ) : (
+                      name
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <UndoSettlementForm settlementId={settlement.settlementId} />
+          </Card>
+        </section>
+      )}
+
+      {settlement === undefined && proposal?.ok === true ? (
+        <section className="mt-8 flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="font-serif text-insight font-medium">{t("settlement.title")}</h2>
+            <p className="text-meta text-muted-foreground">{t("settlement.lead")}</p>
+          </div>
+          <Card>
+            <SettleForm
+              institutionId={institution.id}
+              positionIds={proposal.value.positionIds}
+              shares={proposal.value.shares.map((share) => ({
+                householdMemberId: share.householdMemberId,
+                ownerName: share.ownerName,
+                currency: share.currency,
+                insured: typed(share.insured),
+                netted: typed(share.netted),
+                claim: typed(share.claim),
+                debt:
+                  share.debt === undefined || isZeroMoney(share.debt)
+                    ? null
+                    : formatMoney(share.debt, { locale: formatLocale }),
+              }))}
+            />
+          </Card>
+        </section>
+      ) : null}
+      {proposal?.ok === false && proposal.error.code === "settlement_incomplete" ? (
+        <Card className="mt-8 bg-uncovered-soft text-uncovered-foreground shadow-none">
+          <p>{t("errors.settlement_incomplete")}</p>
+        </Card>
+      ) : null}
 
       {records.length === 0 ? null : (
         <section className="mt-8 flex flex-col gap-4">

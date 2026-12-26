@@ -5,6 +5,7 @@ import {
   isInstrumentType,
   isIssuerObligation,
   parseCurrencyCode,
+  parseIsoDate,
   type ExchangeRate,
   type InstitutionStatus,
   type InstitutionStatusEvent,
@@ -20,11 +21,12 @@ import {
   recordResolutionDetails,
   resolutionEvents,
   resolutionExchangeRates,
+  resolutionSettlements,
   toInstitutionStatusEvent,
   type Database,
   type ResolutionDetails,
 } from "@tego/db";
-import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 
 /** A failure in force for the household (ADR-0028 §2). */
 export type InstitutionResolution = {
@@ -105,6 +107,44 @@ export function createResolutionRepository(db: Database) {
     });
   };
 
+  const listFrozenPositions = async (tenantId: TenantId, asOf: IsoDate): Promise<FrozenPositions> => {
+    const resolutions = new Map(
+      (await listResolutions(tenantId, asOf)).map((entry) => [entry.institutionId, entry]),
+    );
+    if (resolutions.size === 0) return new Map();
+    const settled = new Set(
+      (
+        await db
+          .select({ institutionId: resolutionSettlements.institutionId })
+          .from(resolutionSettlements)
+          .where(and(eq(resolutionSettlements.tenantId, tenantId), isNull(resolutionSettlements.undoneAt)))
+      ).map(({ institutionId }) => institutionId),
+    );
+    const issuerId = sql<string>`coalesce(${instruments.issuerInstitutionId}, ${accounts.institutionId})`;
+    const rows = await db
+      .select({ positionId: positions.id, type: instruments.instrumentType, issuerId })
+      .from(positions)
+      .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+      .innerJoin(accounts, eq(positions.accountId, accounts.id))
+      .where(
+        and(
+          eq(positions.tenantId, tenantId),
+          isNull(positions.deletedAt),
+          isNull(positions.closedOn),
+          inArray(issuerId, [...resolutions.keys()]),
+        ),
+      );
+    return new Map(
+      rows.flatMap(({ positionId, type, issuerId: id }) => {
+        const resolution = resolutions.get(id);
+        // Debts left after settling are ordinary debts again.
+        const isFrozen =
+          type === "liability" ? !settled.has(id) : isInstrumentType(type) && isIssuerObligation(type);
+        return resolution !== undefined && isFrozen ? [[positionId, resolution] as const] : [];
+      }),
+    );
+  };
+
   return {
     listStatusRecords,
 
@@ -115,32 +155,35 @@ export function createResolutionRepository(db: Database) {
      * The household's open positions, and debts, whose issuer (or, without one, whose account's institution)
      * failed by `asOf`. Their value stops on the resolution date (ADR-0028 §3).
      */
-    async listFrozenPositions(tenantId: TenantId, asOf: IsoDate): Promise<FrozenPositions> {
-      const resolutions = new Map(
-        (await listResolutions(tenantId, asOf)).map((entry) => [entry.institutionId, entry]),
-      );
-      if (resolutions.size === 0) return new Map();
-      const issuerId = sql<string>`coalesce(${instruments.issuerInstitutionId}, ${accounts.institutionId})`;
-      const rows = await db
-        .select({ positionId: positions.id, type: instruments.instrumentType, issuerId })
+    listFrozenPositions,
+
+    /**
+     * Every position whose value and payments stopped at a failure: the frozen ones, and those a settlement
+     * already closed, whose money goes on as claims.
+     */
+    async listStoppedPositions(tenantId: TenantId, asOf: IsoDate): Promise<StoppedPositions> {
+      const frozen = await listFrozenPositions(tenantId, asOf);
+      const closed = await db
+        .select({ positionId: positions.id, resolutionDate: resolutionSettlements.resolutionDate })
         .from(positions)
-        .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
-        .innerJoin(accounts, eq(positions.accountId, accounts.id))
+        .innerJoin(resolutionSettlements, eq(positions.closedBySettlementId, resolutionSettlements.id))
         .where(
           and(
             eq(positions.tenantId, tenantId),
             isNull(positions.deletedAt),
-            isNull(positions.closedOn),
-            inArray(issuerId, [...resolutions.keys()]),
+            isNotNull(positions.closedOn),
+            isNull(resolutionSettlements.undoneAt),
           ),
         );
-      return new Map(
-        rows.flatMap(({ positionId, type, issuerId: id }) => {
-          const resolution = resolutions.get(id);
-          const isFrozen = type === "liability" || (isInstrumentType(type) && isIssuerObligation(type));
-          return resolution !== undefined && isFrozen ? [[positionId, resolution] as const] : [];
+      return new Map<string, StoppedPosition>([
+        ...[...frozen].map(
+          ([positionId, { resolutionDate }]) => [positionId, { resolutionDate, isSettled: false }] as const,
+        ),
+        ...closed.flatMap(({ positionId, resolutionDate }) => {
+          const date = parseIsoDate(resolutionDate);
+          return date.ok ? [[positionId, { resolutionDate: date.value, isSettled: true }] as const] : [];
         }),
-      );
+      ]);
     },
 
     /** Marks a status for the household only. `undefined` if it already marked the same one that day. */
@@ -217,13 +260,24 @@ export function createResolutionRepository(db: Database) {
 /** Positions whose issuer failed, by id. */
 export type FrozenPositions = ReadonlyMap<string, InstitutionResolution>;
 
-/** Whether a payment falls after its issuer's failure: it's paused, never late (ADR-0028 §3). */
+/** A position that stopped at a failure. */
+export type StoppedPosition = {
+  readonly resolutionDate: IsoDate;
+  /** `true` once a settlement closed it. */
+  readonly isSettled: boolean;
+};
+export type StoppedPositions = ReadonlyMap<string, StoppedPosition>;
+
+/**
+ * Whether an unpaid payment no longer counts as late: it falls after its issuer's failure, or the settlement
+ * already took it into account (ADR-0028 §3 and §4).
+ */
 export function isPaymentPaused(
-  frozen: FrozenPositions,
+  stopped: StoppedPositions,
   payment: { readonly positionId: string; readonly dueDate: string },
 ): boolean {
-  const resolution = frozen.get(payment.positionId);
-  return resolution !== undefined && payment.dueDate > resolution.resolutionDate;
+  const position = stopped.get(payment.positionId);
+  return position !== undefined && (position.isSettled || payment.dueDate > position.resolutionDate);
 }
 
 export type ResolutionRepository = ReturnType<typeof createResolutionRepository>;

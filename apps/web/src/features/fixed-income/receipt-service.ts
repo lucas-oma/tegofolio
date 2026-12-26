@@ -36,6 +36,7 @@ export async function recordPaymentReceived(
 ): Promise<Result<{ readonly positionId: string }, AppError>> {
   const cashflow = await dependencies.receipts.findReceivableCashflow(context.tenantId, input.cashflowId);
   if (cashflow === undefined) return err({ code: "payment_not_found" });
+  if (cashflow.isSettled) return err({ code: "already_settled" });
   if (cashflow.status === "cancelled") return err({ code: "payment_cancelled" });
   const receivedOn = parseIsoDate(input.receivedOn);
   if (!receivedOn.ok) return err({ code: "invalid_request" });
@@ -66,6 +67,7 @@ export async function undoPaymentReceived(
   if (!cashflowId.ok) return err({ code: "invalid_request" });
   const cashflow = await dependencies.receipts.findReceivableCashflow(context.tenantId, cashflowId.value);
   if (cashflow === undefined) return err({ code: "payment_not_found" });
+  if (cashflow.isSettled) return err({ code: "already_settled" });
   await dependencies.receipts.reverseReceipts(
     context.tenantId,
     cashflow.id,

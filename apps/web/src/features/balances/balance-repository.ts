@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { type CurrencyCode, type InstrumentType, type IsoDate, type TenantId } from "@tego/core";
 import { accounts, holdingsSnapshots, instruments, positions, type Database } from "@tego/db";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 
 /** A position with its most recent balance snapshot (balances-only tracking). */
 export type PositionWithBalance = {
@@ -117,7 +117,14 @@ export function createBalanceRepository(db: Database) {
         .from(positions)
         .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
         .where(
-          and(eq(positions.tenantId, tenantId), eq(positions.id, positionId), isNull(positions.deletedAt)),
+          and(
+            eq(positions.tenantId, tenantId),
+            eq(positions.id, positionId),
+            isNull(positions.deletedAt),
+            isNull(positions.closedOn),
+            // A claim's balance comes from its settlement and the payments received.
+            ne(instruments.instrumentType, "claim"),
+          ),
         )
         .limit(1);
       if (position === undefined) return false;

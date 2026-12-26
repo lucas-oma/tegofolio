@@ -13,6 +13,12 @@ export type AppErrorCode =
   | "overdue_exceeds_debt"
   | "status_in_future"
   | "status_already_marked"
+  | "nothing_to_settle"
+  | "settlement_incomplete"
+  | "settlement_outdated"
+  | "netted_exceeds_debts"
+  | "already_settled"
+  | "settlement_has_payments"
   | "invalid_stored_terms"
   | "calendar_not_found"
   | "invalid_terms"
@@ -45,12 +51,17 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "institution_not_found":
     case "position_not_found":
     case "payment_not_found":
+    case "nothing_to_settle":
       return 404;
     case "payment_cancelled":
     case "already_renewed":
     case "owner_already_added":
     case "last_household_owner":
     case "status_already_marked":
+    case "settlement_incomplete":
+    case "settlement_outdated":
+    case "already_settled":
+    case "settlement_has_payments":
       return 409;
     case "invalid_stored_terms":
     case "calendar_not_found":
@@ -59,6 +70,7 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "not_matured":
     case "overdue_exceeds_debt":
     case "status_in_future":
+    case "netted_exceeds_debts":
       return 422;
     case "product_not_available":
       return 422;

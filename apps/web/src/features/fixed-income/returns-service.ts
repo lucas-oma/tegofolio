@@ -15,10 +15,12 @@ import {
 } from "@tego/core";
 import { parseFixedRateTerms, type CalendarReference, type LoadedBusinessDayCalendar } from "@tego/db";
 
-import { type FrozenPositions } from "../resolutions/resolution-repository";
 import { calculateDepositValue, type DepositValue } from "./calculate-deposit-value";
 import { type CalendarLoader } from "./cashflow-service";
 import { type DepositForReturns, type ReturnsRepository } from "./returns-repository";
+
+/** When a deposit's value stopped, for those whose issuer failed. */
+type StoppedDeposits = ReadonlyMap<string, { readonly resolutionDate: IsoDate }>;
 
 /** Returns of a set of deposits in one currency. */
 export type CurrencyReturns = FixedIncomeReturns & { readonly currency: CurrencyCode };
@@ -30,7 +32,7 @@ export type CurrencyReturns = FixedIncomeReturns & { readonly currency: Currency
 async function toValuations(
   deposits: readonly DepositForReturns[],
   loadCalendar: CalendarLoader,
-  frozen: FrozenPositions,
+  frozen: StoppedDeposits,
 ): Promise<{ readonly deposit: DepositForReturns; readonly valuation: FixedIncomeValuation }[]> {
   const calendars = new Map<string, LoadedBusinessDayCalendar | undefined>();
   const calendarFor = async (reference: CalendarReference | null) => {
@@ -96,7 +98,7 @@ export async function calculateReturnsByCurrency(
   dependencies: {
     readonly returns: ReturnsRepository;
     readonly loadCalendar: CalendarLoader;
-    readonly frozen: FrozenPositions;
+    readonly frozen: StoppedDeposits;
   },
 ): Promise<CurrencyReturns[]> {
   const deposits = await dependencies.returns.listDepositsForReturns(input.tenantId, {
@@ -124,12 +126,17 @@ export async function calculateDepositValues(
   dependencies: {
     readonly returns: ReturnsRepository;
     readonly loadCalendar: CalendarLoader;
-    readonly frozen: FrozenPositions;
+    readonly frozen: StoppedDeposits;
     readonly asOf: IsoDate;
+    /** Only this deposit, even if a settlement closed it. */
+    readonly positionId?: string;
   },
 ): Promise<ReadonlyMap<string, DepositValue>> {
-  const { returns, loadCalendar, frozen, asOf } = dependencies;
-  const deposits = await returns.listDepositsForReturns(tenantId, { isOpen: true });
+  const { returns, loadCalendar, frozen, asOf, positionId } = dependencies;
+  const deposits = await returns.listDepositsForReturns(
+    tenantId,
+    positionId === undefined ? { isOpen: true } : { positionId },
+  );
   const values = new Map<string, DepositValue>();
   for (const { deposit, valuation } of await toValuations(deposits, loadCalendar, frozen)) {
     const { terms } = valuation;

@@ -74,11 +74,11 @@ export default async function AccountPage({ params }: AccountPageProps) {
 
   const returnsRepository = createReturnsRepository(db);
   const loadCalendar = (reference: CalendarReference) => findBusinessDayCalendar(db, reference);
-  const frozen = await createResolutionRepository(db).listFrozenPositions(context.value.tenantId, today);
+  const stopped = await createResolutionRepository(db).listStoppedPositions(context.value.tenantId, today);
   const depositValues = await calculateDepositValues(context.value.tenantId, {
     returns: returnsRepository,
     loadCalendar,
-    frozen,
+    frozen: stopped,
     asOf: today,
   });
   const positions = (await createBalanceRepository(db).listPositionsWithLatestBalance(context.value.tenantId))
@@ -110,7 +110,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
 
   const returns = await calculateReturnsByCurrency(
     { tenantId: context.value.tenantId, asOf: today, accountId: account.id },
-    { returns: returnsRepository, loadCalendar, frozen },
+    { returns: returnsRepository, loadCalendar, frozen: stopped },
   );
 
   return (
@@ -149,7 +149,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
             const isDeposit = position.instrument.valuationMode === "accrual";
             const canHavePurpose = isDepositType(position.instrument.instrumentType);
             const asOf = isDeposit
-              ? parseIsoDate(frozen.get(position.positionId)?.resolutionDate ?? today)
+              ? parseIsoDate(stopped.get(position.positionId)?.resolutionDate ?? today)
               : latest === null
                 ? undefined
                 : parseIsoDate(latest.asOfDate);
@@ -201,7 +201,18 @@ export default async function AccountPage({ params }: AccountPageProps) {
                     </span>
                   ) : null}
                 </div>
-                {isDeposit && !canHavePurpose ? null : (
+                {position.instrument.instrumentType === "claim" && account.institution !== null ? (
+                  <p className="w-full text-meta text-muted-foreground">
+                    {t("settlement.claimHint")}{" "}
+                    <Link
+                      href={`/coverage/institutions/${account.institution.id}`}
+                      className="underline underline-offset-4"
+                    >
+                      {t("settlement.open")}
+                    </Link>
+                  </p>
+                ) : null}
+                {(isDeposit && !canHavePurpose) || position.instrument.instrumentType === "claim" ? null : (
                   <details className="w-full">
                     <summary className="cursor-pointer text-sm font-medium text-brand-foreground">
                       {t("balances.edit")}
