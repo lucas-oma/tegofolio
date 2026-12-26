@@ -1,19 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Decimal, err, isPhysicalAsset, ok, parseCurrencyCode, parseIsoDate, type Result } from "@tego/core";
-import { listInstrumentAliases } from "@tego/jurisdictions-loader/catalog";
 
 import { type AppError } from "../../server/domain-error-mapping";
 import { type TenantContext } from "../../server/tenant-context";
 import { type AccountRepository } from "../accounts/account-repository";
 import { type InstitutionRepository } from "../institutions/institution-repository";
 import { resolveIssuer } from "../products/product-issuer";
+import { resolveProductAlias } from "../products/resolve-product-alias";
 import { type BalanceRepository } from "./balance-repository";
 import { type AddBalanceInput, type RecordBalanceInput } from "./balance-schemas";
 
 /**
- * Adds a product and its balance to an account (balances-only tracking). A local product name must exist
- * in the pack of the account's institution and match the chosen core type, so screens never hard-code
- * country-specific products.
+ * Adds a product and its balance to an account (balances-only tracking).
  */
 export async function addBalance(
   context: TenantContext,
@@ -35,18 +33,8 @@ export async function addBalance(
   const account = await repositories.accounts.findAccount(context.tenantId, input.accountId);
   if (account === undefined) return err({ code: "account_not_found" });
 
-  let alias: { key: string; jurisdictionCode: string } | null = null;
-  if (input.aliasKey !== undefined) {
-    const jurisdictionCode = account.institution?.jurisdictionCode;
-    const known =
-      jurisdictionCode === undefined
-        ? undefined
-        : listInstrumentAliases(jurisdictionCode).find((candidate) => candidate.id === input.aliasKey);
-    if (jurisdictionCode === undefined || known?.instrumentType !== input.instrumentType) {
-      return err({ code: "product_not_available" });
-    }
-    alias = { key: input.aliasKey, jurisdictionCode };
-  }
+  const alias = resolveProductAlias(input, account);
+  if (!alias.ok) return alias;
 
   const currency = parseCurrencyCode(input.currency);
   const asOfDate = parseIsoDate(input.asOfDate);
@@ -69,7 +57,7 @@ export async function addBalance(
   const positionId = await repositories.balances.addBalance(context.tenantId, {
     accountId: account.id,
     instrumentType: input.instrumentType,
-    alias,
+    alias: alias.value,
     name: input.name,
     issuerInstitutionId: issuer.value,
     currency: currency.value,
