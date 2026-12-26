@@ -296,3 +296,12 @@ export {
   type OwnCoveredPart,
   type UncoveredPart,
 } from "./own-coverage";
+export {
+  calculateUnitHolding,
+  findPriceOn,
+  type DatedPrice,
+  type OpeningUnits,
+  type UnitEntry,
+  type UnitHolding,
+  type UnitsNotHeldError,
+} from "./unit-holding";
