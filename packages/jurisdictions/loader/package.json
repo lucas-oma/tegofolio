@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./catalog": "./src/catalog/index.ts",
     "./directory": "./src/catalog/directory.ts",
+    "./price-index": "./src/catalog/price-index.ts",
     "./demo": "./src/catalog/demo.ts"
   },
   "scripts": {

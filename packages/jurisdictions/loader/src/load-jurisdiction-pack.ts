@@ -23,10 +23,12 @@ import {
   packManifestSchema,
   packMessagesSchema,
   parameterSeriesSchema,
+  priceIndexSchema,
   type ContributionLimitsFile,
   type DemoHousehold,
   type HolidayCalendar,
   type InstitutionDirectory,
+  type PriceIndex,
   type InstitutionsFile,
   type InstrumentAliasesFile,
   type PackManifest,
@@ -50,6 +52,7 @@ export type JurisdictionPack = {
   readonly contributionLimits: ContributionLimitsFile["limits"];
   /** The list to search when adding an institution, if the pack has one (ADR-0035). */
   readonly institutionDirectory: InstitutionDirectory | undefined;
+  readonly priceIndex: PriceIndex | undefined;
   /** The example household, if the pack has one (ADR-0032). */
   readonly demo: DemoHousehold | undefined;
   /** Pack labels by language (`es`, `en`…). */
@@ -112,6 +115,9 @@ export async function loadJurisdictionPack(options: {
     ? await loadFile("institution-directory.json", institutionDirectorySchema, "json")
     : undefined;
 
+  const priceIndex = (await exists(path.join(packDirectory, "price-index.json")))
+    ? await loadFile("price-index.json", priceIndexSchema, "json")
+    : undefined;
   const demo = (await exists(path.join(packDirectory, "demo/household.yaml")))
     ? await loadFile("demo/household.yaml", demoHouseholdSchema)
     : undefined;
@@ -157,6 +163,7 @@ export async function loadJurisdictionPack(options: {
     calendars: calendars.map(({ value }) => value),
     contributionLimits: contributionLimitsFile.limits,
     institutionDirectory,
+    priceIndex,
     demo,
     messagesByLanguage: Object.fromEntries(messages.map(({ name, value }) => [name, value])),
     verificationItems,

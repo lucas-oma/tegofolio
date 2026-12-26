@@ -32,6 +32,7 @@ export {
   packManifestSchema,
   packMessagesSchema,
   parameterSeriesSchema,
+  priceIndexSchema,
   type ContributionLimitsFile,
   type FixedRateTermDefaults,
   type HolidayCalendar,
@@ -40,4 +41,5 @@ export {
   type InstrumentAliasesFile,
   type PackManifest,
   type PackMessages,
+  type PriceIndex,
 } from "./pack-files-schema";

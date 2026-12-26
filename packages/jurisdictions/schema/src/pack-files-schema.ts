@@ -131,6 +131,31 @@ export const institutionDirectorySchema = z.strictObject({
 });
 export type InstitutionDirectory = z.infer<typeof institutionDirectorySchema>;
 
+/**
+ * `price-index.json` (optional): the official consumer price index of the pack's currency, to compare what
+ * the household's money did with inflation (ADR-0037 §5). A month the source didn't publish is left out.
+ */
+export const priceIndexSchema = z.strictObject({
+  /** The office that publishes it, credited where its figures are used. */
+  publisher: z.string().min(1),
+  source: sourceReferenceSchema,
+  retrievedOn: isoDateSchema,
+  months: z
+    .array(
+      z.strictObject({
+        month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, { error: "Expected a month like 2026-11" }),
+        value: decimalStringSchema.refine((value) => value.greaterThan(0), {
+          error: "Expected more than zero",
+        }),
+      }),
+    )
+    .min(1)
+    .refine((months) => months.every(({ month }, index) => month > (months[index - 1]?.month ?? "")), {
+      error: "Months go in order, each one once",
+    }),
+});
+export type PriceIndex = z.infer<typeof priceIndexSchema>;
+
 /** `instrument-aliases.yaml`: local product names mapped to core instrument types. */
 /**
  * The usual technical terms of a local fixed-rate product (ADR-0021). They prefill the "add deposit" form
