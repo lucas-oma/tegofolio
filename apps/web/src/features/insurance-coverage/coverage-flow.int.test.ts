@@ -131,7 +131,7 @@ async function getCoverage(context: TenantContext, asOf = AS_OF): Promise<Covera
   return coverageResponseSchema.parse(toCoverageResponse(coverage.value));
 }
 
-type Amounts = CoverageResponse["totals"][number];
+type Amounts = Pick<CoverageResponse["totals"][number], "covered" | "netted" | "uncovered">;
 const plain = ({ covered, netted, uncovered }: Amounts) => [covered.amount, netted.amount, uncovered.amount];
 
 describe("household coverage (ADR-0027)", () => {

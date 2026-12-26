@@ -4,12 +4,13 @@ import {
   PAYOUT_ORDERINGS,
   RESOLUTION_MECHANISMS,
   UNCOVERED_REASONS,
+  sumMoney,
   UNDETERMINED_REASONS,
   type Money,
 } from "@tego/core";
 import { z } from "zod";
 
-import { type HouseholdCoverage, type HouseholdHolding } from "./coverage-service";
+import { type HouseholdCoverage, type HouseholdHolding, type OwnCovered } from "./coverage-service";
 import { type FailureSimulation } from "./failure-service";
 
 const moneySchema = z.object({
@@ -24,10 +25,25 @@ const amountsShape = {
   uncovered: moneySchema,
 };
 
+const ownCoveredSchema = z
+  .object({
+    covered: moneySchema,
+    uncovered: moneySchema.describe("Covered by neither"),
+    lines: z.array(z.object({ ownCoverageId: z.uuid(), name: z.string(), amount: moneySchema })),
+  })
+  .describe("What coverage the household defined itself takes of the uncovered amount. Not official");
+
 /** The household's coverage, as returned by the public API. covered + netted + uncovered = total. */
 export const coverageResponseSchema = z.object({
   asOf: z.iso.date(),
-  totals: z.array(z.object(amountsShape)).describe("One entry per scheme currency"),
+  totals: z
+    .array(
+      z.object({
+        ...amountsShape,
+        ownCovered: moneySchema.describe("The part of `uncovered` the household's own coverage takes"),
+      }),
+    )
+    .describe("One entry per scheme currency"),
   institutions: z.array(
     z.object({
       institutionKey: z.string(),
@@ -45,6 +61,7 @@ export const coverageResponseSchema = z.object({
           ownershipCategory: z.string().nullable(),
           cap: moneySchema.nullable().describe("null when coverage has no cap"),
           ...amountsShape,
+          own: ownCoveredSchema,
           uncoveredByReason: z.array(z.object({ reason: z.enum(UNCOVERED_REASONS), amount: moneySchema })),
           positions: z.array(z.object({ positionId: z.uuid(), ...amountsShape })),
           isNettingOrderAssumed: z.boolean(),
@@ -68,6 +85,19 @@ export const coverageResponseSchema = z.object({
       ]),
     }),
   ),
+  ownOnly: z
+    .array(
+      z.object({
+        institutionKey: z.string(),
+        name: z.string(),
+        total: moneySchema,
+        own: ownCoveredSchema,
+      }),
+    )
+    .describe("Money whose official coverage is unknown but the household's own coverage reaches"),
+  ownUndeterminedPositionIds: z
+    .array(z.uuid())
+    .describe("Own coverage couldn't be applied to these, e.g. without an exchange rate"),
   outsideInstitutions: z.array(moneySchema),
   schemes: z.array(
     z.object({
@@ -100,6 +130,12 @@ const toAmounts = ({ total, covered, netted, uncovered }: Amounts) => ({
   uncovered: toMoney(uncovered),
 });
 
+const toOwnCovered = ({ covered, uncovered, lines }: OwnCovered) => ({
+  covered: toMoney(covered),
+  uncovered: toMoney(uncovered),
+  lines: lines.map(({ ownCoverageId, name, amount }) => ({ ownCoverageId, name, amount: toMoney(amount) })),
+});
+
 /** The rules of a version whose source still has an open question. */
 export function listUnverifiedRules(sources: HouseholdCoverage["schemes"][number]["version"]["sources"]) {
   return Object.entries(sources).flatMap(([rule, source]) => (source.todoVerify === undefined ? [] : [rule]));
@@ -108,7 +144,10 @@ export function listUnverifiedRules(sources: HouseholdCoverage["schemes"][number
 export function toCoverageResponse(coverage: HouseholdCoverage): CoverageResponse {
   return {
     asOf: coverage.asOf,
-    totals: coverage.totals.map(toAmounts),
+    totals: coverage.totals.map((totals) => ({
+      ...toAmounts(totals),
+      ownCovered: toMoney(totals.ownCovered),
+    })),
     institutions: coverage.institutions.map(
       ({ institutionKey, name, schemeId, isMember, resolution, units }) => ({
         institutionKey,
@@ -125,6 +164,7 @@ export function toCoverageResponse(coverage: HouseholdCoverage): CoverageRespons
           ownershipCategory: unit.ownershipCategory,
           cap: unit.cap.type === "limited" ? toMoney(unit.cap.amount) : null,
           ...toAmounts(unit),
+          own: toOwnCovered(unit.own),
           uncoveredByReason: unit.uncoveredByReason.map(({ reason, amount }) => ({
             reason,
             amount: toMoney(amount),
@@ -141,6 +181,13 @@ export function toCoverageResponse(coverage: HouseholdCoverage): CoverageRespons
       }),
     ),
     undetermined: [...coverage.undetermined],
+    ownOnly: coverage.ownOnly.map(({ institutionKey, name, total, own }) => ({
+      institutionKey,
+      name,
+      total: toMoney(total),
+      own: toOwnCovered(own),
+    })),
+    ownUndeterminedPositionIds: [...coverage.ownUndetermined],
     outsideInstitutions: coverage.outsideInstitutions.map(toMoney),
     schemes: coverage.schemes.map(({ scheme, version, activeOverrideIds, rulesHash }) => ({
       schemeId: scheme.id,
@@ -172,6 +219,7 @@ export const failureSimulationResponseSchema = z.object({
       insured: moneySchema,
       netted: moneySchema,
       claim: moneySchema.describe("Left to claim in the liquidation, with no date and no guarantee"),
+      ownCovered: moneySchema.describe("The part of `claim` the household's own coverage says it covers"),
       insurance: z
         .object({
           deadline: z.iso.date().nullable().describe("null when the scheme sets no deadline"),
@@ -197,11 +245,17 @@ export function toFailureSimulationResponse(simulation: FailureSimulation): Fail
     institutionKey: simulation.institutionKey,
     name: simulation.name,
     resolutionDate: simulation.resolutionDate,
-    outcomes: simulation.outcomes.map(({ applied, insured, netted, claim, insurance }) => ({
+    outcomes: simulation.outcomes.map(({ applied, insured, netted, claim, insurance, coverage }) => ({
       schemeId: applied?.scheme.id ?? null,
       insured: toMoney(insured),
       netted: toMoney(netted),
       claim: toMoney(claim),
+      ownCovered: toMoney(
+        sumMoney(
+          coverage.units.map(({ own }) => own.covered),
+          claim.currency,
+        ),
+      ),
       insurance:
         insurance === undefined
           ? null

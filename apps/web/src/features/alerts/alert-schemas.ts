@@ -5,6 +5,8 @@ import { z } from "zod";
 /** The figures stored with an alert. Decimals are strings. */
 export const alertDetailsSchema = z.object({
   amount: z.object({ amount: z.string(), currency: z.string() }).optional(),
+  /** What the household's own coverage takes of its uncovered money there. */
+  ownCovered: z.object({ amount: z.string(), currency: z.string() }).optional(),
   /** Fraction of net worth. */
   share: z.string().optional(),
   status: z.enum(INSTITUTION_STATUSES).optional(),

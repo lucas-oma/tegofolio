@@ -9,6 +9,7 @@ import {
   type HouseholdCoverage,
   type HouseholdHolding,
   type InstitutionCoverage,
+  type OwnOnlyCoverage,
 } from "./coverage-service";
 
 /** An institution whose failure can be simulated. */
@@ -30,6 +31,8 @@ export type FailureSimulation = FailureCandidate & {
   readonly institutions: readonly NamedInstitution[];
   /** Issued by the institution but held elsewhere (e.g. its bonds at a broker), so not insured here. */
   readonly heldElsewhere: readonly HouseholdHolding[];
+  /** Reached by the household's own coverage, though no official scheme is known. */
+  readonly ownOnly: readonly OwnOnlyCoverage[];
   readonly debts: readonly HouseholdHolding[];
   /** Positions whose coverage can't be worked out yet, so the amounts are partial. */
   readonly undetermined: readonly PositionWithBalance[];
@@ -106,6 +109,7 @@ export function simulateInstitutionFailure(
       ({ positionId, instrumentType }) =>
         instrumentType !== "liability" && !evaluatedIds.has(positionId) && !undeterminedIds.has(positionId),
     ),
+    ownOnly: coverage.ownOnly.filter((entry) => entry.institutionKey === institutionKey),
     debts: issued.filter(({ instrumentType }) => instrumentType === "liability"),
     undetermined: findPositions(
       coverage.holdings

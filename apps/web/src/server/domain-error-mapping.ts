@@ -24,6 +24,9 @@ export type AppErrorCode =
   | "terms_not_available"
   | "payment_before_failure"
   | "expected_exceeds_claim"
+  | "ends_before_start"
+  | "no_products_chosen"
+  | "no_place_chosen"
   | "invalid_stored_terms"
   | "calendar_not_found"
   | "invalid_terms"
@@ -50,6 +53,8 @@ export type AppError = DomainError<AppErrorCode>;
 export function toHttpStatus(code: AppErrorCode): number {
   switch (code) {
     case "invalid_request":
+    case "no_products_chosen":
+    case "no_place_chosen":
       return 400;
     case "not_found":
     case "account_not_found":
@@ -81,6 +86,7 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "terms_not_available":
     case "payment_before_failure":
     case "expected_exceeds_claim":
+    case "ends_before_start":
       return 422;
     case "product_not_available":
       return 422;

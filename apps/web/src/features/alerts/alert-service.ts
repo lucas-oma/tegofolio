@@ -65,7 +65,9 @@ export async function refreshAlerts(
   const isValueMissing = undetermined.some(({ reason }) => reason === "missing_value");
   const { findings, uncheckedRules } = evaluateAlertRules({
     // Once it failed, moving money out is no longer possible.
-    units: institutions.filter(({ resolution }) => resolution === undefined).flatMap(({ units }) => units),
+    units: institutions
+      .filter(({ resolution }) => resolution === undefined)
+      .flatMap(({ units }) => units.map((unit) => ({ ...unit, ownCovered: unit.own.covered }))),
     isCoverageComplete: undetermined.length === 0,
     exposure: exposure.ok && !isValueMissing ? exposure.value : undefined,
     statuses: [...events].flatMap(([institutionId, entries]) => {
@@ -106,7 +108,7 @@ export async function setAlertThresholds(
 }
 
 function toAlertDraft(finding: AlertFinding, coverage: HouseholdCoverage): AlertDraft {
-  const { rule, dedupeKey, institutionKey, ownerId, positionId, amount, share, status } = finding;
+  const { rule, dedupeKey, institutionKey, ownerId, positionId, amount, ownCovered, share, status } = finding;
   // A key is an institution's id, or its group's when the group counts as one.
   const institution = coverage.holdings
     .flatMap(({ issuer, holder }) => [issuer, holder])
@@ -129,6 +131,9 @@ function toAlertDraft(finding: AlertFinding, coverage: HouseholdCoverage): Alert
       ...(amount === undefined
         ? {}
         : { amount: { amount: amount.amount.toFixed(), currency: amount.currency } }),
+      ...(ownCovered === undefined
+        ? {}
+        : { ownCovered: { amount: ownCovered.amount.toFixed(), currency: ownCovered.currency } }),
       ...(share === undefined ? {} : { share: share.toDecimalPlaces(4).toFixed() }),
       ...(status === undefined ? {} : { status }),
     },
