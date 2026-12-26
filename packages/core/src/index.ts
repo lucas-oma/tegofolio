@@ -74,6 +74,7 @@ export {
   isIssuerObligation,
   type InstrumentType,
   PHYSICAL_ASSET_TYPES,
+  UNIT_INSTRUMENT_TYPES,
   isPhysicalAsset,
 } from "./instrument-type";
 export {
@@ -305,3 +306,4 @@ export {
   type UnitHolding,
   type UnitsNotHeldError,
 } from "./unit-holding";
+export { calculateUnitReturns, type UnitIncome, type UnitReturns } from "./unit-returns";

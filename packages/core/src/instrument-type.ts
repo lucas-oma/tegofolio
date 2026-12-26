@@ -66,6 +66,14 @@ export function isPhysicalAsset(type: InstrumentType): boolean {
   return PHYSICAL_ASSET_TYPES.some((candidate) => candidate === type);
 }
 
+/** Types that can be held as units with a price: shares, funds, coins (ADR-0037 §2). */
+export const UNIT_INSTRUMENT_TYPES = [
+  "stock",
+  "etf",
+  "investment_fund",
+  "crypto",
+] as const satisfies readonly InstrumentType[];
+
 /** Types whose value can come from fixed-rate terms (a schedule of interest and principal, ADR-0019). */
 export const FIXED_RATE_INSTRUMENT_TYPES = [
   "time_deposit",
