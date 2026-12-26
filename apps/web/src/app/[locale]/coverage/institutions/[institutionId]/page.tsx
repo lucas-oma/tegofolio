@@ -13,11 +13,14 @@ import { createBalanceRepository } from "../../../../../features/balances/balanc
 import { createInstitutionRepository } from "../../../../../features/institutions/institution-repository";
 import { getHouseholdCoverage } from "../../../../../features/insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../../../../../features/insurance-coverage/create-coverage-dependencies";
-import { PrivateValue } from "../../../../../features/privacy/private-value";
 import { MarkStatusForm } from "../../../../../features/resolutions/components/mark-status-form";
+import { PayoutStages } from "../../../../../features/resolutions/components/payout-stages";
 import { RetractStatusForm } from "../../../../../features/resolutions/components/retract-status-form";
 import { SettleForm } from "../../../../../features/resolutions/components/settle-form";
+import { SettledClaimsList } from "../../../../../features/resolutions/components/settled-claims";
 import { UndoSettlementForm } from "../../../../../features/resolutions/components/undo-settlement-form";
+import { createPayoutStageRepository } from "../../../../../features/resolutions/payout-stage-repository";
+import { listPayoutStages } from "../../../../../features/resolutions/payout-stage-service";
 import { createResolutionRepository } from "../../../../../features/resolutions/resolution-repository";
 import { createSettlementRepository } from "../../../../../features/resolutions/settlement-repository";
 import {
@@ -112,27 +115,12 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
             {proposal?.ok === true ? (
               <p className="text-sm text-uncovered-foreground">{t("settlement.moreProducts")}</p>
             ) : null}
-            {settlement.shares.map((share) => (
-              <div
-                key={`${share.householdMemberId}/${share.currency}`}
-                className="flex flex-col gap-1 text-sm"
-              >
-                <h3 className="font-semibold">{share.ownerName}</h3>
-                <dl className="flex flex-col gap-1">
-                  {(["insured", "netted", "claim"] as const).map((bucket) => (
-                    <div key={bucket} className="flex flex-wrap items-baseline justify-between gap-x-4">
-                      <dt className="text-muted-foreground">{t(`settlement.summary.${bucket}`)}</dt>
-                      <dd>
-                        <PrivateValue
-                          value={formatMoney(share[bucket], { locale: formatLocale })}
-                          className="font-semibold tabular-nums"
-                        />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            ))}
+            <SettledClaimsList
+              settlement={settlement}
+              positions={positions}
+              stopped={await coverageDependencies.resolutions.listStoppedPositions(tenantId, today)}
+              today={today}
+            />
             <div className="flex flex-col gap-1 text-sm">
               <h3 className="font-semibold">{t("settlement.closed")}</h3>
               <ul className="flex flex-col gap-1">
@@ -184,6 +172,20 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
         <Card className="mt-8 bg-uncovered-soft text-uncovered-foreground shadow-none">
           <p>{t("errors.settlement_incomplete")}</p>
         </Card>
+      ) : null}
+
+      {status === "in_resolution" ? (
+        <PayoutStages
+          institutionId={institution.id}
+          currency={quoteCurrency}
+          today={today}
+          stages={await listPayoutStages(context.value, institution.id, settlement, {
+            ...coverageDependencies,
+            stages: createPayoutStageRepository(db),
+            settlements: createSettlementRepository(db),
+            asOf: today,
+          })}
+        />
       ) : null}
 
       {records.length === 0 ? null : (

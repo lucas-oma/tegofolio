@@ -45,6 +45,34 @@ test("marking a bank's failure, confirming the amounts, and undoing both", async
   await expect(page.getByText(t("settlement.names.uncovered"), { exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: t("settlement.open") }).click();
+  // The authority pays in stages, and the first payment arrives.
+  await page.getByText(t("settlement.stages.add"), { exact: true }).click();
+  await page.getByLabel(t("settlement.stages.ceiling", { currency: "PYG" })).fill(fmt.number("121760000"));
+  await page.getByRole("button", { name: t("settlement.stages.submit") }).click();
+  await expect(page.getByText(t("settlement.stages.payout", { name: "Ana" }))).toBeVisible();
+  await expect(page.getByText(fmt.money("121760000", "PYG"), { exact: true })).toBeVisible();
+
+  await page.getByText(t("settlement.payments.record"), { exact: true }).click();
+  await page.getByLabel(t("settlement.payments.amount", { currency: "PYG" })).fill(fmt.number("121760000"));
+  await page.getByRole("button", { name: t("settlement.payments.submit") }).click();
+  // 200,000,000 − 121,760,000
+  await expect(page.getByText(fmt.money("78240000", "PYG"), { exact: true })).toBeVisible();
+
+  await page.getByText(t("settlement.estimate.open"), { exact: true }).click();
+  await page.getByLabel(t("settlement.estimate.amount", { currency: "PYG" })).fill(fmt.number("40000000"));
+  await page.getByRole("button", { name: t("settlement.estimate.submit") }).click();
+  await expect(page.getByText(fmt.money("40000000", "PYG"), { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: t("shell.home") }).click();
+  // Net worth: 78,240,000 still owed + 40,000,000 expected.
+  await expect(page.getByText(fmt.money("118240000", "PYG"), { exact: true }).first()).toBeVisible();
+
+  await page.getByRole("link", { name: t("settlement.open") }).click();
+  await page.getByRole("button", { name: t("settlement.undo") }).click();
+  await expect(page.getByText(t("errors.settlement_has_payments"))).toBeVisible();
+  await page.getByRole("button", { name: t("settlement.payments.undo") }).click();
+  await expect(page.getByRole("button", { name: t("settlement.payments.undo") })).toBeHidden();
+  await page.getByRole("button", { name: t("settlement.stages.remove") }).click();
+  await expect(page.getByRole("button", { name: t("settlement.stages.remove") })).toBeHidden();
   await page.getByRole("button", { name: t("settlement.undo") }).click();
   await expect(page.getByRole("heading", { name: t("settlement.title") })).toBeVisible();
   await page.getByRole("button", { name: t("resolutions.undo"), exact: true }).click();

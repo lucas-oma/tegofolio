@@ -11,13 +11,22 @@ import { getBusinessDate } from "../../server/business-date";
 import { getDatabase } from "../../server/database";
 import { getLocaleFromForm } from "../../server/locale-from-form";
 import { getRequestTenantContext } from "../../server/request-tenant-context";
+import { createBalanceRepository } from "../balances/balance-repository";
 import { createInstitutionRepository } from "../institutions/institution-repository";
 import { createCoverageDependencies } from "../insurance-coverage/create-coverage-dependencies";
+import { recordClaimPayment, setExpectedRecovery, undoClaimPayment } from "./claim-payment-service";
+import { createPayoutStageRepository } from "./payout-stage-repository";
+import { addPayoutStage, removePayoutStage } from "./payout-stage-service";
 import { createResolutionRepository } from "./resolution-repository";
 import {
+  addPayoutStageInputSchema,
   markInstitutionStatusInputSchema,
+  recordClaimPaymentInputSchema,
+  removePayoutStageInputSchema,
   retractInstitutionStatusInputSchema,
+  setExpectedRecoveryInputSchema,
   settleInstitutionInputSchema,
+  undoClaimPaymentInputSchema,
   undoSettlementInputSchema,
 } from "./resolution-schemas";
 import { markInstitutionStatus, retractInstitutionStatus } from "./resolution-service";
@@ -28,6 +37,8 @@ function field(formData: FormData, name: string): string | undefined {
   const value = formData.get(name);
   return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 }
+
+const getToday = () => getBusinessDate({ now: new Date(), timeZone: getServerEnv().BUSINESS_TIME_ZONE });
 
 /** Marks an institution's status for the household. Exchange rates come as one field per currency. */
 export async function markInstitutionStatusAction(
@@ -137,6 +148,138 @@ export async function undoSettlementAction(
   const settlements = createSettlementRepository(getDatabase());
   const undone = await undoSettlement(context.value, input.data.settlementId, settlements);
   if (!undone.ok) return { ok: false, code: undone.error.code };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Records money received for a claim. */
+export async function recordClaimPaymentAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const { formatLocale } = getLocaleFromForm(formData);
+  const amount = parseLocalizedDecimal(field(formData, "amount") ?? "", formatLocale);
+  if (amount === undefined) return { ok: false, code: "invalid_amount" };
+  const input = recordClaimPaymentInputSchema.safeParse({
+    settlementId: field(formData, "settlementId"),
+    householdMemberId: field(formData, "householdMemberId"),
+    currency: field(formData, "currency"),
+    kind: field(formData, "kind"),
+    receivedOn: field(formData, "receivedOn"),
+    amount,
+    depositToPositionId: field(formData, "depositToPositionId"),
+  });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const db = getDatabase();
+  const outcome = await recordClaimPayment(context.value, input.data, {
+    settlements: createSettlementRepository(db),
+    balances: createBalanceRepository(db),
+    resolutions: createResolutionRepository(db),
+    asOf: getToday(),
+  });
+  if (!outcome.ok) return { ok: false, code: outcome.error.code };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Undoes a payment recorded for a claim. */
+export async function undoClaimPaymentAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const input = undoClaimPaymentInputSchema.safeParse({
+    settlementId: field(formData, "settlementId"),
+    activityId: field(formData, "activityId"),
+  });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const outcome = await undoClaimPayment(context.value, input.data, {
+    settlements: createSettlementRepository(getDatabase()),
+    asOf: getToday(),
+  });
+  if (!outcome.ok) return { ok: false, code: outcome.error.code };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Sets how much of a claim a person expects to recover; an empty amount removes the estimate. */
+export async function setExpectedRecoveryAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const { formatLocale } = getLocaleFromForm(formData);
+  const raw = field(formData, "expected");
+  const expected = raw === undefined ? null : parseLocalizedDecimal(raw, formatLocale);
+  if (expected === undefined) return { ok: false, code: "invalid_amount" };
+  const input = setExpectedRecoveryInputSchema.safeParse({
+    settlementId: field(formData, "settlementId"),
+    householdMemberId: field(formData, "householdMemberId"),
+    currency: field(formData, "currency"),
+    expected,
+  });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const outcome = await setExpectedRecovery(context.value, input.data, {
+    settlements: createSettlementRepository(getDatabase()),
+    asOf: getToday(),
+  });
+  if (!outcome.ok) return { ok: false, code: outcome.error.code };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Adds a payout stage for the household only. */
+export async function addPayoutStageAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const { formatLocale } = getLocaleFromForm(formData);
+  const cumulativeCeiling = parseLocalizedDecimal(field(formData, "cumulativeCeiling") ?? "", formatLocale);
+  const rawMaximum = field(formData, "maximumBalance");
+  const maximumBalance =
+    rawMaximum === undefined ? undefined : parseLocalizedDecimal(rawMaximum, formatLocale);
+  if (cumulativeCeiling === undefined || (rawMaximum !== undefined && maximumBalance === undefined)) {
+    return { ok: false, code: "invalid_amount" };
+  }
+  const input = addPayoutStageInputSchema.safeParse({
+    institutionId: field(formData, "institutionId"),
+    payableOn: field(formData, "payableOn"),
+    currency: field(formData, "currency"),
+    cumulativeCeiling,
+    maximumBalance,
+    debtTreatment: field(formData, "debtTreatment"),
+    note: field(formData, "note"),
+  });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const db = getDatabase();
+  const outcome = await addPayoutStage(context.value, input.data, {
+    stages: createPayoutStageRepository(db),
+    resolutions: createResolutionRepository(db),
+    asOf: getToday(),
+  });
+  if (!outcome.ok) return { ok: false, code: outcome.error.code };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Removes one of the household's own stages. */
+export async function removePayoutStageAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const input = removePayoutStageInputSchema.safeParse({ stageId: field(formData, "stageId") });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const stages = createPayoutStageRepository(getDatabase());
+  const outcome = await removePayoutStage(context.value, input.data.stageId, stages);
+  if (!outcome.ok) return { ok: false, code: outcome.error.code };
   revalidatePath("/", "layout");
   return { ok: true };
 }
