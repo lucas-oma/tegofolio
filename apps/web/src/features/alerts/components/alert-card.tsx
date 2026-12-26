@@ -18,10 +18,11 @@ export async function AlertCard({ alert }: { readonly alert: StoredAlert }) {
   const formatLocale = FORMAT_LOCALE_BY_LOCALE[locale];
   const { rule, details, resolvedOn } = alert;
   const currency = parseCurrencyCode(details.amount?.currency ?? "");
-  const amount =
-    details.amount !== undefined && currency.ok
-      ? formatMoney(createMoney(details.amount.amount, currency.value), { locale: formatLocale })
+  const format = (figure: typeof details.amount) =>
+    figure !== undefined && currency.ok
+      ? formatMoney(createMoney(figure.amount, currency.value), { locale: formatLocale })
       : "";
+  const amount = format(details.amount);
   const date = (value: string) => {
     const parsed = parseIsoDate(value);
     return parsed.ok ? formatIsoDate(parsed.value, { locale: formatLocale, dateStyle: "medium" }) : value;
@@ -50,6 +51,15 @@ export async function AlertCard({ alert }: { readonly alert: StoredAlert }) {
           amount: () => <PrivateValue value={amount} className="font-semibold tabular-nums" />,
         })}
       </p>
+      {details.ownCovered === undefined ? null : (
+        <p className="text-sm text-muted-foreground">
+          {t.rich("ownCoverage.alert", {
+            amount: () => (
+              <PrivateValue value={format(details.ownCovered)} className="font-semibold tabular-nums" />
+            ),
+          })}
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-meta text-muted-foreground">
           {resolvedOn === null

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { isZeroMoney, type IsoDate, type Money } from "@tego/core";
+import { isZeroMoney, sumMoney, type IsoDate, type Money } from "@tego/core";
 import { getSchemeLabel } from "@tego/jurisdictions-loader/catalog";
 import { Card } from "@tego/ui";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -27,6 +27,14 @@ export async function FailureOutcomeCard({ outcome, resolutionDate }: FailureOut
     <PrivateValue value={formatMoney(value, { locale: formatLocale })} className="tabular-nums" />
   );
   const { insured, netted, claim, insurance, applied, coverage } = outcome;
+  const tOwn = await getTranslations("ownCoverage");
+  const ownCovered = sumMoney(
+    coverage.units.map(({ own }) => own.covered),
+    claim.currency,
+  );
+  const isSelfGuaranteed = coverage.units.some(({ own }) =>
+    own.lines.some(({ isGuaranteedByItself }) => isGuaranteedByItself),
+  );
   const schemeName =
     applied === undefined
       ? undefined
@@ -104,6 +112,17 @@ export async function FailureOutcomeCard({ outcome, resolutionDate }: FailureOut
               <span className="text-uncovered-foreground">{amount(claim)}</span>
             </h3>
             <p className="text-muted-foreground">{t("claimDetail")}</p>
+          </li>
+        )}
+        {isZeroMoney(ownCovered) ? null : (
+          <li className={`${stepClass} border-border`}>
+            <h3 className={rowClass}>
+              {tOwn("whatIfTitle")}
+              {amount(ownCovered)}
+            </h3>
+            <p className="text-muted-foreground">{tOwn("whatIfDetail")}</p>
+            {isSelfGuaranteed ? <p className="text-uncovered-foreground">{tOwn("selfGuaranteed")}</p> : null}
+            <p className="text-muted-foreground">{tOwn("unchecked")}</p>
           </li>
         )}
       </ol>

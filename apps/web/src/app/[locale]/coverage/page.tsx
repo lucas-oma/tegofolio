@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Decimal, parseCurrencyCode, parseIsoDate, type Money } from "@tego/core";
+import { Decimal, isZeroMoney, parseCurrencyCode, parseIsoDate, subtractMoney, type Money } from "@tego/core";
 import { getProviderLabel } from "@tego/jurisdictions-loader/catalog";
-import { Card, Tray } from "@tego/ui";
+import { buttonVariants, Card, Tray } from "@tego/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { AppShell } from "../../../components/shell/app-shell";
@@ -12,6 +12,7 @@ import { CoverageInstitutionCard } from "../../../features/insurance-coverage/co
 import { CoverageSources } from "../../../features/insurance-coverage/components/coverage-sources";
 import { getHouseholdCoverage } from "../../../features/insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../../../features/insurance-coverage/create-coverage-dependencies";
+import { OwnOnlyCard } from "../../../features/own-coverage/components/own-only-card";
 import { PrivateValue } from "../../../features/privacy/private-value";
 import { SettledMoneyNotice } from "../../../features/resolutions/components/settled-money-notice";
 import { createResolutionRepository } from "../../../features/resolutions/resolution-repository";
@@ -103,6 +104,16 @@ export default async function CoveragePage() {
               </p>
             );
           })}
+          {coverage.totals.map(({ uncovered, ownCovered }) =>
+            isZeroMoney(ownCovered) ? null : (
+              <p key={ownCovered.currency} className="text-lead text-muted-foreground">
+                {t.rich("ownCoverage.insight", {
+                  own: () => amount(ownCovered, "font-semibold"),
+                  left: () => amount(subtractMoney(uncovered, ownCovered), "font-semibold"),
+                })}
+              </p>
+            ),
+          )}
         </section>
       )}
 
@@ -122,6 +133,22 @@ export default async function CoveragePage() {
               );
             })}
           </ul>
+        </Card>
+      )}
+
+      {coverage.ownUndetermined.length === 0 ? null : (
+        <Card className="mt-8 flex flex-col gap-3 bg-uncovered-soft text-sm text-uncovered-foreground shadow-none">
+          <p>{t("ownCoverage.undetermined")}</p>
+          <ul className="list-inside list-disc">
+            {coverage.ownUndetermined.map((positionId) => (
+              <li key={positionId}>{coverage.positions.get(positionId)?.instrument.name}</li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {coverage.missingRates.length === 0 ? null : (
+        <Card className="mt-4">
           {coverage.missingRates.map(({ base, quote }) => (
             <SetRateForm key={`${base}/${quote}`} currency={base} baseCurrency={quote} today={today} />
           ))}
@@ -139,6 +166,26 @@ export default async function CoveragePage() {
             />
           ))}
         </Tray>
+      )}
+
+      {coverage.ownOnly.length === 0 ? null : (
+        <div className="mt-8 flex flex-col gap-2">
+          {coverage.ownOnly.map((entry) => (
+            <OwnOnlyCard
+              key={`${entry.institutionKey}/${entry.ownerName ?? ""}/${entry.total.currency}`}
+              entry={entry}
+            />
+          ))}
+        </div>
+      )}
+
+      {isEmpty ? null : (
+        <Link
+          href="/coverage/own"
+          className={buttonVariants({ variant: "outline", size: "small", className: "mt-4" })}
+        >
+          {t("ownCoverage.manage")}
+        </Link>
       )}
 
       {settlements.length === 0 ? null : (

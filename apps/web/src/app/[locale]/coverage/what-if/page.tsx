@@ -13,6 +13,7 @@ import {
   listFailureCandidates,
   simulateInstitutionFailure,
 } from "../../../../features/insurance-coverage/failure-service";
+import { OwnOnlyCard } from "../../../../features/own-coverage/components/own-only-card";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
 import { formatMoney } from "../../../../i18n/format-money";
@@ -133,6 +134,10 @@ export default async function WhatIfPage({ searchParams }: WhatIfPageProps) {
               outcome={outcome}
               resolutionDate={simulation.resolutionDate}
             />
+          ))}
+
+          {simulation.ownOnly.map((entry) => (
+            <OwnOnlyCard key={`${entry.ownerName ?? ""}/${entry.total.currency}`} entry={entry} />
           ))}
 
           {simulation.secondaryMarket.length === 0 ? null : (

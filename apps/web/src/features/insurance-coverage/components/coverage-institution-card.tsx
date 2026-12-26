@@ -9,6 +9,7 @@ import { formatIsoDate } from "../../../i18n/format-iso-date";
 import { formatMoney } from "../../../i18n/format-money";
 import { Link } from "../../../i18n/navigation";
 import { FORMAT_LOCALE_BY_LOCALE } from "../../../i18n/routing";
+import { OwnCoveredLines } from "../../own-coverage/components/own-covered-lines";
 import { PrivateValue } from "../../privacy/private-value";
 import { type HouseholdCoverage, type InstitutionCoverage } from "../coverage-service";
 import { CoverageGauge } from "./coverage-gauge";
@@ -122,6 +123,7 @@ export async function CoverageInstitutionCard(props: CoverageInstitutionCardProp
                 ))}
               </ul>
             )}
+            <OwnCoveredLines own={unit.own} />
             <DebtNettingWarning unit={unit} />
             {unit.isComplete ? null : <p className="text-meta text-muted-foreground">{t("incomplete")}</p>}
             {unit.isNettingOrderAssumed ? (

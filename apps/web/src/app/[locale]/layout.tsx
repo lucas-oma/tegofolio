@@ -46,6 +46,7 @@ const CLIENT_NAMESPACES = [
   "localeSwitcher",
   "netWorth",
   "owners",
+  "ownCoverage",
   "ranges",
   "resolutions",
   "settlement",

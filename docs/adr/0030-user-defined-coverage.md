@@ -79,6 +79,10 @@ One migration, two new tables. No existing table changes.
 | 2.7b | Migration, services and API                                                   |
 | 2.7c | Form and list; coverage, what-if and alert texts                              |
 
+As built: the public API shows own coverage in `/coverage`, `/coverage/what-if` and `/alerts`, but can't add or change
+one. Every public route only reads today, and the first one that writes needs a decision about its security. The input
+schema is ready for it.
+
 ### 6. Tests, written first
 
 One person, ₲300M in time deposits, no debts. Paraguay's cap is ₲228.3M. All own-coverage figures are made up:
