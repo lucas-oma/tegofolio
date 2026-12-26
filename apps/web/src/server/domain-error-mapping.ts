@@ -18,6 +18,11 @@ export type AppErrorCode =
   | "recorded_payments_conflict"
   | "account_has_products"
   | "overdue_exceeds_debt"
+  | "units_not_held"
+  | "units_sold_later"
+  | "entry_before_start"
+  | "investment_has_entries"
+  | "date_in_future"
   | "status_in_future"
   | "status_already_marked"
   | "nothing_to_settle"
@@ -86,6 +91,8 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "renewal_start_fixed":
     case "recorded_payments_conflict":
     case "account_has_products":
+    case "units_sold_later":
+    case "investment_has_entries":
       return 409;
     case "invalid_stored_terms":
     case "calendar_not_found":
@@ -93,6 +100,9 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "receipt_in_future":
     case "not_matured":
     case "overdue_exceeds_debt":
+    case "units_not_held":
+    case "entry_before_start":
+    case "date_in_future":
     case "status_in_future":
     case "netted_exceeds_debts":
     case "payment_exceeds_claims":

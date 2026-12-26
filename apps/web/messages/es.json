@@ -86,7 +86,12 @@
     "product_moved": "Este producto pasó de una entidad a otra. Primero deshacé el traspaso.",
     "renewal_start_fixed": "Este depósito renovó a otro, así que empieza el día en que se pagó el anterior. Si esa fecha está mal, deshacé la renovación y corregí el depósito anterior.",
     "recorded_payments_conflict": "Un cobro que registraste no coincide con estas condiciones: fue parcial, cambió su fecha o devolvió otro capital. Deshacé ese cobro, corregí las condiciones y registralo de nuevo.",
-    "account_has_products": "Esta cuenta todavía tiene productos, o guarda el historial de otros ya cerrados. Eliminá primero los productos."
+    "account_has_products": "Esta cuenta todavía tiene productos, o guarda el historial de otros ya cerrados. Eliminá primero los productos.",
+    "units_not_held": "No podés vender más de lo que tenías en esa fecha.",
+    "units_sold_later": "No se puede deshacer: una venta posterior usa esas unidades. Deshacé primero esa venta.",
+    "entry_before_start": "La fecha es anterior al día desde el que cargaste esta inversión.",
+    "investment_has_entries": "Esta inversión ya tiene movimientos. Registrá una compra o una venta para cambiar cuántas unidades tenés.",
+    "date_in_future": "La fecha no puede ser posterior a hoy."
   },
   "shell": {
     "navigation": "Navegación principal",

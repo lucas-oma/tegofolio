@@ -1,7 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { type CurrencyCode, type InstrumentType, type IsoDate, type TenantId } from "@tego/core";
+import {
+  calculateUnitHolding,
+  Decimal,
+  type CurrencyCode,
+  type InstrumentType,
+  type IsoDate,
+  type TenantId,
+} from "@tego/core";
 import { accounts, holdingsSnapshots, instruments, positions, type Database } from "@tego/db";
 import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
+
+import {
+  END_OF_TIME,
+  findLatestPrice,
+  isUnitEntry,
+  loadUnitHistories,
+  type UnitHistory,
+} from "../investments/unit-history";
 
 /** A position with its most recent balance snapshot (balances-only tracking). */
 export type PositionWithBalance = {
@@ -99,6 +114,26 @@ export async function insertBalance(
   return position.id;
 }
 
+/** Units × latest price, as a balance on the price's date; `null` when there are units but no price. */
+function toUnitsValue(history: UnitHistory | undefined): PositionWithBalance["latest"] {
+  if (history === undefined) return null;
+  const { currency, opening, entries } = history;
+  const holding = calculateUnitHolding({
+    currency,
+    opening,
+    entries: entries.filter(isUnitEntry),
+    asOf: END_OF_TIME,
+  });
+  if (!holding.ok) return null;
+  const { quantity } = holding.value;
+  const price = findLatestPrice(history);
+  const value = quantity.isZero() ? new Decimal(0) : price?.price.amount.times(quantity);
+  const asOfDate = quantity.isZero() ? (entries.at(-1)?.date ?? opening?.date) : price?.date;
+  return value === undefined || asOfDate === undefined
+    ? null
+    : { asOfDate, principalAmount: value.toFixed(), accruedInterestAmount: null, overdueAmount: null };
+}
+
 /** Balance data access, scoped to one household. */
 export function createBalanceRepository(db: Database) {
   return {
@@ -130,6 +165,8 @@ export function createBalanceRepository(db: Database) {
             isNull(positions.closedOn),
             // A claim's balance comes from its settlement and the payments received.
             ne(instruments.instrumentType, "claim"),
+            // Held in units: its value is units × price.
+            ne(instruments.valuationMode, "market_price"),
           ),
         )
         .limit(1);
@@ -148,7 +185,7 @@ export function createBalanceRepository(db: Database) {
       return true;
     },
 
-    /** Open positions of the household with their latest snapshot, in one query. */
+    /** Open positions of the household with their latest balance, or units × latest price. */
     async listPositionsWithLatestBalance(tenantId: TenantId): Promise<PositionWithBalance[]> {
       const rows = await db
         .selectDistinctOn([positions.id], {
@@ -162,6 +199,13 @@ export function createBalanceRepository(db: Database) {
         .where(and(eq(positions.tenantId, tenantId), isNull(positions.deletedAt), isNull(positions.closedOn)))
         // One row per position: its newest snapshot. The history isn't read.
         .orderBy(positions.id, desc(holdingsSnapshots.asOfDate));
+      const histories = await loadUnitHistories(
+        db,
+        tenantId,
+        rows
+          .filter(({ instrument }) => instrument.valuationMode === "market_price")
+          .map(({ position }) => position.id),
+      );
       return rows
         .sort((a, b) => a.position.createdAt.getTime() - b.position.createdAt.getTime())
         .map(({ position, instrument, snapshot }) => ({
@@ -181,15 +225,16 @@ export function createBalanceRepository(db: Database) {
             issuerInstitutionId: instrument.issuerInstitutionId,
           },
           latest:
-            // Units without a known cost have no amount.
-            snapshot === null || snapshot.principalAmount === null
-              ? null
-              : {
-                  asOfDate: snapshot.asOfDate,
-                  principalAmount: snapshot.principalAmount,
-                  accruedInterestAmount: snapshot.accruedInterestAmount,
-                  overdueAmount: snapshot.overdueAmount,
-                },
+            instrument.valuationMode === "market_price"
+              ? toUnitsValue(histories.get(position.id))
+              : snapshot === null || snapshot.principalAmount === null
+                ? null
+                : {
+                    asOfDate: snapshot.asOfDate,
+                    principalAmount: snapshot.principalAmount,
+                    accruedInterestAmount: snapshot.accruedInterestAmount,
+                    overdueAmount: snapshot.overdueAmount,
+                  },
         }));
     },
   };

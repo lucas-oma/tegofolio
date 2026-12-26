@@ -86,7 +86,12 @@
     "product_moved": "This product moved from one institution to another. Undo the move first.",
     "renewal_start_fixed": "This deposit renewed another one, so it starts the day that one was paid. If that date is wrong, undo the renewal and correct the previous deposit.",
     "recorded_payments_conflict": "A payment you recorded doesn't fit these terms: it was partial, its date changed, or it returned a different principal. Undo that payment, correct the terms and record it again.",
-    "account_has_products": "This account still has products, or keeps the history of others already closed. Delete the products first."
+    "account_has_products": "This account still has products, or keeps the history of others already closed. Delete the products first.",
+    "units_not_held": "You can't sell more than you had on that date.",
+    "units_sold_later": "This can't be undone: a later sale uses those units. Undo that sale first.",
+    "entry_before_start": "The date is before the day this investment starts from.",
+    "investment_has_entries": "This investment already has entries. Record a purchase or a sale to change how many units you have.",
+    "date_in_future": "The date can't be later than today."
   },
   "shell": {
     "navigation": "Main navigation",
