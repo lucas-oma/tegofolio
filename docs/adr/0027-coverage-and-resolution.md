@@ -144,9 +144,28 @@ Steps 2.6 and 2.7 get their own short ADR with final columns before their migrat
 | 2.5  | What-if simulator                                                                           |
 | 2.6  | Real failures: freeze, transfer, payouts, claims                                            |
 | 2.7  | User-defined coverage                                                                       |
+| Next | Plain-language guide for people who use Tego (`docs/how-it-works.md`). See below            |
 | 2.8  | Demo data per pack, then cloud deploy and the public coverage calculator                    |
+| Last | The guide as pages inside the app (`/docs`), once phase 2 is done. See below                |
 
 Each step is split into commits of under about 400 lines.
+
+Two documentation items were added by the owner on 2026-12-26. Each one starts only with the owner's go-ahead:
+
+- **Plain-language guide**, after 2.7 and before 2.8: `docs/how-it-works.md`, for people who use Tego, not
+  developers. One section per topic: accounts and deposits, coverage, one's own coverage, institution failures
+  (with payments, claims and moving deposits), debts, alerts, and glossary. It says what Tego does, what it doesn't,
+  and small behaviours that today are only in the code or tests, such as choosing the ownership category again after
+  moving a US account.
+  - Every statement is checked against the code and tests, not only the design notes. The owner is told about any
+    disagreement.
+  - Spanish (voseo) and English, with the same structure. Each section links to its design note.
+  - Legal figures not confirmed with an official source are marked. No investment advice and no other products' names.
+  - It's updated after 2.8 if the demo data changes anything.
+- **Docs pages inside the app**, when phase 2 is done: the guide at `/docs`, one page per section with a side menu, in
+  both languages and with our design system. Readable without signing in, and included when self-hosting. The guide is
+  the only source of the text. A short design note comes first, covering how the pages are built, whether search is
+  needed and any new dependency, and is shown to the owner before building.
 
 ### 8. Tests, written first
 
