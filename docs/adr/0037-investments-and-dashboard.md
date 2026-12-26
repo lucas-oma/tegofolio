@@ -27,6 +27,14 @@ A house, a car or a watch is a product whose value the person enters, with its d
 institution and never counts for coverage. A mortgage stays a debt. Automatic valuations stay out until there's a source
 to connect; the interface already exists.
 
+As built in step 3.1:
+
+- Each one is a position in an account of its own, so it can have its own owners. Account lists leave that account out,
+  and nothing else can be added to it.
+- It counts in net worth, never as money outside institutions.
+- Something sold can only be deleted, which removes it from every date. Recording the sale comes with step 3.4, when net
+  worth over time needs it.
+
 ### 2. Shares, ETFs, funds and crypto: quantity × price
 
 - **Quantity** comes from what the person records, in one of two ways, chosen **per product**:
