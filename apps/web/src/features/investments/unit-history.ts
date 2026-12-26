@@ -15,7 +15,7 @@ import {
   type UnitIncome,
 } from "@tego/core";
 import { activities, holdingsSnapshots, instruments, positions, prices, type Database } from "@tego/db";
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 
 import { groupBy } from "../../server/group-by";
 import { isNotReversed } from "../fixed-income/reverse-activities";
@@ -96,6 +96,8 @@ export async function loadUnitHistories(
   executor: Database | Transaction,
   tenantId: TenantId,
   positionIds: readonly string[],
+  /** Leaves out units entered by hand after this day. Entries and prices keep their dates. */
+  pastDate?: IsoDate,
 ): Promise<ReadonlyMap<string, UnitHistory>> {
   if (positionIds.length === 0) return new Map();
   const ids = [...positionIds];
@@ -108,7 +110,13 @@ export async function loadUnitHistories(
     })
     .from(positions)
     .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
-    .leftJoin(holdingsSnapshots, eq(holdingsSnapshots.positionId, positions.id))
+    .leftJoin(
+      holdingsSnapshots,
+      and(
+        eq(holdingsSnapshots.positionId, positions.id),
+        pastDate === undefined ? undefined : lte(holdingsSnapshots.asOfDate, pastDate),
+      ),
+    )
     .where(
       and(
         eq(positions.tenantId, tenantId),

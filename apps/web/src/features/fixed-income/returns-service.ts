@@ -136,14 +136,16 @@ export async function calculateDepositValues(
     readonly loadCalendar: CalendarLoader;
     readonly frozen: StoppedDeposits;
     readonly asOf: IsoDate;
+    /** Values what was held on `asOf`, a past day, instead of what is held now. */
+    readonly isPast?: boolean;
     /** Only this deposit, even if a settlement closed it. */
     readonly positionId?: string;
   },
 ): Promise<ReadonlyMap<string, DepositValue>> {
-  const { returns, loadCalendar, frozen, asOf, positionId } = dependencies;
+  const { returns, loadCalendar, frozen, asOf, isPast = false, positionId } = dependencies;
   const deposits = await returns.listDepositsForReturns(
     tenantId,
-    positionId === undefined ? { isOpen: true } : { positionId },
+    positionId === undefined ? { openOn: isPast ? asOf : "today" } : { positionId },
   );
   const values = new Map<string, DepositValue>();
   for (const { deposit, valuation } of await toValuations(deposits, loadCalendar, frozen)) {

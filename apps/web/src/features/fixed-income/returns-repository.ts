@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Decimal, type TenantId } from "@tego/core";
+import { Decimal, type IsoDate, type TenantId } from "@tego/core";
 import { activities, expectedCashflows, instruments, positions, type Database } from "@tego/db";
-import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, lte, ne, sql } from "drizzle-orm";
 
+import { isOpenOn } from "../../server/is-open-on";
 import { isNotTransferred } from "./is-not-transferred";
 
 /** A deposit valued from its terms, with what its returns need. Raw values; the service parses them. */
@@ -35,10 +36,11 @@ export function createReturnsRepository(db: Database) {
         readonly positionId?: string;
         /** A chain of renewals: the deposits' returns are combined. */
         readonly positionIds?: readonly string[];
-        /** Only deposits still open (renewed ones are closed). */
-        readonly isOpen?: boolean;
+        /** Only deposits still open (renewed ones are closed): today, or at the end of a past day. */
+        readonly openOn?: "today" | IsoDate;
       } = {},
     ): Promise<DepositForReturns[]> {
+      const pastDate = filter.openOn === "today" ? undefined : filter.openOn;
       const held = await db
         .select({
           positionId: positions.id,
@@ -53,8 +55,9 @@ export function createReturnsRepository(db: Database) {
             eq(positions.tenantId, tenantId),
             isNull(positions.deletedAt),
             eq(instruments.valuationMode, "accrual"),
-            isNotTransferred(),
-            filter.isOpen === true ? isNull(positions.closedOn) : undefined,
+            // Before it moved, the original was the one held.
+            pastDate === undefined ? isNotTransferred() : lte(positions.openedOn, pastDate),
+            filter.openOn === undefined ? undefined : isOpenOn(pastDate),
             filter.accountId === undefined ? undefined : eq(positions.accountId, filter.accountId),
             filter.positionId === undefined ? undefined : eq(positions.id, filter.positionId),
             filter.positionIds === undefined ? undefined : inArray(positions.id, [...filter.positionIds]),

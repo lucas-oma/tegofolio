@@ -42,6 +42,7 @@ import { createCoverageRepository } from "../insurance-coverage/coverage-reposit
 import { getHouseholdCoverage } from "../insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../insurance-coverage/create-coverage-dependencies";
 import { getHouseholdExposure } from "../insurance-coverage/exposure-service";
+import { getNetWorthHistory } from "../net-worth/net-worth-history-service";
 import { getNetWorth } from "../net-worth/net-worth-service";
 import {
   getClaimBalance,
@@ -483,6 +484,29 @@ describe("settling a failure (ADR-0028 §4)", () => {
     expect(await createAccountRepository(connection.db).listAccounts(ana.tenantId)).toHaveLength(1);
     // And it can be settled again.
     expect(await settle(ana, input)).toBeUndefined();
+  });
+
+  it("keeps net worth before the failure, whether or not it was settled since", async () => {
+    const ana = await createHousehold("Ana");
+    const bank = await findInstitutionId("citibank");
+    const account = await openAccount(ana, bank);
+    await add(ana, account, "time_deposit", "300000000");
+    await add(ana, account, "liability", "50000000");
+    await markFailure(ana, bank);
+    const listTotals = async () => {
+      const dependencies = createCoverageDependencies(connection.db, AS_OF);
+      const points = await getNetWorthHistory(ana, { ...dependencies, baseCurrency: PYG, months: 12 });
+      return points.map(({ date, total }) => [date, total?.amount.toString()]);
+    };
+    const expected = [
+      ["2026-10-31", "250000000"],
+      [AS_OF, "228300000"],
+    ];
+    const whileFrozen = await listTotals();
+    expect([whileFrozen[0], whileFrozen.at(-1)]).toEqual(expected);
+    expect(await settle(ana, await propose(ana, bank))).toBeUndefined();
+    const onceSettled = await listTotals();
+    expect(onceSettled).toEqual(whileFrozen);
   });
 
   it("uses the figures the household corrected, and leaves the rest of the debt", async () => {

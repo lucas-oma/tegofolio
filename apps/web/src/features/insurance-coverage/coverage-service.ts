@@ -171,6 +171,8 @@ export type CoverageDependencies = {
   readonly resolutions: ResolutionRepository;
   readonly ownCoverages: OwnCoverageRepository;
   readonly asOf: IsoDate;
+  /** `asOf` is a past day: what was held then, with what was known by then. Owners are today's. */
+  readonly isPast?: boolean;
 };
 
 /** What official coverage leaves out on one date. */
@@ -197,9 +199,9 @@ export async function getHouseholdCoverage(
   dependencies: CoverageDependencies,
 ): Promise<Result<HouseholdCoverage, AppError>> {
   const { tenantId } = context;
-  const { asOf } = dependencies;
+  const { asOf, isPast = false } = dependencies;
   const [positions, accounts, institutions, owners, declared, rules, ownCoverages] = await Promise.all([
-    dependencies.balances.listPositionsWithLatestBalance(tenantId),
+    dependencies.balances.listPositionsWithLatestBalance(tenantId, isPast ? asOf : undefined),
     dependencies.coverage.listAccounts(tenantId),
     dependencies.coverage.listInstitutions(tenantId),
     dependencies.owners.listAccountOwners(tenantId),
@@ -216,12 +218,13 @@ export async function getHouseholdCoverage(
       householdMemberId === null ? [] : [[householdMemberId, name] as const],
     ),
   );
-  const frozen = await dependencies.resolutions.listFrozenPositions(tenantId, asOf);
+  const frozen = await dependencies.resolutions.listFrozenPositions(tenantId, asOf, { isPast });
   const depositValues = await calculateDepositValues(tenantId, {
     returns: dependencies.returns,
     loadCalendar: rememberCalendars(dependencies.loadCalendar),
     frozen,
     asOf,
+    isPast,
   });
 
   const groups = new Map<string, SchemeGroup>();

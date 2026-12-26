@@ -33,7 +33,7 @@ import { recordReceiptInputSchema } from "./receipt-schemas";
 import { recordPaymentReceived, undoPaymentReceived } from "./receipt-service";
 import { createReconcileBatch } from "./reconcile-job";
 import { createReturnsRepository } from "./returns-repository";
-import { calculateReturnsByCurrency } from "./returns-service";
+import { calculateDepositValues, calculateReturnsByCurrency } from "./returns-service";
 import { createRolloverRepository } from "./rollover-repository";
 import { rolloverInputSchema } from "./rollover-schemas";
 import { renewDeposit } from "./rollover-service";
@@ -547,6 +547,22 @@ describe("renewing a matured deposit (rollover)", () => {
       .where(eq(positions.id, maturedId));
     expect(old?.closedOn).toBe("2026-08-17");
     expect(await rows(renewed.value.positionId)).toHaveLength(2);
+
+    // On any past day, only one of the two was held.
+    const listHeldOn = async (date: string) => {
+      const values = await calculateDepositValues(ana.tenantId, {
+        returns: createReturnsRepository(connection.db),
+        loadCalendar,
+        frozen: new Map(),
+        asOf: d(date),
+        isPast: true,
+      });
+      return [maturedId, renewed.value.positionId].map((id) => values.get(id)?.principal.amount.toString());
+    };
+    expect(await listHeldOn("2025-08-14")).toEqual([undefined, undefined]);
+    expect(await listHeldOn("2026-07-31")).toEqual(["100000000", undefined]);
+    expect(await listHeldOn("2026-08-16")).toEqual(["100000000", undefined]);
+    expect(await listHeldOn("2026-08-17")).toEqual([undefined, "108000000"]);
 
     // The chain's return is continuous: the money moved on 17 August cancels out.
     const [chain] = await calculateReturnsByCurrency(

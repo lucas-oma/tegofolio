@@ -29,7 +29,7 @@ export type NetWorthSummary = NetWorth & {
 
 /**
  * The household's net worth in `baseCurrency`, from its evaluated coverage, so both always use the same
- * values. Debts are subtracted, an account shared with someone outside the household counts only for the
+ * values and date. Debts are subtracted, an account shared with someone outside the household counts only for the
  * members' part (ADR-0027), and money at a failed institution counts for what's insured (ADR-0028 §3).
  */
 export async function getNetWorth(
@@ -45,7 +45,9 @@ export async function getNetWorth(
   );
   const stored: StoredFxRate[] = [];
   for (const currency of foreignCurrencies) {
-    const rate = await fxRates.findLatestRate(context.tenantId, currency, baseCurrency);
+    const rate = await fxRates.findLatestRate(context.tenantId, currency, baseCurrency, {
+      onOrBefore: coverage.asOf,
+    });
     if (rate !== undefined) stored.push(rate);
   }
   const rates = stored.flatMap((rate) => {

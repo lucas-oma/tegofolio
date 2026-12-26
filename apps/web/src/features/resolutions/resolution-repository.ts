@@ -28,6 +28,8 @@ import {
 } from "@tego/db";
 import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 
+import { isOpenOn } from "../../server/is-open-on";
+
 /** A failure in force for the household (ADR-0028 §2). */
 export type InstitutionResolution = {
   readonly eventId: string;
@@ -107,7 +109,11 @@ export function createResolutionRepository(db: Database) {
     });
   };
 
-  const listFrozenPositions = async (tenantId: TenantId, asOf: IsoDate): Promise<FrozenPositions> => {
+  const listFrozenPositions = async (
+    tenantId: TenantId,
+    asOf: IsoDate,
+    { isPast = false }: { readonly isPast?: boolean } = {},
+  ): Promise<FrozenPositions> => {
     const resolutions = new Map(
       (await listResolutions(tenantId, asOf)).map((entry) => [entry.institutionId, entry]),
     );
@@ -130,7 +136,7 @@ export function createResolutionRepository(db: Database) {
         and(
           eq(positions.tenantId, tenantId),
           isNull(positions.deletedAt),
-          isNull(positions.closedOn),
+          isOpenOn(isPast ? asOf : undefined),
           inArray(issuerId, [...resolutions.keys()]),
         ),
       );
@@ -153,7 +159,7 @@ export function createResolutionRepository(db: Database) {
 
     /**
      * The household's open positions, and debts, whose issuer (or, without one, whose account's institution)
-     * failed by `asOf`. Their value stops on the resolution date (ADR-0028 §3).
+     * failed by `asOf`; with `isPast`, those open at the end of that day. Their value stops on the resolution date (ADR-0028 §3).
      */
     listFrozenPositions,
 

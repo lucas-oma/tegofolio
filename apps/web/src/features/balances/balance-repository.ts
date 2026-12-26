@@ -2,21 +2,18 @@
 import {
   calculateUnitHolding,
   Decimal,
+  findPriceOn,
+  parseIsoDate,
   type CurrencyCode,
   type InstrumentType,
   type IsoDate,
   type TenantId,
 } from "@tego/core";
 import { accounts, holdingsSnapshots, instruments, positions, type Database } from "@tego/db";
-import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, lte, min, ne, or, sql } from "drizzle-orm";
 
-import {
-  END_OF_TIME,
-  findLatestPrice,
-  isUnitEntry,
-  loadUnitHistories,
-  type UnitHistory,
-} from "../investments/unit-history";
+import { isOpenOn } from "../../server/is-open-on";
+import { END_OF_TIME, isUnitEntry, loadUnitHistories, type UnitHistory } from "../investments/unit-history";
 
 /** A position with its most recent balance snapshot (balances-only tracking). */
 export type PositionWithBalance = {
@@ -115,18 +112,22 @@ export async function insertBalance(
 }
 
 /** Units × latest price, as a balance on the price's date; `null` when there are units but no price. */
-function toUnitsValue(history: UnitHistory | undefined): PositionWithBalance["latest"] {
+function toUnitsValue(
+  history: UnitHistory | undefined,
+  asOf: IsoDate = END_OF_TIME,
+): PositionWithBalance["latest"] {
   if (history === undefined) return null;
-  const { currency, opening, entries } = history;
+  const { currency, opening } = history;
+  const entries = history.entries.filter(({ date }) => date <= asOf);
   const holding = calculateUnitHolding({
     currency,
     opening,
     entries: entries.filter(isUnitEntry),
-    asOf: END_OF_TIME,
+    asOf,
   });
   if (!holding.ok) return null;
   const { quantity } = holding.value;
-  const price = findLatestPrice(history);
+  const price = findPriceOn(history.prices, asOf);
   const value = quantity.isZero() ? new Decimal(0) : price?.price.amount.times(quantity);
   const asOfDate = quantity.isZero() ? (entries.at(-1)?.date ?? opening?.date) : price?.date;
   return value === undefined || asOfDate === undefined
@@ -140,6 +141,18 @@ export function createBalanceRepository(db: Database) {
     /** Creates the instrument, the position and its first snapshot in one transaction. */
     async addBalance(tenantId: TenantId, input: NewBalanceInput): Promise<string> {
       return db.transaction((transaction) => insertBalance(transaction, tenantId, input));
+    },
+
+    /** The first day the household had anything: when a product started, or its first balance. */
+    async findFirstDay(tenantId: TenantId): Promise<IsoDate | undefined> {
+      const [row] = await db
+        .select({ opened: min(positions.openedOn), recorded: min(holdingsSnapshots.asOfDate) })
+        .from(positions)
+        .leftJoin(holdingsSnapshots, eq(holdingsSnapshots.positionId, positions.id))
+        .where(and(eq(positions.tenantId, tenantId), isNull(positions.deletedAt)));
+      const [first] = [row?.opened, row?.recorded].filter((date) => typeof date === "string").sort();
+      const parsed = parseIsoDate(first ?? "");
+      return parsed.ok ? parsed.value : undefined;
     },
 
     /** Records a new balance for an existing position; a second entry on the same date replaces the first. */
@@ -185,8 +198,14 @@ export function createBalanceRepository(db: Database) {
       return true;
     },
 
-    /** Open positions of the household with their latest balance, or units × latest price. */
-    async listPositionsWithLatestBalance(tenantId: TenantId): Promise<PositionWithBalance[]> {
+    /**
+     * Open positions of the household with their latest balance, or units × latest price. With `pastDate`,
+     * those held at the end of that day, with what was known of them by then.
+     */
+    async listPositionsWithLatestBalance(
+      tenantId: TenantId,
+      pastDate?: IsoDate,
+    ): Promise<PositionWithBalance[]> {
       const rows = await db
         .selectDistinctOn([positions.id], {
           position: positions,
@@ -195,8 +214,24 @@ export function createBalanceRepository(db: Database) {
         })
         .from(positions)
         .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
-        .leftJoin(holdingsSnapshots, eq(holdingsSnapshots.positionId, positions.id))
-        .where(and(eq(positions.tenantId, tenantId), isNull(positions.deletedAt), isNull(positions.closedOn)))
+        .leftJoin(
+          holdingsSnapshots,
+          and(
+            eq(holdingsSnapshots.positionId, positions.id),
+            pastDate === undefined ? undefined : lte(holdingsSnapshots.asOfDate, pastDate),
+          ),
+        )
+        .where(
+          and(
+            eq(positions.tenantId, tenantId),
+            isNull(positions.deletedAt),
+            isOpenOn(pastDate),
+            // A balance can be dated before the day its product was added.
+            pastDate === undefined
+              ? undefined
+              : or(lte(positions.openedOn, pastDate), isNotNull(holdingsSnapshots.id)),
+          ),
+        )
         // One row per position: its newest snapshot. The history isn't read.
         .orderBy(positions.id, desc(holdingsSnapshots.asOfDate));
       const histories = await loadUnitHistories(
@@ -205,6 +240,7 @@ export function createBalanceRepository(db: Database) {
         rows
           .filter(({ instrument }) => instrument.valuationMode === "market_price")
           .map(({ position }) => position.id),
+        pastDate,
       );
       return rows
         .sort((a, b) => a.position.createdAt.getTime() - b.position.createdAt.getTime())
@@ -226,7 +262,7 @@ export function createBalanceRepository(db: Database) {
           },
           latest:
             instrument.valuationMode === "market_price"
-              ? toUnitsValue(histories.get(position.id))
+              ? toUnitsValue(histories.get(position.id), pastDate)
               : snapshot === null || snapshot.principalAmount === null
                 ? null
                 : {
