@@ -11,6 +11,7 @@ import {
   INSTITUTION_STATUSES,
   INSTITUTION_TYPES,
   INSTRUMENT_TYPES,
+  PAYOUT_DEBT_TREATMENTS,
   SENIORITIES,
   SHARE_TYPES,
   SNAPSHOT_SOURCES,
@@ -187,6 +188,48 @@ export const resolutionExchangeRates = pgTable(
       table.quote,
     ),
     index("resolution_exchange_rates_tenant_id_idx").on(table.tenantId),
+  ],
+);
+
+/**
+ * A step in which the authority pays depositors (ADR-0028 §5): official (no tenant) or added by a household,
+ * even to an official failure. Stages are announced one at a time and change, so they're only a guide: a
+ * payment never needs one.
+ */
+export const resolutionPayoutStages = pgTable(
+  "resolution_payout_stages",
+  {
+    id: idColumn(),
+    tenantId: optionalTenantReference(),
+    resolutionEventId: uuid()
+      .notNull()
+      .references(() => resolutionEvents.id, { onDelete: "cascade" }),
+    payableOn: businessDateColumn().notNull(),
+    /** The most each person gets in total by the end of this stage, earlier ones included. */
+    cumulativeCeiling: moneyAmountColumn().notNull(),
+    currency: currencyColumn().notNull(),
+    /** Only for people with up to this balance at the institution. */
+    maximumBalance: moneyAmountColumn(),
+    debtTreatment: text().notNull().default("ignored"),
+    source: jsonb().notNull().default({}),
+    ...timestampColumns(),
+  },
+  (table) => [
+    currencyCheck("resolution_payout_stages_currency_check", table.currency),
+    checkInValues(
+      "resolution_payout_stages_debt_treatment_check",
+      table.debtTreatment,
+      PAYOUT_DEBT_TREATMENTS,
+    ),
+    check(
+      "resolution_payout_stages_amounts_check",
+      sql`${table.cumulativeCeiling} > 0 and (${table.maximumBalance} is null or ${table.maximumBalance} > 0)`,
+    ),
+    index("resolution_payout_stages_resolution_event_id_payable_on_idx").on(
+      table.resolutionEventId,
+      table.payableOn,
+    ),
+    index("resolution_payout_stages_tenant_id_idx").on(table.tenantId),
   ],
 );
 

@@ -437,6 +437,7 @@ Start every function name with a verb that states its intent:
 | Failure handling process                            | `resolution` / `resolutionEvent`      | bankruptcy, intervention (status only)    |
 | Confirmed split of the money after a failure        | `settlement`                          | liquidation (status only), payout         |
 | Insurance payment to a depositor                    | `insurancePayout`                     | refund, reimbursement                     |
+| A step in which a failure's payouts are made        | `payoutStage`                         | instalment, tranche                       |
 | Uncovered amount owed by the failed institution     | `claim` / `claimAsset`                | debt, receivable                          |
 | Country rule bundle                                 | `jurisdiction` / `jurisdictionPack`   | country, locale (locale = language)       |
 | Household / workspace                               | `tenant` (DB) / "household" (UI copy) | org, family, workspace                    |

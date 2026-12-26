@@ -91,12 +91,14 @@ Tego tells it and leaves the settlement for the household to undo.
   above the insured claim reduces the uncovered one; together they can't go below zero.
 - The household can say which product the money arrived in, and its balance goes up. Without that, Tego
   reminds it to update the balance, so the money isn't counted twice or lost.
-- **Payout stages** are data on the event: order, date, the most each person gets in total by then, and who
+- **Payout stages** are data on the event: date, the most each person gets in total by then, and who
   gets it (e.g. only people without overdue debts, or with balances up to an amount). Tego shows how much each
   person should receive in each one. They're never part of the scheme's rules.
 - **Authorities improvise in a crisis** (owner, 2026-12-25): stages appear one at a time, and amounts and conditions
   change. So stages are optional, can be added or corrected at any time, and are only a guide. A household can
   record any payment on any date, with or without a stage.
+  They're ordered by date, with no sequence number, so one can be added in between. Each keeps its own source, and a
+  household can add its own to an official failure.
 - An **uncovered claim is worth what the household expects to recover.** Lowering that estimate is a
   `write_down`; raising it reverses the write-down and records a new one. The loss reaches net worth and
   returns through those entries.
@@ -119,7 +121,7 @@ with the fund's money. So a claim, insured or uncovered, can also move to an acq
 | ---- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2.6a | Marking a status or failure; the freeze  | `resolution_events` (`tenant_id?`, `status_event_id`, `acquirer_institution_id?`); `resolution_exchange_rates` (`tenant_id?`, `resolution_event_id`, `base`, `quote`, `rate`)                                                                                                                                                                                                                                         |
 | 2.6b | Settlement and claims                    | `resolution_settlements` (`tenant_id`, `institution_id`, `resolution_date`, `scheme_id?`, `rules_hash?`, `confirmed_by`, `undone_at?`, `undone_by?`), one active per household and institution; `resolution_settlement_shares` (`tenant_id`, `settlement_id`, `household_member_id`, `currency`, `insured_amount`, `netted_amount`, `claim_amount`); `positions.opened_by_settlement_id?`, `closed_by_settlement_id?` |
-| 2.6c | Payouts, stages, recoveries, write-downs | `resolution_payout_stages` (`resolution_event_id`, `sequence`, `payable_on`, `cumulative_ceiling`, `currency`, `maximum_balance?`, `debt_treatment`: `ignored`, `overdue_deducted` or `debtors_excluded`)                                                                                                                                                                                                             |
+| 2.6c | Payouts, stages, recoveries, write-downs | `resolution_payout_stages` (`tenant_id?`, `resolution_event_id`, `payable_on`, `cumulative_ceiling`, `currency`, `maximum_balance?`, `debt_treatment`: `ignored`, `overdue_deducted` or `debtors_excluded`, `source`)                                                                                                                                                                                                 |
 | 2.6d | Transfer to an acquirer                  | None                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 Only `positions` changes among existing tables: two optional columns. **This replaces ADR-0027's

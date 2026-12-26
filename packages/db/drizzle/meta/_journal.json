@@ -78,6 +78,13 @@
       "when": 1798260072963,
       "tag": "0010_resolution_settlements",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798265117239,
+      "tag": "0011_resolution_payout_stages",
+      "breakpoints": true
     }
   ]
 }

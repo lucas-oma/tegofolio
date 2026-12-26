@@ -19,6 +19,7 @@ export {
   positions,
   resolutionEvents,
   resolutionExchangeRates,
+  resolutionPayoutStages,
   resolutionSettlements,
   resolutionSettlementShares,
 } from "./ledger";

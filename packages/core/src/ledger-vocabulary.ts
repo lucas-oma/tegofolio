@@ -82,6 +82,10 @@ export function isCashflowStatus(value: string): value is CashflowStatus {
   return CASHFLOW_STATUSES.some((status) => status === value);
 }
 
+/** Who a payout stage reaches, by their debts at the failed institution (ADR-0028 §5). */
+export const PAYOUT_DEBT_TREATMENTS = ["ignored", "overdue_deducted", "debtors_excluded"] as const;
+export type PayoutDebtTreatment = (typeof PAYOUT_DEBT_TREATMENTS)[number];
+
 /** Where a balance snapshot came from. */
 export const SNAPSHOT_SOURCES = ["manual", "import"] as const;
 export type SnapshotSource = (typeof SNAPSHOT_SOURCES)[number];

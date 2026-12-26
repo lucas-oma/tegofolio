@@ -19,6 +19,8 @@ import {
   institutions,
   instruments,
   positions,
+  resolutionEvents,
+  resolutionPayoutStages,
   resolutionSettlements,
   resolutionSettlementShares,
   tenants,
@@ -175,6 +177,45 @@ describe("settling a failure (ADR-0028 §4)", () => {
       .set({ undoneAt: new Date(), undoneBy: userId })
       .where(eq(resolutionSettlements.id, settlement.id));
     expect(await rejectionCode(settle())).toBeUndefined();
+  });
+});
+
+describe("payout stages (ADR-0028 §5)", () => {
+  it("are official or a household's, with valid amounts, and go with their failure", async () => {
+    const [institution] = await connection.db
+      .select()
+      .from(institutions)
+      .where(eq(institutions.packKey, "banco_nacional_de_fomento"));
+    if (institution === undefined) throw new Error("missing institution");
+    const [event] = await connection.db
+      .insert(institutionStatusEvents)
+      .values({ institutionId: institution.id, status: "in_resolution", effectiveDate: "2026-11-03" })
+      .returning();
+    if (event === undefined) throw new Error("insert failed");
+    const [resolution] = await connection.db
+      .insert(resolutionEvents)
+      .values({ statusEventId: event.id })
+      .returning();
+    if (resolution === undefined) throw new Error("insert failed");
+    const add = (extra: Partial<typeof resolutionPayoutStages.$inferInsert> = {}) =>
+      rejectionCode(
+        connection.db.insert(resolutionPayoutStages).values({
+          resolutionEventId: resolution.id,
+          payableOn: "2026-11-05",
+          cumulativeCeiling: "10000000",
+          currency: "PYG",
+          ...extra,
+        }),
+      );
+    expect(await add({ maximumBalance: "10000000", debtTreatment: "debtors_excluded" })).toBeUndefined();
+    // A household adds what it read about to an official failure, even for the same day.
+    expect(await add({ tenantId, cumulativeCeiling: "121760000" })).toBeUndefined();
+    expect(await add({ cumulativeCeiling: "0" })).toBe("23514");
+    expect(await add({ maximumBalance: "0" })).toBe("23514");
+    expect(await add({ debtTreatment: "forgiven" })).toBe("23514");
+
+    await connection.db.delete(institutionStatusEvents).where(eq(institutionStatusEvents.id, event.id));
+    expect(await connection.db.select().from(resolutionPayoutStages)).toEqual([]);
   });
 });
 
