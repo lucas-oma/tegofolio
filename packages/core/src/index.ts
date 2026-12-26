@@ -62,6 +62,8 @@ export {
   type RoundMoneyOptions,
 } from "./money";
 export { createSeededRandom, type RandomSource } from "./random";
+export { COUNTRY_CODES, isCountryCode } from "./country-code";
+export { calculateBreakdown, type Breakdown, type BreakdownItem } from "./breakdown";
 export { createRate, fromPercent, toPercent, type Rate } from "./rate";
 export { err, ok, type Result } from "./result";
 export { DEFAULT_ROUNDING_MODE, type RoundingMode } from "./rounding-mode";
