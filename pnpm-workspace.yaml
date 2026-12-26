@@ -14,3 +14,8 @@ allowBuilds:
   protobufjs: false
   "@swc/core": false
   "@parcel/watcher": false
+
+# drizzle-kit still loads a retired package that pins a vulnerable esbuild (GHSA-67mh-4wv8-2f99). Remove this
+# when `pnpm why @esbuild-kit/core-utils` finds nothing.
+overrides:
+  "@esbuild-kit/core-utils>esbuild": 0.28.2
