@@ -84,8 +84,8 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
   instrument model should record whether a CDA was bought on the secondary market (and from when it's
   held), and the failure simulator should show a possible delay for those.
 
-- **Cloud deploy (was Phase 0 step 9; moved 2026-11-16):** do it during Phase 2, right before the public
-  coverage calculator, so it's online for launch and platform issues surface early. Needs: a Supabase
+- **Cloud deploy (was Phase 0 step 9; moved 2026-11-16, and again 2026-12-26):** the last step, once phases 3 and 4 are
+  done (owner's decision). Until then Tego runs locally. Needs: a Supabase
   project (São Paulo, Postgres only), a Vercel project from the repo (root `apps/web`), environment
   variables per `.env.example`, and decisions on custom domain and preview environments.
 
