@@ -1,0 +1,121 @@
+# Example household (ADR-0032). The institutions are invented; amounts, rates and stages are examples, not rules.
+household_name: { es: Hogar de ejemplo, en: Example household }
+institutions:
+  - id: banco_norte
+    name: { es: Banco Ejemplo Norte, en: Example Bank North }
+    type: bank
+  - id: banco_sur
+    name: { es: Banco Ejemplo Sur, en: Example Bank South }
+    type: bank
+  - id: cooperativa
+    name: { es: Cooperativa Ejemplo, en: Example Cooperative }
+    type: cooperative
+exchange_rates:
+  - { base: USD, quote: PYG, rate: "7000", days_ago: 1 }
+accounts:
+  # Above the cap, with a loan at the same bank.
+  - name: { es: Cuenta principal, en: Main account }
+    kind: bank
+    institution: banco_norte
+    products:
+      - type: balance
+        id: savings
+        alias: caja_de_ahorro
+        instrument_type: savings_account
+        name: { es: Ahorro del día a día, en: Everyday savings }
+        currency: PYG
+        principal: "85000000"
+        days_ago: 60
+      - type: deposit
+        id: house
+        alias: cda
+        name: { es: CDA para la casa, en: Deposit for the house }
+        currency: PYG
+        principal: "200000000"
+        annual_rate_percent: "9.5"
+        start_days_ago: 200
+        term_months: 18
+      - type: balance
+        id: car_loan
+        instrument_type: liability
+        name: { es: Préstamo del auto, en: Car loan }
+        currency: PYG
+        principal: "45000000"
+        overdue: "1500000"
+        days_ago: 10
+  - name: { es: Cuenta compartida, en: Shared account }
+    kind: bank
+    institution: banco_norte
+    co_owners: [Luis]
+    products:
+      - type: balance
+        id: shared_savings
+        alias: caja_de_ahorro
+        instrument_type: savings_account
+        name: { es: Fondo para emergencias, en: Emergency fund }
+        currency: PYG
+        principal: "60000000"
+        days_ago: 15
+  - name: { es: Cuenta en dólares, en: Dollar account }
+    kind: bank
+    institution: banco_norte
+    products:
+      - type: deposit
+        id: dollars
+        alias: cda
+        name: { es: CDA en dólares, en: Dollar deposit }
+        currency: USD
+        principal: "8000"
+        annual_rate_percent: "4.5"
+        start_days_ago: 90
+        term_months: 12
+        coupon_frequency: at_maturity
+  - name: { es: Cooperativa, en: Cooperative }
+    kind: cooperative
+    institution: cooperativa
+    products:
+      - type: balance
+        id: cooperative_savings
+        alias: ahorro_en_cooperativa
+        instrument_type: cooperative_deposit
+        name: { es: Ahorro en la cooperativa, en: Cooperative savings }
+        currency: PYG
+        principal: "40000000"
+        days_ago: 20
+  - name: { es: Efectivo en casa, en: Cash at home }
+    kind: cash
+    products:
+      - type: balance
+        id: cash
+        instrument_type: cash
+        name: { es: Efectivo, en: Cash }
+        currency: PYG
+        principal: "3000000"
+        days_ago: 5
+  # At the bank that failed: more than the cap, so part of it is left to claim.
+  - name: { es: Cuenta en el banco que quebró, en: Account at the failed bank }
+    kind: bank
+    institution: banco_sur
+    products:
+      - type: deposit
+        id: failed_deposit
+        alias: cda
+        name: { es: CDA a un año, en: One-year deposit }
+        currency: PYG
+        principal: "260000000"
+        annual_rate_percent: "10.25"
+        start_days_ago: 160
+        term_months: 12
+failures:
+  - institution: banco_sur
+    days_ago: 45
+    outcome:
+      type: settled
+      currency: PYG
+      payouts:
+        - { days_ago: 30, amount: "10000000", deposit_to: savings }
+        - { days_ago: 8, amount: "30000000", deposit_to: savings }
+      stages:
+        - { days_ago: 30, cumulative_ceiling: "10000000", debt_treatment: ignored }
+        - { days_ago: 8, cumulative_ceiling: "40000000", debt_treatment: ignored }
+        - { days_ago: -30, cumulative_ceiling: "120000000", debt_treatment: overdue_deducted }

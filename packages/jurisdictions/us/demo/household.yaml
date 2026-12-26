@@ -1,0 +1,104 @@
+# Example household (ADR-0032). The institutions are invented; amounts and rates are examples, not rules.
+household_name: { es: Hogar de ejemplo, en: Example household }
+institutions:
+  - id: first_bank
+    name: { es: Banco Ejemplo Uno, en: Example First Bank }
+    type: bank
+  - id: union_bank
+    name: { es: Banco Ejemplo Unión, en: Example Union Bank }
+    type: bank
+  - id: harbor_bank
+    name: { es: Banco Ejemplo del Puerto, en: Example Harbor Bank }
+    type: bank
+  - id: brokerage
+    name: { es: Casa de Bolsa Ejemplo, en: Example Brokerage }
+    type: broker
+accounts:
+  # Above the cap in one ownership category, while the others have their own.
+  - name: { es: Cuenta personal, en: Personal account }
+    kind: bank
+    institution: first_bank
+    ownership_category: single_accounts
+    products:
+      - type: balance
+        id: savings
+        alias: savings_account
+        instrument_type: savings_account
+        name: { es: Ahorro, en: Savings }
+        currency: USD
+        principal: "170000"
+        days_ago: 20
+      - type: deposit
+        id: certificate
+        alias: certificate_of_deposit
+        name: { es: Certificado a un año, en: One-year certificate }
+        currency: USD
+        principal: "110000"
+        annual_rate_percent: "4.25"
+        start_days_ago: 120
+        term_months: 12
+  - name: { es: Cuenta conjunta, en: Joint account }
+    kind: bank
+    institution: first_bank
+    ownership_category: joint_accounts
+    co_owners: [Luis]
+    products:
+      - type: balance
+        id: joint_savings
+        alias: money_market_deposit_account
+        instrument_type: savings_account
+        name: { es: Fondo para emergencias, en: Emergency fund }
+        currency: USD
+        principal: "90000"
+        days_ago: 15
+  - name: { es: Cuenta de jubilación, en: Retirement account }
+    kind: bank
+    institution: first_bank
+    ownership_category: certain_retirement_accounts
+    products:
+      - type: balance
+        id: retirement
+        alias: certificate_of_deposit
+        instrument_type: time_deposit
+        name: { es: Jubilación, en: Retirement }
+        currency: USD
+        principal: "120000"
+        days_ago: 30
+  - name: { es: Cuenta de inversión, en: Brokerage account }
+    kind: brokerage
+    institution: brokerage
+    products:
+      - type: balance
+        id: fund
+        alias: mutual_fund
+        instrument_type: investment_fund
+        name: { es: Fondo de inversión, en: Mutual fund }
+        currency: USD
+        principal: "95000"
+        days_ago: 10
+      - type: balance
+        id: brokerage_cash
+        alias: brokerage_cash
+        instrument_type: cash
+        name: { es: Efectivo para invertir, en: Cash to invest }
+        currency: USD
+        principal: "12000"
+        days_ago: 10
+  # At the bank that failed, whose deposits moved to another.
+  - name: { es: Cuenta en el banco que quebró, en: Account at the failed bank }
+    kind: bank
+    institution: harbor_bank
+    ownership_category: single_accounts
+    products:
+      - type: balance
+        id: harbor_savings
+        alias: savings_account
+        instrument_type: savings_account
+        name: { es: Ahorro para viajes, en: Travel savings }
+        currency: USD
+        principal: "38000"
+        days_ago: 60
+failures:
+  - institution: harbor_bank
+    days_ago: 25
+    outcome: { type: transferred, acquirer: union_bank, days_ago: 22 }

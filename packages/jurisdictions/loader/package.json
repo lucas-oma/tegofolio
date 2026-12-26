@@ -7,7 +7,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./catalog": "./src/catalog/index.ts"
+    "./catalog": "./src/catalog/index.ts",
+    "./demo": "./src/catalog/demo.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

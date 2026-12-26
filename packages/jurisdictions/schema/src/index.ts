@@ -9,6 +9,12 @@ export {
   snakeCaseIdSchema,
   sourceReferenceSchema,
 } from "./common";
+export {
+  demoHouseholdSchema,
+  type DemoFailure,
+  type DemoHousehold,
+  type DemoProduct,
+} from "./demo-household-schema";
 export { insuranceSchemeSchema, schemeOverrideSchema, schemeVersionSchema } from "./insurance-scheme-schema";
 export {
   contributionLimitsFileSchema,

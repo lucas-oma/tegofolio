@@ -14,6 +14,7 @@ import {
 } from "@tego/core";
 import {
   contributionLimitsFileSchema,
+  demoHouseholdSchema,
   holidayCalendarSchema,
   instrumentAliasesFileSchema,
   institutionsFileSchema,
@@ -22,6 +23,7 @@ import {
   packMessagesSchema,
   parameterSeriesSchema,
   type ContributionLimitsFile,
+  type DemoHousehold,
   type HolidayCalendar,
   type InstitutionsFile,
   type InstrumentAliasesFile,
@@ -30,6 +32,7 @@ import {
 } from "@tego/jurisdictions-schema";
 import { type z } from "zod";
 
+import { checkDemoHousehold } from "./check-demo-household";
 import { collectDocumentReferences, collectVerificationItems } from "./collect-verification-items";
 import { type PackIssue, type VerificationItem } from "./pack-issue";
 import { readJsonPackFile, readYamlPackFile } from "./read-pack-file";
@@ -43,6 +46,8 @@ export type JurisdictionPack = {
   readonly instrumentAliases: InstrumentAliasesFile["aliases"];
   readonly calendars: readonly HolidayCalendar[];
   readonly contributionLimits: ContributionLimitsFile["limits"];
+  /** The example household, if the pack has one (ADR-0032). */
+  readonly demo: DemoHousehold | undefined;
   /** Pack labels by language (`es`, `en`…). */
   readonly messagesByLanguage: Readonly<Record<string, PackMessages>>;
   readonly verificationItems: readonly VerificationItem[];
@@ -99,6 +104,10 @@ export async function loadJurisdictionPack(options: {
     ? await loadFile("contribution-limits.yaml", contributionLimitsFileSchema)
     : { limits: [] };
 
+  const demo = (await exists(path.join(packDirectory, "demo/household.yaml")))
+    ? await loadFile("demo/household.yaml", demoHouseholdSchema)
+    : undefined;
+
   const schemes = await loadDirectory(packDirectory, "schemes", ".yaml", (relativePath) =>
     loadFile(relativePath, insuranceSchemeSchema),
   );
@@ -139,6 +148,7 @@ export async function loadJurisdictionPack(options: {
     instrumentAliases: aliasesFile.aliases,
     calendars: calendars.map(({ value }) => value),
     contributionLimits: contributionLimitsFile.limits,
+    demo,
     messagesByLanguage: Object.fromEntries(messages.map(({ name, value }) => [name, value])),
     verificationItems,
   };
@@ -146,6 +156,10 @@ export async function loadJurisdictionPack(options: {
   issues.push(
     ...checkFileNames({ code: options.code, schemes, parameterSeries, calendars }),
     ...checkCrossReferences({ code: options.code, pack }),
+    ...(demo === undefined ? [] : checkDemoHousehold(demo, pack)).map((issue) => ({
+      ...issue,
+      file: `${options.code}/demo/household.yaml`,
+    })),
   );
   return issues.length > 0 ? err(issues) : ok(pack);
 }
