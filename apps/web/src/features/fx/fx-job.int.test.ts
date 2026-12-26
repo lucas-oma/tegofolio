@@ -9,9 +9,17 @@ import {
   type CurrencyCode,
   type IsoDate,
 } from "@tego/core";
-import { createDatabaseConnection, fxRates, tenants, type DatabaseConnection } from "@tego/db";
+import {
+  accounts,
+  createDatabaseConnection,
+  fxRates,
+  instruments,
+  positions,
+  tenants,
+  type DatabaseConnection,
+} from "@tego/db";
 import { runMigrations } from "@tego/db/tooling";
-import { type FxProvider, type FxQuote } from "@tego/providers";
+import { type FxProvider } from "@tego/providers";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import { v7 as uuidv7 } from "uuid";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -42,31 +50,32 @@ const source: OfficialFxSource = {
   baseCurrencies: ["USD", "EUR"],
 };
 
-/** A provider answering from a table of published rates; the date reported is the last one on or before. */
+/** A provider answering from a table of published rates, and the ranges it was asked for. */
 function fakeProvider(
   published: Record<string, Record<string, string>>,
   down: readonly string[] = [],
+  asked: string[] = [],
 ): FxProvider {
   return {
     id: "frankfurter_bcp",
     kind: "fx",
-    fetchRates: ({ base, quotes, date }) => {
+    fetchRates: ({ base, quotes, from, to }) => {
+      asked.push(`${base} ${from} ${to}`);
       if (down.includes(base))
         return Promise.resolve(err({ code: "unavailable", providerId: "frankfurter_bcp", message: "down" }));
-      const dates = Object.keys(published[base] ?? {})
-        .filter((day) => day <= date)
-        .sort();
-      const day = dates.at(-1);
-      const value = day === undefined ? undefined : published[base]?.[day];
-      if (day === undefined || value === undefined) return Promise.resolve(ok([]));
-      const quote: FxQuote = {
-        base,
-        quote: quotes[0] ?? c("PYG"),
-        date: d(day),
-        value: new Decimal(value),
-        source: "frankfurter_bcp",
-      };
-      return Promise.resolve(ok([quote]));
+      return Promise.resolve(
+        ok(
+          Object.entries(published[base] ?? {})
+            .filter(([day]) => day >= from && day <= to)
+            .map(([day, value]) => ({
+              base,
+              quote: quotes[0] ?? c("PYG"),
+              date: d(day),
+              value: new Decimal(value),
+              source: "frankfurter_bcp",
+            })),
+        ),
+      );
     },
   };
 }
@@ -159,5 +168,49 @@ describe("official FX job (ADR-0022)", () => {
       origin: "provider",
       rateDate: "2026-11-09",
     });
+  });
+
+  it("fills the days it didn't run, and goes back once to the year a currency was first held", async () => {
+    await connection.db.delete(fxRates);
+    const published = {
+      USD: { "2023-12-29": "7200", "2024-01-02": "7270", "2025-06-02": "7980", "2026-12-01": "6100" },
+      EUR: { "2026-12-01": "7000" },
+    };
+    await run(fakeProvider({ USD: { "2026-11-06": "6480" }, EUR: {} }), "2026-11-08");
+    expect(await storedRates()).toHaveLength(1);
+
+    const tenantId = parseEntityId("tenant", uuidv7());
+    if (!tenantId.ok) throw new Error("id");
+    const tenant = { id: tenantId.value };
+    await connection.db
+      .insert(tenants)
+      .values({ ...tenant, name: "Eva", slug: "eva", createdAt: new Date() });
+    const held = { tenantId: tenant.id, accountId: uuidv7(), instrumentId: uuidv7() };
+    await connection.db
+      .insert(accounts)
+      .values({ id: held.accountId, tenantId: tenant.id, name: "Home", kind: "other" });
+    await connection.db.insert(instruments).values({
+      id: held.instrumentId,
+      tenantId: tenant.id,
+      instrumentType: "cash",
+      name: "Dollars",
+      currency: "USD",
+      valuationMode: "manual_price",
+    });
+    await connection.db.insert(positions).values({ ...held, openedOn: "2024-05-10" });
+
+    const asked: string[] = [];
+    await run(fakeProvider(published, [], asked), "2026-12-02");
+    // The year, never the day it was opened.
+    expect(asked.filter((range) => range.startsWith("USD"))).toEqual([
+      "USD 2023-12-22 2026-11-06",
+      "USD 2026-11-06 2026-12-02",
+    ]);
+    const days = (await storedRates()).filter(({ base }) => base === "USD").map(({ rateDate }) => rateDate);
+    expect(days.sort()).toEqual(["2023-12-29", "2024-01-02", "2025-06-02", "2026-11-06", "2026-12-01"]);
+
+    asked.length = 0;
+    await run(fakeProvider(published, [], asked), "2026-12-03");
+    expect(asked.filter((range) => range.startsWith("USD"))).toEqual(["USD 2026-12-01 2026-12-03"]);
   });
 });

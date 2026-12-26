@@ -7,8 +7,7 @@ import { type FxProvider, type FxQuote, type ProviderError } from "./provider-ty
 /**
  * Exchange rates from a Frankfurter API instance (open source, MIT; https://frankfurter.dev), restricted to
  * one upstream publisher (`providers=<upstream>`), e.g. a central bank. Requests carry only currency codes
- * and a date. The date stored is the one the response reports: for a day without a publication, the
- * upstream's previous one (ADR-0022).
+ * and dates. Only days with a publication come back, each with its own date (ADR-0022).
  */
 export function createFrankfurterFxProvider(options: {
   /** Recorded as the `source` of every rate. */
@@ -25,7 +24,7 @@ export function createFrankfurterFxProvider(options: {
   return {
     id: options.id,
     kind: "fx",
-    async fetchRates({ base, quotes, date }) {
+    async fetchRates({ base, quotes, from, to }) {
       const url = new URL(
         "v2/rates",
         options.baseUrl.endsWith("/") ? options.baseUrl : `${options.baseUrl}/`,
@@ -33,7 +32,8 @@ export function createFrankfurterFxProvider(options: {
       url.searchParams.set("base", base);
       url.searchParams.set("quotes", quotes.join(","));
       url.searchParams.set("providers", options.upstream);
-      url.searchParams.set("date", date);
+      url.searchParams.set("from", from);
+      url.searchParams.set("to", to);
 
       let response: Response;
       try {
@@ -60,7 +60,7 @@ export function createFrankfurterFxProvider(options: {
       const requested = new Map<string, CurrencyCode>(quotes.map((quote) => [quote, quote]));
       const rates: FxQuote[] = [];
       for (const row of body) {
-        const parsed = parseRow(row, base, requested, date);
+        const parsed = parseRow(row, base, requested, to);
         if (parsed === undefined) return failure("invalid_response", "A rate row is malformed or unexpected");
         rates.push({ ...parsed, source: options.id });
       }
@@ -73,7 +73,7 @@ function parseRow(
   row: unknown,
   base: CurrencyCode,
   requestedQuotes: ReadonlyMap<string, CurrencyCode>,
-  requestedDate: string,
+  lastDate: string,
 ): Omit<FxQuote, "source"> | undefined {
   if (typeof row !== "object" || row === null) return undefined;
   const date: unknown = Reflect.get(row, "date");
@@ -84,8 +84,8 @@ function parseRow(
   const quoteCurrency = requestedQuotes.get(quote);
   if (rowBase !== base || quoteCurrency === undefined) return undefined;
   const parsedDate = parseIsoDate(date);
-  // A rate can't be for a later day than the one asked for.
-  if (!parsedDate.ok || parsedDate.value > requestedDate) return undefined;
+  // A rate can't be for a later day than the last one asked for.
+  if (!parsedDate.ok || parsedDate.value > lastDate) return undefined;
   if (!Number.isFinite(rate) || rate <= 0) return undefined;
   // JSON numbers become decimals through their shortest round-trip form; no arithmetic on floats.
   const value = new Decimal(String(rate));

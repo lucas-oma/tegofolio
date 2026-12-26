@@ -40,10 +40,12 @@ export type FxQuote = {
 /** Official or market exchange rates. */
 export type FxProvider = ProviderInfo & {
   readonly kind: "fx";
+  /** Every rate published from `from` to `to`, both included. */
   fetchRates(options: {
     readonly base: CurrencyCode;
     readonly quotes: readonly CurrencyCode[];
-    readonly date: IsoDate;
+    readonly from: IsoDate;
+    readonly to: IsoDate;
   }): Promise<Result<readonly FxQuote[], ProviderError>>;
 };
 

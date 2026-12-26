@@ -26,7 +26,12 @@ function fakeFetch(body: unknown, status = 200) {
   return { fetch, urls };
 }
 
-const request = { base: currency("USD"), quotes: [currency("PYG")], date: d("2026-11-08") };
+const request = {
+  base: currency("USD"),
+  quotes: [currency("PYG")],
+  from: d("2026-11-07"),
+  to: d("2026-11-08"),
+};
 
 function provider(fetch: ReturnType<typeof fakeFetch>["fetch"]) {
   return createFrankfurterFxProvider({
@@ -43,7 +48,7 @@ describe("Frankfurter FX provider", () => {
     const { fetch, urls } = fakeFetch([{ date: "2026-11-06", base: "USD", quote: "PYG", rate: 6480.35 }]);
     const result = await provider(fetch).fetchRates(request);
     expect(urls).toEqual([
-      "https://fx.example.org/v2/rates?base=USD&quotes=PYG&providers=BCP&date=2026-11-08",
+      "https://fx.example.org/v2/rates?base=USD&quotes=PYG&providers=BCP&from=2026-11-07&to=2026-11-08",
     ]);
     if (!result.ok) throw new Error(result.error.code);
     expect(result.value).toHaveLength(1);

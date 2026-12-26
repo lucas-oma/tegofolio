@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { type CurrencyCode, type IsoDate, type TenantId } from "@tego/core";
-import { fxRates, type Database } from "@tego/db";
+import { parseIsoDate, type CurrencyCode, type IsoDate, type TenantId } from "@tego/core";
+import { fxRates, instruments, positions, type Database } from "@tego/db";
 import { type FxQuote } from "@tego/providers";
-import { and, desc, eq, isNull, lte, or, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, lte, max, min, or, sql } from "drizzle-orm";
+
+const ROWS_PER_INSERT = 1_000;
 
 /** A stored rate: 1 `base` = `rate` `quote` on `rateDate`, with where it came from. */
 export type StoredFxRate = {
@@ -25,18 +27,21 @@ export function createFxRateRepository(db: Database) {
      */
     async saveProviderRates(rates: readonly FxQuote[]): Promise<number> {
       let changed = 0;
-      for (const rate of rates) {
+      // In parts, because a statement takes a limited number of values and a history has thousands of days.
+      for (let start = 0; start < rates.length; start += ROWS_PER_INSERT) {
         const rows = await db
           .insert(fxRates)
-          .values({
-            origin: "provider",
-            tenantId: null,
-            source: rate.source,
-            base: rate.base,
-            quote: rate.quote,
-            rateDate: rate.date,
-            rate: rate.value.toFixed(),
-          })
+          .values(
+            rates.slice(start, start + ROWS_PER_INSERT).map((rate) => ({
+              origin: "provider",
+              tenantId: null,
+              source: rate.source,
+              base: rate.base,
+              quote: rate.quote,
+              rateDate: rate.date,
+              rate: rate.value.toFixed(),
+            })),
+          )
           .onConflictDoUpdate({
             target: [fxRates.tenantId, fxRates.source, fxRates.base, fxRates.quote, fxRates.rateDate],
             set: { rate: sql`excluded.rate`, updatedAt: sql`now()` },
@@ -46,6 +51,39 @@ export function createFxRateRepository(db: Database) {
         changed += rows.length;
       }
       return changed;
+    },
+
+    /** The first and last day a source has a rate stored for a pair. */
+    async findStoredRange(pair: {
+      readonly source: string;
+      readonly base: CurrencyCode;
+      readonly quote: CurrencyCode;
+    }): Promise<{ readonly from: IsoDate; readonly to: IsoDate } | undefined> {
+      const [row] = await db
+        .select({ from: min(fxRates.rateDate), to: max(fxRates.rateDate) })
+        .from(fxRates)
+        .where(
+          and(
+            isNull(fxRates.tenantId),
+            eq(fxRates.source, pair.source),
+            eq(fxRates.base, pair.base),
+            eq(fxRates.quote, pair.quote),
+          ),
+        );
+      const from = parseIsoDate(row?.from ?? "");
+      const to = parseIsoDate(row?.to ?? "");
+      return from.ok && to.ok ? { from: from.value, to: to.value } : undefined;
+    },
+
+    /** The first day any household held something in a currency. */
+    async findFirstDayHeld(currency: CurrencyCode): Promise<IsoDate | undefined> {
+      const [row] = await db
+        .select({ first: min(positions.openedOn) })
+        .from(positions)
+        .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+        .where(and(eq(instruments.currency, currency), isNull(positions.deletedAt)));
+      const first = parseIsoDate(row?.first ?? "");
+      return first.ok ? first.value : undefined;
     },
 
     /** Sets the household's manual rate for a date (replacing an earlier manual rate on that date). */
