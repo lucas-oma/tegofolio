@@ -3,6 +3,7 @@ import {
   calculateFixedIncomeReturns,
   createFixedIncomeValuation,
   createMoney,
+  createSettledValuation,
   isCashflowKind,
   NO_HOLIDAYS_CALENDAR,
   parseCurrencyCode,
@@ -11,6 +12,7 @@ import {
   type FixedIncomeReturns,
   type FixedIncomeValuation,
   type IsoDate,
+  type SettlementPoint,
   type TenantId,
 } from "@tego/core";
 import { parseFixedRateTerms, type CalendarReference, type LoadedBusinessDayCalendar } from "@tego/db";
@@ -19,8 +21,11 @@ import { calculateDepositValue, type DepositValue } from "./calculate-deposit-va
 import { type CalendarLoader } from "./cashflow-service";
 import { type DepositForReturns, type ReturnsRepository } from "./returns-repository";
 
-/** When a deposit's value stopped, for those whose issuer failed. */
-type StoppedDeposits = ReadonlyMap<string, { readonly resolutionDate: IsoDate }>;
+/** When a deposit's value stopped, for those whose issuer failed, and what happened to it once settled. */
+type StoppedDeposits = ReadonlyMap<
+  string,
+  { readonly resolutionDate: IsoDate; readonly points?: readonly SettlementPoint[] }
+>;
 
 /** Returns of a set of deposits in one currency. */
 export type CurrencyReturns = FixedIncomeReturns & { readonly currency: CurrencyCode };
@@ -85,7 +90,7 @@ async function toValuations(
  * XIRR and TWR of the household's deposits valued from their terms, one result per currency (mixing
  * currencies needs historical exchange rates; ADR-0023). Optionally for one account or one position.
  * Balances-only products have no recorded flows and aren't included. A deposit at a failed institution keeps
- * its value from the resolution date.
+ * its value from the resolution date; once settled, it follows what was paid or lost (ADR-0028 §5).
  */
 export async function calculateReturnsByCurrency(
   input: {
@@ -107,7 +112,10 @@ export async function calculateReturnsByCurrency(
     ...(input.positionIds === undefined ? {} : { positionIds: input.positionIds }),
   });
   const valuations = (await toValuations(deposits, dependencies.loadCalendar, dependencies.frozen)).map(
-    ({ valuation }) => valuation,
+    ({ deposit, valuation }) => {
+      const points = dependencies.frozen.get(deposit.positionId)?.points;
+      return points === undefined ? valuation : createSettledValuation(valuation, points);
+    },
   );
   const currencies = [...new Set(valuations.map(({ terms }) => terms.principal.currency))].sort();
   return currencies.map((currency) => ({

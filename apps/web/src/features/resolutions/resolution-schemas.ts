@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { INSTITUTION_STATUSES, isCurrencyCode, type CurrencyCode } from "@tego/core";
+import { INSTITUTION_STATUSES, isCurrencyCode, PAYOUT_DEBT_TREATMENTS, type CurrencyCode } from "@tego/core";
 import { z } from "zod";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -64,6 +64,48 @@ export type SettleInstitutionInput = z.infer<typeof settleInstitutionInputSchema
 
 /** Input to undo a settlement. */
 export const undoSettlementInputSchema = z.object({ settlementId: z.uuid() });
+
+const personalClaim = {
+  settlementId: z.uuid(),
+  householdMemberId: z.uuid(),
+  currency: currencyCode,
+};
+
+/** Input to record money received for a claim. */
+export const recordClaimPaymentInputSchema = z.object({
+  ...personalClaim,
+  kind: z.enum(["insurance_payout", "claim_recovery"]),
+  receivedOn: isoDate,
+  amount: decimalAmount,
+  /** The product it arrived in, whose balance goes up. */
+  depositToPositionId: z.uuid().optional(),
+});
+export type RecordClaimPaymentInput = z.infer<typeof recordClaimPaymentInputSchema>;
+
+/** Input to undo a payment. */
+export const undoClaimPaymentInputSchema = z.object({ settlementId: z.uuid(), activityId: z.uuid() });
+
+/** Input to set, or remove (`null`), how much of the uncovered claim a person expects to recover. */
+export const setExpectedRecoveryInputSchema = z.object({
+  ...personalClaim,
+  expected: decimalAmount.nullable(),
+});
+export type SetExpectedRecoveryInput = z.infer<typeof setExpectedRecoveryInputSchema>;
+
+/** Input to add a payout stage for the household only. */
+export const addPayoutStageInputSchema = z.object({
+  institutionId: z.uuid(),
+  payableOn: isoDate,
+  currency: currencyCode,
+  cumulativeCeiling: decimalAmount,
+  maximumBalance: decimalAmount.optional(),
+  debtTreatment: z.enum(PAYOUT_DEBT_TREATMENTS),
+  note: z.string().trim().min(1).max(500).optional(),
+});
+export type AddPayoutStageInput = z.infer<typeof addPayoutStageInputSchema>;
+
+/** Input to remove one of the household's own stages. */
+export const removePayoutStageInputSchema = z.object({ stageId: z.uuid() });
 
 /** Input to undo one of the household's own markings. */
 export const retractInstitutionStatusInputSchema = z.object({ eventId: z.uuid() });

@@ -102,6 +102,11 @@ Tego tells it and leaves the settlement for the household to undo.
 - An **uncovered claim is worth what the household expects to recover.** Lowering that estimate is a
   `write_down`; raising it reverses the write-down and records a new one. The loss reaches net worth and
   returns through those entries.
+- Until the household gives an estimate, the uncovered claim counts as zero in net worth but isn't a loss in
+  returns: nobody knows yet. Returns follow each settled deposit in proportion to the whole split.
+- **Balances the household recorded win.** A payment raises its product's balance only if there's no later one,
+  since that one already includes it. Undoing the payment stops at the first balance the household recorded.
+- Payments must be undone before the settlement; estimates are reversed with it.
 - Closing a deposit and opening its claims are equal and opposite flows, so household returns stay continuous
   and only real losses change them.
 

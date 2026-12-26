@@ -34,7 +34,9 @@ import { createCoverageRepository } from "../../../../features/insurance-coverag
 import { listOwnershipCategoryIds } from "../../../../features/insurance-coverage/coverage-service";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { AddProductPanel } from "../../../../features/products/components/add-product-panel";
+import { listStoppedDeposits } from "../../../../features/resolutions/claim-payment-service";
 import { createResolutionRepository } from "../../../../features/resolutions/resolution-repository";
+import { createSettlementRepository } from "../../../../features/resolutions/settlement-repository";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
 import { formatMoney } from "../../../../i18n/format-money";
 import { formatPercent } from "../../../../i18n/format-percent";
@@ -110,7 +112,15 @@ export default async function AccountPage({ params }: AccountPageProps) {
 
   const returns = await calculateReturnsByCurrency(
     { tenantId: context.value.tenantId, asOf: today, accountId: account.id },
-    { returns: returnsRepository, loadCalendar, frozen: stopped },
+    {
+      returns: returnsRepository,
+      loadCalendar,
+      frozen: await listStoppedDeposits(context.value, {
+        settlements: createSettlementRepository(db),
+        resolutions: createResolutionRepository(db),
+        asOf: today,
+      }),
+    },
   );
 
   return (

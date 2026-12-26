@@ -43,9 +43,20 @@ import { getHouseholdCoverage } from "../insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../insurance-coverage/create-coverage-dependencies";
 import { getHouseholdExposure } from "../insurance-coverage/exposure-service";
 import { getNetWorth } from "../net-worth/net-worth-service";
+import {
+  getClaimBalance,
+  listStoppedDeposits,
+  recordClaimPayment,
+  setExpectedRecovery,
+  undoClaimPayment,
+} from "./claim-payment-service";
+import { createPayoutStageRepository } from "./payout-stage-repository";
+import { addPayoutStage, listPayoutStages, removePayoutStage } from "./payout-stage-service";
 import { createResolutionRepository } from "./resolution-repository";
 import {
+  addPayoutStageInputSchema,
   markInstitutionStatusInputSchema,
+  recordClaimPaymentInputSchema,
   settleInstitutionInputSchema,
   type SettleInstitutionInput,
 } from "./resolution-schemas";
@@ -584,5 +595,292 @@ describe("settling a failure (ADR-0028 §4)", () => {
     await connection.db.insert(activities).values({ ...payout, reversesActivityId: paid?.id });
     expect(await undoOnlySettlement(gabi)).toBeUndefined();
     expect(await listOpen(gabi)).toEqual(["checking_account PYG 5000000", "savings_account PYG 10000000"]);
+  });
+});
+
+describe("payments after a failure (ADR-0028 §5)", () => {
+  const paymentDependencies = () => ({
+    settlements: settlements(),
+    balances: createBalanceRepository(connection.db),
+    resolutions: createResolutionRepository(connection.db),
+    asOf: AS_OF,
+  });
+  const onlyClaim = async (context: TenantContext) => {
+    const [settlement] = await settlements().listSettlements(context.tenantId);
+    const [share] = settlement?.shares ?? [];
+    if (settlement === undefined || share === undefined) throw new Error("not settled");
+    const { householdMemberId, currency } = share;
+    return { settlement, share, ids: { settlementId: settlement.settlementId, householdMemberId, currency } };
+  };
+  /** `undefined` when recorded, or the error code. */
+  const pay = async (
+    context: TenantContext,
+    amount: string,
+    extra: { kind?: string; receivedOn?: string; depositToPositionId?: string | undefined } = {},
+    payer = context,
+  ) => {
+    const { ids } = await onlyClaim(context);
+    const input = recordClaimPaymentInputSchema.parse({
+      ...ids,
+      kind: "insurance_payout",
+      receivedOn: "2026-11-06",
+      amount,
+      ...extra,
+    });
+    const paid = await recordClaimPayment(payer, input, paymentDependencies());
+    return paid.ok ? undefined : paid.error.code;
+  };
+  const undoPayment = async (context: TenantContext, index: number, undoer = context) => {
+    const { ids, share } = await onlyClaim(context);
+    const activityId = share.payments[index]?.activityId ?? "";
+    const undone = await undoClaimPayment(
+      undoer,
+      { settlementId: ids.settlementId, activityId },
+      paymentDependencies(),
+    );
+    return undone.ok ? undefined : undone.error.code;
+  };
+  const expectRecovery = async (context: TenantContext, expected: string | null) => {
+    const { ids } = await onlyClaim(context);
+    const saved = await setExpectedRecovery(context, { ...ids, expected }, paymentDependencies());
+    return saved.ok ? undefined : saved.error.code;
+  };
+  /** ADR-0028 §8: ₲300M less a ₲50M debt at the failed bank, and an empty savings account elsewhere. */
+  const createSettledHousehold = async (name: string) => {
+    const person = await createHousehold(name);
+    const bank = await findInstitutionId("citibank");
+    const account = await openAccount(person, bank);
+    await add(person, account, "time_deposit", "300000000");
+    await add(person, account, "liability", "50000000");
+    await add(
+      person,
+      await openAccount(person, await findInstitutionId("banco_atlas")),
+      "savings_account",
+      "0",
+    );
+    await markFailure(person, bank);
+    const settled = await settle(person, await propose(person, bank));
+    if (settled !== undefined) throw new Error(settled);
+    const savings = (
+      await createBalanceRepository(connection.db).listPositionsWithLatestBalance(person.tenantId)
+    ).find(({ instrument }) => instrument.instrumentType === "savings_account");
+    if (savings === undefined) throw new Error("no savings");
+    return { person, bank, savings: savings.positionId };
+  };
+  const netWorthOf = async (context: TenantContext) => (await summarize(context)).netWorth;
+
+  it("moves what arrives into a product, and only what's recovered adds to net worth", async () => {
+    const { person, savings } = await createSettledHousehold("Hugo");
+    const { person: other } = await createSettledHousehold("Ines");
+    expect(await pay(person, "121760000", { depositToPositionId: savings })).toBeUndefined();
+    expect(await listOpen(person)).toEqual([
+      "claim PYG 0",
+      "claim PYG 106540000",
+      "savings_account PYG 121760000",
+    ]);
+    expect(await netWorthOf(person)).toBe("228300000");
+
+    const recovery = { kind: "claim_recovery", receivedOn: "2026-11-10", depositToPositionId: savings };
+    expect(await pay(person, "5000000", recovery)).toBeUndefined();
+    expect(await netWorthOf(person)).toBe("233300000");
+    expect((await onlyClaim(person)).share.payments).toMatchObject([
+      { kind: "insurance_payout", date: "2026-11-06", depositedIn: "savings_account" },
+      { kind: "claim_recovery", date: "2026-11-10", depositedIn: "savings_account" },
+    ]);
+    expect(await undoOnlySettlement(person)).toBe("settlement_has_payments");
+
+    // Another household sees and changes nothing.
+    expect(await listOpen(other)).toEqual(["claim PYG 0", "claim PYG 228300000", "savings_account PYG 0"]);
+    expect(await pay(person, "1", {}, other)).toBe("not_found");
+    expect(await undoPayment(person, 0, other)).toBe("payment_not_found");
+    expect(await pay(other, "1", { depositToPositionId: savings })).toBe("position_not_found");
+
+    // Undoing the first one also takes it out of the later balance the second one produced.
+    expect(await undoPayment(person, 0)).toBeUndefined();
+    expect(await listOpen(person)).toEqual([
+      "claim PYG 0",
+      "claim PYG 228300000",
+      "savings_account PYG 5000000",
+    ]);
+    expect(await undoPayment(person, 0)).toBeUndefined();
+    expect(await netWorthOf(person)).toBe("228300000");
+    expect(await undoOnlySettlement(person)).toBeUndefined();
+  });
+
+  it("takes payments above the insured part off the rest, and refuses impossible ones", async () => {
+    const { person } = await createSettledHousehold("Juan");
+    expect(await pay(person, "250000001")).toBe("payment_exceeds_claims");
+    expect(await pay(person, "21700001", { kind: "claim_recovery" })).toBe("payment_exceeds_claims");
+    expect(await pay(person, "0")).toBe("invalid_request");
+    expect(await pay(person, "1", { receivedOn: "2026-11-02" })).toBe("payment_before_failure");
+    expect(await pay(person, "1", { receivedOn: "2026-11-21" })).toBe("receipt_in_future");
+    expect(await pay(person, "240000000")).toBeUndefined();
+    const { insuredLeft, claimLeft } = getClaimBalance((await onlyClaim(person)).share);
+    expect([insuredLeft, claimLeft].map(({ amount }) => amount.toFixed())).toEqual(["0", "10000000"]);
+    // Two at once can't take more than what's left.
+    const both = await Promise.all([pay(person, "6000000"), pay(person, "6000000")]);
+    expect(both.filter((code) => code === undefined)).toHaveLength(1);
+    expect(both).toContain("payment_exceeds_claims");
+  });
+
+  it("doesn't touch a balance recorded after the payment, which already includes it", async () => {
+    const { person, savings } = await createSettledHousehold("Katia");
+    const record = (asOfDate: string, principalAmount: string) =>
+      recordBalance(
+        person,
+        { positionId: savings, asOfDate, principalAmount },
+        createBalanceRepository(connection.db),
+      );
+    expect((await record("2026-11-12", "130000000")).ok).toBe(true);
+    expect(await pay(person, "121760000", { depositToPositionId: savings })).toBeUndefined();
+    expect(await listOpen(person)).toContain("savings_account PYG 130000000");
+    expect(await undoPayment(person, 0)).toBeUndefined();
+    expect(await listOpen(person)).toContain("savings_account PYG 130000000");
+
+    // Nor when the balance came between the payment and undoing it.
+    expect(await pay(person, "1000000", { receivedOn: "2026-11-13", depositToPositionId: savings })).toBe(
+      undefined,
+    );
+    expect(await listOpen(person)).toContain("savings_account PYG 131000000");
+    expect((await record("2026-11-15", "90000000")).ok).toBe(true);
+    expect(await undoPayment(person, 0)).toBeUndefined();
+    expect(await listOpen(person)).toContain("savings_account PYG 90000000");
+  });
+
+  it("counts only what the household expects to recover, and shows the rest as a loss", async () => {
+    const { person, savings } = await createSettledHousehold("Leo");
+    expect(await expectRecovery(person, "21700001")).toBe("expected_exceeds_claim");
+    expect(await expectRecovery(person, "8700000")).toBeUndefined();
+    expect(await netWorthOf(person)).toBe("237000000");
+    // Part of it arrives: net worth stays the same.
+    const recovery = { kind: "claim_recovery", depositToPositionId: savings };
+    expect(await pay(person, "5000000", recovery)).toBeUndefined();
+    expect(await netWorthOf(person)).toBe("237000000");
+    expect(await expectRecovery(person, "16700000")).toBeUndefined();
+    expect(await netWorthOf(person)).toBe("250000000");
+    expect(await expectRecovery(person, null)).toBeUndefined();
+    expect(await netWorthOf(person)).toBe("233300000");
+
+    // An estimate doesn't stop the settlement from being undone.
+    expect(await expectRecovery(person, "0")).toBeUndefined();
+    expect(await undoPayment(person, 0)).toBeUndefined();
+    expect(await undoOnlySettlement(person)).toBeUndefined();
+    expect(await listOpen(person)).toEqual([
+      "liability PYG 50000000",
+      "savings_account PYG 0",
+      "time_deposit PYG 300000000",
+    ]);
+  });
+
+  it("follows a settled deposit's money in its returns", async () => {
+    const mara = await createHousehold("Mara");
+    const bank = await findInstitutionId("citibank");
+    const added = await addDeposit(
+      mara,
+      addDepositInputSchema.parse({
+        accountId: await openAccount(mara, bank),
+        instrumentType: "time_deposit",
+        name: "No interest",
+        currency: "PYG",
+        principalAmount: "300000000",
+        annualRatePercent: "0",
+        startDate: "2026-04-15",
+        maturityDate: "2027-04-15",
+        couponFrequency: "at_maturity",
+        dayCount: "act_365_fixed",
+        compounding: "simple",
+        businessDayConvention: "none",
+        earlyRedemption: { type: "not_allowed" },
+      }),
+      {
+        accounts: createAccountRepository(connection.db),
+        deposits: createDepositRepository(connection.db),
+        cashflows: createCashflowRepository(connection.db),
+        loadCalendar,
+        asOf: AS_OF,
+      },
+    );
+    if (!added.ok) throw new Error(added.error.code);
+    await markFailure(mara, bank);
+    expect(await settle(mara, await propose(mara, bank))).toBeUndefined();
+    const returnsOf = async () => {
+      const [returns] = await calculateReturnsByCurrency(
+        { tenantId: mara.tenantId, asOf: AS_OF },
+        {
+          returns: createReturnsRepository(connection.db),
+          loadCalendar,
+          frozen: await listStoppedDeposits(mara, paymentDependencies()),
+        },
+      );
+      return [
+        returns?.value.amount.toNumber(),
+        returns?.twr.ok ? returns.twr.value.cumulative.toNumber() : null,
+      ];
+    };
+    const [settledValue, settledTwr] = await returnsOf();
+    expect(settledValue).toBeCloseTo(300_000_000, 0);
+    expect(settledTwr).toBeCloseTo(0, 10);
+    expect(await pay(mara, "100000000")).toBeUndefined();
+    const [paidValue, paidTwr] = await returnsOf();
+    expect(paidValue).toBeCloseTo(200_000_000, 0);
+    expect(paidTwr).toBeCloseTo(0, 10);
+    // The uncovered 71.7M is given up: that's 71.7 of the 200 left.
+    expect(await expectRecovery(mara, "0")).toBeUndefined();
+    const [lostValue, lostTwr] = await returnsOf();
+    expect(lostValue).toBeCloseTo(128_300_000, 0);
+    expect(lostTwr).toBeCloseTo(-71.7 / 200, 10);
+  });
+
+  it("shows what each stage should pay, only to the household that added it", async () => {
+    const { person, bank } = await createSettledHousehold("Nico");
+    const { person: other } = await createSettledHousehold("Olga");
+    const stages = createPayoutStageRepository(connection.db);
+    const dependencies = {
+      stages,
+      resolutions: createResolutionRepository(connection.db),
+      settlements: settlements(),
+      owners: createOwnerRepository(connection.db),
+      asOf: AS_OF,
+    };
+    const addStage = async (extra: Record<string, unknown>) => {
+      const base = { institutionId: bank, currency: "PYG", debtTreatment: "ignored" };
+      const saved = await addPayoutStage(
+        person,
+        addPayoutStageInputSchema.parse({ ...base, ...extra }),
+        dependencies,
+      );
+      return saved.ok ? undefined : saved.error.code;
+    };
+    const list = async (context: TenantContext) => {
+      const [settlement] = await settlements().listSettlements(context.tenantId);
+      return listPayoutStages(context, bank, settlement, dependencies);
+    };
+    const later = { payableOn: "2026-12-10", cumulativeCeiling: "371760000", note: "Newspaper" };
+    expect(await addStage(later)).toBeUndefined();
+    expect(await addStage({ payableOn: "2026-11-06", cumulativeCeiling: "121760000" })).toBeUndefined();
+    const small = { maximumBalance: "10000000", debtTreatment: "debtors_excluded" };
+    expect(
+      await addStage({ payableOn: "2026-11-05", cumulativeCeiling: "10000000", ...small }),
+    ).toBeUndefined();
+    expect(await addStage({ payableOn: "2026-11-05", cumulativeCeiling: "0" })).toBe("invalid_request");
+    const own = await list(person);
+    expect(own.map(({ payouts }) => payouts.map(({ amount }) => amount?.amount.toFixed()))).toEqual([
+      ["0"],
+      ["121760000"],
+      ["128240000"],
+    ]);
+    expect(own.map(({ isOfficial, note }) => [isOfficial, note])).toEqual([
+      [false, undefined],
+      [false, undefined],
+      [false, "Newspaper"],
+    ]);
+    expect(await list(other)).toEqual([]);
+
+    const stageId = own[0]?.stageId ?? "";
+    expect((await removePayoutStage(other, stageId, stages)).ok).toBe(false);
+    expect((await removePayoutStage(person, stageId, stages)).ok).toBe(true);
+    expect(await list(person)).toHaveLength(2);
+    expect(await undoOnlySettlement(person)).toBeUndefined();
+    expect((await list(person)).map(({ payouts }) => payouts)).toEqual([[], []]);
   });
 });

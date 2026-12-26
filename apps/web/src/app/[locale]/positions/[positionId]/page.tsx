@@ -29,10 +29,12 @@ import {
 import { createRolloverRepository } from "../../../../features/fixed-income/rollover-repository";
 import { calculateDefaultRenewalPrincipal } from "../../../../features/fixed-income/rollover-service";
 import { PrivateValue } from "../../../../features/privacy/private-value";
+import { listStoppedDeposits } from "../../../../features/resolutions/claim-payment-service";
 import {
   createResolutionRepository,
   isPaymentPaused,
 } from "../../../../features/resolutions/resolution-repository";
+import { createSettlementRepository } from "../../../../features/resolutions/settlement-repository";
 import { formatDecimal } from "../../../../i18n/format-decimal";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
 import { formatMoney } from "../../../../i18n/format-money";
@@ -121,7 +123,15 @@ export default async function PositionPage({ params }: PositionPageProps) {
       asOf: today,
       positionIds: [positionId, ...previous.map(({ positionId: id }) => id)],
     },
-    { returns: returnsRepository, loadCalendar, frozen: stopped },
+    {
+      returns: returnsRepository,
+      loadCalendar,
+      frozen: await listStoppedDeposits(context.value, {
+        settlements: createSettlementRepository(db),
+        resolutions: createResolutionRepository(db),
+        asOf: today,
+      }),
+    },
   );
   const finalCoupon = payments.find(
     ({ kind, unadjustedDate }) => kind === "coupon" && unadjustedDate === terms.maturityDate,

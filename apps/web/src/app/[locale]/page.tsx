@@ -33,6 +33,7 @@ import { getHouseholdCoverage } from "../../features/insurance-coverage/coverage
 import { createCoverageDependencies } from "../../features/insurance-coverage/create-coverage-dependencies";
 import { getNetWorth } from "../../features/net-worth/net-worth-service";
 import { PrivateValue } from "../../features/privacy/private-value";
+import { listStoppedDeposits } from "../../features/resolutions/claim-payment-service";
 import { FrozenMoneyNotice } from "../../features/resolutions/components/frozen-money-notice";
 import { SettledMoneyNotice } from "../../features/resolutions/components/settled-money-notice";
 import {
@@ -118,7 +119,11 @@ export default async function HomePage() {
     {
       returns: createReturnsRepository(db),
       loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
-      frozen: stopped,
+      frozen: await listStoppedDeposits(context.value, {
+        settlements: createSettlementRepository(db),
+        resolutions,
+        asOf: today,
+      }),
     },
   );
 

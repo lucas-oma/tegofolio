@@ -19,6 +19,9 @@ export type AppErrorCode =
   | "netted_exceeds_debts"
   | "already_settled"
   | "settlement_has_payments"
+  | "payment_exceeds_claims"
+  | "payment_before_failure"
+  | "expected_exceeds_claim"
   | "invalid_stored_terms"
   | "calendar_not_found"
   | "invalid_terms"
@@ -71,6 +74,9 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "overdue_exceeds_debt":
     case "status_in_future":
     case "netted_exceeds_debts":
+    case "payment_exceeds_claims":
+    case "payment_before_failure":
+    case "expected_exceeds_claim":
       return 422;
     case "product_not_available":
       return 422;

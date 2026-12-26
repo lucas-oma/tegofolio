@@ -71,7 +71,10 @@
     "settlement_outdated": "Tus productos cambiaron mientras tanto. Revisá los montos de nuevo.",
     "netted_exceeds_debts": "No se puede descontar más de lo que esa persona debe ahí.",
     "already_settled": "Los montos de esta entidad ya están confirmados. Para cambiarlos, deshacé la confirmación.",
-    "settlement_has_payments": "Ya registraste pagos. Deshacelos antes de deshacer la confirmación."
+    "settlement_has_payments": "Ya registraste pagos. Deshacelos antes de deshacer la confirmación.",
+    "payment_exceeds_claims": "Ese monto es mayor que lo que te deben. Si la autoridad te reconoció más, deshacé los pagos y la confirmación, y corregí los montos.",
+    "payment_before_failure": "La fecha no puede ser anterior a la resolución de la entidad.",
+    "expected_exceeds_claim": "No podés esperar más de lo que queda por reclamar."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -802,12 +805,14 @@
     "debtHint": "Deuda ahí: {amount}",
     "submit": "Confirmar montos",
     "settledTitle": "Montos confirmados",
-    "settledLead": "Estos productos se cerraron y ahora tenés lo que te deben. Los pagos los vas a poder registrar cuando lleguen.",
+    "settledLead": "Estos productos se cerraron y ahora tenés lo que te deben. Registrá acá cada pago cuando llegue.",
     "settledOn": "{institution}: montos confirmados al {date}",
     "summary": {
       "insured": "Te debe el seguro",
+      "received": "Ya recibiste",
       "netted": "Se descontó de tus deudas",
-      "claim": "Por reclamar (por ahora cuenta como cero)"
+      "claim": "Queda por reclamar",
+      "expected": "Esperás recuperar"
     },
     "closed": "Productos cerrados",
     "undo": "Deshacer la confirmación",
@@ -815,12 +820,61 @@
     "notInForce": "Esta entidad ya no figura en resolución. Si fue un error, deshacé la confirmación para recuperar tus productos.",
     "moreProducts": "Tenés otros productos ahí que no entraron en esta confirmación. Deshacela y confirmá de nuevo para incluirlos.",
     "depositSettled": "La entidad entró en resolución el {date} y ya confirmaste los montos. Este depósito está cerrado: lo que te deben figura aparte.",
-    "claimHint": "Es lo que te deben por la quiebra. Lo que no cubre el seguro cuenta como cero hasta que se sepa cuánto se recupera.",
+    "claimHint": "Es lo que te deben por la quiebra. Lo que no cubre el seguro cuenta como cero hasta que indiques cuánto esperás recuperar.",
     "names": {
       "account": "{institution} (en resolución)",
       "insured": "Seguro por cobrar",
       "uncovered": "Por reclamar en la liquidación"
     },
-    "person": "{name} · {currency}"
+    "person": "{name} · {currency}",
+    "payments": {
+      "title": "Pagos recibidos",
+      "record": "Registrar un pago",
+      "kind": "De dónde viene",
+      "kinds": {
+        "insurance_payout": "Pago del seguro",
+        "claim_recovery": "Recupero de la liquidación"
+      },
+      "date": "Fecha en que lo recibiste",
+      "amount": "Monto ({currency})",
+      "product": "Dónde lo recibiste",
+      "noProduct": "En otro lado",
+      "productHint": "Si elegís un producto, su saldo sube con este pago. Si ya cargaste un saldo posterior a esa fecha, no se toca, porque ya lo incluye. Si lo recibiste en otro lado, actualizá ese saldo vos.",
+      "submit": "Guardar pago",
+      "arrivedIn": "Recibido en {product}",
+      "undo": "Deshacer pago"
+    },
+    "estimate": {
+      "open": "Estimar cuánto vas a recuperar",
+      "none": "Lo que queda por reclamar cuenta como cero en tu patrimonio hasta que indiques cuánto esperás recuperar.",
+      "amount": "Cuánto esperás recuperar ({currency})",
+      "hint": "Solo este monto cuenta en tu patrimonio. Dejalo vacío para quitar la estimación.",
+      "submit": "Guardar estimación"
+    },
+    "stages": {
+      "title": "Etapas de pago",
+      "lead": "Si la autoridad paga por etapas, anotalas acá para saber cuánto debería llegarte. Son una guía: podés registrar cualquier pago sin cargarlas.",
+      "add": "Agregar una etapa",
+      "date": "Fecha de pago",
+      "ceiling": "Tope por persona ({currency})",
+      "ceilingHint": "El total acumulado, contando las etapas anteriores.",
+      "maximum": "Solo para saldos de hasta ({currency})",
+      "maximumHint": "Dejalo vacío si es para todos.",
+      "debts": "Si la persona tiene deudas ahí",
+      "debtTreatments": {
+        "ignored": "Cobra igual",
+        "overdue_deducted": "Se descuentan las deudas vencidas",
+        "debtors_excluded": "No cobra en esta etapa"
+      },
+      "note": "Dónde lo leíste (opcional)",
+      "submit": "Guardar etapa",
+      "upTo": "Hasta {amount} por persona",
+      "official": "Oficial · {date}",
+      "own": "Cargada por vos · {date}",
+      "onlyUpTo": "Solo para saldos de hasta {amount}",
+      "payout": "Le corresponde a {name}",
+      "unknown": "Falta información para calcularlo",
+      "remove": "Quitar etapa"
+    }
   }
 }

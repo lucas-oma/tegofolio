@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
+  addMoney,
   createMoney,
+  Decimal,
   parseCurrencyCode,
   parseIsoDate,
+  type ClaimPayment,
+  type ClaimWriteDown,
   type CurrencyCode,
   type IsoDate,
   type Money,
@@ -21,9 +25,8 @@ import {
   resolutionSettlementShares,
   type Database,
 } from "@tego/db";
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
-
-import { groupBy } from "../../server/group-by";
+import { and, asc, desc, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { z } from "zod";
 
 /** One person's part of a settlement, in one currency. */
 export type SettledShare = {
@@ -35,13 +38,31 @@ export type SettledShare = {
   readonly claim: Money;
 };
 
+/** Money received for a claim. */
+export type RecordedPayment = ClaimPayment & {
+  readonly activityId: string;
+  /** The product it arrived in, if the person said so. */
+  readonly depositedIn: string | undefined;
+};
+
+/** A person's part of a settlement, with what happened to it since. */
+export type SettledClaims = SettledShare & {
+  /** `undefined` when that part was zero, so no claim was opened. */
+  readonly insuredPosition: ClaimPosition | undefined;
+  readonly uncoveredPosition: ClaimPosition | undefined;
+  /** Those that count, oldest first. */
+  readonly payments: readonly RecordedPayment[];
+  readonly writeDowns: readonly (ClaimWriteDown & { readonly activityId: string })[];
+};
+type ClaimPosition = { readonly positionId: string; readonly accountId: string };
+
 /** A settlement that counts. */
 export type Settlement = {
   readonly settlementId: string;
   readonly institutionId: string;
   readonly institutionName: string;
   readonly resolutionDate: IsoDate;
-  readonly shares: readonly SettledShare[];
+  readonly shares: readonly SettledClaims[];
   /** What it closed, by name. */
   readonly closed: readonly {
     readonly positionId: string;
@@ -80,72 +101,494 @@ export type NewSettlement = {
   readonly confirmedBy: string;
 };
 
+/** The connection, or a transaction on it. */
+type Executor = Pick<Database, "select">;
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+/** Settlements that count, by institution name. */
+async function loadSettlements(
+  executor: Executor,
+  tenantId: TenantId,
+  settlementId?: string,
+): Promise<Settlement[]> {
+  const rows = await executor
+    .select({ settlement: resolutionSettlements, institutionName: institutions.name })
+    .from(resolutionSettlements)
+    .innerJoin(institutions, eq(resolutionSettlements.institutionId, institutions.id))
+    .where(
+      and(
+        eq(resolutionSettlements.tenantId, tenantId),
+        isNull(resolutionSettlements.undoneAt),
+        settlementId === undefined ? undefined : eq(resolutionSettlements.id, settlementId),
+      ),
+    )
+    .orderBy(asc(institutions.name));
+  if (rows.length === 0) return [];
+  const ids = rows.map(({ settlement }) => settlement.id);
+  const shares = await executor
+    .select({ share: resolutionSettlementShares, ownerName: householdMembers.displayName })
+    .from(resolutionSettlementShares)
+    .innerJoin(householdMembers, eq(resolutionSettlementShares.householdMemberId, householdMembers.id))
+    .where(
+      and(
+        eq(resolutionSettlementShares.tenantId, tenantId),
+        inArray(resolutionSettlementShares.settlementId, ids),
+      ),
+    )
+    .orderBy(asc(householdMembers.createdAt), asc(resolutionSettlementShares.currency));
+  const closed = await executor
+    .select({
+      settlementId: positions.closedBySettlementId,
+      positionId: positions.id,
+      name: instruments.name,
+      valuationMode: instruments.valuationMode,
+    })
+    .from(positions)
+    .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+    .where(and(eq(positions.tenantId, tenantId), inArray(positions.closedBySettlementId, ids)))
+    .orderBy(asc(instruments.name));
+  const claims = await loadClaims(executor, tenantId, ids);
+  return rows.map(({ settlement, institutionName }) => {
+    const resolutionDate = parseIsoDate(settlement.resolutionDate);
+    if (!resolutionDate.ok) throw new Error(`Settlement ${settlement.id} has an invalid date`);
+    return {
+      settlementId: settlement.id,
+      institutionId: settlement.institutionId,
+      institutionName,
+      resolutionDate: resolutionDate.value,
+      shares: shares.flatMap(({ share, ownerName }) => {
+        const currency = parseCurrencyCode(share.currency);
+        if (share.settlementId !== settlement.id || !currency.ok) return [];
+        return [
+          {
+            householdMemberId: share.householdMemberId,
+            ownerName,
+            currency: currency.value,
+            insured: createMoney(share.insuredAmount, currency.value),
+            netted: createMoney(share.nettedAmount, currency.value),
+            claim: createMoney(share.claimAmount, currency.value),
+            ...toSettledClaims(claims, share, currency.value),
+          },
+        ];
+      }),
+      closed: closed
+        .filter(({ settlementId }) => settlementId === settlement.id)
+        .map(({ positionId, name, valuationMode }) => ({
+          positionId,
+          name,
+          hasPage: valuationMode === "accrual",
+        })),
+    };
+  });
+}
+
+type ClaimRow = {
+  readonly settlementId: string | null;
+  readonly positionId: string;
+  readonly accountId: string;
+  readonly currency: string;
+  readonly kind: ClaimKind;
+  readonly ownerId: string | undefined;
+  readonly entries: readonly (typeof activities.$inferSelect)[];
+  /** The product each payment arrived in, by the payment's id. */
+  readonly depositedIn: ReadonlyMap<string, string>;
+};
+
+/** The claims settlements opened, with their owner and ledger entries. */
+async function loadClaims(
+  executor: Executor,
+  tenantId: TenantId,
+  settlementIds: readonly string[],
+): Promise<readonly ClaimRow[]> {
+  const rows = await executor
+    .select({
+      settlementId: positions.openedBySettlementId,
+      positionId: positions.id,
+      accountId: positions.accountId,
+      currency: instruments.currency,
+      terms: instruments.terms,
+    })
+    .from(positions)
+    .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+    .where(
+      and(
+        eq(positions.tenantId, tenantId),
+        inArray(positions.openedBySettlementId, [...settlementIds]),
+        eq(instruments.instrumentType, "claim"),
+        isNull(positions.deletedAt),
+      ),
+    );
+  if (rows.length === 0) return [];
+  const owners = await executor
+    .select({ accountId: accountOwners.accountId, memberId: accountOwners.householdMemberId })
+    .from(accountOwners)
+    .where(
+      and(
+        eq(accountOwners.tenantId, tenantId),
+        inArray(
+          accountOwners.accountId,
+          rows.map(({ accountId }) => accountId),
+        ),
+      ),
+    )
+    // The settlement added its owner first.
+    .orderBy(asc(accountOwners.createdAt), asc(accountOwners.id));
+  const entries = await executor
+    .select()
+    .from(activities)
+    .where(
+      and(
+        eq(activities.tenantId, tenantId),
+        inArray(
+          activities.positionId,
+          rows.map(({ positionId }) => positionId),
+        ),
+      ),
+    )
+    .orderBy(asc(activities.activityDate), asc(activities.createdAt), asc(activities.id));
+  const deposits =
+    entries.length === 0
+      ? []
+      : await executor
+          .select({ key: activities.idempotencyKey, name: instruments.name })
+          .from(activities)
+          .innerJoin(positions, eq(activities.positionId, positions.id))
+          .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+          .where(
+            and(
+              eq(activities.tenantId, tenantId),
+              inArray(
+                activities.idempotencyKey,
+                entries.map(({ id }) => toDepositKey(id)),
+              ),
+            ),
+          );
+  const nameByKey = new Map(deposits.map(({ key, name }) => [key, name]));
+  const depositedIn = new Map(
+    entries.flatMap(({ id }) => {
+      const name = nameByKey.get(toDepositKey(id));
+      return name === undefined ? [] : [[id, name] as const];
+    }),
+  );
+  return rows.map(({ terms, ...row }) => ({
+    ...row,
+    kind: claimTermsSchema.parse(terms).claimKind,
+    ownerId: owners.find(({ accountId }) => accountId === row.accountId)?.memberId ?? undefined,
+    entries: entries.filter(({ positionId }) => positionId === row.positionId),
+    depositedIn,
+  }));
+}
+
+const claimTermsSchema = z.object({ claimKind: z.enum(["insured", "uncovered"]) });
+
+/** Links the money that arrived in a product to the payment it came from. */
+const toDepositKey = (paymentId: string): string => `claim_payment:${paymentId}`;
+
+function toSettledClaims(
+  rows: readonly ClaimRow[],
+  share: { readonly settlementId: string; readonly householdMemberId: string },
+  currency: CurrencyCode,
+): Omit<SettledClaims, keyof SettledShare> {
+  const own = rows.filter(
+    (row) =>
+      row.settlementId === share.settlementId &&
+      row.ownerId === share.householdMemberId &&
+      row.currency === currency,
+  );
+  const find = (kind: ClaimKind): ClaimPosition | undefined => {
+    const row = own.find((candidate) => candidate.kind === kind);
+    return row === undefined ? undefined : { positionId: row.positionId, accountId: row.accountId };
+  };
+  const toDate = (value: string): IsoDate => {
+    const date = parseIsoDate(value);
+    if (!date.ok) throw new Error("A ledger entry has an invalid date");
+    return date.value;
+  };
+  const entries = own.flatMap(({ entries: list }) => list);
+  const reversals = new Map(
+    entries.flatMap(({ reversesActivityId, activityDate }) =>
+      reversesActivityId === null ? [] : [[reversesActivityId, toDate(activityDate)] as const],
+    ),
+  );
+  const originals = entries.filter(({ reversesActivityId }) => reversesActivityId === null);
+  return {
+    insuredPosition: find("insured"),
+    uncoveredPosition: find("uncovered"),
+    payments: originals
+      .flatMap(({ id, type, activityDate, amount }): RecordedPayment[] =>
+        (type === "insurance_payout" || type === "claim_recovery") && !reversals.has(id)
+          ? [
+              {
+                activityId: id,
+                kind: type,
+                date: toDate(activityDate),
+                amount: createMoney(amount, currency),
+                depositedIn: own[0]?.depositedIn.get(id),
+              },
+            ]
+          : [],
+      )
+      .sort((a, b) => a.date.localeCompare(b.date)),
+    writeDowns: originals.flatMap(({ id, type, activityDate, amount }) =>
+      type === "write_down"
+        ? [
+            {
+              activityId: id,
+              date: toDate(activityDate),
+              amount: createMoney(amount, currency),
+              reversedOn: reversals.get(id),
+            },
+          ]
+        : [],
+    ),
+  };
+}
+
+/** What a change to a settlement's claims can write. Entries are never edited, only reversed. */
+export type ClaimLedger = ReturnType<typeof createClaimLedger>;
+
+function createClaimLedger(transaction: Transaction, tenantId: TenantId, createdBy: string) {
+  const findLatestSnapshot = async (positionId: string) => {
+    const [latest] = await transaction
+      .select()
+      .from(holdingsSnapshots)
+      .where(and(eq(holdingsSnapshots.tenantId, tenantId), eq(holdingsSnapshots.positionId, positionId)))
+      .orderBy(desc(holdingsSnapshots.asOfDate))
+      .limit(1);
+    return latest;
+  };
+  const saveBalance = async (positionId: string, asOfDate: string, balance: Money): Promise<void> => {
+    await transaction
+      .insert(holdingsSnapshots)
+      .values({
+        tenantId,
+        positionId,
+        asOfDate,
+        principalAmount: balance.amount.toFixed(),
+        currency: balance.currency,
+      })
+      .onConflictDoUpdate({
+        target: [holdingsSnapshots.positionId, holdingsSnapshots.asOfDate],
+        set: { principalAmount: sql`excluded.principal_amount` },
+      });
+  };
+
+  return {
+    /** Appends a payment or a loss to a claim. Returns its id. */
+    async addEntry(
+      position: ClaimPosition,
+      entry: {
+        readonly type: ClaimPayment["kind"] | "write_down";
+        readonly date: IsoDate;
+        readonly amount: Money;
+      },
+    ): Promise<string> {
+      const [created] = await transaction
+        .insert(activities)
+        .values({
+          tenantId,
+          ...position,
+          type: entry.type,
+          activityDate: entry.date,
+          amount: entry.amount.amount.toFixed(),
+          currency: entry.amount.currency,
+          createdBy,
+        })
+        .returning({ id: activities.id });
+      if (created === undefined) throw new Error("Activity insert returned no row");
+      return created.id;
+    },
+
+    /** Appends the reversal of an entry. */
+    async reverseEntry(activityId: string, reversedOn: IsoDate): Promise<void> {
+      const [entry] = await transaction
+        .select()
+        .from(activities)
+        .where(and(eq(activities.tenantId, tenantId), eq(activities.id, activityId)))
+        .limit(1);
+      if (entry === undefined) throw new Error("Activity not found in this household");
+      await transaction.insert(activities).values(toReversal(entry, reversedOn, createdBy));
+    },
+
+    /** Sets what a claim is worth now, never before its latest balance. */
+    async setClaimBalance(positionId: string, balance: Money, asOf: IsoDate): Promise<void> {
+      const latest = await findLatestSnapshot(positionId);
+      const date = latest !== undefined && latest.asOfDate > asOf ? latest.asOfDate : asOf;
+      await saveBalance(positionId, date, balance);
+    },
+
+    /**
+     * Adds a payment to the balance of the product it arrived in. A balance recorded after that day already
+     * includes it, so it isn't touched.
+     */
+    async depositPayment(
+      paymentId: string,
+      target: ClaimPosition,
+      payment: { readonly date: IsoDate; readonly amount: Money },
+    ): Promise<void> {
+      const latest = await findLatestSnapshot(target.positionId);
+      const isIncluded = latest !== undefined && latest.asOfDate > payment.date;
+      await transaction.insert(activities).values({
+        tenantId,
+        ...target,
+        type: "deposit",
+        activityDate: payment.date,
+        amount: payment.amount.amount.toFixed(),
+        currency: payment.amount.currency,
+        idempotencyKey: toDepositKey(paymentId),
+        note: isIncluded ? null : BALANCE_UPDATED,
+        createdBy,
+      });
+      if (isIncluded) return;
+      const previous = createMoney(latest?.principalAmount ?? "0", payment.amount.currency);
+      await saveBalance(target.positionId, payment.date, addMoney(previous, payment.amount));
+    },
+
+    /**
+     * Takes a payment back out of the product it arrived in: from the balances payments produced since that
+     * day, up to the first one the household recorded itself.
+     */
+    async undoDeposit(paymentId: string, reversedOn: IsoDate): Promise<void> {
+      const [deposit] = await transaction
+        .select()
+        .from(activities)
+        .where(and(eq(activities.tenantId, tenantId), eq(activities.idempotencyKey, toDepositKey(paymentId))))
+        .limit(1);
+      if (deposit === undefined || deposit.positionId === null) return;
+      const { positionId } = deposit;
+      if (deposit.note === BALANCE_UPDATED) {
+        const updates = await transaction
+          .select({ date: activities.activityDate })
+          .from(activities)
+          .where(
+            and(
+              eq(activities.tenantId, tenantId),
+              eq(activities.positionId, positionId),
+              eq(activities.note, BALANCE_UPDATED),
+              isNull(activities.reversesActivityId),
+              isNotReversed(),
+            ),
+          );
+        const dates = new Set(updates.map(({ date }) => date));
+        const snapshots = await transaction
+          .select()
+          .from(holdingsSnapshots)
+          .where(
+            and(
+              eq(holdingsSnapshots.tenantId, tenantId),
+              eq(holdingsSnapshots.positionId, positionId),
+              gte(holdingsSnapshots.asOfDate, deposit.activityDate),
+            ),
+          )
+          .orderBy(asc(holdingsSnapshots.asOfDate));
+        for (const snapshot of snapshots) {
+          if (!dates.has(snapshot.asOfDate)) break;
+          await transaction
+            .update(holdingsSnapshots)
+            .set({
+              principalAmount: Decimal.max(
+                new Decimal(snapshot.principalAmount).minus(deposit.amount),
+                0,
+              ).toFixed(),
+            })
+            .where(and(eq(holdingsSnapshots.tenantId, tenantId), eq(holdingsSnapshots.id, snapshot.id)));
+        }
+      }
+      await transaction.insert(activities).values(toReversal(deposit, reversedOn, createdBy));
+    },
+  };
+}
+
+/** Marks a deposit that also raised its product's balance. */
+const BALANCE_UPDATED = "balance_updated";
+
+const isNotReversed = () =>
+  sql`not exists (select 1 from ${activities} as reversal where reversal.reverses_activity_id = ${activities.id})`;
+
+function toReversal(
+  entry: typeof activities.$inferSelect,
+  reversedOn: string,
+  createdBy: string,
+): typeof activities.$inferInsert {
+  const { tenantId, accountId, positionId, type, amount, currency, id } = entry;
+  return {
+    tenantId,
+    accountId,
+    positionId,
+    type,
+    activityDate: reversedOn,
+    amount,
+    currency,
+    reversesActivityId: id,
+    createdBy,
+  };
+}
+
 /** Settlements of failures (ADR-0028 §4), scoped to one household. */
 export function createSettlementRepository(db: Database) {
   return {
     /** Settlements that count, by institution name. */
     async listSettlements(tenantId: TenantId): Promise<Settlement[]> {
-      const rows = await db
-        .select({ settlement: resolutionSettlements, institutionName: institutions.name })
-        .from(resolutionSettlements)
-        .innerJoin(institutions, eq(resolutionSettlements.institutionId, institutions.id))
-        .where(and(eq(resolutionSettlements.tenantId, tenantId), isNull(resolutionSettlements.undoneAt)))
-        .orderBy(asc(institutions.name));
-      if (rows.length === 0) return [];
-      const ids = rows.map(({ settlement }) => settlement.id);
-      const shares = await db
-        .select({ share: resolutionSettlementShares, ownerName: householdMembers.displayName })
-        .from(resolutionSettlementShares)
-        .innerJoin(householdMembers, eq(resolutionSettlementShares.householdMemberId, householdMembers.id))
-        .where(
-          and(
-            eq(resolutionSettlementShares.tenantId, tenantId),
-            inArray(resolutionSettlementShares.settlementId, ids),
-          ),
-        )
-        .orderBy(asc(householdMembers.createdAt), asc(resolutionSettlementShares.currency));
-      const closed = await db
-        .select({
-          settlementId: positions.closedBySettlementId,
-          positionId: positions.id,
-          name: instruments.name,
-          valuationMode: instruments.valuationMode,
+      return loadSettlements(db, tenantId);
+    },
+
+    /**
+     * Runs a change to a settlement's claims in one transaction, one at a time. `change` gets the settlement as
+     * it is then, or `undefined` if it doesn't count.
+     */
+    async changeClaims<Outcome>(
+      tenantId: TenantId,
+      input: { readonly settlementId: string; readonly changedBy: string },
+      change: (settlement: Settlement | undefined, ledger: ClaimLedger) => Promise<Outcome>,
+    ): Promise<Outcome> {
+      return db.transaction(async (transaction) => {
+        await transaction
+          .select({ id: resolutionSettlements.id })
+          .from(resolutionSettlements)
+          .where(
+            and(
+              eq(resolutionSettlements.tenantId, tenantId),
+              eq(resolutionSettlements.id, input.settlementId),
+            ),
+          )
+          .for("update");
+        const [settlement] = await loadSettlements(transaction, tenantId, input.settlementId);
+        return change(settlement, createClaimLedger(transaction, tenantId, input.changedBy));
+      });
+    },
+
+    /**
+     * The household's debts at the institution when it was settled: those it closed, and those it left as they
+     * were. Balances are the latest recorded.
+     */
+    async listDebts(
+      tenantId: TenantId,
+      settlement: Pick<Settlement, "settlementId" | "institutionId">,
+    ): Promise<
+      { accountId: string; currency: string; principalAmount: string; overdueAmount: string | null }[]
+    > {
+      return db
+        .selectDistinctOn([positions.id], {
+          accountId: positions.accountId,
+          currency: holdingsSnapshots.currency,
+          principalAmount: holdingsSnapshots.principalAmount,
+          overdueAmount: holdingsSnapshots.overdueAmount,
         })
         .from(positions)
         .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
-        .where(and(eq(positions.tenantId, tenantId), inArray(positions.closedBySettlementId, ids)))
-        .orderBy(asc(instruments.name));
-      return rows.map(({ settlement, institutionName }) => {
-        const resolutionDate = parseIsoDate(settlement.resolutionDate);
-        if (!resolutionDate.ok) throw new Error(`Settlement ${settlement.id} has an invalid date`);
-        return {
-          settlementId: settlement.id,
-          institutionId: settlement.institutionId,
-          institutionName,
-          resolutionDate: resolutionDate.value,
-          shares: shares.flatMap(({ share, ownerName }) => {
-            const currency = parseCurrencyCode(share.currency);
-            if (share.settlementId !== settlement.id || !currency.ok) return [];
-            return [
-              {
-                householdMemberId: share.householdMemberId,
-                ownerName,
-                currency: currency.value,
-                insured: createMoney(share.insuredAmount, currency.value),
-                netted: createMoney(share.nettedAmount, currency.value),
-                claim: createMoney(share.claimAmount, currency.value),
-              },
-            ];
-          }),
-          closed: closed
-            .filter(({ settlementId }) => settlementId === settlement.id)
-            .map(({ positionId, name, valuationMode }) => ({
-              positionId,
-              name,
-              hasPage: valuationMode === "accrual",
-            })),
-        };
-      });
+        .innerJoin(accounts, eq(positions.accountId, accounts.id))
+        .innerJoin(holdingsSnapshots, eq(holdingsSnapshots.positionId, positions.id))
+        .where(
+          and(
+            eq(positions.tenantId, tenantId),
+            isNull(positions.deletedAt),
+            isNull(positions.openedBySettlementId),
+            eq(instruments.instrumentType, "liability"),
+            sql`coalesce(${instruments.issuerInstitutionId}, ${accounts.institutionId}) = ${settlement.institutionId}`,
+            or(isNull(positions.closedOn), eq(positions.closedBySettlementId, settlement.settlementId)),
+          ),
+        )
+        .orderBy(positions.id, desc(holdingsSnapshots.asOfDate));
     },
 
     /**
@@ -330,11 +773,30 @@ export function createSettlementRepository(db: Database) {
                 eq(activities.tenantId, tenantId),
                 inArray(activities.positionId, openedIds),
                 isNull(activities.reversesActivityId),
-                sql`not exists (select 1 from ${activities} as reversal where reversal.reverses_activity_id = ${activities.id})`,
+                ne(activities.type, "write_down"),
+                isNotReversed(),
               ),
             )
             .limit(1);
           if (payment !== undefined) return "settlement_has_payments";
+          // An estimate goes with the claim it was about.
+          const writeDowns = await transaction
+            .select()
+            .from(activities)
+            .where(
+              and(
+                eq(activities.tenantId, tenantId),
+                inArray(activities.positionId, openedIds),
+                eq(activities.type, "write_down"),
+                isNull(activities.reversesActivityId),
+                isNotReversed(),
+              ),
+            );
+          if (writeDowns.length > 0) {
+            await transaction
+              .insert(activities)
+              .values(writeDowns.map((entry) => toReversal(entry, entry.activityDate, undoneBy)));
+          }
           await transaction
             .update(positions)
             .set({ deletedAt: new Date() })
@@ -375,18 +837,3 @@ export function createSettlementRepository(db: Database) {
 }
 
 export type SettlementRepository = ReturnType<typeof createSettlementRepository>;
-
-/** Money per currency across the people of a settlement, without the zeros. */
-export function sumSharesByCurrency(
-  shares: readonly SettledShare[],
-  bucket: "insured" | "netted" | "claim",
-): readonly Money[] {
-  return [...groupBy(shares, ({ currency }) => currency)]
-    .map(([currency, group]) =>
-      createMoney(
-        group.reduce((sum, share) => sum.plus(share[bucket].amount), createMoney("0", currency).amount),
-        currency,
-      ),
-    )
-    .filter(({ amount }) => !amount.isZero());
-}

@@ -71,7 +71,10 @@
     "settlement_outdated": "Your products changed in the meantime. Check the amounts again.",
     "netted_exceeds_debts": "You can't deduct more than that person owes there.",
     "already_settled": "This institution's amounts are already confirmed. To change them, undo the confirmation.",
-    "settlement_has_payments": "You already recorded payments. Undo them before undoing the confirmation."
+    "settlement_has_payments": "You already recorded payments. Undo them before undoing the confirmation.",
+    "payment_exceeds_claims": "That amount is more than you're owed. If the authority recognised more, undo the payments and the confirmation, and correct the amounts.",
+    "payment_before_failure": "The date can't be before the institution's resolution.",
+    "expected_exceeds_claim": "You can't expect more than what's left to claim."
   },
   "shell": {
     "navigation": "Main navigation",
@@ -802,12 +805,14 @@
     "debtHint": "Debt there: {amount}",
     "submit": "Confirm amounts",
     "settledTitle": "Confirmed amounts",
-    "settledLead": "These products were closed and now you have what you're owed. You'll be able to record the payments when they arrive.",
+    "settledLead": "These products were closed and now you have what you're owed. Record each payment here when it arrives.",
     "settledOn": "{institution}: amounts confirmed as of {date}",
     "summary": {
       "insured": "The insurance owes you",
+      "received": "Already received",
       "netted": "Deducted from your debts",
-      "claim": "To claim (counts as zero for now)"
+      "claim": "Left to claim",
+      "expected": "You expect to recover"
     },
     "closed": "Closed products",
     "undo": "Undo the confirmation",
@@ -815,12 +820,61 @@
     "notInForce": "This institution is no longer listed as in resolution. If that was a mistake, undo the confirmation to get your products back.",
     "moreProducts": "You have other products there that weren't part of this confirmation. Undo it and confirm again to include them.",
     "depositSettled": "The institution entered resolution on {date} and you already confirmed the amounts. This deposit is closed: what you're owed is listed separately.",
-    "claimHint": "It's what you're owed because of the failure. What the insurance doesn't cover counts as zero until it's known how much is recovered.",
+    "claimHint": "It's what you're owed because of the failure. What the insurance doesn't cover counts as zero until you say how much you expect to recover.",
     "names": {
       "account": "{institution} (in resolution)",
       "insured": "Insurance to be paid",
       "uncovered": "To claim in the liquidation"
     },
-    "person": "{name} · {currency}"
+    "person": "{name} · {currency}",
+    "payments": {
+      "title": "Payments received",
+      "record": "Record a payment",
+      "kind": "Where it comes from",
+      "kinds": {
+        "insurance_payout": "Insurance payment",
+        "claim_recovery": "Recovered in the liquidation"
+      },
+      "date": "Date you received it",
+      "amount": "Amount ({currency})",
+      "product": "Where you received it",
+      "noProduct": "Somewhere else",
+      "productHint": "If you choose a product, this payment raises its balance. A balance you recorded after that date isn't changed, because it already includes it. If you received it somewhere else, update that balance yourself.",
+      "submit": "Save payment",
+      "arrivedIn": "Received in {product}",
+      "undo": "Undo payment"
+    },
+    "estimate": {
+      "open": "Estimate how much you'll recover",
+      "none": "What's left to claim counts as zero in your net worth until you say how much you expect to recover.",
+      "amount": "How much you expect to recover ({currency})",
+      "hint": "Only this amount counts in your net worth. Leave it empty to remove the estimate.",
+      "submit": "Save estimate"
+    },
+    "stages": {
+      "title": "Payment stages",
+      "lead": "If the authority pays in stages, note them here to see how much you should receive. They are a guide: you can record any payment without them.",
+      "add": "Add a stage",
+      "date": "Payment date",
+      "ceiling": "Limit per person ({currency})",
+      "ceilingHint": "The running total, counting earlier stages.",
+      "maximum": "Only for balances up to ({currency})",
+      "maximumHint": "Leave it empty if it's for everyone.",
+      "debts": "If the person has debts there",
+      "debtTreatments": {
+        "ignored": "They are paid anyway",
+        "overdue_deducted": "Overdue debts are deducted",
+        "debtors_excluded": "They aren't paid in this stage"
+      },
+      "note": "Where you read it (optional)",
+      "submit": "Save stage",
+      "upTo": "Up to {amount} per person",
+      "official": "Official · {date}",
+      "own": "Added by you · {date}",
+      "onlyUpTo": "Only for balances up to {amount}",
+      "payout": "Due to {name}",
+      "unknown": "Not enough information to work it out",
+      "remove": "Remove stage"
+    }
   }
 }
