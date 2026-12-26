@@ -4,9 +4,13 @@ import { hasLocale } from "next-intl";
 import { v7 as uuidv7 } from "uuid";
 
 import { getServerEnv } from "../../../../env";
+import { createAccountRepository } from "../../../../features/accounts/account-repository";
+import { createOwnerRepository } from "../../../../features/accounts/owner-repository";
 import { createDataTransferRepository } from "../../../../features/data-transfer/data-transfer-repository";
 import { buildExport, isExportFile } from "../../../../features/data-transfer/export-service";
 import { createCalendarRepository } from "../../../../features/fixed-income/calendar-repository";
+import { createCoverageRepository } from "../../../../features/insurance-coverage/coverage-repository";
+import { createOwnCoverageRepository } from "../../../../features/own-coverage/own-coverage-repository";
 import { createResolutionRepository } from "../../../../features/resolutions/resolution-repository";
 import { routing } from "../../../../i18n/routing";
 import { respondWithError } from "../../../../server/api/api-response";
@@ -19,7 +23,7 @@ export const dynamic = "force-dynamic";
 type ExportRouteContext = { readonly params: Promise<{ file: string }> };
 
 /**
- * `GET /api/export/<deposits|payments|activities>?locale=es`: the signed-in household's data as a CSV
+ * `GET /api/export/<file>?locale=es`: the signed-in household's data as a CSV
  * download (ADR-0025). Uses the session cookie; never cached.
  */
 export async function GET(request: NextRequest, { params }: ExportRouteContext): Promise<NextResponse> {
@@ -43,6 +47,10 @@ export async function GET(request: NextRequest, { params }: ExportRouteContext):
       data: createDataTransferRepository(db),
       calendar: createCalendarRepository(db),
       resolutions: createResolutionRepository(db),
+      accounts: createAccountRepository(db),
+      owners: createOwnerRepository(db),
+      coverage: createCoverageRepository(db),
+      ownCoverages: createOwnCoverageRepository(db),
     },
   );
   return new NextResponse(content, {

@@ -437,7 +437,7 @@
   },
   "dataTransfer": {
     "title": "Your data",
-    "lead": "Download your investments with terms, their payments and the activity, or import investments from a spreadsheet.",
+    "lead": "Download your accounts, products, payments, activity and your own coverage, or import investments from a spreadsheet.",
     "export": "Download",
     "exportLead": "CSV files that open in any spreadsheet. They're yours: take them anywhere.",
     "files": {
@@ -455,6 +455,21 @@
         "title": "Activity",
         "description": "The whole history, including corrections.",
         "fileName": "tego-activity"
+      },
+      "accounts": {
+        "title": "Accounts and owners",
+        "description": "Each account with its owners, one row per person.",
+        "fileName": "tego-accounts"
+      },
+      "balances": {
+        "title": "Balances and debts",
+        "description": "Products entered with just a balance, and debts, with every balance you recorded.",
+        "fileName": "tego-balances"
+      },
+      "own_coverage": {
+        "title": "Your own coverage",
+        "description": "The coverage you defined, in the order it applies.",
+        "fileName": "tego-own-coverage"
       }
     },
     "download": "Download CSV",
@@ -510,7 +525,23 @@
       "id": "Identifier",
       "corrects": "Corrects",
       "note": "Note",
-      "issuer": "Issuer"
+      "issuer": "Issuer",
+      "account_kind": "Account type",
+      "ownership_category": "Ownership category",
+      "owner": "Owner",
+      "in_household": "In your household",
+      "balance_date": "Balance date",
+      "accrued_interest": "Accrued interest",
+      "overdue": "Overdue part of the debt",
+      "guarantor": "Who guarantees it",
+      "limit": "Limit (empty: no limit)",
+      "covered_percent": "Percentage covered",
+      "limit_scope": "The limit is",
+      "covers_interest": "Covers interest",
+      "products": "Products",
+      "places": "Where it applies",
+      "first_day": "From",
+      "last_day": "Until"
     },
     "depositStatus": {
       "open": "Active",
@@ -534,7 +565,10 @@
     },
     "previewSummary": "{rows, plural, one {# row read} other {# rows read}} · {ready, plural, one {# ready to import} other {# ready to import}}",
     "rowLineWithAccount": "Row {line} · {account}",
-    "rowImported": "Imported"
+    "rowImported": "Imported",
+    "yes": "Yes",
+    "no": "No",
+    "closed": "Closed"
   },
   "owners": {
     "title": "Owners",

@@ -437,7 +437,7 @@
   },
   "dataTransfer": {
     "title": "Tus datos",
-    "lead": "Descargá tus inversiones con condiciones, sus pagos y los movimientos, o importá inversiones desde una planilla.",
+    "lead": "Descargá tus cuentas, productos, pagos, movimientos y tu propia cobertura, o importá inversiones desde una planilla.",
     "export": "Descargar",
     "exportLead": "Archivos CSV que se abren con cualquier planilla. Son tuyos: llevalos a donde quieras.",
     "files": {
@@ -455,6 +455,21 @@
         "title": "Movimientos",
         "description": "Todo el historial, incluidas las correcciones.",
         "fileName": "tego-movimientos"
+      },
+      "accounts": {
+        "title": "Cuentas y titulares",
+        "description": "Cada cuenta con sus titulares, una fila por persona.",
+        "fileName": "tego-cuentas"
+      },
+      "balances": {
+        "title": "Saldos y deudas",
+        "description": "Los productos cargados solo con el saldo y las deudas, con todos los saldos que registraste.",
+        "fileName": "tego-saldos"
+      },
+      "own_coverage": {
+        "title": "Tu propia cobertura",
+        "description": "La cobertura que definiste, en el orden en que se aplica.",
+        "fileName": "tego-cobertura-propia"
       }
     },
     "download": "Descargar CSV",
@@ -510,7 +525,23 @@
       "id": "Identificador",
       "corrects": "Corrige a",
       "note": "Nota",
-      "issuer": "Emisor"
+      "issuer": "Emisor",
+      "account_kind": "Tipo de cuenta",
+      "ownership_category": "Categoría de titularidad",
+      "owner": "Titular",
+      "in_household": "De tu hogar",
+      "balance_date": "Fecha del saldo",
+      "accrued_interest": "Intereses devengados",
+      "overdue": "Vencido de la deuda",
+      "guarantor": "Quién la garantiza",
+      "limit": "Límite (vacío: sin límite)",
+      "covered_percent": "Porcentaje que cubre",
+      "limit_scope": "El límite es",
+      "covers_interest": "Cubre intereses",
+      "products": "Productos",
+      "places": "Dónde se aplica",
+      "first_day": "Desde",
+      "last_day": "Hasta"
     },
     "depositStatus": {
       "open": "Vigente",
@@ -534,7 +565,10 @@
     },
     "previewSummary": "{rows, plural, one {# fila leída} other {# filas leídas}} · {ready, plural, one {# lista para importar} other {# listas para importar}}",
     "rowLineWithAccount": "Fila {line} · {account}",
-    "rowImported": "Importada"
+    "rowImported": "Importada",
+    "yes": "Sí",
+    "no": "No",
+    "closed": "Cerrado"
   },
   "owners": {
     "title": "Titulares",

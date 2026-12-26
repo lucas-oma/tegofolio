@@ -12,7 +12,7 @@ import { getRequestTenantContext } from "../../../server/request-tenant-context"
 
 export const dynamic = "force-dynamic";
 
-/** "Tus datos": CSV downloads of everything the household entered, and the deposits import (ADR-0025). */
+/** "Tus datos": CSV downloads of what the household entered, and the deposits import (ADR-0025). */
 export default async function DataPage() {
   const locale = await getLocale();
   const context = await getRequestTenantContext();

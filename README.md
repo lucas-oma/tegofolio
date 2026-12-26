@@ -24,7 +24,8 @@ valuables are planned.
   jurisdiction packs, as data with sources. Paraguay is the first pack, with the United States alongside.
 - **Correct money math.** Decimal arithmetic only, ISO 4217 minor units, and reproducible point-in-time
   valuations.
-- **Private by default.** Self-hostable, no third-party analytics, all data exportable.
+- **Private by default.** Self-hostable, no third-party analytics, and CSV downloads of your accounts, products and
+  payments.
 
 ## Quickstart (self-host)
 

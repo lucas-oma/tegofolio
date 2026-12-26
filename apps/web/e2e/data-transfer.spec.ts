@@ -129,3 +129,48 @@ test("deposits export and import", async ({ page, t, fmt, lang }, testInfo) => {
     .click();
   await expect(page.getByRole("link", { name: "CDA auto" }).first()).toBeVisible();
 });
+
+/** The other files: accounts with their owners, balances and debts, and the household's own coverage. */
+test("accounts, balances and own coverage export", async ({ page, t, fmt, lang }, testInfo) => {
+  await signUp(page, t, { name: "Ana", email: uniqueEmail("export", testInfo.project.name) });
+  await createBankAccount(page, t, "Main");
+  await page.getByRole("radio", { name: t("deposits.modeDebt") }).click();
+  await page.getByLabel(t("debts.name"), { exact: true }).fill("Car loan");
+  await page.getByLabel(t("debts.amount")).fill(fmt.number("50000000"));
+  await page.getByRole("button", { name: t("debts.submit") }).click();
+  await expect(page.getByText("Car loan")).toBeVisible();
+
+  await page.goto("coverage/own/new");
+  await page.getByLabel(t("ownCoverage.name"), { exact: true }).fill("Policy");
+  await page.getByRole("textbox", { name: t("ownCoverage.limit") }).fill(fmt.number("50000000"));
+  await page.getByRole("checkbox", { name: "Banco Nacional de Fomento", exact: true }).check();
+  await page.getByRole("button", { name: t("ownCoverage.submit") }).click();
+  await expect(page.getByRole("heading", { name: "Policy" })).toBeVisible();
+
+  const delimiter = delimiterFor(FORMAT_LOCALE_BY_LOCALE[lang]);
+  const download = async (file: string) => {
+    const response = await page.request.get(`/api/export/${file}?locale=${lang}`);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-disposition"]).toContain(t(`dataTransfer.files.${file}.fileName`));
+    return response.text();
+  };
+  const row = (...cells: string[]) => serializeCsv([cells], { delimiter }).slice(1).trim();
+  const bank = "Banco Nacional de Fomento";
+  expect(await download("accounts")).toContain(
+    row("Main", bank, t("accountKinds.bank"), "", "Ana", t("dataTransfer.yes")),
+  );
+  expect(await download("balances")).toContain(
+    row("Main", bank, "", t("instrumentTypes.liability"), "Car loan", "PYG"),
+  );
+  expect(await download("own_coverage")).toContain(
+    row(
+      "Policy",
+      "",
+      "PYG",
+      "50000000",
+      "100",
+      t("ownCoverage.scopes.per_person_per_institution"),
+      t("dataTransfer.yes"),
+    ),
+  );
+});
