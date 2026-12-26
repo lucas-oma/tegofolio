@@ -150,7 +150,7 @@ Steps 2.6 and 2.7 get their own short ADR with final columns before their migrat
 
 Each step is split into commits of under about 400 lines.
 
-Two documentation items were added by the owner on 2026-12-26. Each one starts only with the owner's go-ahead:
+The owner added these documentation items on 2026-12-26. Each one starts only with the owner's go-ahead:
 
 - **Plain-language guide**, after 2.7 and before 2.8: `docs/how-it-works.md`, for people who use Tego, not
   developers. One section per topic: accounts and deposits, coverage, one's own coverage, institution failures
@@ -166,6 +166,9 @@ Two documentation items were added by the owner on 2026-12-26. Each one starts o
   both languages and with our design system. Readable without signing in, and included when self-hosting. The guide is
   the only source of the text. A short design note comes first, covering how the pages are built, whether search is
   needed and any new dependency, and is shown to the owner before building.
+- **Again when phase 3 is done, and again when phase 4 is done:** the guide is updated with what that phase added or
+  changed, and `/docs` gets the matching pages, in both languages and under the same rules as above. A phase isn't
+  finished until its part of the guide and its pages are.
 
 ### 8. Tests, written first
 
