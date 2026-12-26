@@ -35,6 +35,8 @@ test("shares in units", async ({ page, t, fmt }, testInfo) => {
   await page.getByRole("link", { name: "Example shares" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Example shares" })).toBeVisible();
   await expect(page.getByText(t("investments.noPrice")).first()).toBeVisible();
+  // Automatic prices are off unless whoever runs Tego turns them on, so nothing offers them.
+  await expect(page.getByText(t("investments.automaticPrice.title"))).toHaveCount(0);
   await page.getByLabel(t("investments.newPrice")).fill(fmt.number("120.5"));
   await page.getByRole("button", { name: t("investments.savePrice") }).click();
   await expect(page.getByText(fmt.money("1205", "USD"), { exact: true })).toBeVisible();

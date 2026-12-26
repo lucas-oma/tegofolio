@@ -31,6 +31,8 @@ export type Investment = {
   readonly aliasJurisdictionCode: string | null;
   readonly name: string;
   readonly symbol: string | null;
+  /** Where its prices come from; `null` if they're typed. */
+  readonly priceSource: string | null;
   readonly history: UnitHistory;
 };
 
@@ -77,6 +79,7 @@ async function findInvestment(
       aliasJurisdictionCode: instruments.aliasJurisdictionCode,
       name: instruments.name,
       symbol: instruments.symbol,
+      priceSource: instruments.priceSource,
     })
     .from(positions)
     .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
@@ -177,6 +180,24 @@ function createInvestmentLedger(
     /** A price typed by the household; a second one on the same date replaces the first. */
     async setPrice(price: { readonly date: IsoDate; readonly amount: string }): Promise<void> {
       await insertPrice(transaction, tenantId, { instrumentId, currency, price });
+    },
+
+    /** Follows a source's prices from now on; `null` goes back to typing them. */
+    async setPriceSource(
+      following: { readonly source: string; readonly symbol: string; readonly checkedOn: IsoDate } | null,
+    ): Promise<void> {
+      await transaction
+        .update(instruments)
+        .set(
+          following === null
+            ? { priceSource: null, priceCheckedOn: null }
+            : {
+                priceSource: following.source,
+                symbol: following.symbol,
+                priceCheckedOn: following.checkedOn,
+              },
+        )
+        .where(and(eq(instruments.tenantId, tenantId), eq(instruments.id, instrumentId)));
     },
   };
 }

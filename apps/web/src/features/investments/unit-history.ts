@@ -68,7 +68,27 @@ function toEntry(row: typeof activities.$inferSelect, currency: CurrencyCode): R
   }
 }
 
-/** The history of the given positions (those held in units), in three queries however many there are. */
+type StoredPrice = { readonly priceDate: string; readonly price: string };
+
+/** One price a day, newest first: the typed one if there's one. */
+function mergePrices(
+  typed: readonly StoredPrice[],
+  fromSource: readonly StoredPrice[],
+  currency: CurrencyCode,
+): DatedPrice[] {
+  const typedDates = new Set(typed.map(({ priceDate }) => priceDate));
+  const toPrice = (isManual: boolean) => (row: StoredPrice) => ({
+    date: toDate(row.priceDate),
+    price: createMoney(row.price, currency),
+    isManual,
+  });
+  return [
+    ...typed.map(toPrice(true)),
+    ...fromSource.filter(({ priceDate }) => !typedDates.has(priceDate)).map(toPrice(false)),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** The history of the given positions (those held in units), in four queries however many there are. */
 export async function loadUnitHistories(
   executor: Database | Transaction,
   tenantId: TenantId,
@@ -122,6 +142,27 @@ export async function loadUnitHistories(
       .orderBy(desc(prices.priceDate)),
     ({ instrumentId }) => instrumentId,
   );
+  const sourcePrices = groupBy(
+    await executor
+      .select({ instrumentId: instruments.id, priceDate: prices.priceDate, price: prices.price })
+      .from(instruments)
+      .innerJoin(
+        prices,
+        and(
+          eq(prices.origin, "provider"),
+          eq(prices.source, instruments.priceSource),
+          eq(prices.symbol, instruments.symbol),
+          eq(prices.currency, instruments.currency),
+        ),
+      )
+      .where(
+        and(
+          eq(instruments.tenantId, tenantId),
+          inArray(instruments.id, [...new Set(held.map(({ instrumentId }) => instrumentId))]),
+        ),
+      ),
+    ({ instrumentId }) => instrumentId,
+  );
 
   const histories = new Map<string, UnitHistory>();
   for (const [positionId, rows] of groupBy(held, (row) => row.positionId)) {
@@ -144,11 +185,11 @@ export async function loadUnitHistories(
             },
       hasEarlierUnits: rows.length > 1,
       entries: (entries.get(positionId) ?? []).flatMap((row) => toEntry(row, currency.value)),
-      prices: (typedPrices.get(first.instrumentId) ?? []).map(({ priceDate, price, origin }) => ({
-        date: toDate(priceDate),
-        price: createMoney(price, currency.value),
-        isManual: origin === "manual",
-      })),
+      prices: mergePrices(
+        typedPrices.get(first.instrumentId) ?? [],
+        sourcePrices.get(first.instrumentId) ?? [],
+        currency.value,
+      ),
     });
   }
   return histories;

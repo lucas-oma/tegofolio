@@ -25,6 +25,11 @@ export type AppErrorCode =
   | "entry_before_start"
   | "investment_has_entries"
   | "date_in_future"
+  | "automatic_prices_off"
+  | "price_unit_mismatch"
+  | "price_symbol_not_found"
+  | "price_service_limit"
+  | "price_service_unavailable"
   | "status_in_future"
   | "status_already_marked"
   | "nothing_to_settle"
@@ -96,6 +101,7 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "units_sold_later":
     case "money_already_spent":
     case "investment_has_entries":
+    case "automatic_prices_off":
       return 409;
     case "invalid_stored_terms":
     case "calendar_not_found":
@@ -107,6 +113,8 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "not_enough_money":
     case "entry_before_start":
     case "date_in_future":
+    case "price_unit_mismatch":
+    case "price_symbol_not_found":
     case "status_in_future":
     case "netted_exceeds_debts":
     case "payment_exceeds_claims":
@@ -134,6 +142,9 @@ export function toHttpStatus(code: AppErrorCode): number {
       return 429;
     case "unexpected":
       return 500;
+    case "price_service_limit":
+    case "price_service_unavailable":
+      return 503;
     default:
       return assertNever(code);
   }

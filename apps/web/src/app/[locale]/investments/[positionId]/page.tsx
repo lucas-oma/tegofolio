@@ -21,12 +21,14 @@ import { getServerEnv } from "../../../../env";
 import { createAccountRepository } from "../../../../features/accounts/account-repository";
 import { createBalanceRepository } from "../../../../features/balances/balance-repository";
 import { getProductLabel } from "../../../../features/balances/product-labels";
+import { PriceSourcePanel } from "../../../../features/investments/components/price-source-panel";
 import { RecordEntryForm } from "../../../../features/investments/components/record-entry-form";
 import { SetPriceForm } from "../../../../features/investments/components/set-price-form";
 import { SetUnitsForm } from "../../../../features/investments/components/set-units-form";
 import { UndoEntryForm } from "../../../../features/investments/components/undo-entry-form";
 import { createInvestmentRepository } from "../../../../features/investments/investment-repository";
 import { getInvestment } from "../../../../features/investments/investment-service";
+import { createMarketDataProvider } from "../../../../features/investments/market-data";
 import { type RecordedEntry } from "../../../../features/investments/unit-history";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { deleteProductAction, renameProductAction } from "../../../../features/products/actions";
@@ -77,7 +79,9 @@ export default async function InvestmentPage({ params }: InvestmentPageProps) {
   });
   if (!found.ok) notFound();
   const investment = found.value;
-  const { returns, latestPrice, history, moneyProducts } = investment;
+  const { returns, latestPrice, possibleSplit, history, moneyProducts } = investment;
+  const hasAutomaticPrices = createMarketDataProvider(getServerEnv()) !== undefined;
+  const followedSymbol = investment.priceSource === null ? undefined : (investment.symbol ?? undefined);
   const { holding } = returns;
   const since = history.opening?.date;
   const accountNames = new Map(
@@ -165,7 +169,7 @@ export default async function InvestmentPage({ params }: InvestmentPageProps) {
           />
           {latestPrice === undefined
             ? null
-            : ` · ${t("investments.priceOn", { price: unitPrice(latestPrice.price), date: date(latestPrice.date) })}`}
+            : ` · ${t("investments.priceOn", { price: unitPrice(latestPrice.price), date: date(latestPrice.date) })}${latestPrice.isManual ? "" : ` (${t("investments.automaticPrice.automatic")})`}`}
         </p>
         {latestPrice === undefined || !isOld(latestPrice) || holding.quantity.isZero() ? null : (
           <StatusPill tone="uncovered">
@@ -177,6 +181,32 @@ export default async function InvestmentPage({ params }: InvestmentPageProps) {
       <Card className="mt-6">
         <SetPriceForm positionId={positionId} today={today} />
       </Card>
+
+      {possibleSplit === undefined ? null : (
+        <Card className="mt-4 flex flex-col gap-1">
+          <h2 className="text-row-title font-semibold">{t("investments.automaticPrice.splitTitle")}</h2>
+          <p className="text-sm text-muted-foreground">
+            {t("investments.automaticPrice.splitBody", {
+              date: date(possibleSplit.date),
+              before: unitPrice(possibleSplit.before),
+              after: unitPrice(possibleSplit.after),
+            })}
+          </p>
+        </Card>
+      )}
+
+      {!hasAutomaticPrices && followedSymbol === undefined ? null : (
+        <Card className="mt-4 flex flex-col gap-3">
+          <h2 className="text-row-title font-semibold">{t("investments.automaticPrice.title")}</h2>
+          <PriceSourcePanel
+            positionId={positionId}
+            currency={history.currency}
+            isCoin={investment.instrumentType === "crypto"}
+            followedSymbol={followedSymbol}
+            isAvailable={hasAutomaticPrices}
+          />
+        </Card>
+      )}
 
       <section className="mt-8 flex flex-col gap-4">
         <h2 className="font-serif text-insight font-medium">{t("investments.gains")}</h2>
@@ -290,10 +320,13 @@ export default async function InvestmentPage({ params }: InvestmentPageProps) {
         <details className="mt-8">
           <summary className="cursor-pointer text-sm font-medium">{t("investments.priceHistory")}</summary>
           <Card className="mt-4">
-            <ul className="flex flex-col gap-2 text-sm">
+            <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto pr-2 text-sm" tabIndex={0}>
               {history.prices.map((price) => (
                 <li key={price.date} className="flex items-baseline justify-between gap-4">
-                  <span className="text-muted-foreground">{date(price.date)}</span>
+                  <span className="text-muted-foreground">
+                    {date(price.date)}
+                    {price.isManual ? "" : ` (${t("investments.automaticPrice.automatic")})`}
+                  </span>
                   <span className="tabular-nums">{unitPrice(price.price)}</span>
                 </li>
               ))}

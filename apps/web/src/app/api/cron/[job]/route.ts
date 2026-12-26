@@ -7,6 +7,7 @@ import { getServerEnv } from "../../../../env";
 import { createExposureBatch } from "../../../../features/alerts/exposure-job";
 import { createReconcileBatch } from "../../../../features/fixed-income/reconcile-job";
 import { createOfficialFxBatch } from "../../../../features/fx/official-fx";
+import { createDailyPriceBatch } from "../../../../features/investments/market-data";
 import { respondWithError, respondWithJson } from "../../../../server/api/api-response";
 import { getBusinessDate } from "../../../../server/business-date";
 import { createCronJobs, isCronJobName } from "../../../../server/cron/cron-jobs";
@@ -49,6 +50,7 @@ export async function GET(request: NextRequest, { params }: CronRouteContext): P
   const summary = await runCronJob({
     job: createCronJobs({
       fx: createOfficialFxBatch(getDatabase(), getServerEnv()),
+      prices: createDailyPriceBatch(getDatabase(), env),
       reconcile: createReconcileBatch(getDatabase()),
       exposure: createExposureBatch(getDatabase(), baseCurrency.value),
     })[job],

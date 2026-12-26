@@ -2,7 +2,7 @@
 import { type CronJob } from "./run-cron-job";
 
 /** Scheduled jobs and what each will do. The work itself arrives with the features (noted per job). */
-export const CRON_JOB_NAMES = ["fx", "accruals", "reconcile", "exposure"] as const;
+export const CRON_JOB_NAMES = ["fx", "prices", "accruals", "reconcile", "exposure"] as const;
 
 /** A scheduled job name, used in `/api/cron/<name>`. */
 export type CronJobName = (typeof CRON_JOB_NAMES)[number];
@@ -20,12 +20,15 @@ const nothingToDo = () => Promise.resolve({ processedCount: 0, failedCount: 0, i
  */
 export function createCronJobs(batches: {
   readonly fx: CronJob["processBatch"];
+  readonly prices: CronJob["processBatch"];
   readonly reconcile: CronJob["processBatch"];
   readonly exposure: CronJob["processBatch"];
 }): Readonly<Record<CronJobName, CronJob>> {
   return {
     // Each enabled pack's official FX rates into fx_rates, by source, pair and reported date (ADR-0022).
     fx: { name: "fx", batchSize: 50, maxBatches: 1, processBatch: batches.fx },
+    // Finished days' prices of the products that follow a source, within its daily limit (ADR-0038).
+    prices: { name: "prices", batchSize: 1000, maxBatches: 1, processBatch: batches.prices },
     // Phase 1: snapshot accrued interest and valuations per position for asOf.
     accruals: { name: "accruals", batchSize: 200, maxBatches: 20, processBatch: nothingToDo },
     // Sync expected cashflows with terms and calendars, then mark them paid, late or missed (ADR-0020).

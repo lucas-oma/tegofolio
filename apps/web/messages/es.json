@@ -93,7 +93,12 @@
     "investment_has_entries": "Esta inversión ya tiene movimientos. Registrá una compra o una venta para cambiar cuántas unidades tenés.",
     "date_in_future": "La fecha no puede ser posterior a hoy.",
     "not_enough_money": "Ese producto no tenía tanto dinero en esa fecha. Actualizá su saldo o dejá el movimiento sin vincular.",
-    "money_already_spent": "No se puede deshacer: el dinero que entró por esta operación ya se usó. Deshacé primero lo que lo usó."
+    "money_already_spent": "No se puede deshacer: el dinero que entró por esta operación ya se usó. Deshacé primero lo que lo usó.",
+    "automatic_prices_off": "Los precios automáticos están apagados.",
+    "price_unit_mismatch": "Ese símbolo cotiza en otra moneda. Elegí uno en la moneda de esta inversión.",
+    "price_symbol_not_found": "No hay precios para ese símbolo. Podés seguir escribiéndolos.",
+    "price_service_limit": "El servicio de precios no acepta más pedidos por ahora. Probá más tarde.",
+    "price_service_unavailable": "No pudimos consultar el servicio de precios. Probá más tarde."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -1234,6 +1239,27 @@
     "unitsNow": "Cuántas tenés ahora",
     "costNow": "Cuánto pagaste en total (opcional)",
     "unitsDate": "Fecha de esa cantidad",
-    "saveUnits": "Actualizar unidades"
+    "saveUnits": "Actualizar unidades",
+    "automaticPrice": {
+      "title": "Precio automático",
+      "hint": "Tego puede buscar el precio una vez por día, con el cierre del día anterior. Si escribís un precio, el tuyo vale para esa fecha.",
+      "privacy": "Al servicio de precios solo le llega lo que buscás y el símbolo elegido. Nunca quién lo tiene ni cuánto.",
+      "search": "Buscar por nombre o símbolo",
+      "searchButton": "Buscar",
+      "searching": "Buscando…",
+      "coin": "Código de la moneda",
+      "coinHint": "Por ejemplo, BTC.",
+      "none": "No encontramos nada con ese nombre. Podés seguir escribiendo el precio.",
+      "use": "Usar este",
+      "useNamed": "Usar {symbol}, {name}",
+      "useCoin": "Usar precio automático",
+      "otherUnit": "Cotiza en {unit}, no en {currency}",
+      "following": "El precio se actualiza solo con el símbolo {symbol}.",
+      "paused": "El precio seguía al símbolo {symbol}, pero los precios automáticos están apagados.",
+      "stop": "Volver a escribir el precio",
+      "automatic": "automático",
+      "splitTitle": "¿Hubo un cambio en la cantidad de acciones?",
+      "splitBody": "El {date} el precio pasó de {before} a {after}. Si fue un split, registralo abajo para que las unidades y la ganancia queden bien. Si no, no hace falta hacer nada."
+    }
   }
 }

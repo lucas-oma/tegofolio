@@ -93,7 +93,12 @@
     "investment_has_entries": "This investment already has entries. Record a purchase or a sale to change how many units you have.",
     "date_in_future": "The date can't be later than today.",
     "not_enough_money": "That product didn't have that much money on that date. Update its balance or leave this entry unlinked.",
-    "money_already_spent": "This can't be undone: the money it brought in has been used since. Undo what used it first."
+    "money_already_spent": "This can't be undone: the money it brought in has been used since. Undo what used it first.",
+    "automatic_prices_off": "Automatic prices are turned off.",
+    "price_unit_mismatch": "That symbol is quoted in another currency. Choose one in this investment's currency.",
+    "price_symbol_not_found": "There are no prices for that symbol. You can keep typing them.",
+    "price_service_limit": "The price service isn't taking more requests for now. Try again later.",
+    "price_service_unavailable": "We couldn't reach the price service. Try again later."
   },
   "shell": {
     "navigation": "Main navigation",
@@ -1234,6 +1239,27 @@
     "unitsNow": "How many you have now",
     "costNow": "What you paid in total (optional)",
     "unitsDate": "Date of that amount",
-    "saveUnits": "Update units"
+    "saveUnits": "Update units",
+    "automaticPrice": {
+      "title": "Automatic price",
+      "hint": "Tego can look up the price once a day, using the previous day's close. If you type a price, yours counts for that date.",
+      "privacy": "The price service only gets what you search for and the symbol you choose. Never who holds it or how much.",
+      "search": "Search by name or symbol",
+      "searchButton": "Search",
+      "searching": "Searching…",
+      "coin": "Code of the coin",
+      "coinHint": "For example, BTC.",
+      "none": "We found nothing with that name. You can keep typing the price.",
+      "use": "Use this one",
+      "useNamed": "Use {symbol}, {name}",
+      "useCoin": "Use automatic price",
+      "otherUnit": "Quoted in {unit}, not {currency}",
+      "following": "The price updates by itself from the symbol {symbol}.",
+      "paused": "The price followed the symbol {symbol}, but automatic prices are turned off.",
+      "stop": "Go back to typing the price",
+      "automatic": "automatic",
+      "splitTitle": "Did the number of shares change?",
+      "splitBody": "On {date} the price went from {before} to {after}. If it was a split, record it below so the units and the gain are right. If not, you don't need to do anything."
+    }
   }
 }

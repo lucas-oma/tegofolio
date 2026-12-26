@@ -65,6 +65,23 @@ export const setUnitsInputSchema = z.object({
 });
 export type SetUnitsInput = z.infer<typeof setUnitsInputSchema>;
 
+/** Input to search a price source by name or symbol. */
+export const searchPriceSourceInputSchema = z.object({ query: z.string().trim().min(1).max(60) });
+export type SearchPriceSourceInput = z.infer<typeof searchPriceSourceInputSchema>;
+
+/** Input to choose the symbol an investment's prices follow. */
+export const followPriceInputSchema = z.object({
+  positionId: z.uuid(),
+  symbol: z.string().trim().min(1).max(30),
+  /** What the source quotes it in, as the search showed it. */
+  priceUnit: z.string().trim().min(1).max(10),
+});
+export type FollowPriceInput = z.infer<typeof followPriceInputSchema>;
+
+/** Input to go back to typing an investment's prices. */
+export const stopFollowingPriceInputSchema = z.object({ positionId: z.uuid() });
+export type StopFollowingPriceInput = z.infer<typeof stopFollowingPriceInputSchema>;
+
 /** Input to type what one unit was worth on a date. */
 export const setPriceInputSchema = z.object({ positionId: z.uuid(), date: isoDate, price: decimal });
 export type SetPriceInput = z.infer<typeof setPriceInputSchema>;

@@ -21,6 +21,6 @@ test("the committed schedule file is valid", () => {
   const jobs = loadJobs(fileURLToPath(new URL("../../apps/web/vercel.json", import.meta.url)));
   assert.deepEqual(
     jobs.map(({ path }) => path),
-    ["/api/cron/fx", "/api/cron/accruals", "/api/cron/reconcile", "/api/cron/exposure"],
+    ["/api/cron/fx", "/api/cron/prices", "/api/cron/accruals", "/api/cron/reconcile", "/api/cron/exposure"],
   );
 });

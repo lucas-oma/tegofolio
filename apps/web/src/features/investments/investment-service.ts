@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
+  addDays,
   calculateUnitHolding,
   calculateUnitReturns,
   createMoney,
   Decimal,
   err,
+  findPossibleSplit,
   ok,
   parseIsoDate,
   type DatedPrice,
   type IsoDate,
+  type PossibleSplit,
   type Result,
   type UnitEntry,
   type UnitReturns,
@@ -46,6 +49,8 @@ import {
 export type InvestmentSummary = Investment & {
   readonly returns: UnitReturns;
   readonly latestPrice: DatedPrice | undefined;
+  /** A recent jump in its automatic prices that may be a split nobody recorded. */
+  readonly possibleSplit: PossibleSplit | undefined;
   /** The product each entry's money came from or went to, by the entry's id. */
   readonly moneyProducts: ReadonlyMap<string, string>;
 };
@@ -114,7 +119,24 @@ export async function getInvestment(
     context.tenantId,
     entries.map(({ activityId }) => activityId),
   );
-  return ok({ ...investment, returns: returns.value, latestPrice, moneyProducts });
+  const possibleSplit = findUnrecordedSplit(investment, asOf);
+  return ok({ ...investment, returns: returns.value, latestPrice, possibleSplit, moneyProducts });
+}
+
+/** After this many days it stops asking: the jump was the price moving by itself. */
+const SPLIT_QUESTION_DAYS = 30;
+
+function findUnrecordedSplit(investment: Investment, asOf: IsoDate): PossibleSplit | undefined {
+  const { opening, entries, prices } = investment.history;
+  // Coins don't split, and their price can move that much.
+  if (investment.instrumentType === "crypto" || opening === undefined) return undefined;
+  const oldest = addDays(asOf, -SPLIT_QUESTION_DAYS);
+  return findPossibleSplit({
+    prices,
+    splitDates: entries.flatMap(({ type, date }) => (type === "split" ? [date] : [])),
+    since: opening.date > oldest ? opening.date : oldest,
+    asOf,
+  });
 }
 
 /** Whether every sale still had enough units on its date. */
