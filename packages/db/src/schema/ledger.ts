@@ -44,7 +44,7 @@ import {
   timestampColumns,
 } from "../columns";
 import { tenants, users } from "./auth";
-import { jurisdictions } from "./reference-data";
+import { insuranceSchemes, jurisdictions } from "./reference-data";
 
 /*
  * The ledger (ADR-0016). Tenant-owned tables have `tenant_id NOT NULL` with an index starting with it.
@@ -187,6 +187,79 @@ export const resolutionExchangeRates = pgTable(
       table.quote,
     ),
     index("resolution_exchange_rates_tenant_id_idx").on(table.tenantId),
+  ],
+);
+
+/**
+ * How a household confirmed that a failure split its money (ADR-0028 §4). It points at the institution, not
+ * the event, so an official event arriving after the household's own doesn't orphan it.
+ */
+export const resolutionSettlements = pgTable(
+  "resolution_settlements",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    institutionId: uuid()
+      .notNull()
+      .references(() => institutions.id),
+    resolutionDate: businessDateColumn().notNull(),
+    /** The scheme and exact rules behind the proposed split; `null` when no scheme covers the money. */
+    schemeId: text().references(() => insuranceSchemes.id),
+    rulesHash: text(),
+    confirmedBy: text().references(() => users.id, { onDelete: "set null" }),
+    /** Set when it's undone; it stays in the history but no longer counts. */
+    undoneAt: timestamp({ withTimezone: true }),
+    undoneBy: text().references(() => users.id, { onDelete: "set null" }),
+    ...timestampColumns(),
+  },
+  (table) => [
+    check(
+      "resolution_settlements_rules_check",
+      sql`(${table.schemeId} is null) = (${table.rulesHash} is null)`,
+    ),
+    check(
+      "resolution_settlements_undo_check",
+      sql`${table.undoneBy} is null or ${table.undoneAt} is not null`,
+    ),
+    uniqueIndex("resolution_settlements_tenant_id_institution_id_active_unique")
+      .on(table.tenantId, table.institutionId)
+      .where(sql`${table.undoneAt} is null`),
+  ],
+);
+
+/** One person's part of a settlement, as the household confirmed it, per currency. */
+export const resolutionSettlementShares = pgTable(
+  "resolution_settlement_shares",
+  {
+    id: idColumn(),
+    tenantId: tenantReference(),
+    settlementId: uuid()
+      .notNull()
+      .references(() => resolutionSettlements.id, { onDelete: "cascade" }),
+    householdMemberId: uuid()
+      .notNull()
+      .references(() => householdMembers.id),
+    currency: currencyColumn().notNull(),
+    /** What the insurance owes. */
+    insuredAmount: moneyAmountColumn().notNull(),
+    /** What paid off the person's debts there. */
+    nettedAmount: moneyAmountColumn().notNull(),
+    /** What's left to claim in the liquidation. */
+    claimAmount: moneyAmountColumn().notNull(),
+    ...timestampColumns(),
+  },
+  (table) => [
+    currencyCheck("resolution_settlement_shares_currency_check", table.currency),
+    check(
+      "resolution_settlement_shares_amounts_check",
+      sql`${table.insuredAmount} >= 0 and ${table.nettedAmount} >= 0 and ${table.claimAmount} >= 0`,
+    ),
+    unique("resolution_settlement_shares_settlement_member_currency_unique").on(
+      table.settlementId,
+      table.householdMemberId,
+      table.currency,
+    ),
+    index("resolution_settlement_shares_tenant_id_idx").on(table.tenantId),
   ],
 );
 
@@ -334,6 +407,10 @@ export const positions = pgTable(
     rolloverOfPositionId: uuid().references((): AnyPgColumn => positions.id),
     transferredFromPositionId: uuid().references((): AnyPgColumn => positions.id),
     isSecondaryMarketAcquisition: boolean().notNull().default(false),
+    /** The settlement that closed it, if its institution failed (ADR-0028 §4). */
+    closedBySettlementId: uuid().references((): AnyPgColumn => resolutionSettlements.id),
+    /** The settlement that opened it: a claim, or what's left of a debt. */
+    openedBySettlementId: uuid().references((): AnyPgColumn => resolutionSettlements.id),
     /** Set when the deposit's purpose may be covered in full by its scheme (ADR-0027). */
     depositPurpose: text(),
     /** Last business date its expected cashflows were synced and reconciled (ADR-0020). */
@@ -344,6 +421,12 @@ export const positions = pgTable(
   (table) => [
     checkInValues("positions_deposit_purpose_check", table.depositPurpose, DEPOSIT_PURPOSES),
     checkDateRange("positions_closed_on_check", table.openedOn, table.closedOn),
+    check(
+      "positions_closed_by_settlement_check",
+      sql`${table.closedBySettlementId} is null or ${table.closedOn} is not null`,
+    ),
+    index("positions_closed_by_settlement_id_idx").on(table.closedBySettlementId),
+    index("positions_opened_by_settlement_id_idx").on(table.openedBySettlementId),
     index("positions_tenant_id_account_id_idx").on(table.tenantId, table.accountId),
     index("positions_instrument_id_idx").on(table.instrumentId),
     index("positions_cashflows_reconciled_on_idx").on(table.cashflowsReconciledOn, table.id),

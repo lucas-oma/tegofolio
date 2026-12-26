@@ -19,6 +19,8 @@ export {
   positions,
   resolutionEvents,
   resolutionExchangeRates,
+  resolutionSettlements,
+  resolutionSettlementShares,
 } from "./ledger";
 export {
   insuranceSchemeOverrides,

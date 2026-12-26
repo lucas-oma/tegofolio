@@ -67,10 +67,14 @@ The coverage evaluator runs on the resolution date, with the event's exchange ra
 transaction:
 
 1. closes the household's positions at the institution on the resolution date;
-2. lowers its debts there by the netted amount;
+2. lowers its debts there by the netted amount: each affected debt closes, and what's left of it opens in the name
+   of the person who owes it, so undoing never has to repair a balance;
 3. opens, for each person in the household, an account at the institution owned only by them, with up to two
    `claim` positions in the payout currency: **insured** (what the insurance owes) and **uncovered** (what's
    left for the liquidation).
+
+The split is kept per person and currency. A joint account that its scheme covers as a whole is divided among its
+owners by their shares. Bonds the institution issued but kept elsewhere are uncovered, in their own currency.
 
 A co-owner outside the household gets no claim: their part isn't the household's money. The settlement keeps
 the scheme version and rules hash, as ADR-0009 requires.
@@ -110,12 +114,12 @@ with the fund's money. So a claim, insured or uncovered, can also move to an acq
 
 ### 7. Database changes and build order
 
-| Step | Delivers                                 | Migration                                                                                                                                                                                                                                                                                                                                                                       |
-| ---- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2.6a | Marking a status or failure; the freeze  | `resolution_events` (`tenant_id?`, `status_event_id`, `acquirer_institution_id?`); `resolution_exchange_rates` (`tenant_id?`, `resolution_event_id`, `base`, `quote`, `rate`)                                                                                                                                                                                                   |
-| 2.6b | Settlement and claims                    | `resolution_settlements` (`tenant_id`, `institution_id`, `resolution_date`, `scheme_id?`, `rules_hash?`, `confirmed_by`, `undone_at?`, `undone_by?`), one active per household and institution; `resolution_settlement_shares` (`settlement_id`, person or account, `insured`, `netted`, `claim`, `currency`); `positions.opened_by_settlement_id?`, `closed_by_settlement_id?` |
-| 2.6c | Payouts, stages, recoveries, write-downs | `resolution_payout_stages` (`resolution_event_id`, `sequence`, `payable_on`, `cumulative_ceiling`, `currency`, `maximum_balance?`, `debt_treatment`: `ignored`, `overdue_deducted` or `debtors_excluded`)                                                                                                                                                                       |
-| 2.6d | Transfer to an acquirer                  | None                                                                                                                                                                                                                                                                                                                                                                            |
+| Step | Delivers                                 | Migration                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.6a | Marking a status or failure; the freeze  | `resolution_events` (`tenant_id?`, `status_event_id`, `acquirer_institution_id?`); `resolution_exchange_rates` (`tenant_id?`, `resolution_event_id`, `base`, `quote`, `rate`)                                                                                                                                                                                                                                         |
+| 2.6b | Settlement and claims                    | `resolution_settlements` (`tenant_id`, `institution_id`, `resolution_date`, `scheme_id?`, `rules_hash?`, `confirmed_by`, `undone_at?`, `undone_by?`), one active per household and institution; `resolution_settlement_shares` (`tenant_id`, `settlement_id`, `household_member_id`, `currency`, `insured_amount`, `netted_amount`, `claim_amount`); `positions.opened_by_settlement_id?`, `closed_by_settlement_id?` |
+| 2.6c | Payouts, stages, recoveries, write-downs | `resolution_payout_stages` (`resolution_event_id`, `sequence`, `payable_on`, `cumulative_ceiling`, `currency`, `maximum_balance?`, `debt_treatment`: `ignored`, `overdue_deducted` or `debtors_excluded`)                                                                                                                                                                                                             |
+| 2.6d | Transfer to an acquirer                  | None                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 Only `positions` changes among existing tables: two optional columns. **This replaces ADR-0027's
 `insurance_payouts` table:** with one claim per person, payouts are ledger activities. Settlements point at the

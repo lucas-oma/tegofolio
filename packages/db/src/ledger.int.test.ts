@@ -19,6 +19,8 @@ import {
   institutions,
   instruments,
   positions,
+  resolutionSettlements,
+  resolutionSettlementShares,
   tenants,
   users,
 } from "./schema";
@@ -111,6 +113,68 @@ describe("account owners outside the household (ADR-0027)", () => {
     expect(await add({})).toBe("23514");
     expect(await add({ externalName: " " })).toBe("23514");
     expect(await add({ householdMemberId: member.id, externalName: "Bruno" })).toBe("23514");
+  });
+});
+
+describe("settling a failure (ADR-0028 §4)", () => {
+  it("allows one active settlement per institution, and another after undoing it", async () => {
+    const [institution] = await connection.db
+      .select()
+      .from(institutions)
+      .where(eq(institutions.packKey, "banco_nacional_de_fomento"));
+    const [member] = await connection.db
+      .insert(householdMembers)
+      .values({ tenantId, displayName: "Carla" })
+      .returning();
+    if (institution === undefined || member === undefined) throw new Error("insert failed");
+    const base = { tenantId, institutionId: institution.id, resolutionDate: "2026-11-03" };
+    const settle = (extra: Partial<typeof resolutionSettlements.$inferInsert> = {}) =>
+      connection.db
+        .insert(resolutionSettlements)
+        .values({ ...base, ...extra })
+        .returning();
+
+    expect(await rejectionCode(settle({ schemeId: "PY-FGD" }))).toBe("23514");
+    expect(await rejectionCode(settle({ undoneBy: userId }))).toBe("23514");
+    const [settlement] = await settle({ schemeId: "PY-FGD", rulesHash: "abc", confirmedBy: userId });
+    if (settlement === undefined) throw new Error("insert failed");
+    expect(await rejectionCode(settle())).toBe("23505");
+
+    const share = (extra: Partial<typeof resolutionSettlementShares.$inferInsert> = {}) =>
+      rejectionCode(
+        connection.db.insert(resolutionSettlementShares).values({
+          tenantId,
+          settlementId: settlement.id,
+          householdMemberId: member.id,
+          currency: "PYG",
+          insuredAmount: "228300000",
+          nettedAmount: "50000000",
+          claimAmount: "21700000",
+          ...extra,
+        }),
+      );
+    expect(await share()).toBeUndefined();
+    expect(await share()).toBe("23505");
+    expect(await share({ currency: "USD" })).toBeUndefined();
+    expect(await share({ currency: "EUR", claimAmount: "-1" })).toBe("23514");
+
+    // A position a settlement closed must have a closing date.
+    const { positionId } = await createPosition();
+    const close = (closedOn: string | null) =>
+      rejectionCode(
+        connection.db
+          .update(positions)
+          .set({ closedOn, closedBySettlementId: settlement.id })
+          .where(eq(positions.id, positionId)),
+      );
+    expect(await close(null)).toBe("23514");
+    expect(await close("2026-11-03")).toBeUndefined();
+
+    await connection.db
+      .update(resolutionSettlements)
+      .set({ undoneAt: new Date(), undoneBy: userId })
+      .where(eq(resolutionSettlements.id, settlement.id));
+    expect(await rejectionCode(settle())).toBeUndefined();
   });
 });
 

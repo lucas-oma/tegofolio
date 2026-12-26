@@ -435,6 +435,7 @@ Start every function name with a verb that states its intent:
 | Coverage maximum                                    | `cap`                                 | limit, ceiling, tope                      |
 | Offset of debts against deposits                    | `netting` (`debtNetting`)             | compensation, offset                      |
 | Failure handling process                            | `resolution` / `resolutionEvent`      | bankruptcy, intervention (status only)    |
+| Confirmed split of the money after a failure        | `settlement`                          | liquidation (status only), payout         |
 | Insurance payment to a depositor                    | `insurancePayout`                     | refund, reimbursement                     |
 | Uncovered amount owed by the failed institution     | `claim` / `claimAsset`                | debt, receivable                          |
 | Country rule bundle                                 | `jurisdiction` / `jurisdictionPack`   | country, locale (locale = language)       |
