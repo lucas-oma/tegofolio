@@ -210,6 +210,18 @@
     "netting": {
       "term": "Debt netting",
       "definition": "If the institution fails, what you owe it is taken from your deposits before coverage is worked out. That money isn't lost: it pays off your debt."
+    },
+    "averageCost": {
+      "term": "Average cost",
+      "definition": "What you paid on average for each unit you still have, fees included."
+    },
+    "unrealizedGain": {
+      "term": "Gain not sold yet",
+      "definition": "The difference between what your units are worth today and what they cost you. It changes with the price until you sell them."
+    },
+    "realizedGain": {
+      "term": "Gain on what you sold",
+      "definition": "What you gained or lost on what you already sold: the total of the sale minus what those units cost you, fees included."
     }
   },
   "instrumentTypes": {
@@ -263,7 +275,7 @@
       "title": "New account",
       "institution": "Institution",
       "institutionPlaceholder": "Choose your bank, finance company or cooperative",
-      "noInstitutionOption": "None (cash at home)",
+      "noInstitutionOption": "None (cash at home or your own wallet)",
       "otherInstitutionOption": "Another institution (in another country or not on the list)",
       "otherName": "Institution name",
       "otherType": "Institution type",
@@ -427,7 +439,8 @@
     "modeDebt": "A debt",
     "undoRenewal": "Undo renewal",
     "undoRenewalHint": "This deposit stops counting and the previous one goes back to how it was before you renewed it. Both steps stay in the history.",
-    "confirmUndoRenewal": "Yes, undo renewal"
+    "confirmUndoRenewal": "Yes, undo renewal",
+    "modeUnits": "In units"
   },
   "calendar": {
     "title": "Calendar",
@@ -551,7 +564,9 @@
       "products": "Products",
       "places": "Where it applies",
       "first_day": "From",
-      "last_day": "Until"
+      "last_day": "Until",
+      "quantity": "Units",
+      "fee": "Fee"
     },
     "depositStatus": {
       "open": "Active",
@@ -672,7 +687,7 @@
       "missing_owner": "The account has no owners",
       "missing_ownership_share": "Each owner's share is missing",
       "unassigned_debt": "We don't know which account a debt belongs to",
-      "missing_value": "The balance is missing or the terms aren't valid",
+      "missing_value": "The balance or the price is missing, or the terms aren't valid",
       "missing_scheme_version": "We don't have the insurance rules for this date",
       "missing_parameter_value": "An official value that sets the cap is missing"
     },
@@ -1141,5 +1156,84 @@
     "manage": "Rename or delete",
     "delete": "Delete asset",
     "confirmDelete": "Yes, delete asset"
+  },
+  "investments": {
+    "add": "Add shares, funds or crypto",
+    "type": "What it is",
+    "name": "Name",
+    "namePlaceholder": "E.g. Stock fund",
+    "symbol": "Symbol (optional)",
+    "symbolHint": "The code it trades under, if it has one.",
+    "currency": "Currency of the price",
+    "quantity": "How many units you have",
+    "quantityHint": "Shares, fund units or coins. Decimals are fine.",
+    "since": "Since when",
+    "sinceHint": "The day you bought them. Later purchases and sales are recorded afterwards.",
+    "cost": "What you paid in total (optional)",
+    "costHint": "For all the units, fees included. Without it, the gain can't be calculated.",
+    "priceToday": "Today's price per unit (optional)",
+    "priceTodayHint": "Without a price we can't tell what they're worth.",
+    "submit": "Save investment",
+    "value": "Value",
+    "noPrice": "Price missing",
+    "unitsHeld": "{quantity} {count, plural, one {unit} other {units}}",
+    "priceOn": "{price} per unit, on {date}",
+    "priceDateShort": "Price on {date}",
+    "oldPrice": "Price from {count, plural, one {# day} other {# days}} ago",
+    "newPrice": "New price per unit",
+    "priceDate": "Price date",
+    "savePrice": "Save price",
+    "priceHistory": "Earlier prices",
+    "gains": "Gains",
+    "totalGain": "Total gain",
+    "income": "Dividends minus fees",
+    "yearly": "{rate} a year",
+    "missingCost": "What it cost isn't known",
+    "missingPrice": "Price missing",
+    "noUnits": "You have no units left",
+    "gainsNote": "Calculated with the average cost. This is information, not a tax calculation.",
+    "record": "Record an entry",
+    "entryType": "What happened",
+    "entryDate": "Entry date",
+    "entryTypes": {
+      "buy": "Purchase",
+      "sell": "Sale",
+      "dividend": "Dividend",
+      "split": "Change in the number of shares (split)",
+      "fee": "Fee or charge"
+    },
+    "entryQuantity": "How many units",
+    "amounts": {
+      "buy": "Total paid",
+      "sell": "Total of the sale",
+      "dividend": "How much you received",
+      "fee": "How much you were charged"
+    },
+    "amountHint": "For all the units, without the fee.",
+    "fee": "Fee (optional)",
+    "ratio": "New units for each one",
+    "ratioHint": "2 if each share became 2. 0.1 if every 10 became 1.",
+    "moneyFrom": "Where the money came from (optional)",
+    "moneyTo": "Where the money went (optional)",
+    "moneyNone": "I'd rather not say",
+    "moneyHint": "If you choose a product, its balance changes.",
+    "saveEntry": "Save entry",
+    "history": "Entries",
+    "entries": {
+      "buy": "Bought {quantity}",
+      "sell": "Sold {quantity}",
+      "split": "Each unit became {ratio}",
+      "start": "You had {quantity}"
+    },
+    "withFee": "Fee: {fee}",
+    "moneyCameFrom": "Came from {product}",
+    "moneyWentTo": "Went to {product}",
+    "undo": "Undo",
+    "undoEntry": "Undo: {entry}",
+    "setUnitsHint": "If you don't want to record each purchase and sale, just update how many units you have.",
+    "unitsNow": "How many you have now",
+    "costNow": "What you paid in total (optional)",
+    "unitsDate": "Date of that amount",
+    "saveUnits": "Update units"
   }
 }

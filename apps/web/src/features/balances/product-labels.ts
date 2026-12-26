@@ -4,7 +4,7 @@ import { getInstrumentAliasLabel, listInstrumentAliases } from "@tego/jurisdicti
 
 import { type ProductOption } from "./components/add-balance-form";
 
-/** Generic products offered for balances-only tracking (market-priced types arrive in Phase 3). */
+/** Generic products offered for balances-only tracking. */
 const GENERIC_BALANCE_PRODUCTS: readonly InstrumentType[] = [
   "time_deposit",
   "savings_account",
@@ -28,12 +28,15 @@ export function listProductOptions(options: {
   readonly jurisdictionCode: string | null;
   readonly language: string;
   readonly translateType: TranslateInstrumentType;
+  /** Which types to offer; by default, those with a balance. */
+  readonly types?: readonly InstrumentType[];
 }): ProductOption[] {
+  const types = options.types ?? GENERIC_BALANCE_PRODUCTS;
   const local: ProductOption[] =
     options.jurisdictionCode === null
       ? []
       : listInstrumentAliases(options.jurisdictionCode)
-          .filter(({ instrumentType }) => GENERIC_BALANCE_PRODUCTS.includes(instrumentType))
+          .filter(({ instrumentType }) => types.includes(instrumentType))
           .map(({ id, instrumentType }) => ({
             value: `${instrumentType}:${id}`,
             label:
@@ -44,7 +47,7 @@ export function listProductOptions(options: {
               }) ?? options.translateType(instrumentType),
             group: "local",
           }));
-  const generic: ProductOption[] = GENERIC_BALANCE_PRODUCTS.map((type) => ({
+  const generic: ProductOption[] = types.map((type) => ({
     value: type,
     label: options.translateType(type),
     group: "generic",

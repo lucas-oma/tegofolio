@@ -70,7 +70,7 @@ function isLocale(value: unknown): value is Locale {
 /** Formatting helpers in the project's language. */
 export type Formatters = {
   /** Money as the app shows it (`₲ 806.849` / `₲806,849`). */
-  money(amount: string, currency: string): string;
+  money(amount: string, currency: string, options?: { readonly isSigned?: boolean }): string;
   /** A number as a person types it in that language (`100.000.000`, `9,5` / `100,000,000`, `9.5`). */
   number(value: string): string;
   date(isoDate: string, style?: "medium" | "long"): string;
@@ -83,10 +83,10 @@ export type Formatters = {
 function formattersFor(locale: Locale): Formatters {
   const formatLocale = FORMAT_LOCALE_BY_LOCALE[locale];
   return {
-    money(amount, currency) {
+    money(amount, currency, options = {}) {
       const code = parseCurrencyCode(currency);
       if (!code.ok) throw new Error(currency);
-      return formatMoney(createMoney(amount, code.value), { locale: formatLocale });
+      return formatMoney(createMoney(amount, code.value), { locale: formatLocale, ...options });
     },
     number: (value) => formatDecimal(new Decimal(value), { locale: formatLocale, maximumFractionDigits: 10 }),
     date(isoDate, style = "medium") {

@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { createMoney, createRate, parseCurrencyCode, parseIsoDate, type InstrumentType } from "@tego/core";
+import {
+  createMoney,
+  createRate,
+  parseCurrencyCode,
+  parseIsoDate,
+  type InstrumentType,
+  UNIT_INSTRUMENT_TYPES,
+} from "@tego/core";
 import { findBusinessDayCalendar, loadInsuranceRules, type CalendarReference } from "@tego/db";
 import { findPackCatalogEntry, getOwnershipCategoryLabel } from "@tego/jurisdictions-loader/catalog";
 import { buttonVariants, Card, Tray } from "@tego/ui";
@@ -189,6 +196,12 @@ export default async function AccountPage({ params }: AccountPageProps) {
               accruedMoney === undefined ? undefined : formatMoney(accruedMoney, { locale: formatLocale });
             const issuerName = institutionNames.get(position.instrument.issuerInstitutionId ?? "");
             const isDeposit = position.instrument.valuationMode === "accrual";
+            const isInUnits = position.instrument.valuationMode === "market_price";
+            const page = isDeposit
+              ? `/positions/${position.positionId}`
+              : isInUnits
+                ? `/investments/${position.positionId}`
+                : undefined;
             const canHavePurpose = isDepositType(position.instrument.instrumentType);
             const asOf = isDeposit
               ? parseIsoDate(stopped.get(position.positionId)?.resolutionDate ?? today)
@@ -202,9 +215,9 @@ export default async function AccountPage({ params }: AccountPageProps) {
             return (
               <Card key={position.positionId} className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex flex-col gap-0.5">
-                  {isDeposit ? (
+                  {page !== undefined ? (
                     <Link
-                      href={`/positions/${position.positionId}`}
+                      href={page}
                       className="text-row-title font-semibold underline-offset-4 hover:underline"
                     >
                       {position.instrument.name}
@@ -230,7 +243,9 @@ export default async function AccountPage({ params }: AccountPageProps) {
                 </div>
                 <div className="flex flex-col items-end gap-0.5 text-right">
                   {principal === undefined ? (
-                    <span className="text-muted-foreground">{t("balances.noBalance")}</span>
+                    <span className="text-muted-foreground">
+                      {t(isInUnits ? "investments.noPrice" : "balances.noBalance")}
+                    </span>
                   ) : (
                     <PrivateValue value={principal} className="text-row-title font-semibold tabular-nums" />
                   )}
@@ -242,7 +257,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
                   )}
                   {asOf?.ok === true ? (
                     <span className="text-meta text-subtle-foreground">
-                      {t("balances.latest", {
+                      {t(isInUnits ? "investments.priceDateShort" : "balances.latest", {
                         date: formatIsoDate(asOf.value, { locale: formatLocale, dateStyle: "medium" }),
                       })}
                     </span>
@@ -276,7 +291,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
                     </Link>
                   </p>
                 ) : null}
-                {position.instrument.instrumentType === "claim" ? null : (
+                {position.instrument.instrumentType === "claim" || isInUnits ? null : (
                   <details className="w-full">
                     <summary className="cursor-pointer text-sm font-medium text-brand-foreground">
                       {t("balances.edit")}
@@ -346,6 +361,12 @@ export default async function AccountPage({ params }: AccountPageProps) {
           accountId={account.id}
           depositProducts={listDepositProductOptions({ jurisdictionCode, language: locale, translateType })}
           balanceProducts={listProductOptions({ jurisdictionCode, language: locale, translateType })}
+          investmentProducts={listProductOptions({
+            jurisdictionCode,
+            language: locale,
+            translateType,
+            types: UNIT_INSTRUMENT_TYPES,
+          })}
           currencies={currencies}
           defaultCurrency={currencies[0] ?? "USD"}
           today={today}

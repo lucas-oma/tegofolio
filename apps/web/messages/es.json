@@ -210,6 +210,18 @@
     "netting": {
       "term": "Compensación de deudas",
       "definition": "Si la entidad quiebra, lo que le debés se descuenta de tus depósitos antes de calcular la cobertura. Esa plata no se pierde: paga tu deuda."
+    },
+    "averageCost": {
+      "term": "Costo promedio",
+      "definition": "Lo que pagaste en promedio por cada unidad que todavía tenés, con comisiones."
+    },
+    "unrealizedGain": {
+      "term": "Ganancia sin vender",
+      "definition": "La diferencia entre lo que valen hoy las unidades que tenés y lo que te costaron. Cambia con el precio hasta que las vendas."
+    },
+    "realizedGain": {
+      "term": "Ganancia de lo vendido",
+      "definition": "Lo que ganaste o perdiste en lo que ya vendiste: el total de la venta menos lo que te costaron esas unidades, con comisiones."
     }
   },
   "instrumentTypes": {
@@ -263,7 +275,7 @@
       "title": "Nueva cuenta",
       "institution": "Entidad",
       "institutionPlaceholder": "Elegí tu banco, financiera o cooperativa",
-      "noInstitutionOption": "Ninguna (efectivo en casa)",
+      "noInstitutionOption": "Ninguna (efectivo en casa o billetera propia)",
       "otherInstitutionOption": "Otra entidad (de otro país o que no está en la lista)",
       "otherName": "Nombre de la entidad",
       "otherType": "Tipo de entidad",
@@ -427,7 +439,8 @@
     "modeDebt": "Una deuda",
     "undoRenewal": "Deshacer renovación",
     "undoRenewalHint": "Este depósito deja de contar y el anterior vuelve a estar como antes de renovarlo. Las dos cosas quedan en el historial.",
-    "confirmUndoRenewal": "Sí, deshacer renovación"
+    "confirmUndoRenewal": "Sí, deshacer renovación",
+    "modeUnits": "En unidades"
   },
   "calendar": {
     "title": "Calendario",
@@ -551,7 +564,9 @@
       "products": "Productos",
       "places": "Dónde se aplica",
       "first_day": "Desde",
-      "last_day": "Hasta"
+      "last_day": "Hasta",
+      "quantity": "Unidades",
+      "fee": "Comisión"
     },
     "depositStatus": {
       "open": "Vigente",
@@ -672,7 +687,7 @@
       "missing_owner": "La cuenta no tiene titulares",
       "missing_ownership_share": "Falta la parte de cada titular",
       "unassigned_debt": "No sabemos a qué cuenta corresponde una deuda",
-      "missing_value": "Falta el saldo o las condiciones no son válidas",
+      "missing_value": "Falta el saldo o el precio, o las condiciones no son válidas",
       "missing_scheme_version": "No tenemos las reglas del seguro para esta fecha",
       "missing_parameter_value": "Falta un valor oficial que define el tope"
     },
@@ -1141,5 +1156,84 @@
     "manage": "Cambiar nombre o eliminar",
     "delete": "Eliminar bien",
     "confirmDelete": "Sí, eliminar bien"
+  },
+  "investments": {
+    "add": "Agregar acciones, fondos o cripto",
+    "type": "Qué es",
+    "name": "Nombre",
+    "namePlaceholder": "Ej.: Fondo de acciones",
+    "symbol": "Símbolo (opcional)",
+    "symbolHint": "El código con el que cotiza, si tiene.",
+    "currency": "Moneda del precio",
+    "quantity": "Cuántas unidades tenés",
+    "quantityHint": "Acciones, cuotapartes o monedas. Puede llevar decimales.",
+    "since": "Desde cuándo",
+    "sinceHint": "El día que las compraste. Las compras y ventas posteriores se registran después.",
+    "cost": "Cuánto pagaste en total (opcional)",
+    "costHint": "Por todas las unidades, con comisiones. Sin esto no se puede calcular la ganancia.",
+    "priceToday": "Precio de hoy por unidad (opcional)",
+    "priceTodayHint": "Sin un precio no sabemos cuánto valen.",
+    "submit": "Guardar inversión",
+    "value": "Valor",
+    "noPrice": "Falta el precio",
+    "unitsHeld": "{quantity} {count, plural, one {unidad} other {unidades}}",
+    "priceOn": "{price} por unidad, al {date}",
+    "priceDateShort": "Precio al {date}",
+    "oldPrice": "Precio de hace {count, plural, one {# día} other {# días}}",
+    "newPrice": "Precio nuevo por unidad",
+    "priceDate": "Fecha del precio",
+    "savePrice": "Guardar precio",
+    "priceHistory": "Precios anteriores",
+    "gains": "Ganancias",
+    "totalGain": "Ganancia total",
+    "income": "Dividendos menos comisiones",
+    "yearly": "{rate} anual",
+    "missingCost": "Falta saber cuánto costó",
+    "missingPrice": "Falta el precio",
+    "noUnits": "Ya no tenés unidades",
+    "gainsNote": "Se calcula con el costo promedio. Es información, no un cálculo de impuestos.",
+    "record": "Registrar un movimiento",
+    "entryType": "Qué pasó",
+    "entryDate": "Fecha del movimiento",
+    "entryTypes": {
+      "buy": "Compra",
+      "sell": "Venta",
+      "dividend": "Dividendo",
+      "split": "Cambio en la cantidad de acciones (split)",
+      "fee": "Comisión o cargo"
+    },
+    "entryQuantity": "Cuántas unidades",
+    "amounts": {
+      "buy": "Total pagado",
+      "sell": "Total de la venta",
+      "dividend": "Cuánto cobraste",
+      "fee": "Cuánto te cobraron"
+    },
+    "amountHint": "Por todas las unidades, sin la comisión.",
+    "fee": "Comisión (opcional)",
+    "ratio": "Unidades nuevas por cada una",
+    "ratioHint": "2 si cada acción pasó a ser 2. 0,1 si cada 10 pasaron a ser 1.",
+    "moneyFrom": "De dónde salió el dinero (opcional)",
+    "moneyTo": "A dónde fue el dinero (opcional)",
+    "moneyNone": "Prefiero no indicarlo",
+    "moneyHint": "Si elegís un producto, su saldo cambia.",
+    "saveEntry": "Guardar movimiento",
+    "history": "Movimientos",
+    "entries": {
+      "buy": "Compra de {quantity}",
+      "sell": "Venta de {quantity}",
+      "split": "Cada unidad pasó a ser {ratio}",
+      "start": "Tenías {quantity}"
+    },
+    "withFee": "Comisión: {fee}",
+    "moneyCameFrom": "Salió de {product}",
+    "moneyWentTo": "Fue a {product}",
+    "undo": "Deshacer",
+    "undoEntry": "Deshacer: {entry}",
+    "setUnitsHint": "Si no querés registrar cada compra y venta, actualizá solo cuántas unidades tenés.",
+    "unitsNow": "Cuántas tenés ahora",
+    "costNow": "Cuánto pagaste en total (opcional)",
+    "unitsDate": "Fecha de esa cantidad",
+    "saveUnits": "Actualizar unidades"
   }
 }

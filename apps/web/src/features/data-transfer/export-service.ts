@@ -131,7 +131,19 @@ export async function buildExport(
     case "activities": {
       const activities = await dependencies.data.listActivitiesForExport(input.tenantId);
       const header = (
-        ["date", "account", "deposit", "type", "amount", "currency", "id", "corrects", "note"] as const
+        [
+          "date",
+          "account",
+          "deposit",
+          "type",
+          "amount",
+          "currency",
+          "id",
+          "corrects",
+          "note",
+          "quantity",
+          "fee",
+        ] as const
       ).map((column) => t(`dataTransfer.columns.${column}`));
       const rows = activities.map((activity) => {
         const type = ACTIVITY_TYPES.find((candidate) => candidate === activity.type);
@@ -145,6 +157,8 @@ export async function buildExport(
           activity.id,
           activity.reversesActivityId ?? "",
           activity.note ?? "",
+          optional(activity.quantity),
+          optional(activity.feeAmount),
         ];
       });
       return { fileName, content: serializeCsv([header, ...rows], { delimiter }) };
@@ -165,6 +179,7 @@ export async function buildExport(
           "annual_rate_percent",
           "maturity_date",
           "status",
+          "quantity",
         ] as const
       ).map((column) => t(`dataTransfer.columns.${column}`));
       const rows = (await dependencies.data.listBalancesForExport(input.tenantId)).map((row) => {
@@ -184,6 +199,7 @@ export async function buildExport(
           rate === undefined ? "" : plain(new Decimal(rate).times(100).toFixed(), delimiter),
           row.maturityDate ?? "",
           t(row.closedOn === null ? "dataTransfer.depositStatus.open" : "dataTransfer.closed"),
+          optional(row.quantity),
         ];
       });
       return { fileName, content: serializeCsv([header, ...rows], { delimiter }) };

@@ -15,7 +15,10 @@ export type GlossaryKey =
   | "coverageCap"
   | "netting"
   | "xirr"
-  | "twr";
+  | "twr"
+  | "averageCost"
+  | "unrealizedGain"
+  | "realizedGain";
 
 /** A technical term with its plain-language definition from the message catalog. */
 export function GlossaryTerm({ termKey }: { readonly termKey: GlossaryKey }) {

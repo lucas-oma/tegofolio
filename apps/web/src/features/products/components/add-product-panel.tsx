@@ -8,19 +8,21 @@ import { useState } from "react";
 import { AddBalanceForm, type ProductOption } from "../../balances/components/add-balance-form";
 import { AddDebtForm } from "../../balances/components/add-debt-form";
 import { AddDepositForm, type DepositProductOption } from "../../fixed-income/components/add-deposit-form";
+import { AddInvestmentForm } from "../../investments/components/add-investment-form";
 import { type IssuerChoices } from "./issuer-field";
 
 type AddProductPanelProps = {
   readonly accountId: string;
   readonly depositProducts: readonly DepositProductOption[];
   readonly balanceProducts: readonly ProductOption[];
+  readonly investmentProducts: readonly ProductOption[];
   readonly currencies: readonly string[];
   readonly defaultCurrency: string;
   readonly today: string;
   readonly issuers: IssuerChoices;
 };
 
-/** Adds a product with its full terms (payments are calculated) or just its balance, or a debt. */
+/** Adds a product with its full terms (payments are calculated), in units, or just its balance, or a debt. */
 export function AddProductPanel(props: AddProductPanelProps) {
   const t = useTranslations("deposits");
   const [mode, setMode] = useState("terms");
@@ -38,6 +40,7 @@ export function AddProductPanel(props: AddProductPanelProps) {
         onValueChange={setMode}
         options={[
           { value: "terms", label: t("modeTerms") },
+          { value: "units", label: t("modeUnits") },
           { value: "balance", label: t("modeBalance") },
           { value: "debt", label: t("modeDebt") },
         ]}
@@ -45,6 +48,8 @@ export function AddProductPanel(props: AddProductPanelProps) {
       />
       {mode === "terms" ? (
         <AddDepositForm {...shared} products={props.depositProducts} issuers={props.issuers} />
+      ) : mode === "units" ? (
+        <AddInvestmentForm {...shared} products={props.investmentProducts} />
       ) : mode === "debt" ? (
         <AddDebtForm {...shared} />
       ) : (
