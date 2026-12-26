@@ -10,6 +10,7 @@
     "schemes",
     "parameters",
     "institutions.yaml",
+    "institution-directory.json",
     "instrument-aliases.yaml",
     "calendars",
     "i18n"

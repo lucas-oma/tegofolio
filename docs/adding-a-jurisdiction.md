@@ -14,6 +14,7 @@ Copy `packages/jurisdictions/py/` to `packages/jurisdictions/<cc>/`, where `<cc>
 ├─ schemes/<CC-ACRONYM>.yaml # one file per scheme; file name = scheme id
 ├─ parameters/<series>.yaml  # effective-dated series used by caps (e.g. a minimum wage)
 ├─ institutions.yaml         # seed list of institutions
+├─ institution-directory.json # optional: a long official list to search (ADR-0035)
 ├─ instrument-aliases.yaml   # local product names → core instrument types
 ├─ calendars/<id>.yaml       # non-business days
 ├─ contribution-limits.yaml  # optional: annual limits for tax-advantaged accounts

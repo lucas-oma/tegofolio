@@ -10,4 +10,6 @@ docs/verification.md
 packages/ui/src/styles/tokens.css
 packages/jurisdictions/loader/src/catalog/pack-catalog.generated.ts
 packages/jurisdictions/loader/src/catalog/demo-catalog.generated.ts
+packages/jurisdictions/loader/src/catalog/directory-catalog.generated.ts
+packages/jurisdictions/*/institution-directory.json
 packages/jurisdictions/*/calendars/*.yaml

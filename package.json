@@ -28,6 +28,7 @@
     "licenses:check": "node scripts/check-licenses.mjs",
     "spdx:check": "node scripts/check-spdx-headers.mjs",
     "messages:check": "node scripts/check-message-catalogs.mjs",
+    "packs:refresh-us-banks": "node scripts/refresh-us-bank-directory.mjs",
     "packs:compile": "tsx packages/jurisdictions/loader/src/cli/generate-catalog.ts",
     "packs:compile:check": "tsx packages/jurisdictions/loader/src/cli/generate-catalog.ts --check",
     "calendars:generate": "uv run --quiet --no-project --python 3.13 --with holidays==0.108 python scripts/generate-calendars.py",

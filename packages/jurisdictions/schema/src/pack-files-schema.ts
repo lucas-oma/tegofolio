@@ -113,6 +113,24 @@ export const institutionsFileSchema = z.strictObject({
 });
 export type InstitutionsFile = z.infer<typeof institutionsFileSchema>;
 
+/**
+ * `institution-directory.json` (optional): a long official list to search when adding an institution
+ * (ADR-0035). Its entries only fill in a form; they aren't stored in the database. In the order to suggest.
+ */
+export const institutionDirectorySchema = z.strictObject({
+  source: sourceReferenceSchema,
+  retrievedOn: isoDateSchema,
+  institutions: z.array(
+    z.strictObject({
+      name: z.string().min(1),
+      /** What tells apart institutions with the same name, e.g. the city of the main office. */
+      place: z.string().min(1),
+      type: z.enum(INSTITUTION_TYPES),
+    }),
+  ),
+});
+export type InstitutionDirectory = z.infer<typeof institutionDirectorySchema>;
+
 /** `instrument-aliases.yaml`: local product names mapped to core instrument types. */
 /**
  * The usual technical terms of a local fixed-rate product (ADR-0021). They prefill the "add deposit" form

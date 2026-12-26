@@ -17,6 +17,7 @@ import {
   demoHouseholdSchema,
   holidayCalendarSchema,
   instrumentAliasesFileSchema,
+  institutionDirectorySchema,
   institutionsFileSchema,
   insuranceSchemeSchema,
   packManifestSchema,
@@ -25,6 +26,7 @@ import {
   type ContributionLimitsFile,
   type DemoHousehold,
   type HolidayCalendar,
+  type InstitutionDirectory,
   type InstitutionsFile,
   type InstrumentAliasesFile,
   type PackManifest,
@@ -46,6 +48,8 @@ export type JurisdictionPack = {
   readonly instrumentAliases: InstrumentAliasesFile["aliases"];
   readonly calendars: readonly HolidayCalendar[];
   readonly contributionLimits: ContributionLimitsFile["limits"];
+  /** The list to search when adding an institution, if the pack has one (ADR-0035). */
+  readonly institutionDirectory: InstitutionDirectory | undefined;
   /** The example household, if the pack has one (ADR-0032). */
   readonly demo: DemoHousehold | undefined;
   /** Pack labels by language (`es`, `en`…). */
@@ -104,6 +108,10 @@ export async function loadJurisdictionPack(options: {
     ? await loadFile("contribution-limits.yaml", contributionLimitsFileSchema)
     : { limits: [] };
 
+  const institutionDirectory = (await exists(path.join(packDirectory, "institution-directory.json")))
+    ? await loadFile("institution-directory.json", institutionDirectorySchema, "json")
+    : undefined;
+
   const demo = (await exists(path.join(packDirectory, "demo/household.yaml")))
     ? await loadFile("demo/household.yaml", demoHouseholdSchema)
     : undefined;
@@ -148,6 +156,7 @@ export async function loadJurisdictionPack(options: {
     instrumentAliases: aliasesFile.aliases,
     calendars: calendars.map(({ value }) => value),
     contributionLimits: contributionLimitsFile.limits,
+    institutionDirectory,
     demo,
     messagesByLanguage: Object.fromEntries(messages.map(({ name, value }) => [name, value])),
     verificationItems,
