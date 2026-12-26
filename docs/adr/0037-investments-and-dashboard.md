@@ -32,8 +32,7 @@ As built in step 3.1:
 - Each one is a position in an account of its own, so it can have its own owners. Account lists leave that account out,
   and nothing else can be added to it.
 - It counts in net worth, never as money outside institutions.
-- Something sold can only be deleted, which removes it from every date. Recording the sale comes with step 3.4, when net
-  worth over time needs it.
+- Its sale can be recorded since step 3.4 (§4). Deleting it removes it from every date.
 
 ### 2. Shares, ETFs, funds and crypto: quantity × price
 
@@ -88,6 +87,18 @@ As built in step 3.2:
 - **Net worth over time is calculated on read**, at month ends, with the same function as today. Months with missing data
   say what's missing. Stored snapshots are added only if measurements show it's slow (as ADR-0027 §2 does for coverage).
 - A person can enter or replace an exchange rate for a date.
+
+As built in step 3.4:
+
+- The first fetch goes back to January 1st of the first year anyone held the currency. Later ones continue from the last
+  day stored.
+- Net worth over time covers one or five years, at month ends plus today. It takes about 10 ms per month, so nothing is
+  stored. A month without an exchange rate has no total. A rate more than 31 days older than its month is used and noted.
+- Returns in the household's currency convert each payment at its own day's rate, or the last one up to 31 days before.
+  If one is missing, they aren't shown, because an old rate would become a gain or loss that never happened.
+- A rate typed for a date counts until the next stored one, typed or official.
+- Selling a property or valuable is a `sell` entry of one unit, and the position closes that day. Its earlier values stay.
+  Undoing it is a reversal, refused if the money it brought in was already spent.
 
 ### 5. Dashboard
 
