@@ -576,7 +576,7 @@
   "owners": {
     "title": "Owners",
     "outside": "Outside your household",
-    "householdPart": "Your net worth counts {part} of this account.",
+    "householdPart": "Your net worth counts {part}.",
     "add": "Add co-owner",
     "who": "Who they are",
     "external": "Someone outside your household",
@@ -1111,5 +1111,27 @@
     "next": "Next",
     "openApp": "Go to Tego",
     "currentTopic": "Topics: {title}"
+  },
+  "assets": {
+    "title": "Property and valuables",
+    "add": "Add an asset",
+    "empty": "A house, a car, jewelry: what they're worth is part of your net worth too.",
+    "newTitle": "New asset",
+    "intro": "Something you own that isn't at any institution. You say what it's worth and update it whenever you like.",
+    "type": "What it is",
+    "name": "Name",
+    "namePlaceholder": "E.g. House in Luque",
+    "currency": "Currency",
+    "value": "What it's worth",
+    "valueHint": "The full value. If you bought it with a loan, add the debt to your account at that institution.",
+    "date": "Date of the value",
+    "submit": "Save asset",
+    "valueOn": "Value on {date}",
+    "newValue": "New value",
+    "update": "Update value",
+    "history": "Value history",
+    "manage": "Rename or delete",
+    "delete": "Delete asset",
+    "confirmDelete": "Yes, delete asset"
   }
 }

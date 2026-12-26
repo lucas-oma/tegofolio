@@ -2,6 +2,7 @@
 import {
   calculateDaysBetween,
   Decimal,
+  isInstrumentType,
   parseCurrencyCode,
   parseIsoDate,
   type InstrumentType,
@@ -33,6 +34,7 @@ import { getCurrentHousehold } from "../../features/households/household-service
 import { getHouseholdCoverage } from "../../features/insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../../features/insurance-coverage/create-coverage-dependencies";
 import { getNetWorth } from "../../features/net-worth/net-worth-service";
+import { createPhysicalAssetRepository } from "../../features/physical-assets/physical-asset-repository";
 import { PrivateValue } from "../../features/privacy/private-value";
 import { listStoppedDeposits } from "../../features/resolutions/claim-payment-service";
 import { FrozenMoneyNotice } from "../../features/resolutions/components/frozen-money-notice";
@@ -86,6 +88,7 @@ export default async function HomePage() {
 
   const household = await getCurrentHousehold(context.value, createHouseholdRepository(db));
   const accounts = await createAccountRepository(db).listAccounts(context.value.tenantId);
+  const assets = await createPhysicalAssetRepository(db).listAssets(context.value.tenantId);
   const balances = createBalanceRepository(db);
   const positions = await balances.listPositionsWithLatestBalance(context.value.tenantId);
   const coverage = await getHouseholdCoverage(context.value, createCoverageDependencies(db, today));
@@ -316,6 +319,43 @@ export default async function HomePage() {
             })
           )}
         </Tray>
+      </section>
+
+      <section className="mt-10 flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="font-serif text-insight font-medium">{t("assets.title")}</h2>
+          <Link href="/assets/new" className={buttonVariants({ variant: "outline", size: "small" })}>
+            {t("assets.add")}
+          </Link>
+        </div>
+        {assets.length === 0 ? (
+          <p className="text-muted-foreground">{t("assets.empty")}</p>
+        ) : (
+          <Tray className="flex flex-col gap-2">
+            {assets.map((asset) => {
+              const position = positions.find(({ positionId }) => positionId === asset.positionId);
+              const value = position === undefined ? undefined : getPositionPrincipal(position);
+              return (
+                <Link key={asset.assetId} href={`/assets/${asset.assetId}`} className="block rounded-lg">
+                  <Card className="flex items-baseline justify-between gap-4 transition-colors duration-200 hover:bg-accent">
+                    <span className="flex flex-col">
+                      <span className="text-row-title font-semibold">{asset.name}</span>
+                      <span className="text-meta text-muted-foreground">
+                        {isInstrumentType(asset.instrumentType) ? translateType(asset.instrumentType) : null}
+                      </span>
+                    </span>
+                    {value === undefined ? null : (
+                      <PrivateValue
+                        value={formatMoney(value, { locale: formatLocale })}
+                        className="font-semibold tabular-nums"
+                      />
+                    )}
+                  </Card>
+                </Link>
+              );
+            })}
+          </Tray>
+        )}
       </section>
     </AppShell>
   );

@@ -32,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const CLIENT_NAMESPACES = [
   "accounts",
   "alertSettings",
+  "assets",
   "auth",
   "balances",
   "calendar",

@@ -576,7 +576,7 @@
   "owners": {
     "title": "Titulares",
     "outside": "Fuera de tu hogar",
-    "householdPart": "Tu patrimonio neto cuenta el {part} de esta cuenta.",
+    "householdPart": "Tu patrimonio neto cuenta el {part}.",
     "add": "Agregar cotitular",
     "who": "Quién es",
     "external": "Alguien fuera de tu hogar",
@@ -1111,5 +1111,27 @@
     "next": "Siguiente",
     "openApp": "Ir a Tego",
     "currentTopic": "Temas: {title}"
+  },
+  "assets": {
+    "title": "Inmuebles y objetos de valor",
+    "add": "Agregar un bien",
+    "empty": "Una casa, un auto, joyas: lo que valen también es parte de tu patrimonio neto.",
+    "newTitle": "Nuevo bien",
+    "intro": "Algo que es tuyo y no está en ninguna entidad. Vos decís cuánto vale y lo actualizás cuando quieras.",
+    "type": "Qué es",
+    "name": "Nombre",
+    "namePlaceholder": "Ej.: Casa de Luque",
+    "currency": "Moneda",
+    "value": "Cuánto vale",
+    "valueHint": "El valor completo. Si lo compraste con un préstamo, cargá la deuda en la cuenta de esa entidad.",
+    "date": "Fecha del valor",
+    "submit": "Guardar bien",
+    "valueOn": "Valor al {date}",
+    "newValue": "Valor nuevo",
+    "update": "Actualizar valor",
+    "history": "Historial de valores",
+    "manage": "Cambiar nombre o eliminar",
+    "delete": "Eliminar bien",
+    "confirmDelete": "Sí, eliminar bien"
   }
 }
