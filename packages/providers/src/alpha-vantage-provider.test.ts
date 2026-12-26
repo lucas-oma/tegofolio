@@ -57,6 +57,8 @@ describe("Alpha Vantage provider", () => {
     });
     const result = await fetchPrices("crypto", "BTC");
     expect(result.ok && result.value.map(({ price }) => price.amount.toString())).toEqual(["46612.48"]);
+    // A fund can trade under the same symbol, so coins are saved under another source.
+    expect(result.ok && result.value[0]?.source).toBe("alpha_vantage_crypto");
     expect(urls[0]).toContain("function=DIGITAL_CURRENCY_DAILY&symbol=BTC&market=USD");
   });
 

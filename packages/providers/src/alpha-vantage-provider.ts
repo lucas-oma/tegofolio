@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { createMoney, err, ok, parseIsoDate, type Result } from "@tego/core";
+import { createMoney, err, ok, parseIsoDate, type InstrumentType, type Result } from "@tego/core";
 
 import { type FetchFunction } from "./fetch-function";
 import {
@@ -10,6 +10,10 @@ import {
 } from "./provider-types";
 
 const PROVIDER_ID = "alpha_vantage";
+const COIN_SOURCE = "alpha_vantage_crypto";
+
+const getSource = (instrumentType: InstrumentType): string =>
+  instrumentType === "crypto" ? COIN_SOURCE : PROVIDER_ID;
 
 /**
  * Daily closing prices of shares, funds and coins (ADR-0038). Each call is one request of the key's daily
@@ -57,6 +61,7 @@ export function createAlphaVantageProvider(options: {
   return {
     id: PROVIDER_ID,
     kind: "market_data",
+    getSource,
 
     async searchInstruments(text) {
       const answer = await query({ function: "SYMBOL_SEARCH", keywords: text });
@@ -108,7 +113,12 @@ export function createAlphaVantageProvider(options: {
           return failure("invalid_response", "A day's price is malformed");
         }
         if (date.value >= before) continue;
-        quotes.push({ symbol, date: date.value, price: createMoney(close, currency), source: PROVIDER_ID });
+        quotes.push({
+          symbol,
+          date: date.value,
+          price: createMoney(close, currency),
+          source: getSource(instrumentType),
+        });
       }
       return ok(quotes.sort((a, b) => b.date.localeCompare(a.date)));
     },

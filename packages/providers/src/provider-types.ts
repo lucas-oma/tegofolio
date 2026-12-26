@@ -69,6 +69,11 @@ export type InstrumentMatch = {
 /** Prices for stocks, ETFs, funds (NAV) and crypto. */
 export type MarketDataProvider = ProviderInfo & {
   readonly kind: "market_data";
+  /**
+   * The source its prices are saved under. Coins have their own: a fund and a coin can share a symbol, and
+   * their prices must never mix.
+   */
+  getSource(instrumentType: InstrumentType): string;
   searchInstruments(query: string): Promise<Result<readonly InstrumentMatch[], ProviderError>>;
   /** The latest closing prices of days before `before`, newest first, unadjusted for splits. */
   fetchDailyPrices(options: {
