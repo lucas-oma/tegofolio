@@ -469,5 +469,9 @@ Start every function name with a verb that states its intent:
 | Who owes a deposit or bond, if not its keeper       | `issuer`                              | emitter, custodian (who keeps it)         |
 | A check that opens alerts                           | `alertRule`                           | trigger, monitor                          |
 | Share of net worth above which a rule alerts        | `threshold`                           | limit, cap (insurance only)               |
+| Shares, fund units or coins held                    | `units` / `quantity`                  | amount (money), size                      |
+| Units held when entries start                       | `opening`                             | initial lot, seed                         |
+| Paid on average for each unit held, fees included   | `averageCost`                         | cost basis per share, PMC                 |
+| Gain on units still held / already sold             | `unrealizedGain` / `realizedGain`     | paper profit, P&L                         |
 
 Add new terms to this table in the same PR that introduces them.

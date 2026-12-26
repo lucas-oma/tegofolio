@@ -52,6 +52,19 @@ As built in step 3.1:
   every purchase, so another method can be added without entering anything again.
 - Funds already entered as a balance keep working.
 
+As built in step 3.2:
+
+- Something held in units has `valuation_mode = market_price`, whether its price is typed or automatic. A balance keeps
+  `manual_price`.
+- The units someone starts with are a snapshot: a quantity on a date, and what they cost if it's known. Entries can't be
+  dated before it. The quantity can be typed again only while there are no entries.
+- Without the cost there's a value but no gain. Without a price there's neither.
+- Undoing an entry is a reversal. It's refused if a later sale needs its units, or if the money it brought in was spent.
+- Money linked to a product changes that product's balance from that day on, up to the next balance the person typed.
+  Payouts use the same code, so payments recorded out of order now all count.
+- A price older than 30 days is marked as old.
+- `country_code` has no field yet: it comes with the chart that uses it (step 3.5).
+
 ### 3. Prices
 
 - **A price typed by the person always works**, for any product and date, and wins over an automatic one on that date.
