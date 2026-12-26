@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { parseIsoDate, type IsoDate, type TenantId } from "@tego/core";
-import { activities, instruments, positions, type Database } from "@tego/db";
+import { activities, auditEvents, instruments, positions, type Database } from "@tego/db";
 import { and, eq, isNull } from "drizzle-orm";
+
+import { findProductHistory, type ProductHistory } from "../products/product-repository";
+import { isNotReversed, reverseActivities } from "./reverse-activities";
+
+/** Marks the entries a renewal records on the previous deposit. */
+const ROLLOVER_NOTE = "rollover";
 
 /** What a rollover writes: the new deposit, and the matured one's money moving into it. */
 export type NewRollover = {
@@ -98,6 +104,8 @@ export function createRolloverRepository(db: Database) {
             and(
               eq(positions.tenantId, tenantId),
               eq(positions.rolloverOfPositionId, input.maturedPositionId),
+              // A renewal that was undone doesn't stop another one.
+              isNull(positions.deletedAt),
             ),
           )
           .limit(1);
@@ -145,7 +153,7 @@ export function createRolloverRepository(db: Database) {
             amount: receipt.amount,
             currency: old.currency,
             expectedCashflowId: receipt.cashflowId,
-            note: "rollover",
+            note: ROLLOVER_NOTE,
             createdBy: input.createdBy,
           });
         }
@@ -154,6 +162,78 @@ export function createRolloverRepository(db: Database) {
           .set({ closedOn: input.startDate })
           .where(and(eq(positions.tenantId, tenantId), eq(positions.id, input.maturedPositionId)));
         return position.id;
+      });
+    },
+
+    /**
+     * Undoes a renewal in one transaction: hides the renewed deposit, reverses the money that moved into it and
+     * reopens the previous one, whose id is returned. Returns the renewed deposit's history instead, changing
+     * nothing, when `canUndo` says no, and `undefined` if it isn't the household's or isn't a renewal.
+     */
+    async undoRollover(
+      tenantId: TenantId,
+      positionId: string,
+      undo: {
+        readonly reversedOn: IsoDate;
+        readonly undoneBy: string;
+        readonly canUndo: (history: ProductHistory) => boolean;
+      },
+    ): Promise<{ readonly previousPositionId: string } | ProductHistory | undefined> {
+      return db.transaction(async (transaction) => {
+        const [renewed] = await transaction
+          .select({
+            instrumentId: positions.instrumentId,
+            previousPositionId: positions.rolloverOfPositionId,
+          })
+          .from(positions)
+          .where(
+            and(eq(positions.tenantId, tenantId), eq(positions.id, positionId), isNull(positions.deletedAt)),
+          )
+          .for("update");
+        if (renewed === undefined || renewed.previousPositionId === null) return undefined;
+        const { instrumentId, previousPositionId } = renewed;
+        const history = await findProductHistory(transaction, tenantId, positionId);
+        if (history === undefined) return undefined;
+        if (!undo.canUndo(history)) return history;
+
+        const deletedAt = new Date();
+        await transaction
+          .update(positions)
+          .set({ deletedAt })
+          .where(and(eq(positions.tenantId, tenantId), eq(positions.id, positionId)));
+        await transaction
+          .update(instruments)
+          .set({ deletedAt })
+          .where(and(eq(instruments.tenantId, tenantId), eq(instruments.id, instrumentId)));
+        // Only what the renewal recorded: payments the household recorded before it stay.
+        const moved = await transaction
+          .select()
+          .from(activities)
+          .where(
+            and(
+              eq(activities.tenantId, tenantId),
+              eq(activities.positionId, previousPositionId),
+              eq(activities.note, ROLLOVER_NOTE),
+              isNull(activities.reversesActivityId),
+              isNotReversed(),
+            ),
+          );
+        await reverseActivities(transaction, tenantId, moved, {
+          reversedOn: undo.reversedOn,
+          createdBy: undo.undoneBy,
+        });
+        await transaction
+          .update(positions)
+          .set({ closedOn: null })
+          .where(and(eq(positions.tenantId, tenantId), eq(positions.id, previousPositionId)));
+        await transaction.insert(auditEvents).values({
+          tenantId,
+          userId: undo.undoneBy,
+          action: "position_renewal_undone",
+          entityType: "position",
+          entityId: positionId,
+        });
+        return { previousPositionId };
       });
     },
   };

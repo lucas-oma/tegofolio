@@ -29,6 +29,7 @@ import {
   calculateDepositValues,
   calculateReturnsByCurrency,
 } from "../../../../features/fixed-income/returns-service";
+import { undoRenewalAction } from "../../../../features/fixed-income/rollover-actions";
 import { createRolloverRepository } from "../../../../features/fixed-income/rollover-repository";
 import { calculateDefaultRenewalPrincipal } from "../../../../features/fixed-income/rollover-service";
 import { toFormTerms } from "../../../../features/fixed-income/to-form-terms";
@@ -404,6 +405,15 @@ export default async function PositionPage({ params }: PositionPageProps) {
               isRenewal={previous.length > 0}
             />
           </section>
+          {previous.length === 0 ? null : (
+            <DeleteForm
+              id={positionId}
+              title={t("deposits.undoRenewal")}
+              hint={t("deposits.undoRenewalHint")}
+              confirm={t("deposits.confirmUndoRenewal")}
+              action={undoRenewalAction}
+            />
+          )}
           <DeleteForm
             id={positionId}
             title={t("products.delete")}

@@ -33,7 +33,7 @@ export function createDataTransferRepository(db: Database) {
           name: instruments.name,
           currency: instruments.currency,
           terms: instruments.terms,
-          isRenewed: sql<boolean>`exists (select 1 from ${positions} as renewal where renewal.rollover_of_position_id = ${positions.id})`,
+          isRenewed: sql<boolean>`exists (select 1 from ${positions} as renewal where renewal.rollover_of_position_id = ${positions.id} and renewal.deleted_at is null)`,
         })
         .from(positions)
         .innerJoin(instruments, eq(positions.instrumentId, instruments.id))

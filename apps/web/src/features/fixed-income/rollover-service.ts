@@ -17,11 +17,13 @@ import { parseFixedRateTerms, serializeFixedRateTerms } from "@tego/db";
 
 import { type AppError } from "../../server/domain-error-mapping";
 import { type TenantContext } from "../../server/tenant-context";
+import { type ProductHistory } from "../products/product-repository";
+import { type ResolutionRepository } from "../resolutions/resolution-repository";
 import { type CashflowRepository } from "./cashflow-repository";
 import { syncPositionCashflows, type CalendarLoader } from "./cashflow-service";
 import { type DepositRepository } from "./deposit-repository";
 import { type RolloverRepository } from "./rollover-repository";
-import { type RolloverInput } from "./rollover-schemas";
+import { type RolloverInput, type UndoRenewalInput } from "./rollover-schemas";
 
 type RolloverDependencies = {
   readonly deposits: DepositRepository;
@@ -113,6 +115,45 @@ export async function renewDeposit(
     if (!synced.ok) return synced;
   }
   return ok({ positionId });
+}
+
+/** What has to be undone before undoing a renewal, if anything. */
+function findUndoBlocker(history: ProductHistory): AppError | undefined {
+  if (history.isPartOfSettlement) return { code: "product_at_failed_institution" };
+  if (history.isMoved) return { code: "product_moved" };
+  if (history.isRenewed) return { code: "product_renewed" };
+  if (history.hasEntries) return { code: "product_has_payments" };
+  return undefined;
+}
+
+/**
+ * Undoes a renewal (ADR-0033): the renewed deposit stops counting and the previous one is as it was just before.
+ * Refused, saying what to undo first, once the renewed deposit has a history of its own.
+ */
+export async function undoRenewal(
+  context: TenantContext,
+  input: UndoRenewalInput,
+  dependencies: Omit<RolloverDependencies, "deposits"> & { readonly resolutions: ResolutionRepository },
+): Promise<Result<{ readonly previousPositionId: string }, AppError>> {
+  const { tenantId, userId } = context;
+  const { rollovers, resolutions, cashflows, loadCalendar, asOf } = dependencies;
+  const stopped = await resolutions.listStoppedPositions(tenantId, asOf);
+  if (stopped.has(input.positionId)) return err({ code: "product_at_failed_institution" });
+  const outcome = await rollovers.undoRollover(tenantId, input.positionId, {
+    reversedOn: asOf,
+    undoneBy: userId,
+    canUndo: (history) => findUndoBlocker(history) === undefined,
+  });
+  if (outcome === undefined) return err({ code: "position_not_found" });
+  if (!("previousPositionId" in outcome)) {
+    return err(findUndoBlocker(outcome) ?? { code: "position_not_found" });
+  }
+  const { previousPositionId } = outcome;
+  const synced = await syncPositionCashflows(
+    { tenantId, positionId: previousPositionId, asOf },
+    { cashflows, loadCalendar },
+  );
+  return synced.ok ? ok({ previousPositionId }) : synced;
 }
 
 /** The capital a renewal would start with by default (for the form's prefill). */

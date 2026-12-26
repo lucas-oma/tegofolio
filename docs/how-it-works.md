@@ -70,6 +70,8 @@ return continues without a break. If you don't reinvest the interest, it stays a
 - **Deleting a product** makes it stop counting on every date, and can't be undone. Tego doesn't allow it if the product
   has recorded payments, was renewed, was moved to another institution or is part of a failure. It says what to undo
   first.
+- **Undoing a renewal** brings the previous deposit back to how it was before you renewed it. Do it from the new deposit,
+  before recording payments on it. Then you can correct the previous one, renew it again or delete it.
 - An account can only be deleted once it has no products.
 
 **Download.** In **Your data** you can download your accounts and co-owners, deposits and bonds, balances and debts,
@@ -89,7 +91,6 @@ old. If a rate is missing, Tego asks for it instead of guessing. Net worth is sh
 
 **What it doesn't do yet**
 
-- You can't undo a renewal, or correct a deposit that was already renewed. Check the terms before renewing.
 - You can't add shares, crypto, real estate or valuables.
 - It shows the rules for early redemption, but doesn't work out what you'd get.
 - The download doesn't include the failures you marked or the exchange rates you entered.
@@ -99,7 +100,7 @@ _Design notes: [valuation](adr/0009-valuation-model.md), [terms](adr/0019-fixed-
 [exchange rates](adr/0022-official-exchange-rates.md), [returns](adr/0023-returns.md),
 [calendar and renewals](adr/0024-income-calendar-and-rollovers.md),
 [import and export](adr/0025-csv-export-and-import.md),
-[issuers and corrections](adr/0031-changing-products.md)._
+[issuers and corrections](adr/0031-changing-products.md), [undoing renewals](adr/0033-undoing-renewals.md)._
 
 ## 2. Coverage
 

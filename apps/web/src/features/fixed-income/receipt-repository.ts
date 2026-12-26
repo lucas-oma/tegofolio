@@ -4,6 +4,7 @@ import { activities, expectedCashflows, positions, type Database } from "@tego/d
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { RECEIPT_ACTIVITY_TYPES } from "./receipt-activity-types";
+import { isNotReversed, reverseActivities } from "./reverse-activities";
 
 /** An expected payment with what recording a receipt for it needs. */
 export type ReceivableCashflow = {
@@ -102,22 +103,10 @@ export function createReceiptRepository(db: Database) {
               eq(activities.expectedCashflowId, cashflowId),
               isNull(activities.reversesActivityId),
               inArray(activities.type, [...RECEIPT_ACTIVITY_TYPES]),
-              sql`not exists (select 1 from ${activities} as reversal where reversal.reverses_activity_id = ${activities.id})`,
+              isNotReversed(),
             ),
           );
-        for (const entry of open) {
-          await transaction.insert(activities).values({
-            tenantId,
-            accountId: entry.accountId,
-            positionId: entry.positionId,
-            type: entry.type,
-            activityDate: reversedOn,
-            amount: entry.amount,
-            currency: entry.currency,
-            reversesActivityId: entry.id,
-            createdBy,
-          });
-        }
+        await reverseActivities(transaction, tenantId, open, { reversedOn, createdBy });
         return open.length;
       });
     },

@@ -21,3 +21,7 @@ export const rolloverInputSchema = z.object({
   couponFrequency: z.enum(COUPON_FREQUENCIES).optional(),
 });
 export type RolloverInput = z.infer<typeof rolloverInputSchema>;
+
+/** The renewed deposit whose renewal is undone. */
+export const undoRenewalInputSchema = z.object({ positionId: z.uuid() });
+export type UndoRenewalInput = z.infer<typeof undoRenewalInputSchema>;

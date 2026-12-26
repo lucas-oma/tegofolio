@@ -26,31 +26,32 @@ export type ProductHistory = {
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
+/** What already happened to a product; `undefined` if it isn't the household's. */
+export async function findProductHistory(
+  executor: Database | Transaction,
+  tenantId: TenantId,
+  positionId: string,
+): Promise<ProductHistory | undefined> {
+  const [row] = await executor
+    .select({
+      hasEntries: sql<boolean>`exists (select 1 from ${activities} as entry where entry.position_id = ${positions.id} and entry.reverses_activity_id is null and not exists (select 1 from ${activities} as reversal where reversal.reverses_activity_id = entry.id))`,
+      isRenewed: sql<boolean>`exists (select 1 from ${positions} as renewal where renewal.rollover_of_position_id = ${positions.id} and renewal.deleted_at is null)`,
+      isRenewal: sql<boolean>`${positions.rolloverOfPositionId} is not null`,
+      isMoved: sql<boolean>`${positions.transferredFromPositionId} is not null or exists (select 1 from ${positions} as moved where moved.transferred_from_position_id = ${positions.id} and moved.deleted_at is null)`,
+      isPartOfSettlement: sql<boolean>`${positions.closedBySettlementId} is not null or ${positions.openedBySettlementId} is not null`,
+    })
+    .from(positions)
+    // With a join, columns are written with their table's name, which the subqueries need.
+    .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+    .where(and(eq(positions.tenantId, tenantId), eq(positions.id, positionId), isNull(positions.deletedAt)))
+    .limit(1);
+  return row;
+}
+
 /** Changes to products already added, scoped to one household. */
 export function createProductRepository(db: Database) {
-  const findHistory = async (
-    executor: Database | Transaction,
-    tenantId: TenantId,
-    positionId: string,
-  ): Promise<ProductHistory | undefined> => {
-    const [row] = await executor
-      .select({
-        hasEntries: sql<boolean>`exists (select 1 from ${activities} as entry where entry.position_id = ${positions.id} and entry.reverses_activity_id is null and not exists (select 1 from ${activities} as reversal where reversal.reverses_activity_id = entry.id))`,
-        isRenewed: sql<boolean>`exists (select 1 from ${positions} as renewal where renewal.rollover_of_position_id = ${positions.id} and renewal.deleted_at is null)`,
-        isRenewal: sql<boolean>`${positions.rolloverOfPositionId} is not null`,
-        isMoved: sql<boolean>`${positions.transferredFromPositionId} is not null or exists (select 1 from ${positions} as moved where moved.transferred_from_position_id = ${positions.id} and moved.deleted_at is null)`,
-        isPartOfSettlement: sql<boolean>`${positions.closedBySettlementId} is not null or ${positions.openedBySettlementId} is not null`,
-      })
-      .from(positions)
-      // With a join, columns are written with their table's name, which the subqueries need.
-      .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
-      .where(and(eq(positions.tenantId, tenantId), eq(positions.id, positionId), isNull(positions.deletedAt)))
-      .limit(1);
-    return row;
-  };
-
   return {
-    findHistory: (tenantId: TenantId, positionId: string) => findHistory(db, tenantId, positionId),
+    findHistory: (tenantId: TenantId, positionId: string) => findProductHistory(db, tenantId, positionId),
 
     /** The account a product is in, even if it's closed. */
     async findAccountId(tenantId: TenantId, positionId: string): Promise<string | undefined> {
@@ -162,7 +163,7 @@ export function createProductRepository(db: Database) {
             and(eq(positions.tenantId, tenantId), eq(positions.id, positionId), isNull(positions.deletedAt)),
           )
           .for("update");
-        const history = await findHistory(transaction, tenantId, positionId);
+        const history = await findProductHistory(transaction, tenantId, positionId);
         if (position === undefined || history === undefined) return undefined;
         if (!canDelete(history)) return history;
         const deletedAt = new Date();

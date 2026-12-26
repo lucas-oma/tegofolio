@@ -4,6 +4,7 @@
  * amount and date from the app's own formatters, so each test runs unchanged in every language
  * (one Playwright project per language and device).
  */
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import { test as base, type Page } from "@playwright/test";
@@ -175,7 +176,7 @@ export async function createBankAccount(
   await page.getByRole("heading", { name: accountName }).waitFor();
 }
 
-/** A unique email for a test run in one project. */
+/** A unique email, even for copies of a test running at the same moment. */
 export function uniqueEmail(prefix: string, projectName: string): string {
-  return `${prefix}-${projectName}-${String(Date.now())}@example.org`;
+  return `${prefix}-${projectName}-${randomUUID()}@example.org`;
 }

@@ -71,6 +71,8 @@ anterior, y el rendimiento sigue sin cortes. Si no reinvertís los intereses, qu
 - **Eliminar un producto** hace que deje de contar en todas las fechas, y no se puede deshacer. Tego no lo permite si el
   producto tiene pagos registrados, se renovó, pasó a otra entidad o es parte de una quiebra. Te dice qué deshacer
   primero.
+- **Deshacer una renovación** deja el depósito anterior como estaba antes de renovarlo. Se hace desde el depósito nuevo,
+  antes de registrarle pagos. Después podés corregir el anterior, renovarlo de nuevo o eliminarlo.
 - Una cuenta solo se puede eliminar cuando no tiene productos.
 
 **Descarga.** En **Tus datos** podés descargar tus cuentas y cotitulares, depósitos y bonos, saldos y deudas, pagos,
@@ -91,7 +93,6 @@ Después de una semana, Tego te avisa que la cotización está vieja. Si falta u
 
 **Lo que todavía no hace**
 
-- No podés deshacer una renovación, ni corregir un depósito que ya se renovó. Revisá las condiciones antes de renovar.
 - No podés agregar acciones, criptomonedas, inmuebles ni objetos de valor.
 - Muestra las reglas de cancelación anticipada, pero no calcula cuánto te darían.
 - La descarga no incluye las quiebras que marcaste ni los tipos de cambio que cargaste.
@@ -101,7 +102,7 @@ _Notas de diseño (en inglés): [valuación](adr/0009-valuation-model.md), [cond
 [tipos de cambio](adr/0022-official-exchange-rates.md), [rendimiento](adr/0023-returns.md),
 [calendario y renovaciones](adr/0024-income-calendar-and-rollovers.md),
 [importar y exportar](adr/0025-csv-export-and-import.md),
-[emisor y correcciones](adr/0031-changing-products.md)._
+[emisor y correcciones](adr/0031-changing-products.md), [deshacer renovaciones](adr/0033-undoing-renewals.md)._
 
 ## 2. Cobertura
 

@@ -81,10 +81,10 @@
     "no_products_chosen": "Choose at least one product.",
     "no_place_chosen": "Choose at least one institution or account.",
     "product_at_failed_institution": "This product's institution is in resolution. To change the product, first undo the failure or mark the institution as active.",
-    "product_has_payments": "This product has recorded payments. Undo them before deleting it.",
-    "product_renewed": "This deposit was renewed or is another one's renewal. A renewal can't be undone yet.",
+    "product_has_payments": "This product has recorded payments. Undo them first.",
+    "product_renewed": "This deposit was renewed or is another one's renewal. First undo the renewal, on the newest deposit's page.",
     "product_moved": "This product moved from one institution to another. Undo the move first.",
-    "renewal_start_fixed": "This deposit renewed another one, so it starts the day that one was paid. That date can't be changed.",
+    "renewal_start_fixed": "This deposit renewed another one, so it starts the day that one was paid. If that date is wrong, undo the renewal and correct the previous deposit.",
     "recorded_payments_conflict": "A payment you recorded doesn't fit these terms: it was partial, its date changed, or it returned a different principal. Undo that payment, correct the terms and record it again.",
     "account_has_products": "This account still has products, or keeps the history of others already closed. Delete the products first."
   },
@@ -417,7 +417,10 @@
     "renewalOf": "Renewal of {name}.",
     "viewPrevious": "See the previous one",
     "returnsChainNote": "Includes the previous renewals.",
-    "modeDebt": "A debt"
+    "modeDebt": "A debt",
+    "undoRenewal": "Undo renewal",
+    "undoRenewalHint": "This deposit stops counting and the previous one goes back to how it was before you renewed it. Both steps stay in the history.",
+    "confirmUndoRenewal": "Yes, undo renewal"
   },
   "calendar": {
     "title": "Calendar",

@@ -155,6 +155,15 @@ test("renewing a matured deposit", async ({ page, t, fmt }, testInfo) => {
   await page.getByRole("link", { name: t("deposits.viewPrevious") }).click();
   await expect(page.getByText(t("deposits.renewedOn", { date: fmt.date("2026-08-17") }))).toBeVisible();
   await expect(page.getByRole("heading", { name: t("deposits.renew") })).toHaveCount(0);
+
+  // Undone from the new deposit, the old one can be renewed again.
+  await page.getByRole("link", { name: t("deposits.viewRenewal") }).click();
+  await expect(page.getByText(t("deposits.renewalOf", { name: "CDA anual" }))).toBeVisible();
+  await page.getByText(t("products.changes"), { exact: true }).click();
+  await page.getByText(t("deposits.undoRenewal"), { exact: true }).click();
+  await page.getByRole("button", { name: t("deposits.confirmUndoRenewal") }).click();
+  await expect(page.getByRole("heading", { name: t("deposits.renew") })).toBeVisible();
+  await expect(page.getByLabel(t("deposits.renewPrincipal"))).toHaveValue(fmt.number("108000000"));
 });
 
 /** A rate typed wrong is corrected, a recorded payment has to be undone first, and then it's all deleted. */

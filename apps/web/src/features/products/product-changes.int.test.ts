@@ -25,6 +25,7 @@ import { type TenantContext } from "../../server/tenant-context";
 import { createAccountRepository } from "../accounts/account-repository";
 import { createAccount, deleteAccount, renameAccount } from "../accounts/account-service";
 import { createBalanceRepository } from "../balances/balance-repository";
+import { createDataTransferRepository } from "../data-transfer/data-transfer-repository";
 import { createCashflowRepository } from "../fixed-income/cashflow-repository";
 import { correctDepositTerms } from "../fixed-income/correct-deposit-terms";
 import { createDepositRepository } from "../fixed-income/deposit-repository";
@@ -35,7 +36,7 @@ import { recordReceiptInputSchema } from "../fixed-income/receipt-schemas";
 import { recordPaymentReceived, undoPaymentReceived } from "../fixed-income/receipt-service";
 import { createRolloverRepository } from "../fixed-income/rollover-repository";
 import { rolloverInputSchema } from "../fixed-income/rollover-schemas";
-import { renewDeposit } from "../fixed-income/rollover-service";
+import { renewDeposit, undoRenewal } from "../fixed-income/rollover-service";
 import { createInstitutionRepository } from "../institutions/institution-repository";
 import { createResolutionRepository } from "../resolutions/resolution-repository";
 import { createProductRepository } from "./product-repository";
@@ -292,6 +293,109 @@ describe("correcting a deposit's terms (ADR-0031)", () => {
     expect((await amounts(renewal))[0]).toEqual([657534, "expected"]);
     expect(await remove(context, positionId, asOf)).toBe("product_renewed");
     expect(await remove(context, renewal, asOf)).toBe("product_renewed");
+  });
+});
+
+describe("undoing a renewal (ADR-0033)", () => {
+  const asOf = isoDate("2026-04-20");
+  const renew = async (
+    context: TenantContext,
+    positionId: string,
+    maturityDate = "2026-07-15",
+    on = asOf,
+  ) => {
+    const renewed = await renewDeposit(
+      context,
+      rolloverInputSchema.parse({ positionId, annualRatePercent: "8", maturityDate, reinvestInterest: true }),
+      { ...repositories(), asOf: on },
+    );
+    if (!renewed.ok) throw new Error(renewed.error.code);
+    return renewed.value.positionId;
+  };
+  const undoRenewalOf = async (context: TenantContext, positionId: string, on = asOf) => {
+    const undone = await undoRenewal(context, { positionId }, { ...repositories(), asOf: on });
+    return undone.ok ? undone.value.previousPositionId : undone.error.code;
+  };
+
+  it("leaves the previous deposit as it was, keeping payments recorded before renewing", async () => {
+    const { context, positionId } = await createDeposit("Marta");
+    await receive(context, positionId, "806849");
+    const before = await amounts(positionId);
+    const renewal = await renew(context, positionId);
+    expect((await amounts(positionId)).slice(-2).map(([, status]) => status)).toEqual(["paid", "paid"]);
+
+    expect(await undoRenewalOf(await createHousehold("Nora"), renewal)).toBe("position_not_found");
+    expect(await undoRenewalOf(context, positionId)).toBe("position_not_found");
+    expect(await undoRenewalOf(context, renewal)).toBe(positionId);
+    expect((await amounts(positionId)).map(([amount]) => amount)).toEqual(before.map(([amount]) => amount));
+    expect((await amounts(positionId)).map(([, status]) => status)).toEqual([
+      "paid",
+      "missed",
+      "late",
+      "late",
+    ]);
+    expect(await listOpen(context)).toEqual([positionId]);
+    const [position] = await connection.db.select().from(positions).where(eq(positions.id, positionId));
+    expect(position?.closedOn).toBeNull();
+    // The coupon received, the two payments that moved, and their two reversals.
+    expect(
+      await connection.db.select().from(activities).where(eq(activities.tenantId, context.tenantId)),
+    ).toHaveLength(5);
+    expect(await listAudit(context)).toEqual([
+      { action: "position_renewal_undone", entityId: renewal, userId: context.userId, metadata: {} },
+    ]);
+    expect(await undoRenewalOf(context, renewal)).toBe("position_not_found");
+  });
+
+  it("lets the previous deposit be corrected and renewed again, or deleted", async () => {
+    const { context, positionId } = await createDeposit("Oscar", { annualRatePercent: "8.5" });
+    await undoRenewalOf(context, await renew(context, positionId));
+    const [exported] = await createDataTransferRepository(connection.db).listDepositsForExport(
+      context.tenantId,
+    );
+    expect(exported?.isRenewed).toBe(false);
+    expect(await correct(context, positionId, {}, asOf)).toBe("ok");
+    const again = await renew(context, positionId);
+    // ₲100,000,000 plus the last month at the corrected rate.
+    const [last] = (await listPayments(again)).slice(-1);
+    expect(Number(last?.amount)).toBe(100806849);
+    expect(await undoRenewalOf(context, again)).toBe(positionId);
+    expect(await remove(context, positionId, asOf)).toBe("ok");
+    expect(await listOpen(context)).toEqual([]);
+  });
+
+  it("goes one renewal at a time, and asks to undo payments first", async () => {
+    const { context, positionId } = await createDeposit("Pablo");
+    const first = await renew(context, positionId, "2026-05-15");
+    const later = isoDate("2026-05-20");
+    const second = await renew(context, first, "2026-08-14", later);
+    expect(await undoRenewalOf(context, first, later)).toBe("product_renewed");
+    const [payment] = await listPayments(second);
+    if (payment === undefined) throw new Error("payment");
+    const on = isoDate("2026-06-20");
+    const recorded = await recordPaymentReceived(
+      context,
+      recordReceiptInputSchema.parse({ cashflowId: payment.id, receivedOn: "2026-06-16", amount: "1000" }),
+      { ...repositories(), asOf: on },
+    );
+    expect(recorded.ok).toBe(true);
+    expect(await undoRenewalOf(context, second, on)).toBe("product_has_payments");
+    await undoPaymentReceived(context, { cashflowId: payment.id }, { ...repositories(), asOf: on });
+    expect(await undoRenewalOf(context, second, on)).toBe(first);
+    expect(await undoRenewalOf(context, first, on)).toBe(positionId);
+  });
+
+  it("changes nothing while the institution is failed", async () => {
+    const { context, positionId } = await createDeposit("Rosa");
+    const renewal = await renew(context, positionId);
+    await connection.db.insert(institutionStatusEvents).values({
+      tenantId: context.tenantId,
+      institutionId: bankId,
+      status: "in_resolution",
+      effectiveDate: "2026-04-18",
+      source: {},
+    });
+    expect(await undoRenewalOf(context, renewal)).toBe("product_at_failed_institution");
   });
 });
 

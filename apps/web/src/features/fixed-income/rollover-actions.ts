@@ -12,11 +12,12 @@ import { getBusinessDate } from "../../server/business-date";
 import { getDatabase } from "../../server/database";
 import { getLocaleFromForm } from "../../server/locale-from-form";
 import { getRequestTenantContext } from "../../server/request-tenant-context";
+import { createResolutionRepository } from "../resolutions/resolution-repository";
 import { createCashflowRepository } from "./cashflow-repository";
 import { createDepositRepository } from "./deposit-repository";
 import { createRolloverRepository } from "./rollover-repository";
-import { rolloverInputSchema } from "./rollover-schemas";
-import { renewDeposit } from "./rollover-service";
+import { rolloverInputSchema, undoRenewalInputSchema } from "./rollover-schemas";
+import { renewDeposit, undoRenewal } from "./rollover-service";
 
 function field(formData: FormData, name: string): string | undefined {
   const value = formData.get(name);
@@ -59,5 +60,29 @@ export async function renewDepositAction(
   if (!renewed.ok) return { ok: false, code: renewed.error.code };
   revalidatePath("/", "layout");
   redirect({ href: `/positions/${renewed.value.positionId}`, locale });
+  return { ok: true };
+}
+
+/** Undoes a renewal, then opens the previous deposit. */
+export async function undoRenewalAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const { locale } = getLocaleFromForm(formData);
+  const input = undoRenewalInputSchema.safeParse({ positionId: field(formData, "id") });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const db = getDatabase();
+  const undone = await undoRenewal(context.value, input.data, {
+    rollovers: createRolloverRepository(db),
+    resolutions: createResolutionRepository(db),
+    cashflows: createCashflowRepository(db),
+    loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
+    asOf: getBusinessDate({ now: new Date(), timeZone: getServerEnv().BUSINESS_TIME_ZONE }),
+  });
+  if (!undone.ok) return { ok: false, code: undone.error.code };
+  revalidatePath("/", "layout");
+  redirect({ href: `/positions/${undone.value.previousPositionId}`, locale });
   return { ok: true };
 }

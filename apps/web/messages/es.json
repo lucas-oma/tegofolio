@@ -81,10 +81,10 @@
     "no_products_chosen": "Elegí al menos un producto.",
     "no_place_chosen": "Elegí al menos una entidad o cuenta.",
     "product_at_failed_institution": "La entidad de este producto está en resolución. Para cambiarlo, primero deshacé la quiebra o marcá la entidad como activa.",
-    "product_has_payments": "Este producto tiene pagos registrados. Deshacelos antes de eliminarlo.",
-    "product_renewed": "Este depósito se renovó o es la renovación de otro. Todavía no se puede deshacer una renovación.",
+    "product_has_payments": "Este producto tiene pagos registrados. Deshacelos primero.",
+    "product_renewed": "Este depósito se renovó o es la renovación de otro. Primero deshacé la renovación, en la página del depósito más nuevo.",
     "product_moved": "Este producto pasó de una entidad a otra. Primero deshacé el traspaso.",
-    "renewal_start_fixed": "Este depósito renovó a otro, así que empieza el día en que se pagó el anterior. Esa fecha no se puede cambiar.",
+    "renewal_start_fixed": "Este depósito renovó a otro, así que empieza el día en que se pagó el anterior. Si esa fecha está mal, deshacé la renovación y corregí el depósito anterior.",
     "recorded_payments_conflict": "Un cobro que registraste no coincide con estas condiciones: fue parcial, cambió su fecha o devolvió otro capital. Deshacé ese cobro, corregí las condiciones y registralo de nuevo.",
     "account_has_products": "Esta cuenta todavía tiene productos, o guarda el historial de otros ya cerrados. Eliminá primero los productos."
   },
@@ -417,7 +417,10 @@
     "renewalOf": "Renovación de {name}.",
     "viewPrevious": "Ver la anterior",
     "returnsChainNote": "Incluye las renovaciones anteriores.",
-    "modeDebt": "Una deuda"
+    "modeDebt": "Una deuda",
+    "undoRenewal": "Deshacer renovación",
+    "undoRenewalHint": "Este depósito deja de contar y el anterior vuelve a estar como antes de renovarlo. Las dos cosas quedan en el historial.",
+    "confirmUndoRenewal": "Sí, deshacer renovación"
   },
   "calendar": {
     "title": "Calendario",
