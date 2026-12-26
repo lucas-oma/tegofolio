@@ -315,3 +315,21 @@ export {
 } from "./converted-returns";
 export { findPossibleSplit, type PossibleSplit } from "./possible-split";
 export { calculateUnitReturns, type UnitIncome, type UnitReturns } from "./unit-returns";
+export {
+  calculateGain,
+  combineMoneyHistories,
+  compareWithIndex,
+  convertMoneyHistory,
+  createFixedIncomeMoneyHistory,
+  createUnitMoneyHistory,
+  takeMoneyHistoryPart,
+  type IndexComparison,
+  type MoneyHistory,
+} from "./money-history";
+export {
+  calculatePriceRisk,
+  calculateSharpeRatio,
+  createGrowthSeries,
+  type GrowthPoint,
+  type PriceRisk,
+} from "./price-risk";
