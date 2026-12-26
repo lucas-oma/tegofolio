@@ -141,6 +141,7 @@ export {
 } from "./ledger-vocabulary";
 export {
   convertMoney,
+  convertWithRates,
   createExchangeRate,
   isRateForPair,
   type ExchangeRate,
@@ -268,3 +269,4 @@ export {
   type FailureRules,
   type InsuranceTiming,
 } from "./simulate-failure";
+export { payOffDebts, type PayOffDebtsError, type PersonalDebt } from "./pay-off-debts";

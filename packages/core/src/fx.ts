@@ -42,6 +42,18 @@ export function isRateForPair(rate: ExchangeRate, a: CurrencyCode, b: CurrencyCo
   return (rate.base === a && rate.quote === b) || (rate.base === b && rate.quote === a);
 }
 
+/** Converts with the first of `rates` that connects the two currencies; `undefined` when none does. */
+export function convertWithRates(
+  money: Money,
+  to: CurrencyCode,
+  rates: readonly ExchangeRate[],
+): Money | undefined {
+  if (money.currency === to) return money;
+  const rate = rates.find((candidate) => isRateForPair(candidate, money.currency, to));
+  const converted = rate === undefined ? undefined : convertMoney(money, { to, rate });
+  return converted?.ok === true ? converted.value : undefined;
+}
+
 /** Exposed so callers can build rates from stored decimal strings without importing the library. */
 export function createExchangeRate(
   base: CurrencyCode,
