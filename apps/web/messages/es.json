@@ -98,7 +98,8 @@
     "price_unit_mismatch": "Ese símbolo cotiza en otra moneda. Elegí uno en la moneda de esta inversión.",
     "price_symbol_not_found": "No hay precios para ese símbolo. Podés seguir escribiéndolos.",
     "price_service_limit": "El servicio de precios no acepta más pedidos por ahora. Probá más tarde.",
-    "price_service_unavailable": "No pudimos consultar el servicio de precios. Probá más tarde."
+    "price_service_unavailable": "No pudimos consultar el servicio de precios. Probá más tarde.",
+    "asset_already_sold": "Ese bien ya figura como vendido."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -1160,7 +1161,19 @@
     "history": "Historial de valores",
     "manage": "Cambiar nombre o eliminar",
     "delete": "Eliminar bien",
-    "confirmDelete": "Sí, eliminar bien"
+    "confirmDelete": "Sí, eliminar bien",
+    "sell": "Lo vendí",
+    "saleIntro": "Desde ese día deja de contar en tu patrimonio neto. Lo que valía antes queda en la evolución.",
+    "saleAmount": "Cuánto recibiste",
+    "soldOn": "Fecha de la venta",
+    "saleMoneyTo": "A dónde fue el dinero (opcional)",
+    "saleMoneyNone": "Prefiero no indicarlo",
+    "saleMoneyHint": "Si elegís un producto, su saldo sube.",
+    "saveSale": "Guardar venta",
+    "soldFor": "Vendido el {date}",
+    "soldMoneyTo": "El dinero fue a {product}",
+    "undoSale": "Deshacer venta",
+    "soldTitle": "Vendidos"
   },
   "investments": {
     "add": "Agregar acciones, fondos o cripto",

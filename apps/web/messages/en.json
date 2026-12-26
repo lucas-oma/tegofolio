@@ -98,7 +98,8 @@
     "price_unit_mismatch": "That symbol is quoted in another currency. Choose one in this investment's currency.",
     "price_symbol_not_found": "There are no prices for that symbol. You can keep typing them.",
     "price_service_limit": "The price service isn't taking more requests for now. Try again later.",
-    "price_service_unavailable": "We couldn't reach the price service. Try again later."
+    "price_service_unavailable": "We couldn't reach the price service. Try again later.",
+    "asset_already_sold": "That asset is already marked as sold."
   },
   "shell": {
     "navigation": "Main navigation",
@@ -1160,7 +1161,19 @@
     "history": "Value history",
     "manage": "Rename or delete",
     "delete": "Delete asset",
-    "confirmDelete": "Yes, delete asset"
+    "confirmDelete": "Yes, delete asset",
+    "sell": "I sold it",
+    "saleIntro": "From that day it stops counting in your net worth. What it was worth before stays in the history.",
+    "saleAmount": "What you received",
+    "soldOn": "Date of the sale",
+    "saleMoneyTo": "Where the money went (optional)",
+    "saleMoneyNone": "I'd rather not say",
+    "saleMoneyHint": "If you choose a product, its balance goes up.",
+    "saveSale": "Save sale",
+    "soldFor": "Sold on {date}",
+    "soldMoneyTo": "The money went to {product}",
+    "undoSale": "Undo sale",
+    "soldTitle": "Sold"
   },
   "investments": {
     "add": "Add shares, funds or crypto",

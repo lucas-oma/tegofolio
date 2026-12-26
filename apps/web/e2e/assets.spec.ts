@@ -37,6 +37,19 @@ test("property and valuables", async ({ page, t, fmt }, testInfo) => {
 
   await page.getByRole("link", { name: t("shell.home"), exact: true }).click();
   await page.getByRole("link", { name: "Lake house" }).click();
+  // Sold, it stops counting; undone, it counts again.
+  await page.getByText(t("assets.sell"), { exact: true }).click();
+  await page.getByLabel(t("assets.saleAmount")).fill(fmt.number("980000000"));
+  await page.getByRole("button", { name: t("assets.saveSale") }).click();
+  await expect(page.getByText(fmt.money("980000000", "PYG"))).toBeVisible();
+  await expect(page.getByLabel(t("assets.newValue"))).toHaveCount(0);
+  await page.getByRole("link", { name: t("accounts.back") }).click();
+  await expect(page.getByText(t("assets.empty"))).toBeVisible();
+  await page.getByText(t("assets.soldTitle"), { exact: true }).click();
+  await page.getByRole("link", { name: "Lake house" }).click();
+  await page.getByRole("button", { name: t("assets.undoSale") }).click();
+  await expect(page.getByLabel(t("assets.newValue"))).toBeVisible();
+
   await page.getByText(t("assets.manage"), { exact: true }).click();
   await page.getByText(t("assets.delete"), { exact: true }).click();
   await page.getByRole("button", { name: t("assets.confirmDelete") }).click();

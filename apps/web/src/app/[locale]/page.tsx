@@ -88,7 +88,9 @@ export default async function HomePage() {
 
   const household = await getCurrentHousehold(context.value, createHouseholdRepository(db));
   const accounts = await createAccountRepository(db).listAccounts(context.value.tenantId);
-  const assets = await createPhysicalAssetRepository(db).listAssets(context.value.tenantId);
+  const allAssets = await createPhysicalAssetRepository(db).listAssets(context.value.tenantId);
+  const assets = allAssets.filter(({ soldOn }) => soldOn === null);
+  const soldAssets = allAssets.filter(({ soldOn }) => soldOn !== null);
   const balances = createBalanceRepository(db);
   const positions = await balances.listPositionsWithLatestBalance(context.value.tenantId);
   const coverage = await getHouseholdCoverage(context.value, createCoverageDependencies(db, today));
@@ -355,6 +357,23 @@ export default async function HomePage() {
               );
             })}
           </Tray>
+        )}
+        {soldAssets.length === 0 ? null : (
+          <details>
+            <summary className="cursor-pointer text-sm font-medium">{t("assets.soldTitle")}</summary>
+            <ul className="mt-2 flex flex-col gap-1 text-sm">
+              {soldAssets.map(({ assetId, name }) => (
+                <li key={assetId}>
+                  <Link
+                    href={`/assets/${assetId}`}
+                    className="text-brand-foreground underline-offset-4 hover:underline"
+                  >
+                    {name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
       </section>
     </AppShell>

@@ -25,6 +25,7 @@ export type AppErrorCode =
   | "entry_before_start"
   | "investment_has_entries"
   | "date_in_future"
+  | "asset_already_sold"
   | "automatic_prices_off"
   | "price_unit_mismatch"
   | "price_symbol_not_found"
@@ -101,6 +102,7 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "units_sold_later":
     case "money_already_spent":
     case "investment_has_entries":
+    case "asset_already_sold":
     case "automatic_prices_off":
       return 409;
     case "invalid_stored_terms":

@@ -30,6 +30,21 @@ export const recordAssetValueInputSchema = z.object({
 });
 export type RecordAssetValueInput = z.infer<typeof recordAssetValueInputSchema>;
 
+/** Input to record that an asset was sold. */
+export const sellPhysicalAssetInputSchema = z.object({
+  assetId: z.uuid(),
+  soldOn: isoDate,
+  /** What was received for all of it, costs already taken off. */
+  amount: decimalAmount,
+  /** The product the money went to, if the person says so. */
+  moneyPositionId: z.uuid().optional(),
+});
+export type SellPhysicalAssetInput = z.infer<typeof sellPhysicalAssetInputSchema>;
+
+/** Input to undo an asset's sale. */
+export const undoAssetSaleInputSchema = z.object({ assetId: z.uuid() });
+export type UndoAssetSaleInput = z.infer<typeof undoAssetSaleInputSchema>;
+
 /** Input to rename an asset. */
 export const renamePhysicalAssetInputSchema = z.object({ assetId: z.uuid(), name });
 export type RenamePhysicalAssetInput = z.infer<typeof renamePhysicalAssetInputSchema>;

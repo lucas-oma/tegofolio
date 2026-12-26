@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { parseCurrencyCode, parseEntityId, parseIsoDate } from "@tego/core";
+import { createMoney, parseCurrencyCode, parseEntityId, parseIsoDate } from "@tego/core";
 import { createDatabaseConnection, tenants, users, type DatabaseConnection } from "@tego/db";
 import { runMigrations, seedReferenceData } from "@tego/db/tooling";
 import { loadJurisdictionRegistry } from "@tego/jurisdictions-loader";
@@ -15,13 +15,20 @@ import { addAccountOwner } from "../accounts/owner-service";
 import { createBalanceRepository } from "../balances/balance-repository";
 import { addBalanceInputSchema } from "../balances/balance-schemas";
 import { addBalance } from "../balances/balance-service";
+import { moveMoney } from "../balances/money-movement";
 import { createFxRateRepository } from "../fx/fx-rate-repository";
 import { createInstitutionRepository } from "../institutions/institution-repository";
 import { getHouseholdCoverage } from "../insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../insurance-coverage/create-coverage-dependencies";
+import { getNetWorthHistory } from "../net-worth/net-worth-history-service";
 import { getNetWorth } from "../net-worth/net-worth-service";
+import { createResolutionRepository } from "../resolutions/resolution-repository";
 import { createPhysicalAssetRepository } from "./physical-asset-repository";
-import { addPhysicalAssetInputSchema, type AddPhysicalAssetInput } from "./physical-asset-schemas";
+import {
+  addPhysicalAssetInputSchema,
+  sellPhysicalAssetInputSchema,
+  type AddPhysicalAssetInput,
+} from "./physical-asset-schemas";
 import {
   addPhysicalAsset,
   deletePhysicalAsset,
@@ -29,6 +36,8 @@ import {
   listPhysicalAssets,
   recordAssetValue,
   renamePhysicalAsset,
+  sellPhysicalAsset,
+  undoAssetSale,
 } from "./physical-asset-service";
 
 let container: StartedPostgreSqlContainer;
@@ -215,5 +224,119 @@ describe("physical assets", () => {
     const deleted = await deletePhysicalAsset(ana, { assetId }, repositories().assets);
     expect(!deleted.ok && deleted.error.code).toBe("not_found");
     expect(await repositories().accounts.listAccounts(ana.tenantId)).toHaveLength(1);
+  });
+
+  describe("selling one", () => {
+    const today = parseIsoDate("2026-12-26");
+    if (!today.ok) throw new Error("today");
+    const asOf = today.value;
+    const dependencies = () => ({
+      ...repositories(),
+      resolutions: createResolutionRepository(connection.db),
+      asOf,
+    });
+    const sell = (context: TenantContext, input: Record<string, string>) =>
+      sellPhysicalAsset(context, sellPhysicalAssetInputSchema.parse(input), dependencies());
+    const codeOf = (result: { ok: true } | { ok: false; error: { code: string } }) =>
+      result.ok ? "ok" : result.error.code;
+
+    async function addSavings(context: TenantContext): Promise<string> {
+      const account = await createAccount(context, { name: "Home", kind: "other" }, repositories());
+      if (!account.ok) throw new Error(account.error.code);
+      const added = await addBalance(
+        context,
+        addBalanceInputSchema.parse({
+          accountId: account.value.accountId,
+          instrumentType: "cash",
+          name: "Cash",
+          currency: "PYG",
+          asOfDate: "2026-06-01",
+          principalAmount: "1000",
+        }),
+        repositories(),
+      );
+      if (!added.ok) throw new Error(added.error.code);
+      return added.value.positionId;
+    }
+
+    it("stops counting from that day, keeps the past, and moves the money", async () => {
+      const ana = await createHousehold("Ana");
+      const assetId = await add(ana);
+      const cash = await addSavings(ana);
+      const sale = { assetId, soldOn: "2026-10-10", amount: "950000000", moneyPositionId: cash };
+      expect(codeOf(await sell(ana, sale))).toBe("ok");
+      expect(codeOf(await sell(ana, sale))).toBe("asset_already_sold");
+      expect((await evaluate(ana)).total).toBe("950001000");
+      const pyg = parseCurrencyCode("PYG");
+      if (!pyg.ok) throw new Error("PYG");
+      const points = await getNetWorthHistory(ana, {
+        ...createCoverageDependencies(connection.db, asOf),
+        baseCurrency: pyg.value,
+        months: 3,
+      });
+      expect(points.map(({ date, total }) => [date, total?.amount.toString()])).toEqual([
+        ["2026-09-30", "900001000"],
+        ["2026-10-31", "950001000"],
+        ["2026-11-30", "950001000"],
+        ["2026-12-26", "950001000"],
+      ]);
+      const found = await getPhysicalAsset(ana, assetId, repositories().assets);
+      expect(found.ok && found.value).toMatchObject({ soldOn: "2026-10-10", sale: { moneyProduct: "Cash" } });
+
+      expect(codeOf(await undoAssetSale(ana, { assetId }, dependencies()))).toBe("ok");
+      expect((await evaluate(ana)).total).toBe("900001000");
+      expect(codeOf(await undoAssetSale(ana, { assetId }, dependencies()))).toBe("not_found");
+      // It can be sold again, this time without saying where the money went.
+      expect(codeOf(await sell(ana, { assetId, soldOn: "2026-11-10", amount: "1" }))).toBe("ok");
+      expect((await evaluate(ana)).total).toBe("1000");
+    });
+
+    it("isn't undone once the money was spent", async () => {
+      const ana = await createHousehold("Ana");
+      const assetId = await add(ana);
+      const cash = await addSavings(ana);
+      await sell(ana, { assetId, soldOn: "2026-10-10", amount: "500", moneyPositionId: cash });
+      const spent = parseIsoDate("2026-10-10");
+      if (!spent.ok) throw new Error("date");
+      const found = (await repositories().balances.listPositionsWithLatestBalance(ana.tenantId)).find(
+        ({ positionId }) => positionId === cash,
+      );
+      const pyg = parseCurrencyCode("PYG");
+      if (found === undefined || !pyg.ok) throw new Error("cash");
+      const isMoved = await connection.db.transaction((transaction) =>
+        moveMoney(
+          transaction,
+          ana.tenantId,
+          {
+            key: "spent",
+            type: "withdrawal",
+            product: { positionId: cash, accountId: found.accountId },
+            date: spent.value,
+            amount: createMoney("1200", pyg.value),
+          },
+          { createdBy: ana.userId },
+        ),
+      );
+      expect(isMoved).toBe(true);
+      expect(codeOf(await undoAssetSale(ana, { assetId }, dependencies()))).toBe("money_already_spent");
+      expect((await evaluate(ana)).total).toBe("300");
+    });
+
+    it("refuses impossible dates, other currencies and other households", async () => {
+      const ana = await createHousehold("Ana");
+      const bruno = await createHousehold("Bruno");
+      const assetId = await add(ana);
+      const dollars = await add(ana, house({ currency: "USD" }));
+      const cash = await addSavings(ana);
+      expect(codeOf(await sell(ana, { assetId, soldOn: "2026-12-27", amount: "1" }))).toBe("date_in_future");
+      expect(codeOf(await sell(ana, { assetId, soldOn: "2026-05-31", amount: "1" }))).toBe(
+        "entry_before_start",
+      );
+      const other = { assetId: dollars, soldOn: "2026-10-10", amount: "1", moneyPositionId: cash };
+      expect(codeOf(await sell(ana, other))).toBe("position_not_found");
+      expect(codeOf(await sell(bruno, { assetId, soldOn: "2026-10-10", amount: "1" }))).toBe("not_found");
+      await sell(ana, { assetId, soldOn: "2026-10-10", amount: "1" });
+      expect(codeOf(await undoAssetSale(bruno, { assetId }, dependencies()))).toBe("not_found");
+    });
   });
 });
