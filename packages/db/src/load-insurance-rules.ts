@@ -107,7 +107,7 @@ function isObject(value: unknown): value is Readonly<Record<string, unknown>> {
 }
 
 /** Rules are stored in domain form, where a fixed cap holds money; packs write its two fields inline. */
-function toPackForm(rules: unknown): Readonly<Record<string, unknown>> {
+export function toPackForm(rules: unknown): Readonly<Record<string, unknown>> {
   const convert = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(convert);
     if (!isObject(value)) return value;

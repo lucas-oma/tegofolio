@@ -11,7 +11,12 @@ import { Decimal } from "./decimal";
 import { type ExchangeRate } from "./fx";
 import { INSTITUTION_TYPES } from "./institution-type";
 import { type InstrumentType } from "./instrument-type";
-import { type InsuranceScheme, type SourceReference } from "./insurance-scheme";
+import {
+  type CoinsuranceRule,
+  type InsuranceScheme,
+  type SchemeVersion,
+  type SourceReference,
+} from "./insurance-scheme";
 import { type IsoDate } from "./iso-date";
 import { createMoney, isZeroMoney, roundMoney, subtractMoney, type Money } from "./money";
 import { getSchemeVersionAt } from "./scheme-rules";
@@ -39,6 +44,25 @@ export function buildOwnScheme(id: string, terms: OwnCoverageTerms): InsuranceSc
   if (cap !== undefined && cap.currency !== terms.currency) {
     throw new RangeError("The limit must be in the coverage's currency");
   }
+  const coinsurance: CoinsuranceRule = { ratio: coveredRatio, appliesTo: "eligible_balance" };
+  const rules = {
+    cap: cap === undefined ? { type: "unlimited" } : { type: "fixed", amount: cap },
+    ...(coveredRatio.equals(1) ? {} : { coinsurance }),
+    scope: terms.scope,
+    aggregation: "sum_all_eligible",
+    debtNetting: "none",
+    coveredBase: terms.coversInterest ? "principal_plus_accrued" : "principal_only",
+    jointAccounts: { method: "equal_shares" },
+    coveredInstrumentTypes: terms.instrumentTypes,
+    excludedInstrumentTypes: [],
+    excludedParties: [],
+    fullCoverageExceptions: [],
+    payoutCurrency: "scheme_currency",
+    resolutionMechanisms: ["cash_payout"],
+    // Where it applies is decided by its assignments, not by membership.
+    memberInstitutionTypes: INSTITUTION_TYPES,
+    memberOverrides: [],
+  } satisfies Omit<SchemeVersion, "effectiveFrom" | "effectiveTo" | "sources">;
   return {
     id,
     jurisdiction: "",
@@ -49,27 +73,11 @@ export function buildOwnScheme(id: string, terms: OwnCoverageTerms): InsuranceSc
     overrides: [],
     versions: [
       {
+        ...rules,
         effectiveFrom: terms.effectiveFrom,
         effectiveTo: terms.effectiveTo,
-        cap: cap === undefined ? { type: "unlimited" } : { type: "fixed", amount: cap },
-        coinsurance: coveredRatio.equals(1)
-          ? undefined
-          : { ratio: coveredRatio, appliesTo: "eligible_balance" },
-        scope: terms.scope,
-        aggregation: "sum_all_eligible",
-        debtNetting: "none",
-        coveredBase: terms.coversInterest ? "principal_plus_accrued" : "principal_only",
-        jointAccounts: { method: "equal_shares" },
-        coveredInstrumentTypes: terms.instrumentTypes,
-        excludedInstrumentTypes: [],
-        excludedParties: [],
-        fullCoverageExceptions: [],
-        payoutCurrency: "scheme_currency",
-        resolutionMechanisms: ["cash_payout"],
-        // Where it applies is decided by its assignments, not by membership.
-        memberInstitutionTypes: INSTITUTION_TYPES,
-        memberOverrides: [],
-        sources: { cap: source },
+        // One statement by the household backs every rule.
+        sources: Object.fromEntries(Object.keys(rules).map((rule) => [rule, source])),
       },
     ],
   };

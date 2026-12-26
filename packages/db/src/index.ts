@@ -21,6 +21,7 @@ export {
   type StoredTermsError,
 } from "./instrument-terms/fixed-rate-terms";
 export { findBusinessDayCalendar, type LoadedBusinessDayCalendar } from "./find-business-day-calendar";
+export { parseHouseholdSchemeRules, serializeHouseholdSchemeRules } from "./household-scheme-rules";
 export { loadInsuranceRules, type InsuranceRules, type StoredInsuranceScheme } from "./load-insurance-rules";
 export { toInstitutionStatusEvent } from "./record-official-status";
 export { recordResolutionDetails, type ResolutionDetails } from "./record-resolution-details";

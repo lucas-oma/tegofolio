@@ -102,6 +102,18 @@ describe("evaluateAlertRules", () => {
     ]);
   });
 
+  it("keeps the alert when the household's own coverage takes the rest, and says how much", () => {
+    const uncoveredByReason = [{ reason: "over_cap", amount: brl("20") }] as const;
+    const { findings } = evaluateAlertRules({
+      ...quiet,
+      units: [
+        { ...unit, uncoveredByReason, ownCovered: brl("20") },
+        { ...unit, ownerId: "bruno", uncoveredByReason, ownCovered: brl("0") },
+      ],
+    });
+    expect(findings.map(({ ownCovered }) => ownCovered)).toEqual([brl("20"), undefined]);
+  });
+
   it("flags each missed payment", () => {
     const { findings } = evaluateAlertRules({
       ...quiet,

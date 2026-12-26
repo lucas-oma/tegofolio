@@ -30,10 +30,13 @@ export const DEFAULT_ALERT_THRESHOLDS = {
 } as const satisfies AlertThresholds;
 
 export type AlertRulesInput = {
-  readonly units: readonly Pick<
+  readonly units: readonly (Pick<
     CoverageUnit,
     "institutionKey" | "ownerId" | "accountId" | "ownershipCategory" | "uncoveredByReason"
-  >[];
+  > & {
+    /** What the household's own coverage takes of the uncovered amount. It never solves an alert (ADR-0030). */
+    readonly ownCovered?: Money | undefined;
+  })[];
   /** `false` when some coverage couldn't be worked out. */
   readonly isCoverageComplete: boolean;
   /** `undefined` when an exchange rate is missing. */
@@ -68,6 +71,7 @@ export type AlertFinding = {
   readonly ownerId?: string | undefined;
   readonly positionId?: string | undefined;
   readonly amount?: Money | undefined;
+  readonly ownCovered?: Money | undefined;
   readonly share?: Rate | undefined;
   readonly status?: InstitutionStatus | undefined;
 };
@@ -98,7 +102,9 @@ export function evaluateAlertRules(input: AlertRulesInput): {
       if (first === undefined) return;
       const amount = sumMoney(amounts, first.currency);
       if (isZeroMoney(amount)) return;
-      add({ rule, institutionKey, ownerId: ownerId ?? undefined, amount }, [
+      const ownCovered =
+        unit.ownCovered === undefined || isZeroMoney(unit.ownCovered) ? undefined : unit.ownCovered;
+      add({ rule, institutionKey, ownerId: ownerId ?? undefined, amount, ownCovered }, [
         institutionKey,
         ownerId,
         accountId,
