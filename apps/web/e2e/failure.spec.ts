@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createBankAccount, expect, signUp, test, uniqueEmail } from "./fixtures";
 
-/** Marking a real failure freezes the money there, and undoing it restores everything (ADR-0028 §3). */
-test("marking a bank's failure, and undoing it", async ({ page, t, fmt }, testInfo) => {
+/** Marking a real failure freezes the money there; confirming the split closes it; both can be undone (ADR-0028). */
+test("marking a bank's failure, confirming the amounts, and undoing both", async ({
+  page,
+  t,
+  fmt,
+}, testInfo) => {
   const bank = "Citibank N.A.";
   await signUp(page, t, { name: "Ana", email: uniqueEmail("failure", testInfo.project.name) });
   await createBankAccount(page, t, "Savings", { name: bank, type: "bank" });
@@ -27,7 +31,23 @@ test("marking a bank's failure, and undoing it", async ({ page, t, fmt }, testIn
   await expect(page.getByText(fmt.money("71700000", "PYG"), { exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: t("resolutions.notice.open") }).click();
-  await page.getByRole("button", { name: t("resolutions.undo") }).click();
+  // The person corrects the split with the authority's figures and confirms it.
+  await expect(page.getByLabel(t("settlement.fields.insured"))).toHaveValue(fmt.number("228300000"));
+  await page.getByLabel(t("settlement.fields.insured")).fill(fmt.number("200000000"));
+  await page.getByLabel(t("settlement.fields.claim")).fill(fmt.number("100000000"));
+  await page.getByRole("button", { name: t("settlement.submit") }).click();
+  await expect(page.getByRole("heading", { name: t("settlement.settledTitle") })).toBeVisible();
+  await expect(page.getByText("House deposit", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: t("shell.home") }).click();
+  await expect(page.getByText(fmt.money("200000000", "PYG"), { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(fmt.money("100000000", "PYG"), { exact: true })).toBeVisible();
+
+  await expect(page.getByText(t("settlement.names.uncovered"), { exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: t("settlement.open") }).click();
+  await page.getByRole("button", { name: t("settlement.undo") }).click();
+  await expect(page.getByRole("heading", { name: t("settlement.title") })).toBeVisible();
+  await page.getByRole("button", { name: t("resolutions.undo"), exact: true }).click();
   await expect(page.getByRole("heading", { name: t("resolutions.history") })).toBeHidden();
   await page.getByRole("link", { name: t("shell.home") }).click();
   await expect(page.getByRole("heading", { name: t("home.title") })).toBeVisible();

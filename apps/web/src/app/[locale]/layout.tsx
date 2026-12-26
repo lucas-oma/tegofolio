@@ -48,6 +48,7 @@ const CLIENT_NAMESPACES = [
   "owners",
   "ranges",
   "resolutions",
+  "settlement",
   "shell",
 ] as const;
 
