@@ -73,6 +73,8 @@ export {
   isInstrumentType,
   isIssuerObligation,
   type InstrumentType,
+  PHYSICAL_ASSET_TYPES,
+  isPhysicalAsset,
 } from "./instrument-type";
 export {
   AGGREGATION_METHODS,

@@ -428,6 +428,7 @@ Start every function name with a verb that states its intent:
 | Term deposit (CDA, CDT, CDB, CD…)                   | `timeDeposit` / `'time_deposit'`      | cda, fixedDeposit, plazoFijo              |
 | A holding of an instrument in an account            | `position`                            | holding, investment                       |
 | Product definition (terms)                          | `instrument`                          | product, asset (asset = broader category) |
+| A house, a car… kept at no institution              | `physicalAsset`                       | property, good, belonging                 |
 | Ledger entry                                        | `activity`                            | transaction, movement, operation          |
 | Expected coupon/principal payment                   | `expectedCashflow`                    | payment, schedule item                    |
 | Amount protected by the scheme                      | `covered` / `coveredAmount`           | insured, guaranteed                       |

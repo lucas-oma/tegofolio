@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { type AccountKind, type TenantId } from "@tego/core";
+import { PHYSICAL_ASSET_TYPES, type AccountKind, type TenantId } from "@tego/core";
 import {
   accountOwners,
   accounts,
@@ -7,10 +7,11 @@ import {
   householdMembers,
   householdSchemeAssignments,
   institutions,
+  instruments,
   positions,
   type Database,
 } from "@tego/db";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, notExists } from "drizzle-orm";
 
 /** An account as listed to its household. */
 export type AccountSummary = {
@@ -89,12 +90,30 @@ export function createAccountRepository(db: Database) {
       return db.transaction((transaction) => insertAccount(transaction, tenantId, input));
     },
 
+    /** The household's accounts, without the ones that only hold a house, a car… (ADR-0037 §1). */
     async listAccounts(tenantId: TenantId): Promise<AccountSummary[]> {
       const rows = await db
         .select({ account: accounts, institution: institutions })
         .from(accounts)
         .leftJoin(institutions, eq(accounts.institutionId, institutions.id))
-        .where(and(eq(accounts.tenantId, tenantId), isNull(accounts.deletedAt)))
+        .where(
+          and(
+            eq(accounts.tenantId, tenantId),
+            isNull(accounts.deletedAt),
+            notExists(
+              db
+                .select({ id: positions.id })
+                .from(positions)
+                .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+                .where(
+                  and(
+                    eq(positions.accountId, accounts.id),
+                    inArray(instruments.instrumentType, PHYSICAL_ASSET_TYPES),
+                  ),
+                ),
+            ),
+          ),
+        )
         .orderBy(asc(accounts.createdAt));
       return rows.map(({ account, institution }) => ({
         id: account.id,

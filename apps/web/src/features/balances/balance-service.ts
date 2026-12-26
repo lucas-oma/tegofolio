@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Decimal, err, ok, parseCurrencyCode, parseIsoDate, type Result } from "@tego/core";
+import { Decimal, err, isPhysicalAsset, ok, parseCurrencyCode, parseIsoDate, type Result } from "@tego/core";
 import { listInstrumentAliases } from "@tego/jurisdictions-loader/catalog";
 
 import { type AppError } from "../../server/domain-error-mapping";
@@ -26,6 +26,8 @@ export async function addBalance(
 ): Promise<Result<{ readonly positionId: string }, AppError>> {
   // Claims only come from settling a failure (ADR-0028 §4).
   if (input.instrumentType === "claim") return err({ code: "invalid_request" });
+  // A house or a car isn't kept in an account (ADR-0037 §1).
+  if (isPhysicalAsset(input.instrumentType)) return err({ code: "invalid_request" });
   if (input.overdueAmount !== undefined && input.instrumentType !== "liability") {
     return err({ code: "invalid_request" });
   }

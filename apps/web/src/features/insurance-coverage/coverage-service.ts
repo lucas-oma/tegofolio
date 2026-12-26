@@ -10,6 +10,7 @@ import {
   err,
   findSchemeForPosition,
   isInstrumentType,
+  isPhysicalAsset,
   isZeroMoney,
   multiplyMoney,
   ok,
@@ -266,7 +267,7 @@ export async function getHouseholdCoverage(
     const householdValue = multiplyMoney(whole, fractionByAccount.get(accountId) ?? new Decimal(1));
     holdings.push({ positionId, instrumentType, value: householdValue, issuer, holder: accountInstitution });
     if (issuer === undefined) {
-      if (instrumentType !== "liability") outside.push(householdValue);
+      if (instrumentType !== "liability" && !isPhysicalAsset(instrumentType)) outside.push(householdValue);
       continue;
     }
     const failure = frozen.get(positionId);

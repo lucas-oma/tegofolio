@@ -58,6 +58,14 @@ export function isIssuerObligation(type: InstrumentType): boolean {
   return ISSUER_OBLIGATION_TYPES.has(type);
 }
 
+/** Things the household owns that are kept at no institution, valued by whoever enters them (ADR-0037 §1). */
+export const PHYSICAL_ASSET_TYPES = ["real_estate", "valuable"] as const satisfies readonly InstrumentType[];
+
+/** Whether an instrument type is a thing, such as a house or a car, instead of money or an investment. */
+export function isPhysicalAsset(type: InstrumentType): boolean {
+  return PHYSICAL_ASSET_TYPES.some((candidate) => candidate === type);
+}
+
 /** Types whose value can come from fixed-rate terms (a schedule of interest and principal, ADR-0019). */
 export const FIXED_RATE_INSTRUMENT_TYPES = [
   "time_deposit",
