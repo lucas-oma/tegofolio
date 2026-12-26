@@ -403,6 +403,24 @@ describe("ledger schema (ADR-0016)", () => {
     expect(await reject({ asOfDate: "2026-11-04", quantity: "10", principalAmount: "500" })).toBeUndefined();
   });
 
+  it("a price source needs a symbol and something held in units", async () => {
+    const values = {
+      tenantId,
+      instrumentType: "stock",
+      name: "Shares",
+      currency: "USD",
+      valuationMode: "market_price",
+      symbol: "EXMP",
+      priceSource: "example_source",
+    };
+    await connection.db.insert(instruments).values(values);
+    for (const change of [{ symbol: null }, { valuationMode: "manual_price" }, { priceSource: "manual" }]) {
+      expect(await rejectionCode(connection.db.insert(instruments).values({ ...values, ...change }))).toBe(
+        "23514",
+      );
+    }
+  });
+
   it("validates ownership shares", async () => {
     const { accountId } = await createPosition();
     const [member] = await connection.db

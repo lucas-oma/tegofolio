@@ -479,6 +479,10 @@ export const instruments = pgTable(
     isin: text(),
     /** How a market identifies it, e.g. a share's ticker. */
     symbol: text(),
+    /** The provider its symbol belongs to and its prices come from; without one, prices are typed. */
+    priceSource: text(),
+    /** The last day that provider was asked, even if it had no price. */
+    priceCheckedOn: businessDateColumn(),
     /** Country it's counted under when dividing net worth, chosen by the person (ISO 3166-1 alpha-2). */
     countryCode: char({ length: 2 }),
     ...timestampColumns(),
@@ -497,6 +501,10 @@ export const instruments = pgTable(
     ),
     currencyCheck("instruments_currency_check", table.currency),
     check("instruments_symbol_check", sql`${table.symbol} is null or btrim(${table.symbol}) <> ''`),
+    check(
+      "instruments_price_source_check",
+      sql`${table.priceSource} is null or (${table.symbol} is not null and ${table.priceSource} <> 'manual' and ${table.valuationMode} = 'market_price')`,
+    ),
     check(
       "instruments_country_code_check",
       sql`${table.countryCode} is null or ${table.countryCode} ~ '^[A-Z]{2}$'`,

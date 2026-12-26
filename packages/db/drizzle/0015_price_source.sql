@@ -1,0 +1,3 @@
+ALTER TABLE "instruments" ADD COLUMN "price_source" text;--> statement-breakpoint
+ALTER TABLE "instruments" ADD COLUMN "price_checked_on" date;--> statement-breakpoint
+ALTER TABLE "instruments" ADD CONSTRAINT "instruments_price_source_check" CHECK ("instruments"."price_source" is null or ("instruments"."symbol" is not null and "instruments"."price_source" <> 'manual' and "instruments"."valuation_mode" = 'market_price'));
