@@ -14,6 +14,7 @@ import { useActionState, useId, useState, type ReactNode } from "react";
 
 import { type GlossaryKey } from "../../../components/glossary/glossary-term";
 import { GlossaryTermClient } from "../../../components/glossary/glossary-term-client";
+import { IssuerField, type IssuerChoices } from "../../products/components/issuer-field";
 import { addDepositAction } from "../actions";
 import {
   GENERIC_DEPOSIT_DEFAULTS,
@@ -29,6 +30,7 @@ type AddDepositFormProps = {
   readonly currencies: readonly string[];
   readonly defaultCurrency: string;
   readonly today: string;
+  readonly issuers: IssuerChoices;
 };
 
 const labelClass = "flex flex-col gap-1.5 text-sm font-medium";
@@ -76,6 +78,7 @@ export function AddDepositForm({
   currencies,
   defaultCurrency,
   today,
+  issuers,
 }: AddDepositFormProps) {
   const t = useTranslations("deposits");
   const tErrors = useTranslations("errors");
@@ -187,6 +190,8 @@ export function AddDepositForm({
         <Field id={fieldId("maturity")} label={t("maturityDate")}>
           <Input id={fieldId("maturity")} name="maturityDate" type="date" required />
         </Field>
+
+        <IssuerField choices={issuers} />
 
         <details className="rounded-lg bg-surface p-4 sm:col-span-2">
           <summary className="cursor-pointer text-sm font-semibold">{t("advanced")}</summary>

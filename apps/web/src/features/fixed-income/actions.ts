@@ -13,6 +13,8 @@ import { getDatabase } from "../../server/database";
 import { getLocaleFromForm } from "../../server/locale-from-form";
 import { getRequestTenantContext } from "../../server/request-tenant-context";
 import { createAccountRepository } from "../accounts/account-repository";
+import { readInstitutionFromForm } from "../institutions/institution-from-form";
+import { createInstitutionRepository } from "../institutions/institution-repository";
 import { createCashflowRepository } from "./cashflow-repository";
 import { createDepositRepository } from "./deposit-repository";
 import { addDepositInputSchema } from "./deposit-schemas";
@@ -47,6 +49,11 @@ export async function addDepositAction(
   }
 
   const earlyRedemptionType = field(formData, "earlyRedemptionType");
+  const db = getDatabase();
+  const institutions = createInstitutionRepository(db);
+  const issuer = await readInstitutionFromForm(context.value, formData, "issuerInstitutionId", institutions);
+  if (!issuer.ok) return { ok: false, code: issuer.error.code };
+
   // The product picker sends "<core type>" or "<core type>:<local alias>".
   const [instrumentType, aliasKey] = (field(formData, "product") ?? "").split(":");
   const input = addDepositInputSchema.safeParse({
@@ -54,6 +61,7 @@ export async function addDepositAction(
     instrumentType,
     aliasKey,
     name: field(formData, "name"),
+    issuerInstitutionId: issuer.value,
     currency: field(formData, "currency"),
     principalAmount: decimals["principalAmount"],
     annualRatePercent: decimals["annualRatePercent"],
@@ -72,9 +80,9 @@ export async function addDepositAction(
   });
   if (!input.success) return { ok: false, code: "invalid_request" };
 
-  const db = getDatabase();
   const added = await addDeposit(context.value, input.data, {
     accounts: createAccountRepository(db),
+    institutions,
     deposits: createDepositRepository(db),
     cashflows: createCashflowRepository(db),
     loadCalendar: (reference) => findBusinessDayCalendar(db, reference),

@@ -164,6 +164,11 @@ export default async function PositionPage({ params }: PositionPageProps) {
           {getProductLabel({ ...deposit.instrument, language: locale, translateType })}
           {deposit.institutionName === null ? null : ` · ${deposit.institutionName}`}
         </p>
+        {deposit.issuerName === null ? null : (
+          <p className="text-muted-foreground">
+            {t("products.issuedBy", { institution: deposit.issuerName })}
+          </p>
+        )}
       </header>
 
       {origin === undefined ? null : (

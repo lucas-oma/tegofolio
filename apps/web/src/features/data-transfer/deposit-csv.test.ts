@@ -82,6 +82,11 @@ const accounts = [
   { id: "0195f3f0-0000-7000-8000-000000000002", name: "Ahorro", jurisdictionCode: "py" },
   { id: "0195f3f0-0000-7000-8000-000000000003", name: "Ahorro", jurisdictionCode: "py" },
 ];
+const institutions = [
+  { id: "0195f3f0-0000-7000-8000-000000000011", name: "Banco Emisor" },
+  { id: "0195f3f0-0000-7000-8000-000000000012", name: "Repetido" },
+  { id: "0195f3f0-0000-7000-8000-000000000013", name: "Repetido" },
+];
 const read = (text: string) => {
   const parsed = parseCsv(text);
   if ("error" in parsed) throw new Error(parsed.error);
@@ -89,6 +94,7 @@ const read = (text: string) => {
     delimiter: parsed.delimiter,
     vocabulary,
     accounts,
+    institutions,
     productsFor: () => [cda, generic],
   });
 };
@@ -112,6 +118,7 @@ describe("deposits file", () => {
         {
           accountName: "Cuenta principal",
           institutionName: "Banco",
+          issuerName: null,
           productLabel: cda.label,
           name: "CDA casa",
           terms,
@@ -120,10 +127,11 @@ describe("deposits file", () => {
       ],
       { vocabulary, delimiter: ";" },
     );
-    expect(rows[0]?.slice(0, 3)).toEqual(["Cuenta", "institution", "Producto"]);
+    expect(rows[0]?.slice(0, 4)).toEqual(["Cuenta", "institution", "issuer", "Producto"]);
     expect(rows[1]).toEqual([
       "Cuenta principal",
       "Banco",
+      "",
       cda.label,
       "CDA casa",
       "PYG",
@@ -147,6 +155,7 @@ describe("deposits file", () => {
         {
           accountName: "Cuenta principal",
           institutionName: null,
+          issuerName: "Banco Emisor",
           productLabel: cda.label,
           name: "CDA casa",
           terms,
@@ -163,6 +172,7 @@ describe("deposits file", () => {
       instrumentType: "time_deposit",
       aliasKey: "cda",
       name: "CDA casa",
+      issuerInstitutionId: institutions[0]?.id,
       currency: "PYG",
       principalAmount: "100000000",
       annualRatePercent: "9.5",
@@ -221,5 +231,18 @@ describe("deposits file", () => {
       principalAmount: "1000000",
       couponFrequency: "at_maturity",
     });
+  });
+
+  it("says which issuer it can't tell", () => {
+    const row = (issuer: string) =>
+      `account,issuer,product,name,currency,principal,annual_rate_percent,start_date,maturity_date\nCuenta principal,${issuer},cda,CDA,PYG,1000,9.5,2026-01-15,2027-01-15`;
+    const errorsFor = (issuer: string) => {
+      const result = read(row(issuer));
+      if (!("rows" in result)) throw new Error("missing columns");
+      return result.rows[0]?.errors;
+    };
+    expect(errorsFor("banco  EMISOR")).toEqual([]);
+    expect(errorsFor("Nadie")).toEqual([{ code: "unknown_issuer", column: "issuer" }]);
+    expect(errorsFor("Repetido")).toEqual([{ code: "ambiguous_issuer", column: "issuer" }]);
   });
 });

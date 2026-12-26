@@ -3,8 +3,10 @@
 
 import { Button, Card, Input } from "@tego/ui";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
+import { IssuerField, type IssuerChoices } from "../../products/components/issuer-field";
+import { canHaveIssuer } from "../../products/product-issuer";
 import { addBalanceAction } from "../actions";
 
 export type ProductOption = {
@@ -19,6 +21,7 @@ type AddBalanceFormProps = {
   readonly currencies: readonly string[];
   readonly defaultCurrency: string;
   readonly today: string;
+  readonly issuers: IssuerChoices;
 };
 
 const labelClass = "flex flex-col gap-1.5 text-sm font-medium";
@@ -31,10 +34,12 @@ export function AddBalanceForm({
   currencies,
   defaultCurrency,
   today,
+  issuers,
 }: AddBalanceFormProps) {
   const t = useTranslations();
   const locale = useLocale();
   const [state, formAction, isPending] = useActionState(addBalanceAction, null);
+  const [product, setProduct] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -52,7 +57,15 @@ export function AddBalanceForm({
         <h2 className="font-serif text-insight font-medium sm:col-span-2">{t("balances.add")}</h2>
         <label className={labelClass}>
           {t("balances.product")}
-          <select name="product" required defaultValue="" className={selectClass}>
+          <select
+            name="product"
+            required
+            value={product}
+            onChange={(event) => {
+              setProduct(event.target.value);
+            }}
+            className={selectClass}
+          >
             <option value="" disabled>
               {t("balances.productPlaceholder")}
             </option>
@@ -107,6 +120,7 @@ export function AddBalanceForm({
           {t("balances.rate")}
           <Input name="annualRatePercent" inputMode="decimal" />
         </label>
+        {canHaveIssuer(product.split(":")[0] ?? "") ? <IssuerField choices={issuers} /> : null}
         {state?.ok === false ? (
           <p
             role="alert"

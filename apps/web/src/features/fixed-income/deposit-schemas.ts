@@ -38,6 +38,8 @@ export const addDepositInputSchema = z.object({
     .regex(/^[a-z][a-z0-9_]*$/)
     .optional(),
   name: z.string().trim().min(1).max(120),
+  /** Who owes it, when it isn't the account's institution. */
+  issuerInstitutionId: z.uuid().optional(),
   currency: z
     .string()
     .refine((value): value is CurrencyCode => isCurrencyCode(value), { message: "invalid_currency" }),

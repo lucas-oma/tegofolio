@@ -10,6 +10,7 @@ export type AppErrorCode =
   | "product_not_available"
   | "missing_fx_rate"
   | "position_not_found"
+  | "product_at_failed_institution"
   | "overdue_exceeds_debt"
   | "status_in_future"
   | "status_already_marked"
@@ -72,6 +73,7 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "settlement_outdated":
     case "already_settled":
     case "settlement_has_payments":
+    case "product_at_failed_institution":
       return 409;
     case "invalid_stored_terms":
     case "calendar_not_found":

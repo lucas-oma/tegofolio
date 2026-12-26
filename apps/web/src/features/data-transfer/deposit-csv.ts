@@ -19,6 +19,7 @@ import { type CsvDelimiter } from "./csv";
 export const DEPOSIT_COLUMNS = [
   "account",
   "institution",
+  "issuer",
   "product",
   "name",
   "currency",
@@ -83,6 +84,8 @@ function formatPlain(value: Decimal, delimiter: CsvDelimiter): string {
 export type ExportedDeposit = {
   readonly accountName: string;
   readonly institutionName: string | null;
+  /** `null` when the account's institution owes it. */
+  readonly issuerName: string | null;
   readonly productLabel: string;
   readonly name: string;
   readonly terms: FixedRateTerms;
@@ -113,6 +116,7 @@ export function buildDepositRows(
     const cells: Record<DepositColumn, string> = {
       account: deposit.accountName,
       institution: deposit.institutionName ?? "",
+      issuer: deposit.issuerName ?? "",
       product: deposit.productLabel,
       name: deposit.name,
       currency: terms.principal.currency,
@@ -141,6 +145,8 @@ export type RowError = {
     | "invalid_date"
     | "unknown_account"
     | "ambiguous_account"
+    | "unknown_issuer"
+    | "ambiguous_issuer"
     | "unknown_product"
     | "invalid_value";
   readonly column?: DepositColumn;
@@ -183,6 +189,8 @@ export function readDepositRows(
     readonly delimiter: CsvDelimiter;
     readonly vocabulary: CsvVocabulary;
     readonly accounts: readonly ImportAccount[];
+    /** Institutions a row can name as its issuer. */
+    readonly institutions: readonly { readonly id: string; readonly name: string }[];
     /** Fixed-rate products offered for an account's jurisdiction (pack products first, then generic types). */
     readonly productsFor: (jurisdictionCode: string | null) => readonly DepositProductOption[];
   },
@@ -239,6 +247,15 @@ export function readDepositRows(
       if (matches.length > 1) errors.push({ code: "ambiguous_account", column: "account" });
       const account = matches.length === 1 ? matches[0] : undefined;
 
+      const issuerCell = normalizeLabel(cell("issuer"));
+      const issuers =
+        issuerCell === ""
+          ? []
+          : options.institutions.filter((institution) => normalizeLabel(institution.name) === issuerCell);
+      if (issuerCell !== "" && issuers.length === 0)
+        errors.push({ code: "unknown_issuer", column: "issuer" });
+      if (issuers.length > 1) errors.push({ code: "ambiguous_issuer", column: "issuer" });
+
       const productCell = normalizeLabel(required("product"));
       const products = options.productsFor(account?.jurisdictionCode ?? null);
       const product = products.find(
@@ -272,6 +289,7 @@ export function readDepositRows(
         instrumentType,
         aliasKey,
         name,
+        issuerInstitutionId: issuers[0]?.id,
         currency: required("currency").toUpperCase(),
         principalAmount: principal,
         annualRatePercent: rate,

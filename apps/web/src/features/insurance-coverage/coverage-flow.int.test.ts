@@ -3,8 +3,7 @@ import { parseEntityId, parseIsoDate, type IsoDate } from "@tego/core";
 import {
   createDatabaseConnection,
   institutions,
-  instruments,
-  positions,
+  institutionStatusEvents,
   tenants,
   users,
   type DatabaseConnection,
@@ -28,6 +27,9 @@ import { createFxRateRepository } from "../fx/fx-rate-repository";
 import { setManualRateInputSchema } from "../fx/fx-schemas";
 import { setManualRate } from "../fx/fx-service";
 import { createInstitutionRepository } from "../institutions/institution-repository";
+import { createProductRepository } from "../products/product-repository";
+import { setProductIssuer } from "../products/product-service";
+import { createResolutionRepository } from "../resolutions/resolution-repository";
 import { createCoverageDetailRepository } from "./coverage-detail-repository";
 import { setSecondaryMarketAcquisition } from "./coverage-detail-service";
 import { coverageResponseSchema, toCoverageResponse, type CoverageResponse } from "./coverage-schemas";
@@ -117,6 +119,7 @@ async function add(
     }),
     {
       accounts: createAccountRepository(connection.db),
+      institutions: createInstitutionRepository(connection.db),
       balances: createBalanceRepository(connection.db),
     },
   );
@@ -129,6 +132,19 @@ async function getCoverage(context: TenantContext, asOf = AS_OF): Promise<Covera
   if (!coverage.ok) throw new Error(coverage.error.code);
   // Every answer must match the public API's schema.
   return coverageResponseSchema.parse(toCoverageResponse(coverage.value));
+}
+
+function setIssuer(context: TenantContext, positionId: string, issuerInstitutionId: string | null) {
+  return setProductIssuer(
+    context,
+    { positionId, issuerInstitutionId },
+    {
+      products: createProductRepository(connection.db),
+      institutions: createInstitutionRepository(connection.db),
+      resolutions: createResolutionRepository(connection.db),
+      asOf: AS_OF,
+    },
+  );
 }
 
 type Amounts = Pick<CoverageResponse["totals"][number], "covered" | "netted" | "uncovered">;
@@ -217,19 +233,90 @@ describe("household coverage (ADR-0027)", () => {
     expect(coverage.rates.map(({ rateDate }) => rateDate)).toEqual(["2026-12-20"]);
   });
 
-  it("follows the issuer of a deposit held elsewhere", async () => {
+  it("follows the issuer of a deposit held elsewhere, with the rest of the money there", async () => {
     const fabio = await createHousehold("Fabio");
-    const account = await openAccount(fabio, "Held", await findInstitutionId("banco_nacional_de_fomento"));
-    const positionId = await add(fabio, account, "time_deposit", "300000000");
-    const [position] = await connection.db.select().from(positions).where(eq(positions.id, positionId));
-    if (position === undefined) throw new Error("position");
-    await connection.db
-      .update(instruments)
-      .set({ issuerInstitutionId: await findInstitutionId("citibank") })
-      .where(eq(instruments.id, position.instrumentId));
+    const issuerId = await findInstitutionId("citibank");
+    const held = await openAccount(fabio, "Held", await findInstitutionId("banco_nacional_de_fomento"));
+    const positionId = await add(fabio, held, "time_deposit", "300000000");
+    await add(fabio, await openAccount(fabio, "Savings", issuerId), "savings_account", "10000000");
+    expect((await getCoverage(fabio)).totals.map(plain)).toEqual([["310000000", "0", "0"]]);
+
+    expect(await setIssuer(fabio, positionId, issuerId)).toEqual({ ok: true });
     const coverage = await getCoverage(fabio);
     expect(coverage.institutions.map(({ name }) => name)).toEqual(["Citibank N.A."]);
-    expect(coverage.totals.map(plain)).toEqual([["228300000", "0", "71700000"]]);
+    expect(coverage.totals.map(plain)).toEqual([["228300000", "0", "81700000"]]);
+
+    // Back to the institution that keeps it.
+    expect(await setIssuer(fabio, positionId, null)).toEqual({ ok: true });
+    expect((await getCoverage(fabio)).totals.map(plain)).toEqual([["310000000", "0", "0"]]);
+  });
+
+  it("takes the issuer when a product is added, only for deposits and bonds", async () => {
+    const irma = await createHousehold("Irma");
+    const issuerInstitutionId = await findInstitutionId("citibank");
+    const accountId = await openAccount(irma, "At home", null);
+    const base = { accountId, name: "Held", currency: "PYG", asOfDate: "2026-12-01", issuerInstitutionId };
+    const dependencies = {
+      accounts: createAccountRepository(connection.db),
+      balances: createBalanceRepository(connection.db),
+      institutions: createInstitutionRepository(connection.db),
+    };
+    const addHeld = (instrumentType: string) =>
+      addBalance(
+        irma,
+        addBalanceInputSchema.parse({ ...base, instrumentType, principalAmount: "1000000" }),
+        dependencies,
+      );
+    expect(await addHeld("investment_fund")).toEqual({ ok: false, error: { code: "invalid_request" } });
+    expect((await addHeld("time_deposit")).ok).toBe(true);
+    expect((await getCoverage(irma)).totals.map(plain)).toEqual([["1000000", "0", "0"]]);
+  });
+
+  it("refuses issuers and products of another household, and changes while the institution is failed", async () => {
+    const jorge = await createHousehold("Jorge");
+    const karen = await createHousehold("Karen");
+    const issuerId = await findInstitutionId("citibank");
+    const account = await openAccount(jorge, "Held", await findInstitutionId("banco_do_brasil"));
+    const positionId = await add(jorge, account, "time_deposit", "1000000");
+    const hers = await createInstitutionRepository(connection.db).createOwn(karen.tenantId, {
+      name: "Hers",
+      type: "bank",
+      jurisdictionCode: "py",
+    });
+    expect(await setIssuer(karen, positionId, issuerId)).toMatchObject({
+      error: { code: "position_not_found" },
+    });
+    expect(await setIssuer(jorge, positionId, hers.id)).toMatchObject({
+      error: { code: "institution_not_found" },
+    });
+    expect(await setIssuer(jorge, positionId, issuerId)).toEqual({ ok: true });
+    await connection.db.insert(institutionStatusEvents).values({
+      tenantId: jorge.tenantId,
+      institutionId: issuerId,
+      status: "in_resolution",
+      effectiveDate: "2026-12-10",
+      source: {},
+    });
+    expect(await setIssuer(jorge, positionId, null)).toMatchObject({
+      error: { code: "product_at_failed_institution" },
+    });
+  });
+
+  it("offers the ownership categories of a bank whose deposit is kept at a broker", async () => {
+    const lara = await createHousehold("Lara");
+    const own = createInstitutionRepository(connection.db);
+    const us = { jurisdictionCode: "us" } as const;
+    const broker = await own.createOwn(lara.tenantId, { ...us, name: "A broker", type: "broker" });
+    const bank = await own.createOwn(lara.tenantId, { ...us, name: "A bank", type: "bank" });
+    const accountId = await openAccount(lara, "Brokerage", broker.id);
+    const positionId = await add(lara, accountId, "time_deposit", "300000", "USD");
+    const dependencies = createCoverageDependencies(connection.db, AS_OF);
+    const choose = () =>
+      setOwnershipCategory(lara, { accountId, ownershipCategory: "single_accounts" }, dependencies);
+    expect(await choose()).toMatchObject({ error: { code: "invalid_request" } });
+    expect(await setIssuer(lara, positionId, bank.id)).toEqual({ ok: true });
+    expect(await choose()).toEqual({ ok: true });
+    expect((await getCoverage(lara)).totals.map(plain)).toEqual([["250000", "0", "50000"]]);
   });
 
   it("needs an ownership category where the cap is set by category", async () => {
@@ -364,12 +451,7 @@ describe("what-if failure (ADR-0027 §5)", () => {
     const account = await openAccount(maria, "Held", holderId);
     await add(maria, account, "savings_account", "1000000");
     const bond = await add(maria, account, "bank_subordinated_bond", "5000000");
-    const [position] = await connection.db.select().from(positions).where(eq(positions.id, bond));
-    if (position === undefined) throw new Error("position");
-    await connection.db
-      .update(instruments)
-      .set({ issuerInstitutionId: issuerId })
-      .where(eq(instruments.id, position.instrumentId));
+    expect(await setIssuer(maria, bond, issuerId)).toEqual({ ok: true });
     const ofIssuer = (await simulate(maria, issuerId)).simulation;
     const lost = [
       ...(ofIssuer?.outcomes ?? []).map(({ claim }) => claim),

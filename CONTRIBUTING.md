@@ -465,6 +465,7 @@ Start every function name with a verb that states its intent:
 | Coverage that can't be worked out yet               | `undetermined`                        | unknown, pending                          |
 | Part of net worth that depends on an institution    | `exposure`                            | risk, allocation                          |
 | Something the household is told about               | `alert`                               | notification (its delivery), warning      |
+| Who owes a deposit or bond, if not its keeper       | `issuer`                              | emitter, custodian (who keeps it)         |
 | A check that opens alerts                           | `alertRule`                           | trigger, monitor                          |
 | Share of net worth above which a rule alerts        | `threshold`                           | limit, cap (insurance only)               |
 

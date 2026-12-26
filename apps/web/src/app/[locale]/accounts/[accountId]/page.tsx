@@ -24,6 +24,8 @@ import {
   calculateDepositValues,
   calculateReturnsByCurrency,
 } from "../../../../features/fixed-income/returns-service";
+import { listInstitutionChoices } from "../../../../features/institutions/institution-options";
+import { createInstitutionRepository } from "../../../../features/institutions/institution-repository";
 import { DepositPurposeForm } from "../../../../features/insurance-coverage/components/deposit-purpose-form";
 import { DepositorExclusionsForm } from "../../../../features/insurance-coverage/components/depositor-exclusions-form";
 import { OwnershipCategoryForm } from "../../../../features/insurance-coverage/components/ownership-category-form";
@@ -31,9 +33,14 @@ import { SecondaryMarketForm } from "../../../../features/insurance-coverage/com
 import { createCoverageDetailRepository } from "../../../../features/insurance-coverage/coverage-detail-repository";
 import { isDepositType } from "../../../../features/insurance-coverage/coverage-detail-schemas";
 import { createCoverageRepository } from "../../../../features/insurance-coverage/coverage-repository";
-import { listOwnershipCategoryIds } from "../../../../features/insurance-coverage/coverage-service";
+import {
+  listAccountInstitutions,
+  listOwnershipCategoryIds,
+} from "../../../../features/insurance-coverage/coverage-service";
 import { PrivateValue } from "../../../../features/privacy/private-value";
 import { AddProductPanel } from "../../../../features/products/components/add-product-panel";
+import { IssuerForm } from "../../../../features/products/components/issuer-form";
+import { canHaveIssuer } from "../../../../features/products/product-issuer";
 import { listStoppedDeposits } from "../../../../features/resolutions/claim-payment-service";
 import { createResolutionRepository } from "../../../../features/resolutions/resolution-repository";
 import { createSettlementRepository } from "../../../../features/resolutions/settlement-repository";
@@ -99,17 +106,32 @@ export default async function AccountPage({ params }: AccountPageProps) {
   const coverageAccount = (await coverageRepository.listAccounts(context.value.tenantId)).find(
     ({ accountId: id }) => id === account.id,
   );
-  const coverageInstitution = (await coverageRepository.listInstitutions(context.value.tenantId)).find(
-    ({ institutionId }) => institutionId === account.institution?.id,
+  // The account's institution, and those that issued what's kept there: any of their schemes may apply.
+  const accountInstitutions = listAccountInstitutions({
+    account: { accountId: account.id, institutionId: account.institution?.id ?? null },
+    positions,
+    institutions: await coverageRepository.listInstitutions(context.value.tenantId),
+  });
+  const institutionNames = new Map(
+    accountInstitutions.map(({ institutionId, name }) => [institutionId, name]),
   );
   const categoryIds =
-    coverageInstitution === undefined
+    accountInstitutions.length === 0
       ? []
       : listOwnershipCategoryIds({
           rules: await loadInsuranceRules(db),
-          institution: coverageInstitution,
+          institutions: accountInstitutions,
           asOf: today,
         });
+  const issuers = {
+    ...(await listInstitutionChoices(
+      (await createInstitutionRepository(db).listVisible(context.value.tenantId)).filter(
+        ({ id }) => id !== account.institution?.id,
+      ),
+      locale,
+    )),
+    accountInstitutionName: account.institution?.name ?? null,
+  };
 
   const origins = new Map(
     (await createTransferRepository(db).listTransfers(context.value.tenantId)).map(
@@ -163,6 +185,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
                 : undefined);
             const accrued =
               accruedMoney === undefined ? undefined : formatMoney(accruedMoney, { locale: formatLocale });
+            const issuerName = institutionNames.get(position.instrument.issuerInstitutionId ?? "");
             const isDeposit = position.instrument.valuationMode === "accrual";
             const canHavePurpose = isDepositType(position.instrument.instrumentType);
             const asOf = isDeposit
@@ -190,6 +213,11 @@ export default async function AccountPage({ params }: AccountPageProps) {
                   <span className="text-meta text-muted-foreground">
                     {getProductLabel({ ...position.instrument, language: locale, translateType })}
                   </span>
+                  {issuerName === undefined ? null : (
+                    <span className="text-meta text-muted-foreground">
+                      {t("products.issuedBy", { institution: issuerName })}
+                    </span>
+                  )}
                   {maturity?.ok === true ? (
                     <span className="text-meta text-muted-foreground">
                       {t("balances.maturesOn", {
@@ -246,7 +274,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
                     </Link>
                   </p>
                 ) : null}
-                {(isDeposit && !canHavePurpose) || position.instrument.instrumentType === "claim" ? null : (
+                {position.instrument.instrumentType === "claim" ? null : (
                   <details className="w-full">
                     <summary className="cursor-pointer text-sm font-medium text-brand-foreground">
                       {t("balances.edit")}
@@ -259,6 +287,13 @@ export default async function AccountPage({ params }: AccountPageProps) {
                           today={today}
                         />
                       )}
+                      {canHaveIssuer(position.instrument.instrumentType) ? (
+                        <IssuerForm
+                          positionId={position.positionId}
+                          issuerInstitutionId={position.instrument.issuerInstitutionId}
+                          choices={issuers}
+                        />
+                      ) : null}
                       {canHavePurpose ? (
                         <DepositPurposeForm
                           positionId={position.positionId}
@@ -296,6 +331,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
           currencies={currencies}
           defaultCurrency={currencies[0] ?? "USD"}
           today={today}
+          issuers={issuers}
         />
       </section>
 
@@ -325,35 +361,41 @@ export default async function AccountPage({ params }: AccountPageProps) {
               categories={categoryIds.map((id) => ({
                 id,
                 label:
-                  getOwnershipCategoryLabel({
-                    jurisdictionCode: account.institution?.jurisdictionCode ?? "",
-                    categoryId: id,
-                    language: locale,
-                  }) ?? id,
+                  accountInstitutions
+                    .map(({ jurisdiction }) =>
+                      getOwnershipCategoryLabel({
+                        jurisdictionCode: jurisdiction,
+                        categoryId: id,
+                        language: locale,
+                      }),
+                    )
+                    .find((label) => label !== undefined) ?? id,
               }))}
             />
           </Card>
         )}
-        {account.institution === null ? null : (
+        {accountInstitutions.length === 0 ? null : (
           <details>
             <summary className="cursor-pointer text-sm font-medium">{t("coverageDetails.links")}</summary>
             <Card className="mt-4 flex flex-col gap-6">
               <p className="text-meta text-muted-foreground">{t("coverageDetails.linksHint")}</p>
-              {owners.map((owner) =>
-                owner.householdMemberId === null || account.institution === null ? null : (
-                  <DepositorExclusionsForm
-                    key={owner.accountOwnerId}
-                    householdMemberId={owner.householdMemberId}
-                    memberName={owner.name}
-                    institutionId={account.institution.id}
-                    declared={exclusions
-                      .filter(
-                        (row) =>
-                          row.householdMemberId === owner.householdMemberId &&
-                          row.institutionId === account.institution?.id,
-                      )
-                      .map(({ exclusion }) => exclusion)}
-                  />
+              {accountInstitutions.flatMap(({ institutionId, name }) =>
+                owners.map(({ householdMemberId, ...owner }) =>
+                  householdMemberId === null ? null : (
+                    <DepositorExclusionsForm
+                      key={`${institutionId}/${householdMemberId}`}
+                      householdMemberId={householdMemberId}
+                      memberName={accountInstitutions.length === 1 ? owner.name : `${owner.name} · ${name}`}
+                      institutionId={institutionId}
+                      declared={exclusions
+                        .filter(
+                          (row) =>
+                            row.householdMemberId === householdMemberId &&
+                            row.institutionId === institutionId,
+                        )
+                        .map(({ exclusion }) => exclusion)}
+                    />
+                  ),
                 ),
               )}
             </Card>

@@ -15,6 +15,8 @@ import { listInstrumentAliases } from "@tego/jurisdictions-loader/catalog";
 import { type AppError } from "../../server/domain-error-mapping";
 import { type TenantContext } from "../../server/tenant-context";
 import { type AccountRepository } from "../accounts/account-repository";
+import { type InstitutionRepository } from "../institutions/institution-repository";
+import { resolveIssuer } from "../products/product-issuer";
 import { type CashflowRepository } from "./cashflow-repository";
 import { syncPositionCashflows, type CalendarLoader } from "./cashflow-service";
 import { type DepositRepository } from "./deposit-repository";
@@ -98,6 +100,7 @@ export async function addDeposit(
   dependencies: {
     readonly accounts: AccountRepository;
     readonly deposits: DepositRepository;
+    readonly institutions: InstitutionRepository;
     readonly cashflows: CashflowRepository;
     readonly loadCalendar: CalendarLoader;
     readonly asOf: IsoDate;
@@ -110,6 +113,16 @@ export async function addDeposit(
   const prepared = prepareDepositTerms(input, jurisdictionCode);
   if (!prepared.ok) return prepared;
   const { stored, startDate, maturityDate } = prepared.value;
+  const issuer = await resolveIssuer(
+    context,
+    {
+      issuerInstitutionId: input.issuerInstitutionId,
+      instrumentType: input.instrumentType,
+      accountInstitutionId: account.institution?.id,
+    },
+    dependencies.institutions,
+  );
+  if (!issuer.ok) return issuer;
 
   const positionId = await dependencies.deposits.addDeposit(context.tenantId, {
     accountId: account.id,
@@ -119,6 +132,7 @@ export async function addDeposit(
         ? null
         : { key: input.aliasKey, jurisdictionCode },
     name: input.name,
+    issuerInstitutionId: issuer.value,
     currency: input.currency,
     terms: stored,
     startDate,

@@ -9,6 +9,8 @@ import { getDatabase } from "../../server/database";
 import { getLocaleFromForm } from "../../server/locale-from-form";
 import { getRequestTenantContext } from "../../server/request-tenant-context";
 import { createAccountRepository } from "../accounts/account-repository";
+import { readInstitutionFromForm } from "../institutions/institution-from-form";
+import { createInstitutionRepository } from "../institutions/institution-repository";
 import { createBalanceRepository } from "./balance-repository";
 import { addBalanceInputSchema, recordBalanceInputSchema } from "./balance-schemas";
 import { addBalance, recordBalance } from "./balance-service";
@@ -53,6 +55,11 @@ export async function addBalanceAction(
   const amounts = readAmounts(formData, formatLocale);
   if (amounts === undefined) return { ok: false, code: "invalid_amount" };
 
+  const db = getDatabase();
+  const institutions = createInstitutionRepository(db);
+  const issuer = await readInstitutionFromForm(context.value, formData, "issuerInstitutionId", institutions);
+  if (!issuer.ok) return { ok: false, code: issuer.error.code };
+
   // The product picker sends "<core type>" or "<core type>:<local alias>".
   const [instrumentType, aliasKey] = (field(formData, "product") ?? "").split(":");
   const input = addBalanceInputSchema.safeParse({
@@ -60,15 +67,16 @@ export async function addBalanceAction(
     instrumentType,
     aliasKey,
     name: field(formData, "name"),
+    issuerInstitutionId: issuer.value,
     currency: field(formData, "currency"),
     asOfDate: field(formData, "asOfDate"),
     maturityDate: field(formData, "maturityDate"),
     ...amounts,
   });
   if (!input.success) return { ok: false, code: "invalid_request" };
-  const db = getDatabase();
   const added = await addBalance(context.value, input.data, {
     accounts: createAccountRepository(db),
+    institutions,
     balances: createBalanceRepository(db),
   });
   if (!added.ok) return { ok: false, code: added.error.code };

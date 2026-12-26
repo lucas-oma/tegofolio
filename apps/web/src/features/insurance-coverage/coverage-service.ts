@@ -592,41 +592,62 @@ export async function getHouseholdCoverage(
 /** The ownership categories to choose from at an institution; empty when its scheme doesn't use them. */
 export function listOwnershipCategoryIds(options: {
   readonly rules: InsuranceRules;
-  readonly institution: NamedInstitution;
+  readonly institutions: readonly NamedInstitution[];
   readonly asOf: IsoDate;
 }): readonly string[] {
-  const assignment = findSchemeForPosition({
-    schemes: options.rules.schemes.map(({ scheme }) => scheme),
-    asOf: options.asOf,
-    instrumentType: "savings_account",
-    issuer: options.institution,
-    holder: options.institution,
+  const ids = options.institutions.flatMap((institution) => {
+    const assignment = findSchemeForPosition({
+      schemes: options.rules.schemes.map(({ scheme }) => scheme),
+      asOf: options.asOf,
+      instrumentType: "savings_account",
+      issuer: institution,
+      holder: institution,
+    });
+    if (assignment?.isMember !== true) return [];
+    const version = getSchemeVersionAt(assignment.scheme, options.asOf);
+    return version?.scope === "per_person_per_ownership_category"
+      ? (version.ownershipCategories ?? []).map(({ id }) => id)
+      : [];
   });
-  if (assignment?.isMember !== true) return [];
-  const version = getSchemeVersionAt(assignment.scheme, options.asOf);
-  return version?.scope === "per_person_per_ownership_category"
-    ? (version.ownershipCategories ?? []).map(({ id }) => id)
-    : [];
+  return [...new Set(ids)];
+}
+
+/** An account's institution, if any, and those that issued the products kept there. */
+export function listAccountInstitutions<TInstitution extends { readonly institutionId: string }>(options: {
+  readonly account: { readonly accountId: string; readonly institutionId: string | null };
+  readonly positions: readonly PositionWithBalance[];
+  readonly institutions: readonly TInstitution[];
+}): readonly TInstitution[] {
+  const { account, positions, institutions } = options;
+  const ids = new Set([
+    account.institutionId,
+    ...positions
+      .filter(({ accountId }) => accountId === account.accountId)
+      .map(({ instrument }) => instrument.issuerInstitutionId),
+  ]);
+  return institutions.filter(({ institutionId }) => ids.has(institutionId));
 }
 
 /** Records an account's ownership category, when its institution's scheme sets the cap by category. */
 export async function setOwnershipCategory(
   context: TenantContext,
   input: SetOwnershipCategoryInput,
-  dependencies: Pick<CoverageDependencies, "coverage" | "loadRules" | "asOf">,
+  dependencies: Pick<CoverageDependencies, "balances" | "coverage" | "loadRules" | "asOf">,
 ): Promise<Result<void, AppError>> {
   const { coverage } = dependencies;
   const account = (await coverage.listAccounts(context.tenantId)).find(
     ({ accountId }) => accountId === input.accountId,
   );
   if (account === undefined) return err({ code: "account_not_found" });
-  const institution = (await coverage.listInstitutions(context.tenantId)).find(
-    ({ institutionId }) => institutionId === account.institutionId,
-  );
-  if (institution === undefined) return err({ code: "institution_not_found" });
+  const institutions = listAccountInstitutions({
+    account,
+    positions: await dependencies.balances.listPositionsWithLatestBalance(context.tenantId),
+    institutions: await coverage.listInstitutions(context.tenantId),
+  });
+  if (institutions.length === 0) return err({ code: "institution_not_found" });
   const categoryIds = listOwnershipCategoryIds({
     rules: await dependencies.loadRules(),
-    institution,
+    institutions,
     asOf: dependencies.asOf,
   });
   if (input.ownershipCategory !== null && !categoryIds.includes(input.ownershipCategory)) {

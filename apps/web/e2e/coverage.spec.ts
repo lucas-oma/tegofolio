@@ -69,3 +69,31 @@ test("coverage by institution, with its reasons and sources", async ({ page, t, 
     undetermined: [],
   });
 });
+
+/** A deposit kept at one institution but issued by another uses the issuer's insurance (ADR-0031). */
+test("a deposit follows the institution that issued it", async ({ page, t, fmt }, testInfo) => {
+  await signUp(page, t, { name: "Ana", email: uniqueEmail("issuer", testInfo.project.name) });
+  await createBankAccount(page, t, "Kept elsewhere");
+  await page.getByRole("radio", { name: t("deposits.modeBalance") }).click();
+  await page.getByLabel(t("balances.product")).selectOption({ label: fmt.product("py", "cda") });
+  await page.getByLabel(t("balances.name"), { exact: true }).fill("House deposit");
+  await page.getByLabel(t("balances.amount")).fill(fmt.number("300000000"));
+  const citibank = `Citibank N.A. · ${t("institutionTypes.bank")}`;
+  await page.getByLabel(t("products.issuer")).selectOption({ label: citibank });
+  await page.getByRole("button", { name: t("balances.submit") }).click();
+  await expect(page.getByText(t("products.issuedBy", { institution: "Citibank N.A." }))).toBeVisible();
+
+  await page.getByRole("link", { name: t("shell.coverage") }).click();
+  await expect(page.getByRole("heading", { name: "Citibank N.A." })).toBeVisible();
+  await expect(page.getByText(fmt.money("71700000", "PYG"), { exact: true }).first()).toBeVisible();
+
+  // It was the bank that keeps it after all.
+  await page.goBack();
+  await page.getByText(t("balances.edit"), { exact: true }).click();
+  const form = page
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: t("products.saveIssuer") }) });
+  await form.getByLabel(t("products.issuer")).selectOption("");
+  await form.getByRole("button", { name: t("products.saveIssuer") }).click();
+  await expect(page.getByText(t("products.issuedBy", { institution: "Citibank N.A." }))).toBeHidden();
+});

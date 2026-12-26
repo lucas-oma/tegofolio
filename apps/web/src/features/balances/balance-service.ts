@@ -5,6 +5,8 @@ import { listInstrumentAliases } from "@tego/jurisdictions-loader/catalog";
 import { type AppError } from "../../server/domain-error-mapping";
 import { type TenantContext } from "../../server/tenant-context";
 import { type AccountRepository } from "../accounts/account-repository";
+import { type InstitutionRepository } from "../institutions/institution-repository";
+import { resolveIssuer } from "../products/product-issuer";
 import { type BalanceRepository } from "./balance-repository";
 import { type AddBalanceInput, type RecordBalanceInput } from "./balance-schemas";
 
@@ -16,7 +18,11 @@ import { type AddBalanceInput, type RecordBalanceInput } from "./balance-schemas
 export async function addBalance(
   context: TenantContext,
   input: AddBalanceInput,
-  repositories: { readonly accounts: AccountRepository; readonly balances: BalanceRepository },
+  repositories: {
+    readonly accounts: AccountRepository;
+    readonly balances: BalanceRepository;
+    readonly institutions: InstitutionRepository;
+  },
 ): Promise<Result<{ readonly positionId: string }, AppError>> {
   // Claims only come from settling a failure (ADR-0028 §4).
   if (input.instrumentType === "claim") return err({ code: "invalid_request" });
@@ -47,11 +53,23 @@ export async function addBalance(
     return err({ code: "invalid_request" });
   }
 
+  const issuer = await resolveIssuer(
+    context,
+    {
+      issuerInstitutionId: input.issuerInstitutionId,
+      instrumentType: input.instrumentType,
+      accountInstitutionId: account.institution?.id,
+    },
+    repositories.institutions,
+  );
+  if (!issuer.ok) return issuer;
+
   const positionId = await repositories.balances.addBalance(context.tenantId, {
     accountId: account.id,
     instrumentType: input.instrumentType,
     alias,
     name: input.name,
+    issuerInstitutionId: issuer.value,
     currency: currency.value,
     asOfDate: asOfDate.value,
     principalAmount: input.principalAmount,

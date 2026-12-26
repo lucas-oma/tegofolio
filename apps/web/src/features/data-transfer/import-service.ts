@@ -15,6 +15,7 @@ import { listDepositProductOptions } from "../fixed-income/deposit-product-optio
 import { type DepositRepository } from "../fixed-income/deposit-repository";
 import { type AddDepositInput } from "../fixed-income/deposit-schemas";
 import { addDeposit, prepareDepositTerms } from "../fixed-income/deposit-service";
+import { type InstitutionRepository } from "../institutions/institution-repository";
 import { parseCsv } from "./csv";
 import { createCsvVocabulary } from "./csv-vocabulary";
 import { type DataTransferRepository } from "./data-transfer-repository";
@@ -29,6 +30,7 @@ type ImportDependencies = {
   readonly accounts: AccountRepository;
   readonly data: DataTransferRepository;
   readonly deposits: DepositRepository;
+  readonly institutions: InstitutionRepository;
   readonly cashflows: CashflowRepository;
   readonly loadCalendar: CalendarLoader;
   readonly asOf: IsoDate;
@@ -72,6 +74,7 @@ export async function importDeposits(
     delimiter: parsed.delimiter,
     vocabulary,
     accounts,
+    institutions: await dependencies.institutions.listVisible(context.tenantId),
     productsFor: (jurisdictionCode) =>
       listDepositProductOptions({ jurisdictionCode, language: input.locale, translateType }),
   });

@@ -34,7 +34,7 @@ test("deposits export and import", async ({ page, t, fmt, lang }, testInfo) => {
   expect(download.headers()["content-disposition"]).toContain(t("dataTransfer.files.deposits.fileName"));
   const exported = await download.text();
   expect(exported).toContain(
-    ["account", "institution", "product", "name", "currency", "principal", "annual_rate_percent"]
+    ["account", "institution", "issuer", "product", "name", "currency", "principal", "annual_rate_percent"]
       .map(column)
       .join(delimiter),
   );
@@ -44,6 +44,7 @@ test("deposits export and import", async ({ page, t, fmt, lang }, testInfo) => {
         [
           "Cuenta principal",
           "Banco Nacional de Fomento",
+          "",
           fmt.product("py", "cda"),
           "CDA casa",
           "PYG",

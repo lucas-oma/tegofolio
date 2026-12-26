@@ -79,7 +79,8 @@
     "terms_not_available": "Las condiciones de ese depósito no se pueden usar: ya venció para esa fecha o está en otra moneda.",
     "ends_before_start": "El último día no puede ser anterior al primero.",
     "no_products_chosen": "Elegí al menos un producto.",
-    "no_place_chosen": "Elegí al menos una entidad o cuenta."
+    "no_place_chosen": "Elegí al menos una entidad o cuenta.",
+    "product_at_failed_institution": "La entidad de este producto está en resolución. Para cambiarlo, primero deshacé la quiebra o marcá la entidad como activa."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -469,7 +470,9 @@
       "unknown_product": "Producto desconocido para esa cuenta",
       "invalid_value": "Valor no válido en {column}",
       "invalid_terms": "Condiciones imposibles (revisá fechas y capital)",
-      "duplicate": "Ya existe una inversión igual en esa cuenta"
+      "duplicate": "Ya existe una inversión igual en esa cuenta",
+      "unknown_issuer": "No encontramos esa entidad emisora",
+      "ambiguous_issuer": "Hay más de una entidad emisora con ese nombre"
     },
     "columns": {
       "account": "Cuenta",
@@ -496,7 +499,8 @@
       "type": "Movimiento",
       "id": "Identificador",
       "corrects": "Corrige a",
-      "note": "Nota"
+      "note": "Nota",
+      "issuer": "Emisor"
     },
     "depositStatus": {
       "open": "Vigente",
@@ -974,5 +978,13 @@
       "cameFrom": "Viene de {institution}, desde el {date}.",
       "undo": "Deshacer traspaso"
     }
+  },
+  "products": {
+    "issuer": "¿Quién lo emitió?",
+    "sameIssuer": "{institution} (la entidad de la cuenta)",
+    "noIssuer": "Sin entidad",
+    "issuerHint": "Si lo tenés en una casa de bolsa, elegí la entidad que te debe el dinero. De ella dependen el seguro y la concentración.",
+    "issuedBy": "Emitido por {institution}",
+    "saveIssuer": "Guardar emisor"
   }
 }

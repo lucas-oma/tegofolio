@@ -160,6 +160,7 @@ async function add(
     }),
     {
       accounts: createAccountRepository(connection.db),
+      institutions: createInstitutionRepository(connection.db),
       balances: createBalanceRepository(connection.db),
     },
   );
@@ -362,6 +363,7 @@ describe("a frozen institution (ADR-0028 §3)", () => {
       }),
       {
         accounts: createAccountRepository(connection.db),
+        institutions: createInstitutionRepository(connection.db),
         deposits: createDepositRepository(connection.db),
         cashflows,
         loadCalendar,
@@ -799,6 +801,7 @@ describe("payments after a failure (ADR-0028 §5)", () => {
       }),
       {
         accounts: createAccountRepository(connection.db),
+        institutions: createInstitutionRepository(connection.db),
         deposits: createDepositRepository(connection.db),
         cashflows: createCashflowRepository(connection.db),
         loadCalendar,
@@ -914,6 +917,7 @@ describe("moving to an acquirer (ADR-0028 §6)", () => {
       }),
       {
         accounts: createAccountRepository(connection.db),
+        institutions: createInstitutionRepository(connection.db),
         deposits: createDepositRepository(connection.db),
         cashflows: cashflows(),
         loadCalendar,

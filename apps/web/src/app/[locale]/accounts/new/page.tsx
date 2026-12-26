@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { ACCOUNT_KINDS, INSTITUTION_TYPES } from "@tego/core";
-import { PACK_CATALOG } from "@tego/jurisdictions-loader/catalog";
+import { ACCOUNT_KINDS } from "@tego/core";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { AppShell } from "../../../../components/shell/app-shell";
 import { NewAccountForm } from "../../../../features/accounts/components/new-account-form";
+import { listInstitutionChoices } from "../../../../features/institutions/institution-options";
 import { createInstitutionRepository } from "../../../../features/institutions/institution-repository";
 import { listInstitutions } from "../../../../features/institutions/institution-service";
 import { redirect } from "../../../../i18n/navigation";
@@ -22,24 +22,13 @@ export default async function NewAccountPage() {
   }
   const t = await getTranslations();
   const institutions = await listInstitutions(context.value, createInstitutionRepository(getDatabase()));
-  const countryNames = new Intl.DisplayNames([locale], { type: "region" });
+  const choices = await listInstitutionChoices(institutions.ok ? institutions.value : [], locale);
 
   return (
     <AppShell>
       <NewAccountForm
-        institutions={(institutions.ok ? institutions.value : []).map((institution) => ({
-          value: institution.id,
-          label: `${institution.name} · ${t(`institutionTypes.${institution.type}`)}`,
-        }))}
-        institutionTypes={INSTITUTION_TYPES.map((type) => ({
-          value: type,
-          label: t(`institutionTypes.${type}`),
-        }))}
+        {...choices}
         accountKinds={ACCOUNT_KINDS.map((kind) => ({ value: kind, label: t(`accountKinds.${kind}`) }))}
-        jurisdictions={PACK_CATALOG.map(({ code }) => ({
-          value: code,
-          label: countryNames.of(code.toUpperCase()) ?? code,
-        }))}
       />
     </AppShell>
   );

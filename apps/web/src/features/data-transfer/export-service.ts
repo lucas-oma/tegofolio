@@ -64,6 +64,7 @@ export async function buildExport(
         deposits.push({
           accountName: row.accountName,
           institutionName: row.institutionName,
+          issuerName: row.issuerName,
           productLabel: getProductLabel({ ...row, language: input.locale, translateType }),
           name: row.name,
           terms: parsed.value.terms,

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { AddBalanceForm, type ProductOption } from "../../balances/components/add-balance-form";
 import { AddDebtForm } from "../../balances/components/add-debt-form";
 import { AddDepositForm, type DepositProductOption } from "../../fixed-income/components/add-deposit-form";
+import { type IssuerChoices } from "./issuer-field";
 
 type AddProductPanelProps = {
   readonly accountId: string;
@@ -16,6 +17,7 @@ type AddProductPanelProps = {
   readonly currencies: readonly string[];
   readonly defaultCurrency: string;
   readonly today: string;
+  readonly issuers: IssuerChoices;
 };
 
 /** Adds a product with its full terms (payments are calculated) or just its balance, or a debt. */
@@ -42,11 +44,11 @@ export function AddProductPanel(props: AddProductPanelProps) {
         className="self-start"
       />
       {mode === "terms" ? (
-        <AddDepositForm {...shared} products={props.depositProducts} />
+        <AddDepositForm {...shared} products={props.depositProducts} issuers={props.issuers} />
       ) : mode === "debt" ? (
         <AddDebtForm {...shared} />
       ) : (
-        <AddBalanceForm {...shared} products={props.balanceProducts} />
+        <AddBalanceForm {...shared} products={props.balanceProducts} issuers={props.issuers} />
       )}
     </div>
   );

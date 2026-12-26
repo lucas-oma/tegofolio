@@ -79,7 +79,8 @@
     "terms_not_available": "That deposit's terms can't be used: it had already matured by that date or it's in another currency.",
     "ends_before_start": "The last day can't be before the first.",
     "no_products_chosen": "Choose at least one product.",
-    "no_place_chosen": "Choose at least one institution or account."
+    "no_place_chosen": "Choose at least one institution or account.",
+    "product_at_failed_institution": "This product's institution is in resolution. To change the product, first undo the failure or mark the institution as active."
   },
   "shell": {
     "navigation": "Main navigation",
@@ -469,7 +470,9 @@
       "unknown_product": "Unknown product for that account",
       "invalid_value": "Invalid value in {column}",
       "invalid_terms": "Impossible terms (check dates and principal)",
-      "duplicate": "The same investment already exists in that account"
+      "duplicate": "The same investment already exists in that account",
+      "unknown_issuer": "We couldn't find that issuer",
+      "ambiguous_issuer": "More than one institution has that name"
     },
     "columns": {
       "account": "Account",
@@ -496,7 +499,8 @@
       "type": "Activity",
       "id": "Identifier",
       "corrects": "Corrects",
-      "note": "Note"
+      "note": "Note",
+      "issuer": "Issuer"
     },
     "depositStatus": {
       "open": "Active",
@@ -974,5 +978,13 @@
       "cameFrom": "Came from {institution}, on {date}.",
       "undo": "Undo move"
     }
+  },
+  "products": {
+    "issuer": "Who issued it?",
+    "sameIssuer": "{institution} (the account's institution)",
+    "noIssuer": "No institution",
+    "issuerHint": "If you keep it at a broker, choose the institution that owes you the money. Its insurance and concentration depend on it.",
+    "issuedBy": "Issued by {institution}",
+    "saveIssuer": "Save issuer"
   }
 }

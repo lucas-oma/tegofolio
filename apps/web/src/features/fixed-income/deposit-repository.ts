@@ -2,6 +2,7 @@
 import { type CurrencyCode, type InstrumentType, type IsoDate, type TenantId } from "@tego/core";
 import { accounts, institutions, instruments, positions, type Database } from "@tego/db";
 import { and, eq, isNull } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 /** A new fixed-rate instrument and the position that holds it. */
 export type NewDeposit = {
@@ -9,6 +10,8 @@ export type NewDeposit = {
   readonly instrumentType: InstrumentType;
   readonly alias: { readonly key: string; readonly jurisdictionCode: string } | null;
   readonly name: string;
+  /** `null` when the account's institution owes it. */
+  readonly issuerInstitutionId: string | null;
   readonly currency: CurrencyCode;
   /** Stored terms (`schemaVersion: 1`), already validated. */
   readonly terms: Record<string, unknown>;
@@ -22,6 +25,8 @@ export type DepositDetails = {
   readonly accountId: string;
   readonly accountName: string;
   readonly institutionName: string | null;
+  /** Who owes it, when it isn't the account's institution. */
+  readonly issuerName: string | null;
   readonly instrument: {
     readonly name: string;
     readonly instrumentType: string;
@@ -59,6 +64,7 @@ export function createDepositRepository(db: Database) {
             aliasJurisdictionCode: input.alias?.jurisdictionCode ?? null,
             name: input.name,
             currency: input.currency,
+            issuerInstitutionId: input.issuerInstitutionId,
             valuationMode: "accrual",
             terms: input.terms,
             startDate: input.startDate,
@@ -76,12 +82,14 @@ export function createDepositRepository(db: Database) {
     },
 
     async findDeposit(tenantId: TenantId, positionId: string): Promise<DepositDetails | undefined> {
+      const issuers = alias(institutions, "issuer");
       const [row] = await db
         .select({
           positionId: positions.id,
           accountId: accounts.id,
           accountName: accounts.name,
           institutionName: institutions.name,
+          issuerName: issuers.name,
           name: instruments.name,
           instrumentType: instruments.instrumentType,
           aliasKey: instruments.aliasKey,
@@ -93,6 +101,7 @@ export function createDepositRepository(db: Database) {
         .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
         .innerJoin(accounts, eq(positions.accountId, accounts.id))
         .leftJoin(institutions, eq(accounts.institutionId, institutions.id))
+        .leftJoin(issuers, eq(instruments.issuerInstitutionId, issuers.id))
         .where(
           and(
             eq(positions.tenantId, tenantId),
@@ -103,8 +112,8 @@ export function createDepositRepository(db: Database) {
         )
         .limit(1);
       if (row === undefined) return undefined;
-      const { positionId: id, accountId, accountName, institutionName, ...instrument } = row;
-      return { positionId: id, accountId, accountName, institutionName, instrument };
+      const { positionId: id, accountId, accountName, institutionName, issuerName, ...instrument } = row;
+      return { positionId: id, accountId, accountName, institutionName, issuerName, instrument };
     },
   };
 }

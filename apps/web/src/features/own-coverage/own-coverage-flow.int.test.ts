@@ -124,6 +124,7 @@ async function add(
     }),
     {
       accounts: createAccountRepository(connection.db),
+      institutions: createInstitutionRepository(connection.db),
       balances: createBalanceRepository(connection.db),
     },
   );

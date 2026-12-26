@@ -13,6 +13,7 @@ import { getRequestTenantContext } from "../../server/request-tenant-context";
 import { createAccountRepository } from "../accounts/account-repository";
 import { createCashflowRepository } from "../fixed-income/cashflow-repository";
 import { createDepositRepository } from "../fixed-income/deposit-repository";
+import { createInstitutionRepository } from "../institutions/institution-repository";
 import { createDataTransferRepository } from "./data-transfer-repository";
 import { importDeposits } from "./import-service";
 import { type ImportPreview } from "./import-types";
@@ -42,6 +43,7 @@ export async function importDepositsAction(
       accounts: createAccountRepository(db),
       data: createDataTransferRepository(db),
       deposits: createDepositRepository(db),
+      institutions: createInstitutionRepository(db),
       cashflows: createCashflowRepository(db),
       loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
       asOf: getBusinessDate({ now: new Date(), timeZone: getServerEnv().BUSINESS_TIME_ZONE }),

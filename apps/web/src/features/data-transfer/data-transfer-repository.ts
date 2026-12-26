@@ -2,6 +2,7 @@
 import { type TenantId } from "@tego/core";
 import { accounts, activities, institutions, instruments, positions, type Database } from "@tego/db";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 import { isNotTransferred } from "../fixed-income/is-not-transferred";
 
@@ -10,12 +11,14 @@ export function createDataTransferRepository(db: Database) {
   return {
     /** Every deposit valued from its terms, with its account, institution and whether it was renewed. */
     async listDepositsForExport(tenantId: TenantId) {
+      const issuers = alias(institutions, "issuer");
       return db
         .select({
           positionId: positions.id,
           accountId: accounts.id,
           accountName: accounts.name,
           institutionName: institutions.name,
+          issuerName: issuers.name,
           instrumentType: instruments.instrumentType,
           aliasKey: instruments.aliasKey,
           aliasJurisdictionCode: instruments.aliasJurisdictionCode,
@@ -28,6 +31,7 @@ export function createDataTransferRepository(db: Database) {
         .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
         .innerJoin(accounts, eq(positions.accountId, accounts.id))
         .leftJoin(institutions, eq(accounts.institutionId, institutions.id))
+        .leftJoin(issuers, eq(instruments.issuerInstitutionId, issuers.id))
         .where(
           and(
             eq(positions.tenantId, tenantId),

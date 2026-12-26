@@ -38,6 +38,8 @@ export type NewBalanceInput = {
   readonly instrumentType: InstrumentType;
   readonly alias: { readonly key: string; readonly jurisdictionCode: string } | null;
   readonly name: string;
+  /** `null` when the account's institution owes it. */
+  readonly issuerInstitutionId: string | null;
   readonly currency: CurrencyCode;
   readonly asOfDate: IsoDate;
   /** Decimal strings, never floats. */
@@ -77,6 +79,7 @@ export function createBalanceRepository(db: Database) {
             aliasJurisdictionCode: input.alias?.jurisdictionCode ?? null,
             name: input.name,
             currency: input.currency,
+            issuerInstitutionId: input.issuerInstitutionId,
             valuationMode: "manual_price",
             terms: input.annualRate === null ? {} : { nominalAnnualRate: input.annualRate },
             maturityDate: input.maturityDate,

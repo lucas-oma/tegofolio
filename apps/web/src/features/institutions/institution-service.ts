@@ -14,11 +14,21 @@ export async function listInstitutions(
   return ok(await institutions.listVisible(context.tenantId));
 }
 
-/** Adds an institution missing from the official list; it's visible only to this household. */
+/**
+ * Adds an institution missing from the official list; it's visible only to this household. One it already
+ * added with the same name, type and country is used again, so sending a form twice doesn't repeat it.
+ */
 export async function addInstitution(
   context: TenantContext,
   input: AddInstitutionInput,
   institutions: InstitutionRepository,
 ): Promise<Result<VisibleInstitution, AppError>> {
-  return ok(await institutions.createOwn(context.tenantId, input));
+  const existing = (await institutions.listVisible(context.tenantId)).find(
+    ({ origin, name, type, jurisdictionCode }) =>
+      origin === "user" &&
+      name.toLowerCase() === input.name.toLowerCase() &&
+      type === input.type &&
+      jurisdictionCode === input.jurisdictionCode,
+  );
+  return ok(existing ?? (await institutions.createOwn(context.tenantId, input)));
 }

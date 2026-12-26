@@ -311,6 +311,7 @@ describe("adding a deposit with terms", () => {
   const add = (context: TenantContext, value: ReturnType<typeof input>) =>
     addDeposit(context, value, {
       accounts: createAccountRepository(connection.db),
+      institutions: createInstitutionRepository(connection.db),
       deposits: createDepositRepository(connection.db),
       cashflows,
       loadCalendar,
