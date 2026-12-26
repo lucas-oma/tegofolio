@@ -229,6 +229,22 @@
     "realizedGain": {
       "term": "Ganancia de lo vendido",
       "definition": "Lo que ganaste o perdiste en lo que ya vendiste: el total de la venta menos lo que te costaron esas unidades, con comisiones."
+    },
+    "inflation": {
+      "term": "Inflación",
+      "definition": "Cuánto suben los precios. Si tu plata crece menos que la inflación, con ella podés comprar menos que antes."
+    },
+    "volatility": {
+      "term": "Volatilidad",
+      "definition": "Cuánto se mueve el precio en un año típico, para arriba o para abajo. Más alta significa menos previsible."
+    },
+    "largestFall": {
+      "term": "Mayor caída",
+      "definition": "Lo máximo que bajó desde un punto alto hasta el punto más bajo que vino después."
+    },
+    "sharpeRatio": {
+      "term": "Ratio de Sharpe",
+      "definition": "Cuánto rindió por encima de una tasa sin riesgo, por cada punto de volatilidad. Más alto significa que el riesgo se pagó mejor."
     }
   },
   "instrumentTypes": {
@@ -1367,5 +1383,53 @@
     "total": "Total",
     "note": "Los montos recibidos ya tienen descontado el impuesto retenido. Solo cuenta la parte de tu hogar. Los intereses de cuentas de ahorro no aparecen, porque ahí solo cargás el saldo. Los dividendos futuros no se estiman.",
     "calendar": "Ver cada pago en el calendario"
+  },
+  "performance": {
+    "title": "Rendimiento",
+    "view": "Ver rendimiento",
+    "lead": "Qué te hizo ganar más, y cómo te fue comparado con la inflación.",
+    "empty": "Cuando cargues un depósito con sus condiciones, o una acción, un fondo o una cripto, vas a ver acá cuánto ganaste.",
+    "period": "Período",
+    "periods": {
+      "twelve_months": "12 meses",
+      "this_year": "Este año",
+      "all": "Desde el inicio"
+    },
+    "gains": "Qué te hizo ganar más",
+    "by": "Agrupar por",
+    "groupings": {
+      "product": "Producto",
+      "account": "Cuenta",
+      "type": "Tipo"
+    },
+    "noGains": "Todavía no hay ganancias para mostrar en este período.",
+    "total": "Total",
+    "gainsNote": "En {currency}, solo la parte de tu hogar. Incluye intereses, dividendos, cambios de precio, y lo que sumó o restó el tipo de cambio.",
+    "leftOut": {
+      "missing_data": "No están en la lista, porque falta un precio, lo que costaron o cuándo los compraste: {products}.",
+      "missing_fx_rate": "No están en la lista, porque falta el tipo de cambio de alguna fecha: {products}."
+    },
+    "comparisons": "Comparaciones",
+    "comparisonsNote": "Cuánto tendrías hoy si hubieras puesto y retirado la misma plata, en las mismas fechas, y hubiera crecido igual que cada una. Es lo que pasó, no lo que va a pasar.",
+    "inCurrency": "en {currency}",
+    "differenceSince": "de diferencia, desde el {date}",
+    "yours": "Lo que tenés",
+    "withInflation": "Si hubiera seguido la inflación",
+    "withProduct": "Si todo hubiera estado en {name}",
+    "yearly": "{rate} anual",
+    "productNote": "Desde que lo tenés. Incluye todos los productos de esta página.",
+    "inflationMissing": {
+      "no_index": "Todavía no tenemos los datos oficiales de inflación en {currency}.",
+      "not_covered": "Los datos oficiales de inflación en {currency} no cubren todas las fechas de este período."
+    },
+    "inflationSource": "Fuente: {publisher}, datos hasta {month}",
+    "risk": "Cuánto suben y bajan",
+    "dates": "del {from} al {to}",
+    "riskDates": "Con precios del {from} al {to}, y sus dividendos.",
+    "riskFreeRate": "Tasa sin riesgo anual (%)",
+    "riskFreeHint": "Lo que pagaría algo muy seguro, por ejemplo 4,5. Se usa para calcular el ratio de Sharpe.",
+    "calculate": "Calcular",
+    "withoutRisk": "Hacen falta unos tres meses de precios seguidos, desde que lo tenés, para calcularlo: {products}.",
+    "note": "No incluye inmuebles ni objetos de valor, ni cuentas donde solo cargás el saldo. No es una recomendación de inversión."
   }
 }

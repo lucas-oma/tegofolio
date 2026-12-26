@@ -99,7 +99,11 @@ export async function addInvestment(
   return ok({ positionId });
 }
 
-function toReturnsInput(history: UnitHistory, asOf: IsoDate): Parameters<typeof calculateUnitReturns>[0] {
+/** An investment's history, as the core calculations take it. */
+export function toReturnsInput(
+  history: UnitHistory,
+  asOf: IsoDate,
+): Parameters<typeof calculateUnitReturns>[0] {
   const { currency, opening, entries, hasEarlierUnits } = history;
   return {
     currency,

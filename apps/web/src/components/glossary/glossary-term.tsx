@@ -18,7 +18,11 @@ export type GlossaryKey =
   | "twr"
   | "averageCost"
   | "unrealizedGain"
-  | "realizedGain";
+  | "realizedGain"
+  | "inflation"
+  | "volatility"
+  | "largestFall"
+  | "sharpeRatio";
 
 /** A technical term with its plain-language definition from the message catalog. */
 export function GlossaryTerm({ termKey }: { readonly termKey: GlossaryKey }) {

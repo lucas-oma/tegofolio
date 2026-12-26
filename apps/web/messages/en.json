@@ -229,6 +229,22 @@
     "realizedGain": {
       "term": "Gain on what you sold",
       "definition": "What you gained or lost on what you already sold: the total of the sale minus what those units cost you, fees included."
+    },
+    "inflation": {
+      "term": "Inflation",
+      "definition": "How much prices rise. If your money grows less than inflation, it buys less than before."
+    },
+    "volatility": {
+      "term": "Volatility",
+      "definition": "How much the price moves in a typical year, up or down. Higher means less predictable."
+    },
+    "largestFall": {
+      "term": "Largest fall",
+      "definition": "The most it dropped from a high point to the lowest point after it."
+    },
+    "sharpeRatio": {
+      "term": "Sharpe ratio",
+      "definition": "How much it returned above a risk-free rate, for each point of volatility. Higher means the risk paid off better."
     }
   },
   "instrumentTypes": {
@@ -1367,5 +1383,53 @@
     "total": "Total",
     "note": "Amounts received already have the withheld tax taken off. Only your household's part counts. Interest from savings accounts isn't shown, because you only enter their balance. Future dividends aren't estimated.",
     "calendar": "See each payment in the calendar"
+  },
+  "performance": {
+    "title": "Performance",
+    "view": "See performance",
+    "lead": "What earned you the most, and how you did compared with inflation.",
+    "empty": "Once you add a deposit with its terms, or a share, fund or coin, you'll see here how much you earned.",
+    "period": "Period",
+    "periods": {
+      "twelve_months": "12 months",
+      "this_year": "This year",
+      "all": "From the start"
+    },
+    "gains": "What earned you the most",
+    "by": "Group by",
+    "groupings": {
+      "product": "Product",
+      "account": "Account",
+      "type": "Type"
+    },
+    "noGains": "There are no gains to show in this period yet.",
+    "total": "Total",
+    "gainsNote": "In {currency}, only your household's part. Includes interest, dividends, price changes, and what the exchange rate added or took away.",
+    "leftOut": {
+      "missing_data": "Not in the list, because a price, what they cost or when you bought them is missing: {products}.",
+      "missing_fx_rate": "Not in the list, because the exchange rate of some date is missing: {products}."
+    },
+    "comparisons": "Comparisons",
+    "comparisonsNote": "What you'd have today if you had put in and taken out the same money, on the same dates, and it had grown like each of these. It's what happened, not what will happen.",
+    "inCurrency": "in {currency}",
+    "differenceSince": "difference, since {date}",
+    "yours": "What you have",
+    "withInflation": "If it had followed inflation",
+    "withProduct": "If everything had been in {name}",
+    "yearly": "{rate} a year",
+    "productNote": "Since you've had it. Includes every product on this page.",
+    "inflationMissing": {
+      "no_index": "We don't have the official inflation figures for {currency} yet.",
+      "not_covered": "The official inflation figures for {currency} don't cover every date in this period."
+    },
+    "inflationSource": "Source: {publisher}, figures until {month}",
+    "risk": "How much they go up and down",
+    "dates": "from {from} to {to}",
+    "riskDates": "With prices from {from} to {to}, and their dividends.",
+    "riskFreeRate": "Yearly risk-free rate (%)",
+    "riskFreeHint": "What something very safe would pay, for example 4.5. It's used to work out the Sharpe ratio.",
+    "calculate": "Calculate",
+    "withoutRisk": "It takes about three months of prices in a row, since you've had it, to work this out: {products}.",
+    "note": "Doesn't include property or valuables, or accounts where you only enter the balance. This isn't investment advice."
   }
 }

@@ -97,16 +97,17 @@ type ReturnsInput = {
   readonly positionIds?: readonly string[];
 };
 
-type ReturnsDependencies = {
+export type ReturnsDependencies = {
   readonly returns: ReturnsRepository;
   readonly loadCalendar: CalendarLoader;
   readonly frozen: StoppedDeposits;
 };
 
-async function loadValuations(
+/** Valuations of the household's deposits, following what a settled failure did to them. */
+export async function loadDepositValuations(
   input: ReturnsInput,
   dependencies: ReturnsDependencies,
-): Promise<readonly FixedIncomeValuation[]> {
+): Promise<readonly { readonly positionId: string; readonly valuation: FixedIncomeValuation }[]> {
   const deposits = await dependencies.returns.listDepositsForReturns(input.tenantId, {
     ...(input.accountId === undefined ? {} : { accountId: input.accountId }),
     ...(input.positionId === undefined ? {} : { positionId: input.positionId }),
@@ -114,11 +115,21 @@ async function loadValuations(
   });
   return (await toValuations(deposits, dependencies.loadCalendar, dependencies.frozen)).map(
     ({ deposit, valuation }) => {
-      const points = dependencies.frozen.get(deposit.positionId)?.points;
-      return points === undefined ? valuation : createSettledValuation(valuation, points);
+      const { positionId } = deposit;
+      const points = dependencies.frozen.get(positionId)?.points;
+      return {
+        positionId,
+        valuation: points === undefined ? valuation : createSettledValuation(valuation, points),
+      };
     },
   );
 }
+
+const loadValuations = async (
+  input: ReturnsInput,
+  dependencies: ReturnsDependencies,
+): Promise<readonly FixedIncomeValuation[]> =>
+  (await loadDepositValuations(input, dependencies)).map(({ valuation }) => valuation);
 
 /**
  * XIRR and TWR of the household's deposits valued from their terms, one result per currency (ADR-0023).

@@ -14,10 +14,12 @@ type AddressSelectorProps = {
   /** The address each choice opens is `path?parameter=value`. */
   readonly path: string;
   readonly parameter: string;
+  /** The page's other options, which stay as they are. */
+  readonly keep?: Readonly<Record<string, string>>;
 };
 
 /** Chooses what a page shows. The choice is in the address, so it can be opened again. */
-export function AddressSelector({ options, value, label, path, parameter }: AddressSelectorProps) {
+export function AddressSelector({ options, value, label, path, parameter, keep }: AddressSelectorProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   return (
@@ -26,7 +28,7 @@ export function AddressSelector({ options, value, label, path, parameter }: Addr
       value={value}
       onValueChange={(next) => {
         startTransition(() => {
-          router.replace(`${path}?${new URLSearchParams({ [parameter]: next }).toString()}`, {
+          router.replace(`${path}?${new URLSearchParams({ ...keep, [parameter]: next }).toString()}`, {
             scroll: false,
           });
         });
