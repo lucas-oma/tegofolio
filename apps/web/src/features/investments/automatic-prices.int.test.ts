@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
+  addDays,
   createMoney,
   err,
   ok,
@@ -251,6 +252,17 @@ describe("choosing an automatic price", () => {
     expect(codeOf(await follow(ana, coin, "btc", provider))).toBe("ok");
     expect(await listPrices(ana, fund)).toEqual([["2026-12-24", "40", "automatic"]]);
     expect(await listPrices(ana, coin)).toEqual([["2026-12-24", "90000", "automatic"]]);
+  });
+
+  it("saves a coin's whole history, and reads what's near the time it was held", async () => {
+    const ana = await createHousehold("Ana");
+    const coin = await add(ana, { instrumentType: "crypto" });
+    const days = Array.from({ length: 2500 }, (_, index) => addDays(toDate("2026-12-25"), -index));
+    const { provider } = createSource({ "crypto:COIN": Object.fromEntries(days.map((day) => [day, "5"])) });
+    expect(codeOf(await follow(ana, coin, "COIN", provider))).toBe("ok");
+    expect(await connection.db.$count(prices)).toBe(2500);
+    // Held since 1 January, with 100 days before that.
+    expect((await listPrices(ana, coin)).at(-1)).toEqual(["2025-09-23", "5", "automatic"]);
   });
 
   it("keeps the last price when going back to typing them", async () => {

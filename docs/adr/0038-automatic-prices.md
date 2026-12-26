@@ -58,6 +58,9 @@ prices would be asked for first every day.
 - **A fifth of the daily limit, up to five requests, is left for searches.** Searches aren't counted: if they use more, the
   source refuses and the job stops after two refusals in a row. A symbol asked for counts even if it failed, and goes to
   the back of the queue.
+- **Tried with a real key:** shares, ETFs and mutual funds answer with 100 days; coins with their whole history (over
+  6,000 days). It's saved once, when the coin is chosen, and the job then saves the latest 100 days. Only prices from
+  100 days before the product was held are read.
 - **Going back to typed prices keeps the latest one,** saved as typed. Earlier automatic ones stop showing.
 - **The split question** appears for 30 days, never for coins, and goes away when a split is recorded within 7 days of the
   jump.

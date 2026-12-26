@@ -15,7 +15,7 @@ import {
   type UnitIncome,
 } from "@tego/core";
 import { activities, holdingsSnapshots, instruments, positions, prices, type Database } from "@tego/db";
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { groupBy } from "../../server/group-by";
 import { isNotReversed } from "../fixed-income/reverse-activities";
@@ -67,6 +67,9 @@ function toEntry(row: typeof activities.$inferSelect, currency: CurrencyCode): R
       return [];
   }
 }
+
+/** Enough to have a price on the first day, even if the source was late. */
+const PRICE_DAYS_BEFORE_HELD = 100;
 
 type StoredPrice = { readonly priceDate: string; readonly price: string };
 
@@ -146,6 +149,7 @@ export async function loadUnitHistories(
     await executor
       .select({ instrumentId: instruments.id, priceDate: prices.priceDate, price: prices.price })
       .from(instruments)
+      .innerJoin(positions, eq(positions.instrumentId, instruments.id))
       .innerJoin(
         prices,
         and(
@@ -158,7 +162,9 @@ export async function loadUnitHistories(
       .where(
         and(
           eq(instruments.tenantId, tenantId),
-          inArray(instruments.id, [...new Set(held.map(({ instrumentId }) => instrumentId))]),
+          inArray(positions.id, ids),
+          // A coin can have many years of prices from before it was held.
+          sql`${prices.priceDate} >= ${positions.openedOn} - ${PRICE_DAYS_BEFORE_HELD}::int`,
         ),
       ),
     ({ instrumentId }) => instrumentId,

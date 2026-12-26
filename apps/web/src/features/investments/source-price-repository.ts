@@ -4,6 +4,8 @@ import { instruments, positions, prices, type Database } from "@tego/db";
 import { type PriceQuote } from "@tego/providers";
 import { and, count, eq, inArray, isNull, sql } from "drizzle-orm";
 
+const ROWS_PER_INSERT = 1_000;
+
 /** Something at least one household follows the price of. */
 export type FollowedSymbol = {
   readonly source: string;
@@ -77,24 +79,26 @@ export function createSourcePriceRepository(db: Database) {
 
     /** Saves prices once per day, correcting those the source changed. */
     async savePrices(quotes: readonly PriceQuote[]): Promise<void> {
-      if (quotes.length === 0) return;
-      await db
-        .insert(prices)
-        .values(
-          quotes.map(({ source, symbol, date, price }) => ({
-            origin: "provider",
-            source,
-            symbol,
-            currency: price.currency,
-            priceDate: date,
-            price: price.amount.toFixed(),
-          })),
-        )
-        .onConflictDoUpdate({
-          target: [prices.source, prices.symbol, prices.currency, prices.priceDate],
-          set: { price: sql`excluded.price`, updatedAt: sql`now()` },
-          setWhere: sql`${prices.price} <> excluded.price`,
-        });
+      // In parts, because a coin can come with its whole history and a statement takes a limited number of values.
+      for (let start = 0; start < quotes.length; start += ROWS_PER_INSERT) {
+        await db
+          .insert(prices)
+          .values(
+            quotes.slice(start, start + ROWS_PER_INSERT).map(({ source, symbol, date, price }) => ({
+              origin: "provider",
+              source,
+              symbol,
+              currency: price.currency,
+              priceDate: date,
+              price: price.amount.toFixed(),
+            })),
+          )
+          .onConflictDoUpdate({
+            target: [prices.source, prices.symbol, prices.currency, prices.priceDate],
+            set: { price: sql`excluded.price`, updatedAt: sql`now()` },
+            setWhere: sql`${prices.price} <> excluded.price`,
+          });
+      }
     },
   };
 }

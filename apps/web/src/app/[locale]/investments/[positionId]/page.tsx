@@ -48,6 +48,8 @@ export const dynamic = "force-dynamic";
 
 /** After this many days a price is marked as old. */
 const OLD_PRICE_DAYS = 30;
+/** The latest prices listed. */
+const LISTED_PRICES = 100;
 
 type InvestmentPageProps = { readonly params: Promise<{ positionId: string }> };
 
@@ -321,7 +323,7 @@ export default async function InvestmentPage({ params }: InvestmentPageProps) {
           <summary className="cursor-pointer text-sm font-medium">{t("investments.priceHistory")}</summary>
           <Card className="mt-4">
             <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto pr-2 text-sm" tabIndex={0}>
-              {history.prices.map((price) => (
+              {history.prices.slice(0, LISTED_PRICES).map((price) => (
                 <li key={price.date} className="flex items-baseline justify-between gap-4">
                   <span className="text-muted-foreground">
                     {date(price.date)}

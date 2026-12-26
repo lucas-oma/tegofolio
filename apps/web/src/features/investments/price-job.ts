@@ -11,6 +11,9 @@ const calculateReserve = (dailyRequests: number): number => Math.min(5, Math.flo
 /** One refusal can be about a symbol; two in a row mean the limit was reached. */
 const REFUSALS_TO_STOP = 2;
 
+/** Enough to fill missed days. Older ones were saved when the symbol was chosen, if the source has them. */
+const DAYS_TO_SAVE = 100;
+
 /**
  * The daily `prices` batch (ADR-0038): one request per followed symbol, for all households together, those
  * waiting longest first, until the day's requests run out. A symbol counts as asked for even if the request
@@ -39,7 +42,7 @@ export function createPriceBatch(options: {
       await sourcePrices.markChecked(followed, asOf);
       const fetched = await provider.fetchDailyPrices({ ...followed, before: asOf });
       if (fetched.ok) {
-        await sourcePrices.savePrices(fetched.value);
+        await sourcePrices.savePrices(fetched.value.slice(0, DAYS_TO_SAVE));
         processedCount += 1;
         refusals = 0;
         continue;
