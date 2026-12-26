@@ -25,8 +25,8 @@ export const packManifestSchema = z.strictObject({
   code: jurisdictionCodeSchema,
   currency: currencyCodeSchema,
   /** BCP 47 locale used for the pack's own default wording, e.g. `es-PY`. */
-  defaultLocale: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/, { message: "Expected a locale like es-PY" }),
-  version: z.string().regex(/^\d+\.\d+\.\d+$/, { message: "Expected a semantic version" }),
+  defaultLocale: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/, { error: "Expected a locale like es-PY" }),
+  version: z.string().regex(/^\d+\.\d+\.\d+$/, { error: "Expected a semantic version" }),
   status: z.enum(["draft", "beta", "stable"]),
   maintainers: z.array(z.string().min(1)),
   /**

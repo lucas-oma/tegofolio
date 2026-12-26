@@ -5,7 +5,7 @@ import { z } from "zod";
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const currencyCode = z
   .string()
-  .refine((value): value is CurrencyCode => isCurrencyCode(value), { message: "invalid_currency" });
+  .refine((value): value is CurrencyCode => isCurrencyCode(value), { error: "invalid_currency" });
 
 /** Input to mark an institution's status for the household only. */
 export const markInstitutionStatusInputSchema = z

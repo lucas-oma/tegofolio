@@ -50,7 +50,7 @@ export const schemeVersionSchema = z
     coinsurance: z
       .strictObject({
         ratio: decimalStringSchema.refine((ratio) => ratio.greaterThan(0) && ratio.lessThanOrEqualTo(1), {
-          message: 'Co-insurance ratio must be a fraction in (0, 1], e.g. "0.9"',
+          error: 'Co-insurance ratio must be a fraction in (0, 1], e.g. "0.9"',
         }),
         appliesTo: z.enum(COINSURANCE_BASES),
       })
@@ -150,7 +150,7 @@ export const schemeOverrideSchema = z
     source: sourceReferenceSchema,
   })
   .refine((override) => override.type !== "cap_override" || override.cap !== undefined, {
-    message: "A cap_override needs a cap",
+    error: "A cap_override needs a cap",
     path: ["cap"],
   }) satisfies z.ZodType<SchemeOverride>;
 

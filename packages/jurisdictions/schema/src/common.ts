@@ -14,17 +14,17 @@ import { z } from "zod";
 /** `snake_case` identifier used for ids inside packs (series, aliases, institutions…). */
 export const snakeCaseIdSchema = z
   .string()
-  .regex(/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/, { message: "Expected a snake_case identifier" });
+  .regex(/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/, { error: "Expected a snake_case identifier" });
 
 /** Lowercase ISO 3166-1 alpha-2 code identifying a jurisdiction pack. */
 export const jurisdictionCodeSchema = z
   .string()
-  .regex(/^[a-z]{2}$/, { message: "Expected a lowercase ISO 3166-1 alpha-2 code" });
+  .regex(/^[a-z]{2}$/, { error: "Expected a lowercase ISO 3166-1 alpha-2 code" });
 
 /** Scheme id: `UPPERCASE-COUNTRY-ACRONYM` (country code, dash, acronym). */
 export const schemeIdSchema = z
   .string()
-  .regex(/^[A-Z]{2}-[A-Z0-9]+$/, { message: "Expected a scheme id like XX-ACRONYM" });
+  .regex(/^[A-Z]{2}-[A-Z0-9]+$/, { error: "Expected a scheme id like XX-ACRONYM" });
 
 /** `YYYY-MM-DD` calendar date, parsed into an {@link IsoDate}. */
 export const isoDateSchema = z.string().transform((value, context): IsoDate => {
@@ -56,7 +56,7 @@ export const currencyCodeSchema = z.string().transform((value, context): Currenc
  */
 export const decimalStringSchema = z
   .string()
-  .regex(/^-?\d+(\.\d+)?$/, { message: 'Expected a decimal written as a quoted string, e.g. "1234.50"' })
+  .regex(/^-?\d+(\.\d+)?$/, { error: 'Expected a decimal written as a quoted string, e.g. "1234.50"' })
   .transform((value) => new Decimal(value));
 
 /** Non-negative whole number (days, months). */
@@ -71,7 +71,7 @@ export const sourceReferenceSchema = z
   .strictObject({
     document: z
       .string()
-      .regex(/^legal\/[\w./-]+$/, { message: "Documents live in the pack's legal/ folder" })
+      .regex(/^legal\/[\w./-]+$/, { error: "Documents live in the pack's legal/ folder" })
       .optional(),
     url: z.url({ protocol: /^https$/ }).optional(),
     article: z.string().min(1).optional(),
@@ -80,7 +80,7 @@ export const sourceReferenceSchema = z
   })
   .refine(
     (source) => source.document !== undefined || source.url !== undefined || source.todoVerify !== undefined,
-    { message: "A source needs a document, a url, or a todo_verify saying what's missing" },
+    { error: "A source needs a document, a url, or a todo_verify saying what's missing" },
   ) satisfies z.ZodType<SourceReference>;
 
 /** Coverage cap: a fixed amount, a multiple of a parameter series, or unlimited (ADR-0017). */

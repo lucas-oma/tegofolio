@@ -29,7 +29,7 @@ import { z } from "zod";
 
 /** Annual rate as a fraction; above −100% (negative rates exist). */
 const rateSchema = decimalStringSchema.refine((rate: Decimal) => rate.greaterThan(-1), {
-  message: "A rate must be above -1 (−100%)",
+  error: "A rate must be above -1 (−100%)",
 });
 
 const earlyRedemptionSchema = z.discriminatedUnion("type", [
@@ -41,7 +41,7 @@ const earlyRedemptionSchema = z.discriminatedUnion("type", [
     fraction: decimalStringSchema.refine(
       (fraction: Decimal) => fraction.greaterThanOrEqualTo(0) && fraction.lessThanOrEqualTo(1),
       {
-        message: "A fraction must be between 0 and 1",
+        error: "A fraction must be between 0 and 1",
       },
     ),
   }),
@@ -57,7 +57,7 @@ export type CalendarReference = z.output<typeof calendarReferenceSchema>;
 export const storedFixedRateTermsSchema = z.strictObject({
   schemaVersion: z.literal(1),
   principal: decimalStringSchema.refine((amount: Decimal) => amount.greaterThan(0), {
-    message: "Principal must be positive",
+    error: "Principal must be positive",
   }),
   rate: rateSchema,
   startDate: isoDateSchema,

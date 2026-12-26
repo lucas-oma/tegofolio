@@ -57,7 +57,7 @@ export const addDepositInputSchema = depositTermsInputSchema.extend({
   issuerInstitutionId: z.uuid().optional(),
   currency: z
     .string()
-    .refine((value): value is CurrencyCode => isCurrencyCode(value), { message: "invalid_currency" }),
+    .refine((value): value is CurrencyCode => isCurrencyCode(value), { error: "invalid_currency" }),
 });
 export type AddDepositInput = z.infer<typeof addDepositInputSchema>;
 

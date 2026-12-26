@@ -23,7 +23,7 @@ export const addBalanceInputSchema = z.object({
   issuerInstitutionId: z.uuid().optional(),
   currency: z
     .string()
-    .refine((value): value is CurrencyCode => isCurrencyCode(value), { message: "invalid_currency" }),
+    .refine((value): value is CurrencyCode => isCurrencyCode(value), { error: "invalid_currency" }),
   asOfDate: isoDate,
   principalAmount: decimalAmount,
   accruedInterestAmount: decimalAmount.optional(),

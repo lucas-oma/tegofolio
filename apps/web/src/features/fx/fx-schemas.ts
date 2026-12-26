@@ -4,7 +4,7 @@ import { z } from "zod";
 
 const currency = z
   .string()
-  .refine((value): value is CurrencyCode => isCurrencyCode(value), { message: "invalid_currency" });
+  .refine((value): value is CurrencyCode => isCurrencyCode(value), { error: "invalid_currency" });
 
 /** Input to set a manual rate: 1 `base` = `rate` `quote` on `rateDate`. */
 export const setManualRateInputSchema = z
@@ -16,7 +16,7 @@ export const setManualRateInputSchema = z
       .string()
       .trim()
       .regex(/^\d+(\.\d+)?$/)
-      .refine((value) => new Decimal(value).greaterThan(0), { message: "must_be_positive" }),
+      .refine((value) => new Decimal(value).greaterThan(0), { error: "must_be_positive" }),
   })
-  .refine((input) => input.base !== input.quote, { message: "same_currency", path: ["quote"] });
+  .refine((input) => input.base !== input.quote, { error: "same_currency", path: ["quote"] });
 export type SetManualRateInput = z.infer<typeof setManualRateInputSchema>;
