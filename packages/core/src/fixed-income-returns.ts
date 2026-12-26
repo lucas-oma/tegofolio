@@ -154,3 +154,42 @@ export function calculateFixedIncomeReturns(options: {
 
   return { xirr, twr, value };
 }
+
+/** What happened to a settled deposit's money on a date, as fractions of its value (ADR-0028 §5). */
+export type SettlementPoint = {
+  readonly date: IsoDate;
+  /** Reached the holder that day, or paid off their debts. */
+  readonly cashFraction: Decimal;
+  /** Still owed at the end of that day. */
+  readonly remainingFraction: Decimal;
+};
+
+/**
+ * A deposit at a failed institution once its split was confirmed: its value goes on as claims, and falls as
+ * money arrives or a loss is recognised. `points` are in date order, the first on the resolution date.
+ */
+export function createSettledValuation(
+  valuation: FixedIncomeValuation,
+  points: readonly SettlementPoint[],
+): FixedIncomeValuation {
+  const remainingOn = (date: IsoDate): Decimal =>
+    points.findLast((point) => point.date <= date)?.remainingFraction ?? new Decimal(1);
+  return {
+    ...valuation,
+    valueOn: (date) => valuation.valueOn(date).times(remainingOn(date)),
+    amountsOn: (date) => {
+      const { principal, interest } = valuation.amountsOn(date);
+      const remaining = remainingOn(date);
+      return { principal: principal.times(remaining), interest: interest.times(remaining) };
+    },
+    cashReceivedByDate: (asOf) => {
+      const byDate = new Map(valuation.cashReceivedByDate(asOf));
+      const settledValue = valuation.valueOn(asOf);
+      for (const { date, cashFraction } of points) {
+        if (date > asOf || cashFraction.isZero()) continue;
+        byDate.set(date, (byDate.get(date) ?? new Decimal(0)).plus(settledValue.times(cashFraction)));
+      }
+      return byDate;
+    },
+  };
+}

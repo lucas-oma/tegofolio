@@ -201,6 +201,8 @@ export {
 export {
   calculateFixedIncomeReturns,
   createFixedIncomeValuation,
+  createSettledValuation,
+  type SettlementPoint,
   type ExpectedPaymentInput,
   type FixedIncomeReturns,
   type FixedIncomeValuation,
@@ -272,3 +274,13 @@ export {
   type InsuranceTiming,
 } from "./simulate-failure";
 export { payOffDebts, type PayOffDebtsError, type PersonalDebt } from "./pay-off-debts";
+export {
+  buildSettlementPoints,
+  calculateClaimBalance,
+  calculateStagePayouts,
+  type ClaimBalance,
+  type ClaimPayment,
+  type ClaimWriteDown,
+  type PayoutStage,
+  type StageClaimant,
+} from "./claims";
