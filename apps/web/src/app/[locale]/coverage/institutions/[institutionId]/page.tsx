@@ -18,6 +18,7 @@ import { PayoutStages } from "../../../../../features/resolutions/components/pay
 import { RetractStatusForm } from "../../../../../features/resolutions/components/retract-status-form";
 import { SettleForm } from "../../../../../features/resolutions/components/settle-form";
 import { SettledClaimsList } from "../../../../../features/resolutions/components/settled-claims";
+import { TransferredProducts } from "../../../../../features/resolutions/components/transferred-products";
 import { UndoSettlementForm } from "../../../../../features/resolutions/components/undo-settlement-form";
 import { createPayoutStageRepository } from "../../../../../features/resolutions/payout-stage-repository";
 import { listPayoutStages } from "../../../../../features/resolutions/payout-stage-service";
@@ -27,6 +28,7 @@ import {
   getSettlementProposal,
   listSettlementSummaries,
 } from "../../../../../features/resolutions/settlement-service";
+import { createTransferRepository } from "../../../../../features/resolutions/transfer-repository";
 import { formatDecimal } from "../../../../../i18n/format-decimal";
 import { formatIsoDate } from "../../../../../i18n/format-iso-date";
 import { formatMoney } from "../../../../../i18n/format-money";
@@ -90,6 +92,23 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
       asOf: today,
     })
   ).find((entry) => entry.institutionId === institution.id);
+  const resolution = (await coverageDependencies.resolutions.listResolutions(tenantId, today)).find(
+    (entry) => entry.institutionId === institution.id,
+  );
+  const transfers = (await createTransferRepository(db).listTransfers(tenantId)).filter(
+    ({ source, isFromClaim }) => source.institutionId === institution.id && !isFromClaim,
+  );
+  const frozen = coverage.ok ? coverage.value.frozen : undefined;
+  const movable = positions
+    .filter(({ positionId }) => frozen?.get(positionId)?.institutionId === institution.id)
+    .map(({ positionId, instrument }) => ({
+      positionId,
+      name: instrument.name,
+      isDebt: instrument.instrumentType === "liability",
+    }));
+  const acquirers = institutions
+    .filter(({ id }) => id !== institution.id)
+    .map(({ id, name }) => ({ id, name }));
   const typed = ({ amount }: Money) => formatDecimal(amount, { locale: formatLocale });
 
   return (
@@ -120,6 +139,8 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
               positions={positions}
               stopped={await coverageDependencies.resolutions.listStoppedPositions(tenantId, today)}
               today={today}
+              acquirers={acquirers}
+              acquirerId={resolution?.acquirerInstitutionId}
             />
             <div className="flex flex-col gap-1 text-sm">
               <h3 className="font-semibold">{t("settlement.closed")}</h3>
@@ -174,6 +195,18 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
         </Card>
       ) : null}
 
+      {transfers.length === 0 && movable.length === 0 ? null : (
+        <TransferredProducts
+          transfers={transfers}
+          institutionId={institution.id}
+          resolutionDate={resolution?.resolutionDate ?? today}
+          today={today}
+          acquirers={acquirers}
+          acquirerId={resolution?.acquirerInstitutionId ?? ""}
+          products={movable}
+        />
+      )}
+
       {status === "in_resolution" ? (
         <PayoutStages
           institutionId={institution.id}
@@ -223,9 +256,7 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
           <MarkStatusForm
             institutionId={institution.id}
             today={today}
-            acquirers={institutions
-              .filter(({ id }) => id !== institution.id)
-              .map(({ id, name }) => ({ id, name }))}
+            acquirers={acquirers}
             quoteCurrency={quoteCurrency}
             foreignCurrencies={foreignCurrencies}
           />

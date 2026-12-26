@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use server";
 
+import { findBusinessDayCalendar } from "@tego/db";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
@@ -12,9 +13,16 @@ import { getDatabase } from "../../server/database";
 import { getLocaleFromForm } from "../../server/locale-from-form";
 import { getRequestTenantContext } from "../../server/request-tenant-context";
 import { createBalanceRepository } from "../balances/balance-repository";
+import { createCashflowRepository } from "../fixed-income/cashflow-repository";
+import { createDepositRepository } from "../fixed-income/deposit-repository";
 import { createInstitutionRepository } from "../institutions/institution-repository";
 import { createCoverageDependencies } from "../insurance-coverage/create-coverage-dependencies";
-import { recordClaimPayment, setExpectedRecovery, undoClaimPayment } from "./claim-payment-service";
+import {
+  recordClaimPayment,
+  setExpectedRecovery,
+  transferClaim,
+  undoClaimPayment,
+} from "./claim-payment-service";
 import { createPayoutStageRepository } from "./payout-stage-repository";
 import { addPayoutStage, removePayoutStage } from "./payout-stage-service";
 import { createResolutionRepository } from "./resolution-repository";
@@ -26,12 +34,17 @@ import {
   retractInstitutionStatusInputSchema,
   setExpectedRecoveryInputSchema,
   settleInstitutionInputSchema,
+  transferClaimInputSchema,
+  transferPositionsInputSchema,
   undoClaimPaymentInputSchema,
   undoSettlementInputSchema,
+  undoTransferInputSchema,
 } from "./resolution-schemas";
 import { markInstitutionStatus, retractInstitutionStatus } from "./resolution-service";
 import { createSettlementRepository } from "./settlement-repository";
 import { settleInstitution, undoSettlement } from "./settlement-service";
+import { createTransferRepository } from "./transfer-repository";
+import { transferPositions, undoTransfer } from "./transfer-service";
 
 function field(formData: FormData, name: string): string | undefined {
   const value = formData.get(name);
@@ -279,6 +292,87 @@ export async function removePayoutStageAction(
   if (!input.success) return { ok: false, code: "invalid_request" };
   const stages = createPayoutStageRepository(getDatabase());
   const outcome = await removePayoutStage(context.value, input.data.stageId, stages);
+  if (!outcome.ok) return { ok: false, code: outcome.error.code };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Moves what a person is owed to an acquirer. `destination` is `new_savings`, `same_terms/<id>` or `existing/<id>`. */
+export async function transferClaimAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const { locale, formatLocale } = getLocaleFromForm(formData);
+  const amount = parseLocalizedDecimal(field(formData, "amount") ?? "", formatLocale);
+  if (amount === undefined) return { ok: false, code: "invalid_amount" };
+  const [type, positionId] = field(formData, "destination")?.split("/") ?? [];
+  const input = transferClaimInputSchema.safeParse({
+    settlementId: field(formData, "settlementId"),
+    householdMemberId: field(formData, "householdMemberId"),
+    currency: field(formData, "currency"),
+    receivedOn: field(formData, "receivedOn"),
+    amount,
+    acquirerInstitutionId: field(formData, "acquirerInstitutionId"),
+    destination: { type, positionId },
+  });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const db = getDatabase();
+  const t = await getTranslations({ locale, namespace: "instrumentTypes" });
+  const outcome = await transferClaim(context.value, input.data, {
+    settlements: createSettlementRepository(db),
+    balances: createBalanceRepository(db),
+    resolutions: createResolutionRepository(db),
+    institutions: createInstitutionRepository(db),
+    deposits: createDepositRepository(db),
+    cashflows: createCashflowRepository(db),
+    loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
+    savingsName: t("savings_account"),
+    asOf: getToday(),
+  });
+  if (!outcome.ok) return { ok: false, code: outcome.error.code };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Moves whole products to an acquirer. */
+export async function transferPositionsAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const input = transferPositionsInputSchema.safeParse({
+    institutionId: field(formData, "institutionId"),
+    acquirerInstitutionId: field(formData, "acquirerInstitutionId"),
+    transferredOn: field(formData, "transferredOn"),
+    positionIds: formData.getAll("positionId"),
+  });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const db = getDatabase();
+  const outcome = await transferPositions(context.value, input.data, {
+    transfers: createTransferRepository(db),
+    institutions: createInstitutionRepository(db),
+    resolutions: createResolutionRepository(db),
+    asOf: getToday(),
+  });
+  if (!outcome.ok) return { ok: false, code: outcome.error.code };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Puts a moved product back at the failed institution. */
+export async function undoTransferAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const input = undoTransferInputSchema.safeParse({ positionId: field(formData, "positionId") });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const transfers = createTransferRepository(getDatabase());
+  const outcome = await undoTransfer(context.value, input.data.positionId, transfers);
   if (!outcome.ok) return { ok: false, code: outcome.error.code };
   revalidatePath("/", "layout");
   return { ok: true };

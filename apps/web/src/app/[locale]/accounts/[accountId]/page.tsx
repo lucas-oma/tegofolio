@@ -37,6 +37,7 @@ import { AddProductPanel } from "../../../../features/products/components/add-pr
 import { listStoppedDeposits } from "../../../../features/resolutions/claim-payment-service";
 import { createResolutionRepository } from "../../../../features/resolutions/resolution-repository";
 import { createSettlementRepository } from "../../../../features/resolutions/settlement-repository";
+import { createTransferRepository } from "../../../../features/resolutions/transfer-repository";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
 import { formatMoney } from "../../../../i18n/format-money";
 import { formatPercent } from "../../../../i18n/format-percent";
@@ -110,6 +111,11 @@ export default async function AccountPage({ params }: AccountPageProps) {
           asOf: today,
         });
 
+  const origins = new Map(
+    (await createTransferRepository(db).listTransfers(context.value.tenantId)).map(
+      (transfer) => [transfer.positionId, transfer] as const,
+    ),
+  );
   const returns = await calculateReturnsByCurrency(
     { tenantId: context.value.tenantId, asOf: today, accountId: account.id },
     {
@@ -142,6 +148,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
           </Card>
         ) : (
           positions.map((position) => {
+            const origin = origins.get(position.positionId);
             const currency = parseCurrencyCode(position.instrument.currency);
             const latest = position.latest;
             const principalMoney = getPositionPrincipal(position);
@@ -211,6 +218,23 @@ export default async function AccountPage({ params }: AccountPageProps) {
                     </span>
                   ) : null}
                 </div>
+                {origin === undefined ? null : (
+                  <p className="w-full text-meta text-muted-foreground">
+                    {t("settlement.transfers.cameFrom", {
+                      institution: origin.source.name,
+                      date: formatIsoDate(origin.transferredOn, {
+                        locale: formatLocale,
+                        dateStyle: "medium",
+                      }),
+                    })}{" "}
+                    <Link
+                      href={`/coverage/institutions/${origin.source.institutionId}`}
+                      className="underline underline-offset-4"
+                    >
+                      {t("settlement.open")}
+                    </Link>
+                  </p>
+                )}
                 {position.instrument.instrumentType === "claim" && account.institution !== null ? (
                   <p className="w-full text-meta text-muted-foreground">
                     {t("settlement.claimHint")}{" "}

@@ -13,6 +13,7 @@ import { type StoppedPositions } from "../resolution-repository";
 import { type SettledClaims, type Settlement } from "../settlement-repository";
 import { ClaimPaymentForm } from "./claim-payment-form";
 import { ExpectedRecoveryForm } from "./expected-recovery-form";
+import { TransferClaimForm } from "./transfer-claim-form";
 import { UndoClaimPaymentForm } from "./undo-entry-form";
 
 type SettledClaimsListProps = {
@@ -21,10 +22,14 @@ type SettledClaimsListProps = {
   readonly positions: readonly PositionWithBalance[];
   readonly stopped: StoppedPositions;
   readonly today: IsoDate;
+  readonly acquirers: readonly { readonly id: string; readonly name: string }[];
+  /** Who took over the deposits, if the failure says so. */
+  readonly acquirerId: string | undefined;
 };
 
 /** What each person is still owed, what they received, and the forms to record more (ADR-0028 §5). */
-export async function SettledClaimsList({ settlement, positions, stopped, today }: SettledClaimsListProps) {
+export async function SettledClaimsList(props: SettledClaimsListProps) {
+  const { settlement, positions, stopped, today, acquirers, acquirerId } = props;
   const locale = await getLocale();
   const t = await getTranslations("settlement");
   const formatLocale = FORMAT_LOCALE_BY_LOCALE[locale];
@@ -42,6 +47,10 @@ export async function SettledClaimsList({ settlement, positions, stopped, today 
     ];
     const isOwed = !isZeroMoney(insuredLeft) || !isZeroMoney(claimLeft);
     const claim = { settlementId, householdMemberId, currency };
+    const products = listPaymentProducts(positions, stopped, currency).map(({ positionId, instrument }) => ({
+      positionId,
+      label: instrument.name,
+    }));
     return (
       <section key={`${householdMemberId}/${currency}`} className="flex flex-col gap-3 text-sm">
         <h3 className="text-row-title font-semibold">{t("person", { name: ownerName, currency })}</h3>
@@ -100,12 +109,25 @@ export async function SettledClaimsList({ settlement, positions, stopped, today 
               resolutionDate={resolutionDate}
               today={today}
               canRecover={!isZeroMoney(claimLeft)}
-              products={listPaymentProducts(positions, stopped, currency).map(
-                ({ positionId, instrument }) => ({
-                  positionId,
-                  label: instrument.name,
-                }),
-              )}
+              products={products}
+            />
+          </details>
+        ) : null}
+        {isOwed ? (
+          <details>
+            <summary className="cursor-pointer font-semibold text-brand-foreground">
+              {t("transfers.moveClaim")}
+            </summary>
+            <TransferClaimForm
+              {...claim}
+              resolutionDate={resolutionDate}
+              today={today}
+              acquirers={acquirers}
+              acquirerId={acquirerId ?? ""}
+              closedDeposits={settlement.closed
+                .filter(({ hasPage }) => hasPage)
+                .map(({ positionId, name }) => ({ positionId, label: name }))}
+              products={products}
             />
           </details>
         ) : null}

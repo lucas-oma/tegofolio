@@ -35,6 +35,7 @@ import {
   isPaymentPaused,
 } from "../../../../features/resolutions/resolution-repository";
 import { createSettlementRepository } from "../../../../features/resolutions/settlement-repository";
+import { createTransferRepository } from "../../../../features/resolutions/transfer-repository";
 import { formatDecimal } from "../../../../i18n/format-decimal";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
 import { formatMoney } from "../../../../i18n/format-money";
@@ -72,6 +73,12 @@ export default async function PositionPage({ params }: PositionPageProps) {
   const deposit = await createDepositRepository(db).findDeposit(context.value.tenantId, positionId);
   const currency = deposit === undefined ? undefined : parseCurrencyCode(deposit.instrument.currency);
   if (deposit === undefined || currency?.ok !== true) notFound();
+  const transferRepository = createTransferRepository(db);
+  const movedTo = await transferRepository.findTransferredTo(context.value.tenantId, positionId);
+  if (movedTo !== undefined) redirect({ href: `/positions/${movedTo}`, locale });
+  const origin = (await transferRepository.listTransfers(context.value.tenantId)).find(
+    (transfer) => transfer.positionId === positionId,
+  );
   const parsed = parseFixedRateTerms(deposit.instrument.terms, currency.value);
   if (!parsed.ok) notFound();
   const { terms } = parsed.value;
@@ -159,6 +166,22 @@ export default async function PositionPage({ params }: PositionPageProps) {
         </p>
       </header>
 
+      {origin === undefined ? null : (
+        <Card className="mt-6 flex flex-wrap items-center justify-between gap-3 bg-surface shadow-none">
+          <p>
+            {t("settlement.transfers.cameFrom", {
+              institution: origin.source.name,
+              date: date(origin.transferredOn),
+            })}
+          </p>
+          <Link
+            href={`/coverage/institutions/${origin.source.institutionId}`}
+            className="font-semibold underline-offset-4 hover:underline"
+          >
+            {t("settlement.open")}
+          </Link>
+        </Card>
+      )}
       {resolution === undefined ? null : (
         <Card className="mt-6 bg-uncovered-soft text-uncovered-foreground shadow-none">
           <p>

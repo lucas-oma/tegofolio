@@ -5,7 +5,7 @@ import { Button } from "@tego/ui";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
-import { removePayoutStageAction, undoClaimPaymentAction } from "../actions";
+import { removePayoutStageAction, undoClaimPaymentAction, undoTransferAction } from "../actions";
 
 /** Undoes a payment recorded for a claim. */
 export function UndoClaimPaymentForm(props: { readonly settlementId: string; readonly activityId: string }) {
@@ -17,6 +17,12 @@ export function UndoClaimPaymentForm(props: { readonly settlementId: string; rea
 export function RemovePayoutStageForm(props: { readonly stageId: string }) {
   const t = useTranslations("settlement.stages");
   return <UndoEntryForm action={removePayoutStageAction} fields={props} label={t("remove")} />;
+}
+
+/** Puts a moved product back at the failed institution. */
+export function UndoTransferForm(props: { readonly positionId: string }) {
+  const t = useTranslations("settlement.transfers");
+  return <UndoEntryForm action={undoTransferAction} fields={props} label={t("undo")} />;
 }
 
 function UndoEntryForm(props: {
