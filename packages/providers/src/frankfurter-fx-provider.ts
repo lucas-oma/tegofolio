@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Decimal, err, ok, parseIsoDate, type CurrencyCode, type Result } from "@tego/core";
 
+import { type FetchFunction } from "./fetch-function";
 import { type FxProvider, type FxQuote, type ProviderError } from "./provider-types";
-
-/** The subset of `fetch` the provider uses, so tests can inject a fake. */
-export type FetchFunction = (input: string, init?: RequestInit) => Promise<Response>;
 
 /**
  * Exchange rates from a Frankfurter API instance (open source, MIT; https://frankfurter.dev), restricted to

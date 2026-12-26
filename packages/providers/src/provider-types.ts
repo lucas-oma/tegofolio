@@ -55,12 +55,29 @@ export type PriceQuote = {
   readonly source: string;
 };
 
+/** Something a source has prices for, found by name or symbol. */
+export type InstrumentMatch = {
+  readonly symbol: string;
+  readonly name: string;
+  /** What the source calls it: a share, a fund… Shown as it is. */
+  readonly kind: string;
+  readonly region: string;
+  /** As the source writes it. Not always a currency: some exchanges quote in hundredths of one. */
+  readonly priceUnit: string;
+};
+
 /** Prices for stocks, ETFs, funds (NAV) and crypto. */
 export type MarketDataProvider = ProviderInfo & {
   readonly kind: "market_data";
-  fetchPrices(options: {
-    readonly symbols: readonly string[];
-    readonly date: IsoDate;
+  searchInstruments(query: string): Promise<Result<readonly InstrumentMatch[], ProviderError>>;
+  /** The latest closing prices of days before `before`, newest first, unadjusted for splits. */
+  fetchDailyPrices(options: {
+    readonly symbol: string;
+    readonly instrumentType: InstrumentType;
+    /** What the symbol is quoted in: sources may not repeat it with the prices. */
+    readonly currency: CurrencyCode;
+    /** A day still under way has no closing price, so it's left out. */
+    readonly before: IsoDate;
   }): Promise<Result<readonly PriceQuote[], ProviderError>>;
 };
 

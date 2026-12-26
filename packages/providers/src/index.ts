@@ -7,6 +7,7 @@ export {
 export {
   type FxProvider,
   type FxQuote,
+  type InstrumentMatch,
   type ImportedRow,
   type ImportParser,
   type InstitutionStatusProvider,
@@ -24,4 +25,6 @@ export {
   type ValuationEstimate,
   type ValuationProvider,
 } from "./provider-types";
-export { createFrankfurterFxProvider, type FetchFunction } from "./frankfurter-fx-provider";
+export { type FetchFunction } from "./fetch-function";
+export { createAlphaVantageProvider } from "./alpha-vantage-provider";
+export { createFrankfurterFxProvider } from "./frankfurter-fx-provider";
