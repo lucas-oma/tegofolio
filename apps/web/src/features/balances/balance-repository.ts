@@ -52,56 +52,59 @@ export type NewBalanceInput = {
   readonly annualRate: string | null;
 };
 
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+/** Creates the instrument, the position and its first snapshot, inside the caller's transaction. */
+export async function insertBalance(
+  transaction: Transaction,
+  tenantId: TenantId,
+  input: NewBalanceInput,
+): Promise<string> {
+  const [account] = await transaction
+    .select({ id: accounts.id })
+    .from(accounts)
+    .where(and(eq(accounts.tenantId, tenantId), eq(accounts.id, input.accountId), isNull(accounts.deletedAt)))
+    .limit(1);
+  if (account === undefined) throw new Error("Account not found in this household");
+  const [instrument] = await transaction
+    .insert(instruments)
+    .values({
+      tenantId,
+      instrumentType: input.instrumentType,
+      aliasKey: input.alias?.key ?? null,
+      aliasJurisdictionCode: input.alias?.jurisdictionCode ?? null,
+      name: input.name,
+      currency: input.currency,
+      issuerInstitutionId: input.issuerInstitutionId,
+      valuationMode: "manual_price",
+      terms: input.annualRate === null ? {} : { nominalAnnualRate: input.annualRate },
+      maturityDate: input.maturityDate,
+    })
+    .returning({ id: instruments.id });
+  if (instrument === undefined) throw new Error("Instrument insert returned no row");
+  const [position] = await transaction
+    .insert(positions)
+    .values({ tenantId, accountId: account.id, instrumentId: instrument.id, openedOn: input.asOfDate })
+    .returning({ id: positions.id });
+  if (position === undefined) throw new Error("Position insert returned no row");
+  await transaction.insert(holdingsSnapshots).values({
+    tenantId,
+    positionId: position.id,
+    asOfDate: input.asOfDate,
+    principalAmount: input.principalAmount,
+    accruedInterestAmount: input.accruedInterestAmount,
+    overdueAmount: input.overdueAmount,
+    currency: input.currency,
+  });
+  return position.id;
+}
+
 /** Balance data access, scoped to one household. */
 export function createBalanceRepository(db: Database) {
   return {
     /** Creates the instrument, the position and its first snapshot in one transaction. */
     async addBalance(tenantId: TenantId, input: NewBalanceInput): Promise<string> {
-      return db.transaction(async (transaction) => {
-        const [account] = await transaction
-          .select({ id: accounts.id })
-          .from(accounts)
-          .where(
-            and(
-              eq(accounts.tenantId, tenantId),
-              eq(accounts.id, input.accountId),
-              isNull(accounts.deletedAt),
-            ),
-          )
-          .limit(1);
-        if (account === undefined) throw new Error("Account not found in this household");
-        const [instrument] = await transaction
-          .insert(instruments)
-          .values({
-            tenantId,
-            instrumentType: input.instrumentType,
-            aliasKey: input.alias?.key ?? null,
-            aliasJurisdictionCode: input.alias?.jurisdictionCode ?? null,
-            name: input.name,
-            currency: input.currency,
-            issuerInstitutionId: input.issuerInstitutionId,
-            valuationMode: "manual_price",
-            terms: input.annualRate === null ? {} : { nominalAnnualRate: input.annualRate },
-            maturityDate: input.maturityDate,
-          })
-          .returning({ id: instruments.id });
-        if (instrument === undefined) throw new Error("Instrument insert returned no row");
-        const [position] = await transaction
-          .insert(positions)
-          .values({ tenantId, accountId: account.id, instrumentId: instrument.id, openedOn: input.asOfDate })
-          .returning({ id: positions.id });
-        if (position === undefined) throw new Error("Position insert returned no row");
-        await transaction.insert(holdingsSnapshots).values({
-          tenantId,
-          positionId: position.id,
-          asOfDate: input.asOfDate,
-          principalAmount: input.principalAmount,
-          accruedInterestAmount: input.accruedInterestAmount,
-          overdueAmount: input.overdueAmount,
-          currency: input.currency,
-        });
-        return position.id;
-      });
+      return db.transaction((transaction) => insertBalance(transaction, tenantId, input));
     },
 
     /** Records a new balance for an existing position; a second entry on the same date replaces the first. */

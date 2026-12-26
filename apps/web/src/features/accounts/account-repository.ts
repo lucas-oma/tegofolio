@@ -25,6 +25,42 @@ export type AccountSummary = {
   } | null;
 };
 
+/** A new account and the member who owns it. */
+export type NewAccount = {
+  readonly name: string;
+  readonly kind: AccountKind;
+  readonly institutionId: string | null;
+  readonly ownerMemberId: string;
+};
+
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+/** Creates an account owned by one member, inside the caller's transaction. */
+export async function insertAccount(
+  transaction: Transaction,
+  tenantId: TenantId,
+  input: NewAccount,
+): Promise<string> {
+  const [account] = await transaction
+    .insert(accounts)
+    .values({
+      tenantId,
+      name: input.name,
+      kind: input.kind,
+      institutionId: input.institutionId,
+      trackingMode: "holdings",
+    })
+    .returning({ id: accounts.id });
+  if (account === undefined) throw new Error("Account insert returned no row");
+  await transaction.insert(accountOwners).values({
+    tenantId,
+    accountId: account.id,
+    householdMemberId: input.ownerMemberId,
+    shareType: "equal",
+  });
+  return account.id;
+}
+
 /** Account data access, scoped to one household. */
 export function createAccountRepository(db: Database) {
   return {
@@ -49,35 +85,8 @@ export function createAccountRepository(db: Database) {
     },
 
     /** Creates an account owned by one member, in a single transaction. */
-    async createAccount(
-      tenantId: TenantId,
-      input: {
-        readonly name: string;
-        readonly kind: AccountKind;
-        readonly institutionId: string | null;
-        readonly ownerMemberId: string;
-      },
-    ): Promise<string> {
-      return db.transaction(async (transaction) => {
-        const [account] = await transaction
-          .insert(accounts)
-          .values({
-            tenantId,
-            name: input.name,
-            kind: input.kind,
-            institutionId: input.institutionId,
-            trackingMode: "holdings",
-          })
-          .returning({ id: accounts.id });
-        if (account === undefined) throw new Error("Account insert returned no row");
-        await transaction.insert(accountOwners).values({
-          tenantId,
-          accountId: account.id,
-          householdMemberId: input.ownerMemberId,
-          shareType: "equal",
-        });
-        return account.id;
-      });
+    async createAccount(tenantId: TenantId, input: NewAccount): Promise<string> {
+      return db.transaction((transaction) => insertAccount(transaction, tenantId, input));
     },
 
     async listAccounts(tenantId: TenantId): Promise<AccountSummary[]> {
