@@ -44,6 +44,7 @@ services:
       DEFAULT_BASE_CURRENCY: ${DEFAULT_BASE_CURRENCY:-PYG}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       FX_PROVIDER: ${FX_PROVIDER:-frankfurter}
+      PUBLIC_CALCULATOR: ${PUBLIC_CALCULATOR:-on}
       FRANKFURTER_URL: ${FRANKFURTER_URL:-https://api.frankfurter.dev}
     ports:
       - "${PORT:-3000}:3000"

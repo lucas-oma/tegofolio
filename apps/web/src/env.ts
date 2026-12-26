@@ -42,6 +42,8 @@ const serverEnvSchema = z.object({
    * `off` makes no outbound calls (households enter rates themselves).
    */
   FX_PROVIDER: z.enum(["frankfurter", "off"]).default("frankfurter"),
+  /** The coverage calculator anyone can open without signing in (ADR-0034). */
+  PUBLIC_CALCULATOR: z.enum(["on", "off"]).default("on"),
   /** Frankfurter API root; point it at your own instance to avoid the public one. */
   FRANKFURTER_URL: z.url({ protocol: /^https?$/ }).default("https://api.frankfurter.dev"),
 });

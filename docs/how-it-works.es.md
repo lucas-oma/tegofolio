@@ -26,6 +26,12 @@ ejemplo de Paraguay o de Estados Unidos. Es un hogar aparte, con bancos y montos
 el tuyo. Podés cambiar lo que quieras, volver a tu hogar cuando quieras o eliminar el ejemplo. Podés tener uno a la vez:
 para ver el del otro país, primero eliminá el que tenés. _Nota de diseño (en inglés): [datos de ejemplo](adr/0032-demo-data.md)._
 
+**Calculá tu cobertura sin crear una cuenta.** La calculadora de cobertura está abierta para cualquiera, en `/calculator`
+o desde la página para ingresar. Cargás lo que tenés en cada entidad y ves cuánto está cubierto, con las mismas reglas
+que el resto de Tego. Lo que escribís no sale de tu dispositivo, así que no se guarda nada: si recargás la página,
+empezás de nuevo. Quien administra una instalación privada puede apagarla. _Nota de diseño (en inglés):
+[calculadora pública](adr/0034-public-coverage-calculator.md)._
+
 ## 1. Cuentas y depósitos
 
 Una **cuenta** pertenece a una entidad, o a ninguna si es efectivo en casa. Adentro agregás **productos**: depósitos,

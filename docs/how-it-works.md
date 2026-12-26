@@ -26,6 +26,11 @@ an example for Paraguay or the United States. It's a separate household with inv
 mixes with yours. You can change anything in it, go back to your household whenever you want, or delete the example.
 You can have one at a time: to see the other country's, delete the one you have first. _Design note: [example data](adr/0032-demo-data.md)._
 
+**Work out your coverage without an account.** The coverage calculator is open to anyone, at `/calculator` or from the
+sign-in page. You enter what you have at each institution and see how much is covered, using the same rules as the rest
+of Tego. What you type never leaves your device, so nothing is saved: if you reload the page, you start again. Whoever
+runs a private installation can turn it off. _Design note: [public calculator](adr/0034-public-coverage-calculator.md)._
+
 ## 1. Accounts and deposits
 
 An **account** belongs to an institution, or to none if it's cash at home. Inside it you add **products**: deposits,
