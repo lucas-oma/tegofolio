@@ -124,6 +124,22 @@ As built in step 3.5:
 - Income is shown per currency, never added up, after tax withheld, and only the household's part. Overdue payments stay
   in the calendar. Interest on accounts tracked only by their balance isn't known, and the page says so.
 
+As built in step 3.6:
+
+- One page, `/performance`, for 12 months, this year, or from the start. No database change.
+- **What earned the most** covers deposits entered with their terms and everything held in units, also what was sold or
+  paid back. Gains are in the household's currency at each day's rate, and only the household's part. What can't be
+  worked out is named, never estimated. Property, and products with only a balance, aren't included.
+- **Comparisons** move the same money on the same dates into the index: consumer prices of each currency, or one of the
+  household's own products since it was held. Yearly rates show only with a year or more.
+- **Consumer prices** are an optional file of a pack, `price-index.json`, with its publisher and source. The `us` pack has
+  the official figures, in the public domain; `pnpm packs:refresh-us-prices` updates them each month. A figure more than
+  three months old isn't used. The `py` pack has none yet: the central bank's site blocks automated downloads, and the
+  international copies need permission for commercial use. The page says it's missing.
+- **Risk** counts dividends as reinvested and corrects splits, from the day something was held. It needs 60 prices over
+  about three months without gaps longer than ten days. The Sharpe ratio also needs a year. Its rate is in the page's
+  address and isn't stored.
+
 ### 6. Files and API
 
 - **Import any CSV:** the person says which column is which, checks a preview, and can save that choice as a template.

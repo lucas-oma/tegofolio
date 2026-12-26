@@ -271,6 +271,7 @@ packages/jurisdictions/<cc>/
 ├─ institutions.yaml         # seed list: name, type, regulator, scheme membership, group
 ├─ instrument-aliases.yaml   # local product names → core instrument types (+ default terms)
 ├─ calendars/holidays.yaml   # business-day calendar
+├─ price-index.json         # official consumer prices, to compare with inflation (optional)
 ├─ tax.yaml                  # withholding rules (optional)
 ├─ contribution-limits.yaml  # annual limits for tax-advantaged accounts (optional, e.g. US IRA/401k)
 ├─ providers.ts              # free providers: official FX, etc.
@@ -466,6 +467,9 @@ Start every function name with a verb that states its intent:
 | Coverage that can't be worked out yet               | `undetermined`                        | unknown, pending                          |
 | Part of net worth that depends on an institution    | `exposure`                            | risk, allocation                          |
 | How what's owned is divided (type, country…)        | `breakdown`                           | allocation, distribution                  |
+| What a product earned in a period                   | `gain`                                | profit, contribution                      |
+| How much a price moves in a year                    | `volatility`                          | risk score                                |
+| Official consumer prices, to measure inflation      | `priceIndex`                          | cpi, ipc                                  |
 | Interest and dividends received or expected         | `income`                              | earnings, yield                           |
 | Something the household is told about               | `alert`                               | notification (its delivery), warning      |
 | Who owes a deposit or bond, if not its keeper       | `issuer`                              | emitter, custodian (who keeps it)         |
