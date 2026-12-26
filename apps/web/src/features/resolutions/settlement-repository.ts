@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
-  addMoney,
   createMoney,
   Decimal,
   parseCurrencyCode,
@@ -26,10 +25,11 @@ import {
   resolutionSettlementShares,
   type Database,
 } from "@tego/db";
-import { and, asc, desc, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
+import { moveMoney, undoMoneyMovement } from "../balances/money-movement";
 import { openAcquirerAccount, removeTransferredPosition, type Transaction } from "./acquirer-accounts";
 
 /** One person's part of a settlement, in one currency. */
@@ -476,23 +476,12 @@ function createClaimLedger(transaction: Transaction, tenantId: TenantId, created
       payment: { readonly date: IsoDate; readonly amount: Money },
       options: { readonly isValuedFromTerms: boolean } = { isValuedFromTerms: false },
     ): Promise<void> {
-      const latest = await findLatestSnapshot(target.positionId);
-      const isIncluded =
-        options.isValuedFromTerms || (latest !== undefined && latest.asOfDate > payment.date);
-      await transaction.insert(activities).values({
+      await moveMoney(
+        transaction,
         tenantId,
-        ...target,
-        type: "deposit",
-        activityDate: payment.date,
-        amount: payment.amount.amount.toFixed(),
-        currency: payment.amount.currency,
-        idempotencyKey: toDepositKey(paymentId),
-        note: isIncluded ? null : BALANCE_UPDATED,
-        createdBy,
-      });
-      if (isIncluded) return;
-      const previous = createMoney(latest?.principalAmount ?? "0", payment.amount.currency);
-      await saveBalance(target.positionId, payment.date, addMoney(previous, payment.amount));
+        { key: toDepositKey(paymentId), type: "deposit", product: target, ...payment },
+        { createdBy, isValuedFromTerms: options.isValuedFromTerms },
+      );
     },
 
     /** Opens a product at the acquirer for money that leaves a claim, in an account of the same person. */
@@ -550,46 +539,11 @@ function createClaimLedger(transaction: Transaction, tenantId: TenantId, created
       if (deposit === undefined || deposit.positionId === null) return;
       const { positionId } = deposit;
       const opened = await findOpenedProduct(paymentId);
-      if (deposit.note === BALANCE_UPDATED) {
-        const updates = await transaction
-          .select({ date: activities.activityDate })
-          .from(activities)
-          .where(
-            and(
-              eq(activities.tenantId, tenantId),
-              eq(activities.positionId, positionId),
-              eq(activities.note, BALANCE_UPDATED),
-              isNull(activities.reversesActivityId),
-              isNotReversed(),
-            ),
-          );
-        const dates = new Set(updates.map(({ date }) => date));
-        const snapshots = await transaction
-          .select()
-          .from(holdingsSnapshots)
-          .where(
-            and(
-              eq(holdingsSnapshots.tenantId, tenantId),
-              eq(holdingsSnapshots.positionId, positionId),
-              gte(holdingsSnapshots.asOfDate, deposit.activityDate),
-            ),
-          )
-          .orderBy(asc(holdingsSnapshots.asOfDate));
-        for (const snapshot of snapshots) {
-          if (!dates.has(snapshot.asOfDate)) break;
-          if (snapshot.principalAmount === null) continue;
-          await transaction
-            .update(holdingsSnapshots)
-            .set({
-              principalAmount: Decimal.max(
-                new Decimal(snapshot.principalAmount).minus(deposit.amount),
-                0,
-              ).toFixed(),
-            })
-            .where(and(eq(holdingsSnapshots.tenantId, tenantId), eq(holdingsSnapshots.id, snapshot.id)));
-        }
-      }
-      await transaction.insert(activities).values(toReversal(deposit, reversedOn, createdBy));
+      await undoMoneyMovement(transaction, tenantId, toDepositKey(paymentId), {
+        reversedOn,
+        createdBy,
+        whenSpent: "leave_zero",
+      });
       // The product it opened goes too, unless the household has something else in it.
       if (opened === undefined || opened.hasOtherEntries) return;
       const left = await findLatestSnapshot(positionId);
@@ -616,9 +570,6 @@ export type NewAcquirerProduct = {
   /** Stored terms (`schemaVersion: 1`), already validated; `undefined` for a balance. */
   readonly deposit: { readonly terms: Record<string, unknown>; readonly maturityDate: IsoDate } | undefined;
 };
-
-/** Marks a deposit that also raised its product's balance. */
-const BALANCE_UPDATED = "balance_updated";
 
 const isNotReversed = () =>
   sql`not exists (select 1 from ${activities} as reversal where reversal.reverses_activity_id = ${activities.id})`;
