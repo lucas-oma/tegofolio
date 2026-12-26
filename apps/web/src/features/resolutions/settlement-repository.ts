@@ -577,6 +577,7 @@ function createClaimLedger(transaction: Transaction, tenantId: TenantId, created
           .orderBy(asc(holdingsSnapshots.asOfDate));
         for (const snapshot of snapshots) {
           if (!dates.has(snapshot.asOfDate)) break;
+          if (snapshot.principalAmount === null) continue;
           await transaction
             .update(holdingsSnapshots)
             .set({
@@ -592,7 +593,10 @@ function createClaimLedger(transaction: Transaction, tenantId: TenantId, created
       // The product it opened goes too, unless the household has something else in it.
       if (opened === undefined || opened.hasOtherEntries) return;
       const left = await findLatestSnapshot(positionId);
-      if (left === undefined || new Decimal(left.principalAmount).isZero()) {
+      if (
+        left === undefined ||
+        (left.principalAmount !== null && new Decimal(left.principalAmount).isZero())
+      ) {
         await removeTransferredPosition(transaction, tenantId, { positionId, accountId: deposit.accountId });
       }
     },
@@ -681,7 +685,7 @@ export function createSettlementRepository(db: Database) {
     ): Promise<
       { accountId: string; currency: string; principalAmount: string; overdueAmount: string | null }[]
     > {
-      return db
+      const rows = await db
         .selectDistinctOn([positions.id], {
           accountId: positions.accountId,
           currency: holdingsSnapshots.currency,
@@ -703,6 +707,9 @@ export function createSettlementRepository(db: Database) {
           ),
         )
         .orderBy(positions.id, desc(holdingsSnapshots.asOfDate));
+      return rows.flatMap(({ principalAmount, ...debt }) =>
+        principalAmount === null ? [] : [{ ...debt, principalAmount }],
+      );
     },
 
     /**

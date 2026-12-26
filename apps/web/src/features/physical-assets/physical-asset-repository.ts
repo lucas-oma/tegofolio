@@ -54,11 +54,12 @@ export function createPhysicalAssetRepository(db: Database) {
 
     /** Every value recorded for an asset, newest first. */
     async listValues(tenantId: TenantId, positionId: string): Promise<AssetValue[]> {
-      return db
+      const rows = await db
         .select({ asOfDate: holdingsSnapshots.asOfDate, value: holdingsSnapshots.principalAmount })
         .from(holdingsSnapshots)
         .where(and(eq(holdingsSnapshots.tenantId, tenantId), eq(holdingsSnapshots.positionId, positionId)))
         .orderBy(desc(holdingsSnapshots.asOfDate));
+      return rows.flatMap(({ asOfDate, value }) => (value === null ? [] : [{ asOfDate, value }]));
     },
 
     /** Creates the asset with its own account, so it can have its own owners. Returns its id. */

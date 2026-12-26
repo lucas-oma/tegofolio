@@ -51,6 +51,7 @@ export const ACTIVITY_TYPES = [
   "withdrawal",
   "buy",
   "sell",
+  "split",
   "interest",
   "dividend",
   "fee",

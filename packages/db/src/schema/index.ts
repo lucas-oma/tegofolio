@@ -19,6 +19,7 @@ export {
   institutions,
   instruments,
   positions,
+  prices,
   resolutionEvents,
   resolutionExchangeRates,
   resolutionPayoutStages,

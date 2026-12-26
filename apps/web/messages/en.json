@@ -555,6 +555,7 @@
       "withdrawal": "Withdrawal",
       "buy": "Buy",
       "sell": "Sell",
+      "split": "Split",
       "interest": "Interest",
       "dividend": "Dividend",
       "fee": "Fee",

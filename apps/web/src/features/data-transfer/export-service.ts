@@ -178,7 +178,7 @@ export async function buildExport(
           row.name,
           row.currency,
           row.asOfDate,
-          plain(row.principalAmount, delimiter),
+          optional(row.principalAmount),
           optional(row.accruedInterestAmount),
           optional(row.overdueAmount),
           rate === undefined ? "" : plain(new Decimal(rate).times(100).toFixed(), delimiter),

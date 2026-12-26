@@ -106,14 +106,15 @@ As built in step 3.1:
 
 ### 8. Database changes
 
-| Step | Change                                                                                             |
-| ---- | -------------------------------------------------------------------------------------------------- |
-| 3.2  | `activities.type` accepts `split`; a check on its ratio                                            |
-| 3.2  | `instruments.symbol` and `instruments.country_code` (both optional)                                |
-| 3.2  | `prices`: shared rows (source and symbol) or a household's own (instrument), date, price, currency |
-| 3.3  | `instruments.price_source` (optional): which source its symbol belongs to                          |
-| 3.7  | `import_templates` (`tenant_id`, name, columns)                                                    |
-| 3.8  | Only if needed to limit a key to one household; the final columns are decided in that step         |
+| Step | Change                                                                                                   |
+| ---- | -------------------------------------------------------------------------------------------------------- |
+| 3.2  | `activities.type` accepts `split`; a check on its ratio                                                  |
+| 3.2  | `instruments.symbol` and `instruments.country_code` (both optional)                                      |
+| 3.2  | `prices`: shared rows (source and symbol) or a household's own (instrument), date, price, currency       |
+| 3.2  | `holdings_snapshots.principal_amount` becomes optional when there are units: their cost may not be known |
+| 3.3  | `instruments.price_source` (optional): which source its symbol belongs to                                |
+| 3.7  | `import_templates` (`tenant_id`, name, columns)                                                          |
+| 3.8  | Only if needed to limit a key to one household; the final columns are decided in that step               |
 
 Shared and household prices follow the rule for exchange rates (ADR-0016 rule 1). No existing row changes meaning.
 

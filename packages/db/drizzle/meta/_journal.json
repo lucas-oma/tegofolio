@@ -99,6 +99,13 @@
       "when": 1798271045917,
       "tag": "0013_example_households",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798275867239,
+      "tag": "0014_investments",
+      "breakpoints": true
     }
   ]
 }

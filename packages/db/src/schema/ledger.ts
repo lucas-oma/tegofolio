@@ -21,6 +21,7 @@ import {
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  char,
   check,
   index,
   integer,
@@ -476,6 +477,10 @@ export const instruments = pgTable(
     startDate: businessDateColumn(),
     maturityDate: businessDateColumn(),
     isin: text(),
+    /** How a market identifies it, e.g. a share's ticker. */
+    symbol: text(),
+    /** Country it's counted under when dividing net worth, chosen by the person (ISO 3166-1 alpha-2). */
+    countryCode: char({ length: 2 }),
     ...timestampColumns(),
     deletedAt: deletedAt(),
   },
@@ -491,6 +496,11 @@ export const instruments = pgTable(
       sql`(${table.aliasKey} is null) = (${table.aliasJurisdictionCode} is null)`,
     ),
     currencyCheck("instruments_currency_check", table.currency),
+    check("instruments_symbol_check", sql`${table.symbol} is null or btrim(${table.symbol}) <> ''`),
+    check(
+      "instruments_country_code_check",
+      sql`${table.countryCode} is null or ${table.countryCode} ~ '^[A-Z]{2}$'`,
+    ),
     checkDateRange("instruments_maturity_date_check", table.startDate, table.maturityDate),
     index("instruments_tenant_id_idx").on(table.tenantId),
     index("instruments_tenant_id_maturity_date_idx").on(table.tenantId, table.maturityDate),
@@ -550,11 +560,15 @@ export const holdingsSnapshots = pgTable(
       .notNull()
       .references(() => positions.id, { onDelete: "cascade" }),
     asOfDate: businessDateColumn().notNull(),
-    principalAmount: moneyAmountColumn().notNull(),
+    /**
+     * What it was worth without interest. For something counted in units: what they cost, `null` if unknown.
+     */
+    principalAmount: moneyAmountColumn(),
     accruedInterestAmount: moneyAmountColumn(),
     /** For a debt: the part past due. `null` when it's up to date. */
     overdueAmount: moneyAmountColumn(),
     currency: currencyColumn().notNull(),
+    /** Units held, for shares, funds and coins (ADR-0037 §2). */
     quantity: moneyAmountColumn(),
     source: text().notNull().default("manual"),
     ...timestampColumns(),
@@ -563,6 +577,10 @@ export const holdingsSnapshots = pgTable(
     checkInValues("holdings_snapshots_source_check", table.source, SNAPSHOT_SOURCES),
     currencyCheck("holdings_snapshots_currency_check", table.currency),
     check("holdings_snapshots_principal_amount_check", sql`${table.principalAmount} >= 0`),
+    check(
+      "holdings_snapshots_quantity_check",
+      sql`(${table.quantity} is null or ${table.quantity} >= 0) and (${table.principalAmount} is not null or ${table.quantity} is not null)`,
+    ),
     check(
       "holdings_snapshots_accrued_interest_amount_check",
       sql`${table.accruedInterestAmount} is null or ${table.accruedInterestAmount} >= 0`,
@@ -643,6 +661,46 @@ export const expectedCashflows = pgTable(
   ],
 );
 
+/**
+ * What one unit was worth on a date (ADR-0037 §3): from a source and shared, by symbol, or typed by a household
+ * for one of its products.
+ */
+export const prices = pgTable(
+  "prices",
+  {
+    id: idColumn(),
+    origin: text().notNull(),
+    tenantId: optionalTenantReference(),
+    /** Provider id or `manual`. */
+    source: text().notNull(),
+    /** The source's name for it (`origin = 'provider'` only). */
+    symbol: text(),
+    /** The household's product (`origin = 'manual'` only). */
+    instrumentId: uuid().references(() => instruments.id, { onDelete: "cascade" }),
+    priceDate: businessDateColumn().notNull(),
+    price: moneyAmountColumn().notNull(),
+    currency: currencyColumn().notNull(),
+    ...timestampColumns(),
+  },
+  (table) => [
+    checkInValues("prices_origin_check", table.origin, ["provider", "manual"]),
+    check(
+      "prices_origin_tenant_check",
+      sql`(${table.origin} = 'provider' and ${table.tenantId} is null and ${table.instrumentId} is null and ${table.symbol} is not null and ${table.source} <> 'manual') or (${table.origin} = 'manual' and ${table.tenantId} is not null and ${table.instrumentId} is not null and ${table.symbol} is null and ${table.source} = 'manual')`,
+    ),
+    check("prices_price_check", sql`${table.price} >= 0`),
+    currencyCheck("prices_currency_check", table.currency),
+    unique("prices_instrument_id_price_date_unique").on(table.instrumentId, table.priceDate),
+    unique("prices_source_symbol_currency_price_date_unique").on(
+      table.source,
+      table.symbol,
+      table.currency,
+      table.priceDate,
+    ),
+    index("prices_tenant_id_idx").on(table.tenantId),
+  ],
+);
+
 /** The append-only ledger (ADR-0016 rule 4): corrections are reversals, never edits. */
 export const activities = pgTable(
   "activities",
@@ -655,6 +713,7 @@ export const activities = pgTable(
     positionId: uuid().references(() => positions.id),
     type: text().notNull(),
     activityDate: businessDateColumn().notNull(),
+    /** Units bought or sold. For a split: new units for each old one. */
     quantity: moneyAmountColumn(),
     amount: moneyAmountColumn().notNull(),
     currency: currencyColumn().notNull(),
@@ -670,6 +729,11 @@ export const activities = pgTable(
   (table) => [
     checkInValues("activities_type_check", table.type, ACTIVITY_TYPES),
     currencyCheck("activities_currency_check", table.currency),
+    check(
+      "activities_quantity_check",
+      sql`${table.type} not in ('buy', 'sell', 'split') or (${table.quantity} is not null and ${table.quantity} > 0)`,
+    ),
+    check("activities_split_amount_check", sql`${table.type} <> 'split' or ${table.amount} = 0`),
     check("activities_amount_check", sql`${table.amount} >= 0`),
     check("activities_fee_amount_check", sql`${table.feeAmount} is null or ${table.feeAmount} >= 0`),
     unique("activities_tenant_id_idempotency_key_unique").on(table.tenantId, table.idempotencyKey),

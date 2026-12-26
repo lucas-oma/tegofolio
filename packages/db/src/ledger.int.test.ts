@@ -21,6 +21,7 @@ import {
   institutions,
   instruments,
   positions,
+  prices,
   resolutionEvents,
   resolutionPayoutStages,
   resolutionSettlements,
@@ -331,6 +332,75 @@ describe("ledger schema (ADR-0016)", () => {
     );
     const [stored] = await connection.db.select().from(fxRates).where(eq(fxRates.source, "frankfurter_bcp"));
     expect(stored?.rate).toBe("6060.8600000000");
+  });
+
+  it("keeps shared prices by symbol, and typed ones for a household's product", async () => {
+    const { positionId } = await createPosition();
+    const [position] = await connection.db.select().from(positions).where(eq(positions.id, positionId));
+    if (position === undefined) throw new Error("position");
+    const shared = {
+      origin: "provider",
+      source: "test_source",
+      symbol: "ACME",
+      priceDate: "2026-11-16",
+      price: "123.45",
+      currency: "USD",
+    };
+    const typed = {
+      ...shared,
+      origin: "manual",
+      source: "manual",
+      symbol: null,
+      tenantId,
+      instrumentId: position.instrumentId,
+    };
+    const reject = (row: typeof prices.$inferInsert) =>
+      rejectionCode(connection.db.insert(prices).values(row));
+    await connection.db.insert(prices).values([shared, typed]);
+    expect(await reject(shared)).toBe("23505");
+    expect(await reject(typed)).toBe("23505");
+
+    const otherDay = "2026-11-17";
+    // Shared rows never name a household, and typed ones always do.
+    expect(await reject({ ...shared, priceDate: otherDay, tenantId })).toBe("23514");
+    expect(await reject({ ...typed, priceDate: otherDay, tenantId: null })).toBe("23514");
+    expect(await reject({ ...typed, priceDate: otherDay, instrumentId: null })).toBe("23514");
+    expect(await reject({ ...shared, priceDate: otherDay, source: "manual" })).toBe("23514");
+    expect(await reject({ ...shared, priceDate: otherDay, price: "-1" })).toBe("23514");
+  });
+
+  it("needs units for purchases, sales and splits, and a split moves no money", async () => {
+    const { accountId, positionId } = await createPosition();
+    const row = {
+      tenantId,
+      accountId,
+      positionId,
+      activityDate: "2026-07-01",
+      currency: "USD",
+      amount: "100",
+      quantity: "2",
+    };
+    const reject = (changes: Partial<typeof activities.$inferInsert> & { type: string }) =>
+      rejectionCode(connection.db.insert(activities).values({ ...row, ...changes }));
+    expect(await reject({ type: "buy", quantity: null })).toBe("23514");
+    expect(await reject({ type: "sell", quantity: "0" })).toBe("23514");
+    expect(await reject({ type: "split", amount: "0", quantity: null })).toBe("23514");
+    expect(await reject({ type: "split" })).toBe("23514");
+    expect(await reject({ type: "split", amount: "0" })).toBeUndefined();
+    expect(await reject({ type: "buy" })).toBeUndefined();
+    // Dividends have no units.
+    expect(await reject({ type: "dividend", quantity: null })).toBeUndefined();
+  });
+
+  it("a snapshot has an amount, units or both", async () => {
+    const { positionId } = await createPosition();
+    const row = { tenantId, positionId, currency: "USD" };
+    const reject = (changes: Omit<typeof holdingsSnapshots.$inferInsert, keyof typeof row>) =>
+      rejectionCode(connection.db.insert(holdingsSnapshots).values({ ...row, ...changes }));
+    expect(await reject({ asOfDate: "2026-11-01" })).toBe("23514");
+    expect(await reject({ asOfDate: "2026-11-02", quantity: "-1" })).toBe("23514");
+    expect(await reject({ asOfDate: "2026-11-03", quantity: "10" })).toBeUndefined();
+    expect(await reject({ asOfDate: "2026-11-04", quantity: "10", principalAmount: "500" })).toBeUndefined();
   });
 
   it("validates ownership shares", async () => {

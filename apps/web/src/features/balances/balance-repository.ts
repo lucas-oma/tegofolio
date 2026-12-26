@@ -181,7 +181,8 @@ export function createBalanceRepository(db: Database) {
             issuerInstitutionId: instrument.issuerInstitutionId,
           },
           latest:
-            snapshot === null
+            // Units without a known cost have no amount.
+            snapshot === null || snapshot.principalAmount === null
               ? null
               : {
                   asOfDate: snapshot.asOfDate,
