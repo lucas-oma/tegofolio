@@ -19,6 +19,8 @@ export type AppErrorCode =
   | "account_has_products"
   | "overdue_exceeds_debt"
   | "units_not_held"
+  | "not_enough_money"
+  | "money_already_spent"
   | "units_sold_later"
   | "entry_before_start"
   | "investment_has_entries"
@@ -92,6 +94,7 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "recorded_payments_conflict":
     case "account_has_products":
     case "units_sold_later":
+    case "money_already_spent":
     case "investment_has_entries":
       return 409;
     case "invalid_stored_terms":
@@ -101,6 +104,7 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "not_matured":
     case "overdue_exceeds_debt":
     case "units_not_held":
+    case "not_enough_money":
     case "entry_before_start":
     case "date_in_future":
     case "status_in_future":

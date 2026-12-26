@@ -17,7 +17,10 @@ import {
 import { type AppError } from "../../server/domain-error-mapping";
 import { type TenantContext } from "../../server/tenant-context";
 import { type AccountRepository } from "../accounts/account-repository";
+import { type BalanceRepository } from "../balances/balance-repository";
 import { resolveProductAlias } from "../products/resolve-product-alias";
+import { listPaymentProducts } from "../resolutions/claim-payment-service";
+import { type ResolutionRepository } from "../resolutions/resolution-repository";
 import {
   type Investment,
   type InvestmentLedger,
@@ -43,6 +46,8 @@ import {
 export type InvestmentSummary = Investment & {
   readonly returns: UnitReturns;
   readonly latestPrice: DatedPrice | undefined;
+  /** The product each entry's money came from or went to, by the entry's id. */
+  readonly moneyProducts: ReadonlyMap<string, string>;
 };
 
 type Dependencies = {
@@ -105,7 +110,11 @@ export async function getInvestment(
     asOf,
   });
   if (!returns.ok) return returns;
-  return ok({ ...investment, returns: returns.value, latestPrice });
+  const moneyProducts = await investments.listMoneyProducts(
+    context.tenantId,
+    entries.map(({ activityId }) => activityId),
+  );
+  return ok({ ...investment, returns: returns.value, latestPrice, moneyProducts });
 }
 
 /** Whether every sale still had enough units on its date. */
@@ -159,6 +168,22 @@ function toLedgerEntry(input: RecordInvestmentEntryInput, date: IsoDate): NewInv
   }
 }
 
+/** What an entry adds to the product its money goes to; negative when the money comes from it. */
+function calculateMoneyChange(input: RecordInvestmentEntryInput): Decimal {
+  switch (input.type) {
+    case "buy":
+      return new Decimal(input.amount).plus(input.fee ?? "0").negated();
+    case "sell":
+      return new Decimal(input.amount).minus(input.fee ?? "0");
+    case "dividend":
+      return new Decimal(input.amount);
+    case "fee":
+      return new Decimal(input.amount).negated();
+    case "split":
+      return new Decimal(0);
+  }
+}
+
 async function changeInvestment(
   context: TenantContext,
   positionId: string,
@@ -169,14 +194,27 @@ async function changeInvestment(
   return outcome ?? err({ code: "position_not_found" });
 }
 
-/** Records a purchase, a sale, a split, a dividend or a fee. */
+/**
+ * Records a purchase, a sale, a split, a dividend or a fee. Only if the person says which product the money
+ * came from or went to, that product's balance changes too.
+ */
 export async function recordInvestmentEntry(
   context: TenantContext,
   input: RecordInvestmentEntryInput,
-  { investments, asOf }: Dependencies,
+  dependencies: Dependencies & {
+    readonly balances: BalanceRepository;
+    readonly resolutions: ResolutionRepository;
+  },
 ): Promise<Result<void, AppError>> {
+  const { investments, asOf } = dependencies;
   const date = parsePastDate(input.date, asOf);
   if (!date.ok) return date;
+  const moneyPositionId = input.type === "split" ? undefined : input.moneyPositionId;
+  const products =
+    moneyPositionId === undefined
+      ? []
+      : await dependencies.balances.listPositionsWithLatestBalance(context.tenantId);
+  const stopped = await dependencies.resolutions.listStoppedPositions(context.tenantId, asOf);
   return changeInvestment(context, input.positionId, investments, async ({ history }, ledger) => {
     if (history.opening !== undefined && date.value < history.opening.date) {
       return err({ code: "entry_before_start", details: { date: history.opening.date } });
@@ -184,8 +222,21 @@ export async function recordInvestmentEntry(
     const added = toUnitEntry(input, date.value, history);
     const checked = checkUnits(history, [...history.entries.filter(isUnitEntry), ...added]);
     if (!checked.ok) return checked;
-    await ledger.addEntry(toLedgerEntry(input, date.value), context.userId);
-    return ok(undefined);
+    const product = listPaymentProducts(products, stopped, history.currency).find(
+      ({ positionId }) => positionId === moneyPositionId,
+    );
+    if (moneyPositionId !== undefined && product === undefined) return err({ code: "position_not_found" });
+    const change = calculateMoneyChange(input);
+    const money =
+      product === undefined || change.isZero()
+        ? undefined
+        : ({
+            type: change.isNegative() ? "withdrawal" : "deposit",
+            product: { positionId: product.positionId, accountId: product.accountId },
+            amount: createMoney(change.abs().toFixed(), history.currency),
+          } as const);
+    const isAdded = await ledger.addEntry(toLedgerEntry(input, date.value), context.userId, money);
+    return isAdded ? ok(undefined) : err({ code: "not_enough_money" });
   });
 }
 
@@ -200,8 +251,9 @@ export async function undoInvestmentEntry(
     if (history.entries.every(isKept)) return err({ code: "not_found" });
     const checked = checkUnits(history, history.entries.filter(isKept).filter(isUnitEntry));
     if (!checked.ok) return err({ ...checked.error, code: "units_sold_later" });
-    await ledger.undoEntry(input.activityId, { reversedOn: asOf, createdBy: context.userId });
-    return ok(undefined);
+    const reversal = { reversedOn: asOf, createdBy: context.userId };
+    const isUndone = await ledger.undoEntry(input.activityId, reversal);
+    return isUndone ? ok(undefined) : err({ code: "money_already_spent" });
   });
 }
 

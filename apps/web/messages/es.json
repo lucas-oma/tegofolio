@@ -91,7 +91,9 @@
     "units_sold_later": "No se puede deshacer: una venta posterior usa esas unidades. Deshacé primero esa venta.",
     "entry_before_start": "La fecha es anterior al día desde el que cargaste esta inversión.",
     "investment_has_entries": "Esta inversión ya tiene movimientos. Registrá una compra o una venta para cambiar cuántas unidades tenés.",
-    "date_in_future": "La fecha no puede ser posterior a hoy."
+    "date_in_future": "La fecha no puede ser posterior a hoy.",
+    "not_enough_money": "Ese producto no tenía tanto dinero en esa fecha. Actualizá su saldo o dejá el movimiento sin vincular.",
+    "money_already_spent": "No se puede deshacer: el dinero que entró por esta operación ya se usó. Deshacé primero lo que lo usó."
   },
   "shell": {
     "navigation": "Navegación principal",

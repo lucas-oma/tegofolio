@@ -34,11 +34,13 @@ export const addInvestmentInputSchema = z.object({
 export type AddInvestmentInput = z.infer<typeof addInvestmentInputSchema>;
 
 const entry = { positionId: z.uuid(), date: isoDate };
+/** The product the money came from or went to, if the person says so. */
+const withMoney = { ...entry, moneyPositionId: z.uuid().optional() };
 
 /** Input to record something that happened to an investment. */
 export const recordInvestmentEntryInputSchema = z.discriminatedUnion("type", [
   z.object({
-    ...entry,
+    ...withMoney,
     type: z.enum(["buy", "sell"]),
     quantity: positive,
     /** Total for all the units, before the fee. */
@@ -46,7 +48,7 @@ export const recordInvestmentEntryInputSchema = z.discriminatedUnion("type", [
     fee: decimal.optional(),
   }),
   z.object({ ...entry, type: z.literal("split"), ratio: positive }),
-  z.object({ ...entry, type: z.enum(["dividend", "fee"]), amount: positive }),
+  z.object({ ...withMoney, type: z.enum(["dividend", "fee"]), amount: positive }),
 ]);
 export type RecordInvestmentEntryInput = z.infer<typeof recordInvestmentEntryInputSchema>;
 

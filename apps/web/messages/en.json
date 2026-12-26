@@ -91,7 +91,9 @@
     "units_sold_later": "This can't be undone: a later sale uses those units. Undo that sale first.",
     "entry_before_start": "The date is before the day this investment starts from.",
     "investment_has_entries": "This investment already has entries. Record a purchase or a sale to change how many units you have.",
-    "date_in_future": "The date can't be later than today."
+    "date_in_future": "The date can't be later than today.",
+    "not_enough_money": "That product didn't have that much money on that date. Update its balance or leave this entry unlinked.",
+    "money_already_spent": "This can't be undone: the money it brought in has been used since. Undo what used it first."
   },
   "shell": {
     "navigation": "Main navigation",

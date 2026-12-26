@@ -19,11 +19,14 @@ import { type TenantContext } from "../../server/tenant-context";
 import { createAccountRepository } from "../accounts/account-repository";
 import { createAccount } from "../accounts/account-service";
 import { createBalanceRepository } from "../balances/balance-repository";
+import { addBalanceInputSchema } from "../balances/balance-schemas";
+import { addBalance } from "../balances/balance-service";
 import { createFxRateRepository } from "../fx/fx-rate-repository";
 import { createInstitutionRepository } from "../institutions/institution-repository";
 import { getHouseholdCoverage } from "../insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../insurance-coverage/create-coverage-dependencies";
 import { getNetWorth } from "../net-worth/net-worth-service";
+import { createResolutionRepository } from "../resolutions/resolution-repository";
 import { createInvestmentRepository } from "./investment-repository";
 import {
   addInvestmentInputSchema,
@@ -52,6 +55,8 @@ const asOf = toDate("2026-12-26");
 const dependencies = () => ({
   investments: createInvestmentRepository(connection.db),
   accounts: createAccountRepository(connection.db),
+  balances: createBalanceRepository(connection.db),
+  resolutions: createResolutionRepository(connection.db),
   asOf,
 });
 
@@ -95,6 +100,23 @@ async function add(context: TenantContext, changes: Changes = {}): Promise<strin
     ...changes,
   });
   const added = await addInvestment(context, input, dependencies());
+  if (!added.ok) throw new Error(added.error.code);
+  return added.value.positionId;
+}
+
+/** Cash with a balance from 1 January 2026. */
+async function addCash(context: TenantContext, amount: string, currency = "USD"): Promise<string> {
+  const { accounts, balances } = dependencies();
+  const input = addBalanceInputSchema.parse({
+    accountId: await addAccount(context),
+    instrumentType: "cash",
+    name: "Cash",
+    currency,
+    asOfDate: "2026-01-01",
+    principalAmount: amount,
+  });
+  const institutionRepository = createInstitutionRepository(connection.db);
+  const added = await addBalance(context, input, { accounts, balances, institutions: institutionRepository });
   if (!added.ok) throw new Error(added.error.code);
   return added.value.positionId;
 }
@@ -302,6 +324,56 @@ describe("investments", () => {
         uncovered.amount.toString(),
       ]),
     ).toEqual([["500000", "100000"]]);
+  });
+
+  it("take money from a product and return it, only when the person says so", async () => {
+    const ana = await createHousehold("Ana");
+    const positionId = await add(ana, { price: "0" });
+    const cashId = await addCash(ana, "1000");
+    const trade = { positionId, type: "buy", date: "2026-03-01", quantity: "1", fee: "10" };
+
+    expect(codeOf(await record(ana, { ...trade, amount: "50" }))).toBe("ok");
+    expect((await evaluate(ana)).total).toBe("1000");
+    const linked = { ...trade, moneyPositionId: cashId };
+    expect(codeOf(await record(ana, { ...linked, amount: "991" }))).toBe("not_enough_money");
+    expect((await get(ana, positionId)).history.entries).toHaveLength(1);
+    expect(codeOf(await record(ana, { ...linked, amount: "300" }))).toBe("ok");
+    expect((await evaluate(ana)).total).toBe("690");
+
+    const sale = { ...linked, type: "sell", date: "2026-04-01", amount: "400" };
+    expect(codeOf(await record(ana, sale))).toBe("ok");
+    const dividend = {
+      positionId,
+      moneyPositionId: cashId,
+      type: "dividend",
+      date: "2026-02-01",
+      amount: "5",
+    };
+    expect(codeOf(await record(ana, dividend))).toBe("ok");
+    expect((await evaluate(ana)).total).toBe("1085");
+
+    const { history, moneyProducts } = await get(ana, positionId);
+    expect(moneyProducts.size).toBe(3);
+    for (const { activityId } of history.entries.toReversed()) {
+      expect(codeOf(await undoInvestmentEntry(ana, { positionId, activityId }, dependencies()))).toBe("ok");
+    }
+    expect((await evaluate(ana)).total).toBe("1000");
+  });
+
+  it("can't use another household's product, or one in another currency, for the money", async () => {
+    const ana = await createHousehold("Ana");
+    const eva = await createHousehold("Eva");
+    const positionId = await add(ana);
+    const dividend = { positionId, type: "dividend", date: "2026-07-01", amount: "5" };
+    for (const moneyPositionId of [
+      await addCash(eva, "1000"),
+      await addCash(ana, "1000", "PYG"),
+      positionId,
+    ]) {
+      expect(codeOf(await record(ana, { ...dividend, moneyPositionId }))).toBe("position_not_found");
+    }
+    expect((await get(ana, positionId)).history.entries).toEqual([]);
+    expect((await evaluate(eva)).total).toBe("1000");
   });
 
   it("can't be seen or changed by another household", async () => {

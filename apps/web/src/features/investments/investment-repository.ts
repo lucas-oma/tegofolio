@@ -10,8 +10,10 @@ import {
   prices,
   type Database,
 } from "@tego/db";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
+import { v7 as uuidv7 } from "uuid";
 
+import { moveMoney, undoMoneyMovement, type MoneyMovement } from "../balances/money-movement";
 import { reverseActivities } from "../fixed-income/reverse-activities";
 import { loadUnitHistories, type UnitHistory } from "./unit-history";
 
@@ -54,6 +56,9 @@ export type NewInvestmentEntry = {
   readonly amount: string;
   readonly fee: string | null;
 };
+
+/** Links the money that moved in another product to the entry that moved it. */
+const toMoneyKey = (activityId: string): string => `investment_entry:${activityId}`;
 
 async function findInvestment(
   executor: Database | Transaction,
@@ -99,8 +104,22 @@ function createInvestmentLedger(
   { positionId, accountId, instrumentId, history: { currency } }: Investment,
 ) {
   return {
-    async addEntry(entry: NewInvestmentEntry, createdBy: string): Promise<void> {
+    /**
+     * Adds an entry and moves its money in the product it came from or went to, if given. Returns `false` if
+     * that product doesn't have enough, writing nothing.
+     */
+    async addEntry(
+      entry: NewInvestmentEntry,
+      createdBy: string,
+      money?: Pick<MoneyMovement, "type" | "product" | "amount">,
+    ): Promise<boolean> {
+      const id = uuidv7();
+      if (money !== undefined) {
+        const movement = { ...money, key: toMoneyKey(id), date: entry.date };
+        if (!(await moveMoney(transaction, tenantId, movement, { createdBy }))) return false;
+      }
       await transaction.insert(activities).values({
+        id,
         tenantId,
         accountId,
         positionId,
@@ -112,13 +131,19 @@ function createInvestmentLedger(
         currency,
         createdBy,
       });
+      return true;
     },
 
-    /** Appends a reversal; the entry stays in the ledger. */
+    /**
+     * Appends a reversal; the entry stays in the ledger. Its money goes back too: returns `false`, writing
+     * nothing, if it was spent since.
+     */
     async undoEntry(
       activityId: string,
       reversal: { readonly reversedOn: IsoDate; readonly createdBy: string },
-    ): Promise<void> {
+    ): Promise<boolean> {
+      const undo = { ...reversal, whenSpent: "refuse" } as const;
+      if (!(await undoMoneyMovement(transaction, tenantId, toMoneyKey(activityId), undo))) return false;
       const entries = await transaction
         .select()
         .from(activities)
@@ -130,6 +155,7 @@ function createInvestmentLedger(
           ),
         );
       await reverseActivities(transaction, tenantId, entries, reversal);
+      return true;
     },
 
     /** Units entered by hand; a second time on the same date replaces the first. */
@@ -188,6 +214,32 @@ async function insertPrice(
 export function createInvestmentRepository(db: Database) {
   return {
     findInvestment: (tenantId: TenantId, positionId: string) => findInvestment(db, tenantId, positionId),
+
+    /** The product each entry's money came from or went to, by the entry's id. */
+    async listMoneyProducts(
+      tenantId: TenantId,
+      activityIds: readonly string[],
+    ): Promise<ReadonlyMap<string, string>> {
+      if (activityIds.length === 0) return new Map();
+      const rows = await db
+        .select({ key: activities.idempotencyKey, name: instruments.name })
+        .from(activities)
+        .innerJoin(positions, eq(activities.positionId, positions.id))
+        .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+        .where(
+          and(
+            eq(activities.tenantId, tenantId),
+            inArray(activities.idempotencyKey, activityIds.map(toMoneyKey)),
+          ),
+        );
+      const nameByKey = new Map(rows.map(({ key, name }) => [key, name]));
+      return new Map(
+        activityIds.flatMap((id) => {
+          const name = nameByKey.get(toMoneyKey(id));
+          return name === undefined ? [] : [[id, name] as const];
+        }),
+      );
+    },
 
     /** Creates the product with the units held and, if given, its price. The account must be the household's. */
     async addInvestment(tenantId: TenantId, input: NewInvestment): Promise<string> {
