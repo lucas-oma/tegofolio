@@ -6,16 +6,8 @@ import { PACK_CATALOG } from "@tego/jurisdictions-loader/catalog";
 import { getTranslations } from "next-intl/server";
 
 import { type Locale } from "../../i18n/routing";
+import { type InstitutionChoices } from "./institution-choices";
 import { type VisibleInstitution } from "./institution-repository";
-
-export type InstitutionOption = { readonly value: string; readonly label: string };
-
-/** What a form needs to choose an institution, or to add one that isn't on the list. */
-export type InstitutionChoices = {
-  readonly institutions: readonly InstitutionOption[];
-  readonly institutionTypes: readonly InstitutionOption[];
-  readonly jurisdictions: readonly InstitutionOption[];
-};
 
 /** The household's institutions, and the types and countries of a new one, with labels in `locale`. */
 export async function listInstitutionChoices(

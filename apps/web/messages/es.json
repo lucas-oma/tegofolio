@@ -53,7 +53,7 @@
     "missing_fx_rate": "Falta el tipo de cambio para {currencies}. Cargalo para ver tu patrimonio total.",
     "invalid_amount": "Escribí un número, por ejemplo 1.250.000 o 1.250,50.",
     "position_not_found": "No encontramos esa inversión.",
-    "invalid_stored_terms": "Las condiciones guardadas de esta inversión no son válidas. Revisalas y guardalas de nuevo.",
+    "invalid_stored_terms": "Las condiciones guardadas de esta inversión no son válidas. Eliminala y agregala de nuevo.",
     "calendar_not_found": "No encontramos el calendario de feriados de esta inversión.",
     "invalid_terms": "Revisá las condiciones: el vencimiento tiene que ser posterior al inicio y el capital mayor a cero. La capitalización compuesta solo aplica si los intereses se pagan al vencimiento.",
     "payment_not_found": "No encontramos ese pago.",
@@ -80,7 +80,13 @@
     "ends_before_start": "El último día no puede ser anterior al primero.",
     "no_products_chosen": "Elegí al menos un producto.",
     "no_place_chosen": "Elegí al menos una entidad o cuenta.",
-    "product_at_failed_institution": "La entidad de este producto está en resolución. Para cambiarlo, primero deshacé la quiebra o marcá la entidad como activa."
+    "product_at_failed_institution": "La entidad de este producto está en resolución. Para cambiarlo, primero deshacé la quiebra o marcá la entidad como activa.",
+    "product_has_payments": "Este producto tiene pagos registrados. Deshacelos antes de eliminarlo.",
+    "product_renewed": "Este depósito se renovó o es la renovación de otro. Todavía no se puede deshacer una renovación.",
+    "product_moved": "Este producto pasó de una entidad a otra. Primero deshacé el traspaso.",
+    "renewal_start_fixed": "Este depósito renovó a otro, así que empieza el día en que se pagó el anterior. Esa fecha no se puede cambiar.",
+    "recorded_payments_conflict": "Un cobro que registraste no coincide con estas condiciones: fue parcial, cambió su fecha o devolvió otro capital. Deshacé ese cobro, corregí las condiciones y registralo de nuevo.",
+    "account_has_products": "Esta cuenta todavía tiene productos, o guarda el historial de otros ya cerrados. Eliminá primero los productos."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -259,7 +265,11 @@
       "kind": "Tipo de cuenta",
       "submit": "Crear cuenta",
       "country": "País"
-    }
+    },
+    "manage": "Cambiar nombre o eliminar cuenta",
+    "delete": "Eliminar cuenta",
+    "deleteHint": "Solo se puede eliminar una cuenta sin productos. No se puede deshacer.",
+    "confirmDelete": "Sí, eliminar cuenta"
   },
   "balances": {
     "add": "Agregar saldo",
@@ -985,6 +995,17 @@
     "noIssuer": "Sin entidad",
     "issuerHint": "Si lo tenés en una casa de bolsa, elegí la entidad que te debe el dinero. De ella dependen el seguro y la concentración.",
     "issuedBy": "Emitido por {institution}",
-    "saveIssuer": "Guardar emisor"
+    "saveIssuer": "Guardar emisor",
+    "changes": "Corregir o eliminar",
+    "rename": "Nombre nuevo",
+    "saveName": "Guardar nombre",
+    "correct": "Corregir condiciones",
+    "correctHint": "Para errores al cargar. Los pagos pendientes se calculan de nuevo; los que ya registraste no cambian. Si el banco renovó el depósito, usá Renovar.",
+    "correctFixed": "La moneda y el tipo de producto no se pueden cambiar: eliminá el producto y agregalo de nuevo.",
+    "saveTerms": "Guardar condiciones",
+    "termsSaved": "Condiciones corregidas.",
+    "delete": "Eliminar producto",
+    "deleteHint": "Deja de contar en todas las fechas, como si no lo hubieras agregado. No se puede deshacer.",
+    "confirmDelete": "Sí, eliminar producto"
   }
 }

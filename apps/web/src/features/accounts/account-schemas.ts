@@ -10,3 +10,14 @@ export const createAccountInputSchema = z.object({
   institutionId: z.uuid().optional(),
 });
 export type CreateAccountInput = z.infer<typeof createAccountInputSchema>;
+
+/** Input to rename an account. */
+export const renameAccountInputSchema = z.object({
+  accountId: z.uuid(),
+  name: z.string().trim().min(1).max(120),
+});
+export type RenameAccountInput = z.infer<typeof renameAccountInputSchema>;
+
+/** Input to delete an account. */
+export const deleteAccountInputSchema = z.object({ accountId: z.uuid() });
+export type DeleteAccountInput = z.infer<typeof deleteAccountInputSchema>;

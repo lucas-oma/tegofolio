@@ -6,10 +6,13 @@ import { buttonVariants, Card, Tray } from "@tego/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { DeleteForm } from "../../../../components/forms/delete-form";
+import { RenameForm } from "../../../../components/forms/rename-form";
 import { GlossaryTerm } from "../../../../components/glossary/glossary-term";
 import { AppShell } from "../../../../components/shell/app-shell";
 import { getServerEnv } from "../../../../env";
 import { createAccountRepository } from "../../../../features/accounts/account-repository";
+import { deleteAccountAction, renameAccountAction } from "../../../../features/accounts/actions";
 import { AccountOwners } from "../../../../features/accounts/components/account-owners";
 import { createOwnerRepository } from "../../../../features/accounts/owner-repository";
 import { calculateHouseholdFractionByAccount } from "../../../../features/accounts/owner-service";
@@ -38,9 +41,10 @@ import {
   listOwnershipCategoryIds,
 } from "../../../../features/insurance-coverage/coverage-service";
 import { PrivateValue } from "../../../../features/privacy/private-value";
+import { deleteProductAction, renameProductAction } from "../../../../features/products/actions";
+import { canHaveIssuer } from "../../../../features/products/can-have-issuer";
 import { AddProductPanel } from "../../../../features/products/components/add-product-panel";
 import { IssuerForm } from "../../../../features/products/components/issuer-form";
-import { canHaveIssuer } from "../../../../features/products/product-issuer";
 import { listStoppedDeposits } from "../../../../features/resolutions/claim-payment-service";
 import { createResolutionRepository } from "../../../../features/resolutions/resolution-repository";
 import { createSettlementRepository } from "../../../../features/resolutions/settlement-repository";
@@ -306,6 +310,22 @@ export default async function AccountPage({ params }: AccountPageProps) {
                           isSecondaryMarketAcquisition={position.isSecondaryMarketAcquisition}
                         />
                       ) : null}
+                      {isDeposit ? null : (
+                        <>
+                          <RenameForm
+                            id={position.positionId}
+                            name={position.instrument.name}
+                            action={renameProductAction}
+                          />
+                          <DeleteForm
+                            id={position.positionId}
+                            title={t("products.delete")}
+                            hint={t("products.deleteHint")}
+                            confirm={t("products.confirmDelete")}
+                            action={deleteProductAction}
+                          />
+                        </>
+                      )}
                     </div>
                   </details>
                 )}
@@ -402,6 +422,19 @@ export default async function AccountPage({ params }: AccountPageProps) {
           </details>
         )}
       </section>
+      <details className="mt-8">
+        <summary className="cursor-pointer text-sm font-medium">{t("accounts.manage")}</summary>
+        <Card className="mt-4 flex flex-col gap-6">
+          <RenameForm id={account.id} name={account.name} action={renameAccountAction} />
+          <DeleteForm
+            id={account.id}
+            title={t("accounts.delete")}
+            hint={t("accounts.deleteHint")}
+            confirm={t("accounts.confirmDelete")}
+            action={deleteAccountAction}
+          />
+        </Card>
+      </details>
       <p className="mt-6">
         <Link href="/" className={buttonVariants({ variant: "outline", size: "small" })}>
           {t("accounts.back")}

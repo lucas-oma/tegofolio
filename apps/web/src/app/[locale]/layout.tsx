@@ -47,6 +47,7 @@ const CLIENT_NAMESPACES = [
   "netWorth",
   "owners",
   "ownCoverage",
+  "products",
   "ranges",
   "resolutions",
   "settlement",

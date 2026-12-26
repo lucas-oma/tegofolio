@@ -53,7 +53,7 @@
     "missing_fx_rate": "The exchange rate for {currencies} is missing. Add it to see your total net worth.",
     "invalid_amount": "Enter a number, for example 1,250,000 or 1,250.50.",
     "position_not_found": "We couldn't find that investment.",
-    "invalid_stored_terms": "This investment's saved terms aren't valid. Review them and save them again.",
+    "invalid_stored_terms": "This investment's saved terms aren't valid. Delete it and add it again.",
     "calendar_not_found": "We couldn't find this investment's holiday calendar.",
     "invalid_terms": "Check the terms: maturity must be after the start and the principal above zero. Compound interest only applies when interest is paid at maturity.",
     "payment_not_found": "We couldn't find that payment.",
@@ -80,7 +80,13 @@
     "ends_before_start": "The last day can't be before the first.",
     "no_products_chosen": "Choose at least one product.",
     "no_place_chosen": "Choose at least one institution or account.",
-    "product_at_failed_institution": "This product's institution is in resolution. To change the product, first undo the failure or mark the institution as active."
+    "product_at_failed_institution": "This product's institution is in resolution. To change the product, first undo the failure or mark the institution as active.",
+    "product_has_payments": "This product has recorded payments. Undo them before deleting it.",
+    "product_renewed": "This deposit was renewed or is another one's renewal. A renewal can't be undone yet.",
+    "product_moved": "This product moved from one institution to another. Undo the move first.",
+    "renewal_start_fixed": "This deposit renewed another one, so it starts the day that one was paid. That date can't be changed.",
+    "recorded_payments_conflict": "A payment you recorded doesn't fit these terms: it was partial, its date changed, or it returned a different principal. Undo that payment, correct the terms and record it again.",
+    "account_has_products": "This account still has products, or keeps the history of others already closed. Delete the products first."
   },
   "shell": {
     "navigation": "Main navigation",
@@ -259,7 +265,11 @@
       "kind": "Account type",
       "submit": "Create account",
       "country": "Country"
-    }
+    },
+    "manage": "Rename or delete account",
+    "delete": "Delete account",
+    "deleteHint": "Only an account without products can be deleted. This can't be undone.",
+    "confirmDelete": "Yes, delete account"
   },
   "balances": {
     "add": "Add balance",
@@ -985,6 +995,17 @@
     "noIssuer": "No institution",
     "issuerHint": "If you keep it at a broker, choose the institution that owes you the money. Its insurance and concentration depend on it.",
     "issuedBy": "Issued by {institution}",
-    "saveIssuer": "Save issuer"
+    "saveIssuer": "Save issuer",
+    "changes": "Correct or delete",
+    "rename": "New name",
+    "saveName": "Save name",
+    "correct": "Correct the terms",
+    "correctHint": "For typing mistakes. Pending payments are worked out again; the ones you recorded don't change. If the bank renewed the deposit, use Renew.",
+    "correctFixed": "The currency and the type of product can't be changed: delete the product and add it again.",
+    "saveTerms": "Save terms",
+    "termsSaved": "Terms corrected.",
+    "delete": "Delete product",
+    "deleteHint": "It stops counting on every date, as if you had never added it. This can't be undone.",
+    "confirmDelete": "Yes, delete product"
   }
 }

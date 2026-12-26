@@ -5,8 +5,8 @@ import { Button, Card, Input } from "@tego/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
 
+import { canHaveIssuer } from "../../products/can-have-issuer";
 import { IssuerField, type IssuerChoices } from "../../products/components/issuer-field";
-import { canHaveIssuer } from "../../products/product-issuer";
 import { addBalanceAction } from "../actions";
 
 export type ProductOption = {

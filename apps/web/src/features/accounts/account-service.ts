@@ -5,7 +5,7 @@ import { type AppError } from "../../server/domain-error-mapping";
 import { type TenantContext } from "../../server/tenant-context";
 import { type InstitutionRepository } from "../institutions/institution-repository";
 import { type AccountRepository, type AccountSummary } from "./account-repository";
-import { type CreateAccountInput } from "./account-schemas";
+import { type CreateAccountInput, type DeleteAccountInput, type RenameAccountInput } from "./account-schemas";
 
 /** Opens an account owned by the calling member. The institution must be visible to the household. */
 export async function createAccount(
@@ -36,4 +36,24 @@ export async function listAccounts(
   accounts: AccountRepository,
 ): Promise<Result<AccountSummary[], AppError>> {
   return ok(await accounts.listAccounts(context.tenantId));
+}
+
+/** Changes an account's name. */
+export async function renameAccount(
+  context: TenantContext,
+  input: RenameAccountInput,
+  accounts: AccountRepository,
+): Promise<Result<void, AppError>> {
+  const isRenamed = await accounts.renameAccount(context.tenantId, input.accountId, input.name);
+  return isRenamed ? ok(undefined) : err({ code: "account_not_found" });
+}
+
+/** Deletes an account once it has no products (ADR-0031 §3). */
+export async function deleteAccount(
+  context: TenantContext,
+  input: DeleteAccountInput,
+  accounts: AccountRepository,
+): Promise<Result<void, AppError>> {
+  const outcome = await accounts.deleteAccount(context.tenantId, input.accountId, context.userId);
+  return outcome === "deleted" ? ok(undefined) : err({ code: outcome });
 }

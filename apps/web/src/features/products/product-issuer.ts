@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { err, isInstrumentType, isIssuerObligation, ok, type Result } from "@tego/core";
+import { err, ok, type Result } from "@tego/core";
 
 import { type AppError } from "../../server/domain-error-mapping";
 import { type TenantContext } from "../../server/tenant-context";
 import { type InstitutionRepository } from "../institutions/institution-repository";
-
-/** Whether a product can be owed by someone other than the institution that keeps it (deposits and bonds). */
-export function canHaveIssuer(instrumentType: string): boolean {
-  return isInstrumentType(instrumentType) && isIssuerObligation(instrumentType) && instrumentType !== "cash";
-}
+import { canHaveIssuer } from "./can-have-issuer";
 
 /**
  * The issuer to store for a product: `null` when the account's own institution owes it. The issuer must be

@@ -11,6 +11,12 @@ export type AppErrorCode =
   | "missing_fx_rate"
   | "position_not_found"
   | "product_at_failed_institution"
+  | "product_has_payments"
+  | "product_renewed"
+  | "product_moved"
+  | "renewal_start_fixed"
+  | "recorded_payments_conflict"
+  | "account_has_products"
   | "overdue_exceeds_debt"
   | "status_in_future"
   | "status_already_marked"
@@ -74,6 +80,12 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "already_settled":
     case "settlement_has_payments":
     case "product_at_failed_institution":
+    case "product_has_payments":
+    case "product_renewed":
+    case "product_moved":
+    case "renewal_start_fixed":
+    case "recorded_payments_conflict":
+    case "account_has_products":
       return 409;
     case "invalid_stored_terms":
     case "calendar_not_found":

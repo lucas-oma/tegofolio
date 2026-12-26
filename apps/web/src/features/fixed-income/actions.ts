@@ -6,7 +6,6 @@ import { revalidatePath } from "next/cache";
 
 import { getServerEnv } from "../../env";
 import { redirect } from "../../i18n/navigation";
-import { parseLocalizedDecimal } from "../../i18n/parse-localized-decimal";
 import { type ActionResult } from "../../server/action-result";
 import { getBusinessDate } from "../../server/business-date";
 import { getDatabase } from "../../server/database";
@@ -15,15 +14,14 @@ import { getRequestTenantContext } from "../../server/request-tenant-context";
 import { createAccountRepository } from "../accounts/account-repository";
 import { readInstitutionFromForm } from "../institutions/institution-from-form";
 import { createInstitutionRepository } from "../institutions/institution-repository";
+import { createProductRepository } from "../products/product-repository";
+import { createResolutionRepository } from "../resolutions/resolution-repository";
 import { createCashflowRepository } from "./cashflow-repository";
+import { correctDepositTerms } from "./correct-deposit-terms";
 import { createDepositRepository } from "./deposit-repository";
-import { addDepositInputSchema } from "./deposit-schemas";
+import { addDepositInputSchema, correctDepositTermsInputSchema } from "./deposit-schemas";
 import { addDeposit } from "./deposit-service";
-
-function field(formData: FormData, name: string): string | undefined {
-  const value = formData.get(name);
-  return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
-}
+import { readDepositTerms, readField as field } from "./deposit-terms-from-form";
 
 /** Adds a fixed-rate deposit with its terms, then opens its page. Amounts are typed in the user's locale. */
 export async function addDepositAction(
@@ -34,21 +32,9 @@ export async function addDepositAction(
   if (!context.ok) return { ok: false, code: context.error.code };
   const { locale, formatLocale } = getLocaleFromForm(formData);
 
-  const decimals: Record<string, string> = {};
-  for (const name of [
-    "principalAmount",
-    "annualRatePercent",
-    "penaltyRatePercent",
-    "penaltyFractionPercent",
-  ]) {
-    const raw = field(formData, name);
-    if (raw === undefined) continue;
-    const parsed = parseLocalizedDecimal(raw, formatLocale);
-    if (parsed === undefined) return { ok: false, code: "invalid_amount" };
-    decimals[name] = parsed;
-  }
+  const terms = readDepositTerms(formData, formatLocale);
+  if (terms === undefined) return { ok: false, code: "invalid_amount" };
 
-  const earlyRedemptionType = field(formData, "earlyRedemptionType");
   const db = getDatabase();
   const institutions = createInstitutionRepository(db);
   const issuer = await readInstitutionFromForm(context.value, formData, "issuerInstitutionId", institutions);
@@ -63,20 +49,7 @@ export async function addDepositAction(
     name: field(formData, "name"),
     issuerInstitutionId: issuer.value,
     currency: field(formData, "currency"),
-    principalAmount: decimals["principalAmount"],
-    annualRatePercent: decimals["annualRatePercent"],
-    startDate: field(formData, "startDate"),
-    maturityDate: field(formData, "maturityDate"),
-    couponFrequency: field(formData, "couponFrequency"),
-    dayCount: field(formData, "dayCount"),
-    compounding: field(formData, "compounding"),
-    businessDayConvention: field(formData, "businessDayConvention"),
-    earlyRedemption: {
-      type: earlyRedemptionType,
-      days: field(formData, "penaltyDays"),
-      ratePercent: decimals["penaltyRatePercent"],
-      fractionPercent: decimals["penaltyFractionPercent"],
-    },
+    ...terms,
   });
   if (!input.success) return { ok: false, code: "invalid_request" };
 
@@ -91,5 +64,34 @@ export async function addDepositAction(
   if (!added.ok) return { ok: false, code: added.error.code };
   revalidatePath("/", "layout");
   redirect({ href: `/positions/${added.value.positionId}`, locale });
+  return { ok: true };
+}
+
+/** Corrects the terms of a deposit entered with a mistake. Amounts are typed in the user's locale. */
+export async function correctDepositTermsAction(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const context = await getRequestTenantContext();
+  if (!context.ok) return { ok: false, code: context.error.code };
+  const { formatLocale } = getLocaleFromForm(formData);
+  const terms = readDepositTerms(formData, formatLocale);
+  if (terms === undefined) return { ok: false, code: "invalid_amount" };
+  const input = correctDepositTermsInputSchema.safeParse({
+    ...terms,
+    positionId: field(formData, "positionId"),
+  });
+  if (!input.success) return { ok: false, code: "invalid_request" };
+  const db = getDatabase();
+  const corrected = await correctDepositTerms(context.value, input.data, {
+    products: createProductRepository(db),
+    deposits: createDepositRepository(db),
+    cashflows: createCashflowRepository(db),
+    resolutions: createResolutionRepository(db),
+    loadCalendar: (reference) => findBusinessDayCalendar(db, reference),
+    asOf: getBusinessDate({ now: new Date(), timeZone: getServerEnv().BUSINESS_TIME_ZONE }),
+  });
+  if (!corrected.ok) return { ok: false, code: corrected.error.code };
+  revalidatePath("/", "layout");
   return { ok: true };
 }

@@ -29,8 +29,23 @@ export const earlyRedemptionInputSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("forfeit_accrued_fraction"), fractionPercent: percentText }),
 ]);
 
+/** The terms of a deposit or bond, as typed in a form. */
+export const depositTermsInputSchema = z.object({
+  principalAmount: decimalText,
+  /** Nominal annual rate typed as a percentage ("9.5"). */
+  annualRatePercent: percentText,
+  startDate: isoDate,
+  maturityDate: isoDate,
+  couponFrequency: z.enum(COUPON_FREQUENCIES),
+  dayCount: z.enum(DAY_COUNT_CONVENTIONS),
+  compounding: z.enum(COMPOUNDING_METHODS),
+  businessDayConvention: z.enum(BUSINESS_DAY_CONVENTIONS),
+  earlyRedemption: earlyRedemptionInputSchema,
+});
+export type DepositTermsInput = z.infer<typeof depositTermsInputSchema>;
+
 /** Input to add a fixed-rate deposit or bond with its full terms (ADR-0019, ADR-0021). */
-export const addDepositInputSchema = z.object({
+export const addDepositInputSchema = depositTermsInputSchema.extend({
   accountId: z.uuid(),
   instrumentType: z.enum(FIXED_RATE_INSTRUMENT_TYPES),
   aliasKey: z
@@ -43,15 +58,9 @@ export const addDepositInputSchema = z.object({
   currency: z
     .string()
     .refine((value): value is CurrencyCode => isCurrencyCode(value), { message: "invalid_currency" }),
-  principalAmount: decimalText,
-  /** Nominal annual rate typed as a percentage ("9.5"). */
-  annualRatePercent: percentText,
-  startDate: isoDate,
-  maturityDate: isoDate,
-  couponFrequency: z.enum(COUPON_FREQUENCIES),
-  dayCount: z.enum(DAY_COUNT_CONVENTIONS),
-  compounding: z.enum(COMPOUNDING_METHODS),
-  businessDayConvention: z.enum(BUSINESS_DAY_CONVENTIONS),
-  earlyRedemption: earlyRedemptionInputSchema,
 });
 export type AddDepositInput = z.infer<typeof addDepositInputSchema>;
+
+/** Input to correct the terms of a deposit already added (ADR-0031). */
+export const correctDepositTermsInputSchema = depositTermsInputSchema.extend({ positionId: z.uuid() });
+export type CorrectDepositTermsInput = z.infer<typeof correctDepositTermsInputSchema>;

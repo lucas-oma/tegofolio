@@ -4,7 +4,7 @@
 import { Input } from "@tego/ui";
 import { useTranslations } from "next-intl";
 
-import { type InstitutionChoices } from "../institution-options";
+import { type InstitutionChoices } from "../institution-choices";
 
 const labelClass = "flex flex-col gap-1.5 text-sm font-medium";
 const selectClass = "h-10 w-full rounded-md bg-input px-3 text-base text-foreground";

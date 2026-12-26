@@ -48,7 +48,7 @@ function findCalendarReference(
  * produce a schedule. Shared by the form and the CSV import preview, so both reject the same rows.
  */
 export function prepareDepositTerms(
-  input: AddDepositInput,
+  input: Omit<AddDepositInput, "accountId" | "name">,
   jurisdictionCode: string | undefined,
 ): Result<
   { readonly stored: Record<string, unknown>; readonly startDate: IsoDate; readonly maturityDate: IsoDate },

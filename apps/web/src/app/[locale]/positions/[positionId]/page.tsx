@@ -11,12 +11,15 @@ import { Card, StatusPill, Tray, type StatusPillProps } from "@tego/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { DeleteForm } from "../../../../components/forms/delete-form";
+import { RenameForm } from "../../../../components/forms/rename-form";
 import { GlossaryTerm } from "../../../../components/glossary/glossary-term";
 import { AppShell } from "../../../../components/shell/app-shell";
 import { getServerEnv } from "../../../../env";
 import { getProductLabel } from "../../../../features/balances/product-labels";
 import { calculateDepositValue } from "../../../../features/fixed-income/calculate-deposit-value";
 import { createCashflowRepository } from "../../../../features/fixed-income/cashflow-repository";
+import { CorrectTermsForm } from "../../../../features/fixed-income/components/correct-terms-form";
 import { PaymentReceiptControls } from "../../../../features/fixed-income/components/payment-receipt-controls";
 import { RenewDepositForm } from "../../../../features/fixed-income/components/renew-deposit-form";
 import { ReturnsSummary } from "../../../../features/fixed-income/components/returns-summary";
@@ -28,7 +31,9 @@ import {
 } from "../../../../features/fixed-income/returns-service";
 import { createRolloverRepository } from "../../../../features/fixed-income/rollover-repository";
 import { calculateDefaultRenewalPrincipal } from "../../../../features/fixed-income/rollover-service";
+import { toFormTerms } from "../../../../features/fixed-income/to-form-terms";
 import { PrivateValue } from "../../../../features/privacy/private-value";
+import { deleteProductAction, renameProductAction } from "../../../../features/products/actions";
 import { listStoppedDeposits } from "../../../../features/resolutions/claim-payment-service";
 import {
   createResolutionRepository,
@@ -380,6 +385,34 @@ export default async function PositionPage({ params }: PositionPageProps) {
           </dl>
         </Card>
       </section>
+
+      <details className="mt-8">
+        <summary className="cursor-pointer text-sm font-medium">{t("products.changes")}</summary>
+        <Card className="mt-4 flex flex-col gap-8">
+          <RenameForm id={positionId} name={deposit.instrument.name} action={renameProductAction} />
+          <section className="flex flex-col gap-3">
+            <h2 className="font-serif text-insight font-medium">{t("products.correct")}</h2>
+            <CorrectTermsForm
+              positionId={positionId}
+              terms={toFormTerms(terms, formatLocale)}
+              initial={{
+                principal: formatDecimal(terms.principal.amount, { locale: formatLocale }),
+                annualRatePercent: formatDecimal(terms.rate.times(100), { locale: formatLocale }),
+                startDate: terms.startDate,
+                maturityDate: terms.maturityDate,
+              }}
+              isRenewal={previous.length > 0}
+            />
+          </section>
+          <DeleteForm
+            id={positionId}
+            title={t("products.delete")}
+            hint={t("products.deleteHint")}
+            confirm={t("products.confirmDelete")}
+            action={deleteProductAction}
+          />
+        </Card>
+      </details>
     </AppShell>
   );
 }

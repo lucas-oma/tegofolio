@@ -164,9 +164,11 @@ export function createCashflowRepository(db: Database) {
       return db
         .select({ positionId: expectedCashflows.positionId, dueDate: expectedCashflows.dueDate })
         .from(expectedCashflows)
+        .innerJoin(positions, eq(expectedCashflows.positionId, positions.id))
         .where(
           and(
             eq(expectedCashflows.tenantId, tenantId),
+            isNull(positions.deletedAt),
             inArray(expectedCashflows.status, ["late", "missed"]),
           ),
         );

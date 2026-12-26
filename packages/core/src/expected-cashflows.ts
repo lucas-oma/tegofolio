@@ -109,6 +109,26 @@ export function diffExpectedCashflows<Id extends string>(options: {
 }
 
 /**
+ * Whether every payment already recorded still makes sense under a corrected plan (ADR-0031). Recorded rows
+ * keep their amounts, so a correction doesn't fit when one is no longer due on its date, was only received in
+ * part (what's missing was measured against the old amount), or returned a principal that now changes.
+ */
+export function canKeepRecordedPayments(options: {
+  readonly existing: readonly Omit<StoredCashflow<string>, "id" | "termsHash">[];
+  readonly planned: readonly PlannedCashflow[];
+}): boolean {
+  return options.existing
+    .filter(({ status }) => SETTLED_STATUSES.has(status))
+    .every((recorded) => {
+      const planned = options.planned.find(
+        ({ kind, unadjustedDate }) => kind === recorded.kind && unadjustedDate === recorded.unadjustedDate,
+      );
+      if (planned === undefined || recorded.status === "partial") return false;
+      return recorded.kind === "coupon" || planned.amount.amount.equals(recorded.amount.amount);
+    });
+}
+
+/**
  * Reconciliation status of an expected payment on `asOf`, from what was received against it (net of
  * reversals, including tax withheld). Within one minor unit counts as paid, to absorb bank rounding.
  *

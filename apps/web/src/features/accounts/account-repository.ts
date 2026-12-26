@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { type AccountKind, type TenantId } from "@tego/core";
-import { accountOwners, accounts, householdMembers, institutions, type Database } from "@tego/db";
+import {
+  accountOwners,
+  accounts,
+  auditEvents,
+  householdMembers,
+  householdSchemeAssignments,
+  institutions,
+  positions,
+  type Database,
+} from "@tego/db";
 import { and, asc, eq, isNull } from "drizzle-orm";
 
 /** An account as listed to its household. */
@@ -88,6 +97,67 @@ export function createAccountRepository(db: Database) {
             ? null
             : { id: institution.id, name: institution.name, jurisdictionCode: institution.jurisdictionCode },
       }));
+    },
+
+    /** `false` if it isn't the household's. */
+    async renameAccount(tenantId: TenantId, accountId: string, name: string): Promise<boolean> {
+      const rows = await db
+        .update(accounts)
+        .set({ name })
+        .where(and(eq(accounts.tenantId, tenantId), eq(accounts.id, accountId), isNull(accounts.deletedAt)))
+        .returning({ id: accounts.id });
+      return rows.length > 0;
+    },
+
+    /**
+     * Hides an account with no products, not even closed ones, and takes it out of the household's own
+     * coverage. Its row stays.
+     */
+    async deleteAccount(
+      tenantId: TenantId,
+      accountId: string,
+      deletedBy: string,
+    ): Promise<"deleted" | "account_not_found" | "account_has_products"> {
+      return db.transaction(async (transaction) => {
+        const [account] = await transaction
+          .select({ id: accounts.id })
+          .from(accounts)
+          .where(and(eq(accounts.tenantId, tenantId), eq(accounts.id, accountId), isNull(accounts.deletedAt)))
+          .for("update");
+        if (account === undefined) return "account_not_found";
+        const held = await transaction
+          .select({ id: positions.id })
+          .from(positions)
+          .where(
+            and(
+              eq(positions.tenantId, tenantId),
+              eq(positions.accountId, accountId),
+              isNull(positions.deletedAt),
+            ),
+          )
+          .limit(1);
+        if (held.length > 0) return "account_has_products";
+        await transaction
+          .update(accounts)
+          .set({ deletedAt: new Date() })
+          .where(and(eq(accounts.tenantId, tenantId), eq(accounts.id, accountId)));
+        await transaction
+          .delete(householdSchemeAssignments)
+          .where(
+            and(
+              eq(householdSchemeAssignments.tenantId, tenantId),
+              eq(householdSchemeAssignments.accountId, accountId),
+            ),
+          );
+        await transaction.insert(auditEvents).values({
+          tenantId,
+          userId: deletedBy,
+          action: "account_deleted",
+          entityType: "account",
+          entityId: accountId,
+        });
+        return "deleted";
+      });
     },
 
     async findAccount(tenantId: TenantId, accountId: string): Promise<AccountSummary | undefined> {

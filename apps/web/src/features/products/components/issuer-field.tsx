@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 import { OtherInstitutionFields } from "../../institutions/components/other-institution-fields";
-import { type InstitutionChoices } from "../../institutions/institution-options";
+import { type InstitutionChoices } from "../../institutions/institution-choices";
 
 /** The institutions to choose from, and the account's own (`null` for cash at home). */
 export type IssuerChoices = InstitutionChoices & { readonly accountInstitutionName: string | null };

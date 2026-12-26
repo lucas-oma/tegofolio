@@ -140,8 +140,12 @@ test("renewing a matured deposit", async ({ page, t, fmt }, testInfo) => {
   await page.getByLabel(t("deposits.renewReinvest")).uncheck();
   await expect(page.getByLabel(t("deposits.renewPrincipal"))).toHaveValue(fmt.number("100000000"));
   await page.getByLabel(t("deposits.renewReinvest")).check();
-  await page.getByLabel(t("deposits.rate")).fill(fmt.number("7.5"));
-  await page.getByLabel(t("deposits.maturityDate"), { exact: true }).fill("2027-08-17");
+  // The form that corrects the terms has the same fields.
+  const renewal = page
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: t("deposits.renewSubmit") }) });
+  await renewal.getByLabel(t("deposits.rate")).fill(fmt.number("7.5"));
+  await renewal.getByLabel(t("deposits.maturityDate"), { exact: true }).fill("2027-08-17");
   await page.getByRole("button", { name: t("deposits.renewSubmit") }).click();
 
   // The new deposit: starts on the payment date with 108,000,000, linked to the old one.
@@ -151,4 +155,60 @@ test("renewing a matured deposit", async ({ page, t, fmt }, testInfo) => {
   await page.getByRole("link", { name: t("deposits.viewPrevious") }).click();
   await expect(page.getByText(t("deposits.renewedOn", { date: fmt.date("2026-08-17") }))).toBeVisible();
   await expect(page.getByRole("heading", { name: t("deposits.renew") })).toHaveCount(0);
+});
+
+/** A rate typed wrong is corrected, a recorded payment has to be undone first, and then it's all deleted. */
+test("correct, rename and delete a deposit and its account", async ({ page, t, fmt }, testInfo) => {
+  await signUp(page, t, { name: "Ana", email: uniqueEmail("changes", testInfo.project.name) });
+  await createBankAccount(page, t, "Main");
+  await addCda(page, t, fmt, {
+    name: "House",
+    principal: "100000000",
+    ratePercent: "95",
+    start: "2026-01-15",
+    maturity: "2027-01-15",
+  });
+  await expect(page.getByText(fmt.money("8068493", "PYG")).first()).toBeVisible();
+
+  const changes = page.locator("details").filter({
+    has: page.getByRole("button", { name: t("products.saveTerms") }),
+  });
+  await page.getByText(t("products.changes"), { exact: true }).click();
+  await expect(changes.getByLabel(t("deposits.principal"), { exact: true })).toHaveValue(
+    fmt.number("100000000"),
+  );
+  await changes.getByLabel(t("deposits.rate")).fill(fmt.number("9.5"));
+  await changes.getByRole("button", { name: t("products.saveTerms") }).click();
+  await expect(page.getByRole("status")).toHaveText(t("products.termsSaved"));
+  await expect(page.getByText(fmt.money("806849", "PYG")).first()).toBeVisible();
+  await expect(page.getByText(fmt.money("8068493", "PYG"))).toHaveCount(0);
+
+  await changes.getByLabel(t("products.rename"), { exact: true }).fill("New house");
+  await changes.getByRole("button", { name: t("products.saveName") }).click();
+  await expect(page.getByRole("heading", { name: "New house", level: 1 })).toBeVisible();
+
+  // With a payment recorded, it says what to undo.
+  await page.getByText(t("deposits.recordReceipt"), { exact: true }).first().click();
+  await page
+    .getByRole("button", { name: t("deposits.saveReceipt") })
+    .first()
+    .click();
+  await expect(page.getByText(t("deposits.statuses.paid"), { exact: true }).first()).toBeVisible();
+  await page.getByText(t("products.delete"), { exact: true }).click();
+  await page.getByRole("button", { name: t("products.confirmDelete") }).click();
+  await expect(page.getByText(t("errors.product_has_payments"))).toBeVisible();
+  await page
+    .getByRole("button", { name: t("deposits.undoReceipt") })
+    .first()
+    .click();
+  await expect(page.getByText(t("deposits.statuses.paid"), { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: t("products.confirmDelete") }).click();
+  await expect(page.getByRole("heading", { name: "Main", level: 1 })).toBeVisible();
+  await expect(page.getByText(t("balances.empty"))).toBeVisible();
+
+  await page.getByText(t("accounts.manage"), { exact: true }).click();
+  await page.getByText(t("accounts.delete"), { exact: true }).click();
+  await page.getByRole("button", { name: t("accounts.confirmDelete") }).click();
+  await expect(page.getByRole("heading", { name: t("home.title") })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Main" })).toHaveCount(0);
 });

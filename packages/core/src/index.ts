@@ -184,6 +184,7 @@ export {
 export {
   classifyCashflowStatus,
   DEFAULT_MISSED_AFTER_DAYS,
+  canKeepRecordedPayments,
   diffExpectedCashflows,
   planExpectedCashflows,
   type CashflowDiff,

@@ -7,7 +7,7 @@ import { useActionState, useEffect, useState } from "react";
 
 import { useRouter } from "../../../i18n/navigation";
 import { OtherInstitutionFields } from "../../institutions/components/other-institution-fields";
-import { type InstitutionChoices, type InstitutionOption } from "../../institutions/institution-options";
+import { type InstitutionChoices, type InstitutionOption } from "../../institutions/institution-choices";
 import { createAccountAction } from "../actions";
 
 type NewAccountFormProps = InstitutionChoices & { readonly accountKinds: readonly InstitutionOption[] };

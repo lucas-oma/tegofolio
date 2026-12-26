@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createBusinessDayCalendar } from "./business-day-calendar";
 import { parseCurrencyCode, type CurrencyCode } from "./currency";
 import {
+  canKeepRecordedPayments,
   classifyCashflowStatus,
   diffExpectedCashflows,
   planExpectedCashflows,
@@ -172,5 +173,40 @@ describe("classifyCashflowStatus", () => {
     expect(() =>
       classifyCashflowStatus({ expected, received: createMoney("1", USD), dueDate, asOf: dueDate }),
     ).toThrow();
+  });
+});
+
+describe("canKeepRecordedPayments", () => {
+  const recorded = (index: number, status: StoredCashflow<string>["status"], amount?: string) => {
+    const row = plan()[index];
+    if (row === undefined) throw new Error("row");
+    return { ...row, status, ...(amount === undefined ? {} : { amount: createMoney(amount, PYG) }) };
+  };
+
+  it("keeps a coupon received in full, whatever the corrected amount is", () => {
+    expect(canKeepRecordedPayments({ existing: [recorded(0, "paid", "8068493")], planned: plan() })).toBe(
+      true,
+    );
+  });
+
+  it("ignores payments that weren't received", () => {
+    const unpaid = (["expected", "late", "missed", "cancelled"] as const).map((status) => ({
+      ...recorded(0, status),
+      unadjustedDate: d("2026-02-20"),
+    }));
+    expect(canKeepRecordedPayments({ existing: unpaid, planned: plan() })).toBe(true);
+  });
+
+  it("refuses a partial payment, and one whose date is no longer due", () => {
+    expect(canKeepRecordedPayments({ existing: [recorded(0, "partial")], planned: plan() })).toBe(false);
+    const moved = { ...recorded(0, "paid"), unadjustedDate: d("2026-02-20") };
+    expect(canKeepRecordedPayments({ existing: [moved], planned: plan() })).toBe(false);
+  });
+
+  it("refuses a different principal once it was returned", () => {
+    expect(canKeepRecordedPayments({ existing: [recorded(3, "paid")], planned: plan() })).toBe(true);
+    expect(canKeepRecordedPayments({ existing: [recorded(3, "paid", "10000000")], planned: plan() })).toBe(
+      false,
+    );
   });
 });
