@@ -62,7 +62,7 @@ As built in step 3.2:
 - Money linked to a product changes that product's balance from that day on, up to the next balance the person typed.
   Payouts use the same code, so payments recorded out of order now all count.
 - A price older than 30 days is marked as old.
-- `country_code` has no field yet: it comes with the chart that uses it (step 3.5).
+- The field for `country_code` came with the chart that uses it (step 3.5, §5).
 
 ### 3. Prices
 
@@ -112,6 +112,17 @@ As built in step 3.4:
 - **Comparisons:** with inflation, from pack data with its source, or with any product that has prices in Tego, such as
   an index ETF. Index figures themselves usually need a licence, so none is bundled. Average local deposit rates wait
   for a source.
+
+As built in step 3.5:
+
+- Two pages, linked from home: `/breakdown` and `/income`. No database change.
+- Parts are of what's **owned**; debts are shown apart, and owned minus debts is net worth. Every division uses the same
+  values and exchange rates as net worth, also after a failure.
+- By institution means whoever owes the money, or keeps it when nobody does. By country, a share or fund at a broker isn't
+  counted under the broker's country. Property and valuables can have a country too.
+- By coverage, each product is split in the proportions of its evaluation. What can't be worked out has its own part.
+- Income is shown per currency, never added up, after tax withheld, and only the household's part. Overdue payments stay
+  in the calendar. Interest on accounts tracked only by their balance isn't known, and the page says so.
 
 ### 6. Files and API
 

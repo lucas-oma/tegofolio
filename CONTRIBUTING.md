@@ -465,6 +465,8 @@ Start every function name with a verb that states its intent:
 | Deposit bought from another holder                  | `secondaryMarketAcquisition`          | traded, resold                            |
 | Coverage that can't be worked out yet               | `undetermined`                        | unknown, pending                          |
 | Part of net worth that depends on an institution    | `exposure`                            | risk, allocation                          |
+| How what's owned is divided (type, country…)        | `breakdown`                           | allocation, distribution                  |
+| Interest and dividends received or expected         | `income`                              | earnings, yield                           |
 | Something the household is told about               | `alert`                               | notification (its delivery), warning      |
 | Who owes a deposit or bond, if not its keeper       | `issuer`                              | emitter, custodian (who keeps it)         |
 | A check that opens alerts                           | `alertRule`                           | trigger, monitor                          |
