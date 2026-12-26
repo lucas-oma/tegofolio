@@ -7,6 +7,7 @@ import { AppShell } from "../../../components/shell/app-shell";
 import { DepositImport } from "../../../features/data-transfer/components/deposit-import";
 import { EXPORT_FILES } from "../../../features/data-transfer/export-service";
 import { MAX_IMPORT_CHARACTERS, MAX_IMPORT_ROWS } from "../../../features/data-transfer/import-service";
+import { ExampleOffer } from "../../../features/example-household/components/example-offer";
 import { redirect } from "../../../i18n/navigation";
 import { getRequestTenantContext } from "../../../server/request-tenant-context";
 
@@ -60,6 +61,10 @@ export default async function DataPage() {
 
       <section className="mt-10">
         <DepositImport maxCharacters={MAX_IMPORT_CHARACTERS} maxRows={MAX_IMPORT_ROWS} />
+      </section>
+
+      <section className="mt-10">
+        <ExampleOffer context={context.value} />
       </section>
     </AppShell>
   );

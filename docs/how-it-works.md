@@ -21,6 +21,11 @@ small behaviours that can surprise you.
 - **[unconfirmed]** marks a legal figure or rule that a person hasn't yet confirmed against an official source. The app
   marks them too, and [the full list](verification.md) is public.
 
+**Try it with example data.** On the home page, while you have no accounts, or at the end of **Your data**, you can open
+an example for Paraguay or the United States. It's a separate household with invented banks and amounts, so it never
+mixes with yours. You can change anything in it, go back to your household whenever you want, or delete the example.
+You can have one at a time: to see the other country's, delete the one you have first. _Design note: [example data](adr/0032-demo-data.md)._
+
 ## 1. Accounts and deposits
 
 An **account** belongs to an institution, or to none if it's cash at home. Inside it you add **products**: deposits,

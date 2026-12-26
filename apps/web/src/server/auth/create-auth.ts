@@ -94,6 +94,8 @@ export function createAuth(options: CreateAuthOptions) {
     },
     plugins: [
       organization({
+        // Only example households can be deleted, through their own service (ADR-0032).
+        disableOrganizationDeletion: true,
         schema: {
           organization: { modelName: "tenants" },
           member: { modelName: "tenantMembers" },

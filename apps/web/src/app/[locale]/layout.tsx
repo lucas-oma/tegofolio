@@ -40,6 +40,7 @@ const CLIENT_NAMESPACES = [
   "debts",
   "deposits",
   "errors",
+  "example",
   "glossary",
   "forms",
   "institutionStatuses",

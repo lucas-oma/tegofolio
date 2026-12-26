@@ -21,6 +21,11 @@ pueden sorprenderte.
 - **[sin confirmar]** marca una cifra o regla legal que una persona todavía no confirmó con una fuente oficial. La
   aplicación también las marca, y [la lista completa](verification.md) (en inglés) es pública.
 
+**Probalo con datos de ejemplo.** En el inicio, mientras no tengas cuentas, o al final de **Tus datos**, podés abrir un
+ejemplo de Paraguay o de Estados Unidos. Es un hogar aparte, con bancos y montos inventados, así que nunca se mezcla con
+el tuyo. Podés cambiar lo que quieras, volver a tu hogar cuando quieras o eliminar el ejemplo. Podés tener uno a la vez:
+para ver el del otro país, primero eliminá el que tenés. _Nota de diseño (en inglés): [datos de ejemplo](adr/0032-demo-data.md)._
+
 ## 1. Cuentas y depósitos
 
 Una **cuenta** pertenece a una entidad, o a ninguna si es efectivo en casa. Adentro agregás **productos**: depósitos,

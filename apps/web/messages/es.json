@@ -1044,5 +1044,17 @@
     "delete": "Eliminar producto",
     "deleteHint": "Deja de contar en todas las fechas, como si no lo hubieras agregado. No se puede deshacer.",
     "confirmDelete": "Sí, eliminar producto"
+  },
+  "example": {
+    "offer": "Mirá Tego con datos de ejemplo",
+    "offerHint": "Se abre un hogar aparte, con bancos inventados. Tus datos no se mezclan ni cambian.",
+    "open": "Ver ejemplo de {country}",
+    "openAgain": "Volver al ejemplo",
+    "preparing": "Preparando el ejemplo…",
+    "notice": "Estás en un hogar de ejemplo. Los bancos y los montos son inventados.",
+    "leave": "Volver a mi hogar",
+    "delete": "Eliminar ejemplo",
+    "deleteHint": "Se borra todo lo que hay en el hogar de ejemplo, también lo que hayas cambiado ahí. Tu hogar no se toca.",
+    "confirmDelete": "Sí, eliminar ejemplo"
   }
 }

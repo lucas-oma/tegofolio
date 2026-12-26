@@ -1044,5 +1044,17 @@
     "delete": "Delete product",
     "deleteHint": "It stops counting on every date, as if you had never added it. This can't be undone.",
     "confirmDelete": "Yes, delete product"
+  },
+  "example": {
+    "offer": "See Tego with example data",
+    "offerHint": "It opens a separate household with invented banks. Your data isn't mixed with it or changed.",
+    "open": "See the {country} example",
+    "openAgain": "Go back to the example",
+    "preparing": "Preparing the example…",
+    "notice": "You're in an example household. The banks and amounts are invented.",
+    "leave": "Back to my household",
+    "delete": "Delete example",
+    "deleteHint": "It deletes everything in the example household, including what you changed there. Your household isn't touched.",
+    "confirmDelete": "Yes, delete example"
   }
 }

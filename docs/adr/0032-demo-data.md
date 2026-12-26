@@ -47,7 +47,8 @@ per country (step 2.8).
 - Opening a household changes the session's active one. Membership is still checked against the database on every
   request (ADR-0008), so choosing a household never grants access to it.
 - Deleting checks, on the server, that the household is an example and that the person owns it.
-- Example households don't get API keys, and scheduled jobs skip them where they'd call outside services.
+- The sign-in library's own endpoint for deleting a household is turned off, since any owner could call it.
+- When an example is deleted, sessions that had it open go back to the person's own household.
 
 ## Consequences
 

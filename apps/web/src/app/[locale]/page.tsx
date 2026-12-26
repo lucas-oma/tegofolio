@@ -21,6 +21,7 @@ import { SignOutButton } from "../../features/auth/components/sign-out-button";
 import { createBalanceRepository } from "../../features/balances/balance-repository";
 import { getPositionPrincipal } from "../../features/balances/position-principal";
 import { getProductLabel } from "../../features/balances/product-labels";
+import { ExampleOffer } from "../../features/example-household/components/example-offer";
 import { createCashflowRepository } from "../../features/fixed-income/cashflow-repository";
 import { ReturnsSummary } from "../../features/fixed-income/components/returns-summary";
 import { createReturnsRepository } from "../../features/fixed-income/returns-repository";
@@ -256,9 +257,14 @@ export default async function HomePage() {
         </div>
         <Tray className="flex flex-col gap-2">
           {accounts.length === 0 ? (
-            <Card className="bg-brand-soft shadow-none">
-              <p>{t("accounts.empty")}</p>
-            </Card>
+            <>
+              <Card className="bg-brand-soft shadow-none">
+                <p>{t("accounts.empty")}</p>
+              </Card>
+              <Card>
+                <ExampleOffer context={context.value} />
+              </Card>
+            </>
           ) : (
             accounts.map((account) => {
               const accountPositions = positions.filter((position) => position.accountId === account.id);
