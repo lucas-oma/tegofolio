@@ -1,19 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use client";
 
-import { Button, Card, StatusPill, Tray, type StatusPillProps } from "@tego/ui";
+import { Button, Card } from "@tego/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useId, useState } from "react";
 
 import { importDepositsAction } from "../actions";
-import { type PreviewRow } from "../import-types";
-
-const TONE_BY_STATUS: Record<PreviewRow["status"], NonNullable<StatusPillProps["tone"]>> = {
-  ready: "neutral",
-  imported: "gain",
-  duplicate: "uncovered",
-  error: "loss",
-};
+import { ImportProblem, PreviewRows } from "./import-preview";
 
 /** Upload a deposits CSV, review every row, then import the ones that are ready. */
 export function DepositImport({
@@ -24,7 +17,6 @@ export function DepositImport({
   readonly maxRows: number;
 }) {
   const t = useTranslations("dataTransfer");
-  const tErrors = useTranslations("errors");
   const tForms = useTranslations("forms");
   const locale = useLocale();
   const id = useId();
@@ -35,14 +27,6 @@ export function DepositImport({
   const preview = state?.ok === true ? state.preview : undefined;
   const rows = preview?.kind === "rows" ? preview.rows : [];
   const readyCount = rows.filter(({ status }) => status === "ready").length;
-  const statusLabel = (status: PreviewRow["status"]) =>
-    status === "ready"
-      ? t("rowReady")
-      : status === "duplicate"
-        ? t("rowDuplicate")
-        : status === "error"
-          ? t("rowError")
-          : t("rowImported");
 
   return (
     <Card className="flex flex-col gap-4">
@@ -84,26 +68,7 @@ export function DepositImport({
           {isPending ? tForms("saving") : t("preview")}
         </Button>
 
-        {state?.ok === false ? (
-          <p role="alert" className="rounded-md bg-loss-soft px-3 py-2 text-sm text-loss-foreground">
-            {tErrors(state.code)}
-          </p>
-        ) : null}
-        {preview?.kind === "unreadable" ? (
-          <p role="alert" className="rounded-md bg-loss-soft px-3 py-2 text-sm text-loss-foreground">
-            {t("unreadableFile")}
-          </p>
-        ) : null}
-        {preview?.kind === "too_large" ? (
-          <p role="alert" className="rounded-md bg-loss-soft px-3 py-2 text-sm text-loss-foreground">
-            {t("fileTooLarge", { rows: preview.maxRows })}
-          </p>
-        ) : null}
-        {preview?.kind === "missing_columns" ? (
-          <p role="alert" className="rounded-md bg-loss-soft px-3 py-2 text-sm text-loss-foreground">
-            {t("missingColumns", { columns: preview.columns.join(", ") })}
-          </p>
-        ) : null}
+        <ImportProblem state={state} />
 
         {preview?.kind === "rows" ? (
           <div className="flex flex-col gap-3">
@@ -112,30 +77,7 @@ export function DepositImport({
                 ? t("imported", { count: preview.importedCount })
                 : t("previewSummary", { rows: rows.length, ready: readyCount })}
             </p>
-            <Tray className="flex flex-col gap-2">
-              {rows.map((row) => (
-                <Card key={row.line} className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-semibold">
-                      {row.name === "" ? t("rowLine", { line: row.line }) : row.name}
-                    </span>
-                    <span className="text-meta text-muted-foreground">
-                      {row.accountName === ""
-                        ? t("rowLine", { line: row.line })
-                        : t("rowLineWithAccount", { line: row.line, account: row.accountName })}
-                    </span>
-                    {row.errors.length === 0 ? null : (
-                      <ul className="mt-1 list-disc pl-5 text-meta text-loss-foreground">
-                        {row.errors.map((error) => (
-                          <li key={error}>{error}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                  <StatusPill tone={TONE_BY_STATUS[row.status]}>{statusLabel(row.status)}</StatusPill>
-                </Card>
-              ))}
-            </Tray>
+            <PreviewRows rows={rows} />
             {readyCount > 0 && !(state?.ok === true && state.committed) ? (
               <Button type="submit" name="intent" value="commit" disabled={isPending} className="self-start">
                 {isPending ? tForms("saving") : t("confirm", { count: readyCount })}
