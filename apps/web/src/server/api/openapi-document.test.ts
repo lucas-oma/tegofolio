@@ -11,6 +11,10 @@ describe("buildOpenApiDocument", () => {
     expect(Object.keys(document.paths)).toEqual([
       "/jurisdictions",
       "/household",
+      "/accounts",
+      "/positions",
+      "/activities",
+      "/net-worth",
       "/coverage",
       "/coverage/what-if",
       "/alerts",

@@ -10,14 +10,10 @@ import {
 } from "@tego/core";
 import { z } from "zod";
 
+import { moneySchema, toMoneyJson } from "../../server/api/money-json";
 import { type HouseholdCoverage, type HouseholdHolding, type OwnCovered } from "./coverage-service";
 import { listUnverifiedRules } from "./evaluate-scheme-group";
 import { type FailureSimulation } from "./failure-service";
-
-const moneySchema = z.object({
-  amount: z.string().describe("Decimal string, never a float"),
-  currency: z.string().length(3),
-});
 
 const amountsShape = {
   total: moneySchema,
@@ -121,20 +117,22 @@ export const coverageResponseSchema = z.object({
 });
 export type CoverageResponse = z.infer<typeof coverageResponseSchema>;
 
-const toMoney = ({ amount, currency }: Money) => ({ amount: amount.toFixed(), currency });
-
 type Amounts = Readonly<Record<"total" | "covered" | "netted" | "uncovered", Money>>;
 const toAmounts = ({ total, covered, netted, uncovered }: Amounts) => ({
-  total: toMoney(total),
-  covered: toMoney(covered),
-  netted: toMoney(netted),
-  uncovered: toMoney(uncovered),
+  total: toMoneyJson(total),
+  covered: toMoneyJson(covered),
+  netted: toMoneyJson(netted),
+  uncovered: toMoneyJson(uncovered),
 });
 
 const toOwnCovered = ({ covered, uncovered, lines }: OwnCovered) => ({
-  covered: toMoney(covered),
-  uncovered: toMoney(uncovered),
-  lines: lines.map(({ ownCoverageId, name, amount }) => ({ ownCoverageId, name, amount: toMoney(amount) })),
+  covered: toMoneyJson(covered),
+  uncovered: toMoneyJson(uncovered),
+  lines: lines.map(({ ownCoverageId, name, amount }) => ({
+    ownCoverageId,
+    name,
+    amount: toMoneyJson(amount),
+  })),
 });
 
 export function toCoverageResponse(coverage: HouseholdCoverage): CoverageResponse {
@@ -142,7 +140,7 @@ export function toCoverageResponse(coverage: HouseholdCoverage): CoverageRespons
     asOf: coverage.asOf,
     totals: coverage.totals.map((totals) => ({
       ...toAmounts(totals),
-      ownCovered: toMoney(totals.ownCovered),
+      ownCovered: toMoneyJson(totals.ownCovered),
     })),
     institutions: coverage.institutions.map(
       ({ institutionKey, name, schemeId, isMember, resolution, units }) => ({
@@ -158,12 +156,12 @@ export function toCoverageResponse(coverage: HouseholdCoverage): CoverageRespons
           householdMemberId: unit.ownerId,
           accountId: unit.accountId,
           ownershipCategory: unit.ownershipCategory,
-          cap: unit.cap.type === "limited" ? toMoney(unit.cap.amount) : null,
+          cap: unit.cap.type === "limited" ? toMoneyJson(unit.cap.amount) : null,
           ...toAmounts(unit),
           own: toOwnCovered(unit.own),
           uncoveredByReason: unit.uncoveredByReason.map(({ reason, amount }) => ({
             reason,
-            amount: toMoney(amount),
+            amount: toMoneyJson(amount),
           })),
           positions: unit.positions.map((position) => ({
             positionId: position.positionId,
@@ -180,11 +178,11 @@ export function toCoverageResponse(coverage: HouseholdCoverage): CoverageRespons
     ownOnly: coverage.ownOnly.map(({ institutionKey, name, total, own }) => ({
       institutionKey,
       name,
-      total: toMoney(total),
+      total: toMoneyJson(total),
       own: toOwnCovered(own),
     })),
     ownUndeterminedPositionIds: [...coverage.ownUndetermined],
-    outsideInstitutions: coverage.outsideInstitutions.map(toMoney),
+    outsideInstitutions: coverage.outsideInstitutions.map(toMoneyJson),
     schemes: coverage.schemes.map(({ scheme, version, activeOverrideIds, rulesHash }) => ({
       schemeId: scheme.id,
       effectiveFrom: version.effectiveFrom,
@@ -236,17 +234,17 @@ export const failureSimulationResponseSchema = z.object({
 export type FailureSimulationResponse = z.infer<typeof failureSimulationResponseSchema>;
 
 export function toFailureSimulationResponse(simulation: FailureSimulation): FailureSimulationResponse {
-  const toHolding = ({ positionId, value }: HouseholdHolding) => ({ positionId, value: toMoney(value) });
+  const toHolding = ({ positionId, value }: HouseholdHolding) => ({ positionId, value: toMoneyJson(value) });
   return {
     institutionKey: simulation.institutionKey,
     name: simulation.name,
     resolutionDate: simulation.resolutionDate,
     outcomes: simulation.outcomes.map(({ applied, insured, netted, claim, insurance, coverage }) => ({
       schemeId: applied?.scheme.id ?? null,
-      insured: toMoney(insured),
-      netted: toMoney(netted),
-      claim: toMoney(claim),
-      ownCovered: toMoney(
+      insured: toMoneyJson(insured),
+      netted: toMoneyJson(netted),
+      claim: toMoneyJson(claim),
+      ownCovered: toMoneyJson(
         sumMoney(
           coverage.units.map(({ own }) => own.covered),
           claim.currency,

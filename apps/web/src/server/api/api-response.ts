@@ -13,8 +13,13 @@ export function respondWithJson(body: unknown, requestId: string): NextResponse 
 
 /** The standard error envelope `{ error: { code, message, details } }` with the mapped status. */
 export function respondWithError(error: AppError, requestId: string): NextResponse {
+  const retryAfter = error.code === "rate_limited" ? error.details?.["retryAfterSeconds"] : undefined;
   return NextResponse.json(toErrorBody(error), {
     status: toHttpStatus(error.code),
-    headers: { ...API_HEADERS, "x-request-id": requestId },
+    headers: {
+      ...API_HEADERS,
+      "x-request-id": requestId,
+      ...(typeof retryAfter === "number" ? { "retry-after": String(retryAfter) } : {}),
+    },
   });
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { parseEntityId, parseIsoDate, type IsoDate } from "@tego/core";
+import { parseCurrencyCode, parseEntityId, parseIsoDate, type IsoDate } from "@tego/core";
 import {
   accounts,
   activities,
@@ -18,13 +18,22 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testconta
 import { eq } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { type TenantContext } from "../../server/tenant-context";
 import { createAccountRepository } from "../accounts/account-repository";
+import { accountResponseSchema, toAccountResponse } from "../accounts/account-response";
+import { createOwnerRepository } from "../accounts/owner-repository";
+import { createActivityRepository } from "../activities/activity-repository";
+import { activityResponseSchema } from "../activities/activity-response";
 import { createBalanceRepository } from "../balances/balance-repository";
+import { positionResponseSchema, toPositionResponses } from "../balances/position-response";
 import { createCashflowRepository } from "../fixed-income/cashflow-repository";
+import { createFxRateRepository } from "../fx/fx-rate-repository";
 import { getHouseholdCoverage } from "../insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../insurance-coverage/create-coverage-dependencies";
+import { netWorthResponseSchema, toNetWorthResponse } from "../net-worth/net-worth-response";
+import { getNetWorth } from "../net-worth/net-worth-service";
 import { createResolutionRepository, isPaymentPaused } from "../resolutions/resolution-repository";
 import { createSettlementRepository } from "../resolutions/settlement-repository";
 import { createExampleRepository } from "./example-repository";
@@ -124,6 +133,48 @@ describe("example household (ADR-0032)", () => {
       expect(overdue.filter((payment) => !isPaymentPaused(stopped, payment))).toEqual([]);
     }
   });
+
+  it.each(listDemoJurisdictions())(
+    "is described by the public API's schemas (%s)",
+    async (jurisdictionCode) => {
+      const example = await open(await createPerson("Ana"), jurisdictionCode);
+      const { db } = connection;
+      const coverage = await getHouseholdCoverage(example, createCoverageDependencies(db, AS_OF));
+      if (!coverage.ok) throw new Error(coverage.error.code);
+
+      const positions = toPositionResponses(coverage.value);
+      expect(positions.length).toBeGreaterThan(4);
+      expect(z.array(z.strictObject(positionResponseSchema.shape)).parse(positions)).toEqual(positions);
+      // One value per product, the same that net worth counts.
+      expect(new Set(positions.map(({ id }) => id)).size).toBe(positions.length);
+      expect(positions.filter(({ value }) => value !== null)).toHaveLength(coverage.value.holdings.length);
+      expect(positions.some(({ isFrozen }) => isFrozen)).toBe(coverage.value.frozen.size > 0);
+
+      const owners = await createOwnerRepository(db).listAccountOwners(example.tenantId);
+      const accountResponses = (await listAccounts(example)).map((account) =>
+        toAccountResponse(account, owners),
+      );
+      expect(z.array(z.strictObject(accountResponseSchema.shape)).parse(accountResponses)).toEqual(
+        accountResponses,
+      );
+      expect(accountResponses.every((account) => account.owners.length > 0)).toBe(true);
+
+      const page = await createActivityRepository(db).listActivities(example.tenantId, { limit: 100 });
+      // The US example has balances only, so its ledger is empty.
+      expect((page?.data.length ?? 0) > 0).toBe(jurisdictionCode === "py");
+      expect(z.array(z.strictObject(activityResponseSchema.shape)).parse(page?.data)).toEqual(page?.data);
+
+      const baseCurrency = parseCurrencyCode(jurisdictionCode === "us" ? "USD" : "PYG");
+      if (!baseCurrency.ok) throw new Error("currency");
+      const netWorth = await getNetWorth(example, coverage.value, {
+        baseCurrency: baseCurrency.value,
+        fxRates: createFxRateRepository(db),
+      });
+      if (!netWorth.ok) throw new Error(netWorth.error.code);
+      const response = toNetWorthResponse(netWorth.value, AS_OF);
+      expect(z.strictObject(netWorthResponseSchema.shape).parse(response)).toEqual(response);
+    },
+  );
 
   it("shows a failure being paid and money above the cap in Paraguay", async () => {
     const example = await open(await createPerson("Ana"), "py");
