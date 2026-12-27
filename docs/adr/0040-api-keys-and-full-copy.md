@@ -122,7 +122,7 @@ the owner before it's applied. Keys need none: the plugin's table already has wh
 
 **3.8a (keys and reading):**
 
-- Keys can only read for now. The choice to allow writing appears with 3.8b.
+- Keys could only read until 3.8b.
 - Confirming the password has its own limit: five wrong attempts, then a wait of 15 minutes, counted per person. The
   sign-in library only limits requests that come from outside. Its own address for checking a password is turned off too.
 - When a request has an `Authorization` header, only the key counts. A wrong key never falls back to the session.
@@ -131,3 +131,15 @@ the owner before it's applied. Keys need none: the plugin's table already has wh
   `/net-worth`.
 - The limit of 10 keys is checked before creating one, so two requests at the same moment could go one over. It's there
   to keep the list manageable, not for security.
+
+**3.8b (writing):**
+
+- `PUT /positions/{id}/balances/{date}`, `PUT /positions/{id}/prices/{date}` and `POST /positions/{id}/activities`.
+- An entry goes through the same service as the app's form. The API also refuses what the screens don't let anyone type:
+  a balance in the future, an amount in another currency than the product's (nothing is converted), a balance for a
+  deposit valued from its terms, which would be stored but never used, and fields it doesn't know, so a typo is never
+  ignored.
+- The `Idempotency-Key` is kept on the ledger entry itself, in a column that was already there. It's per household, not
+  per key, so replacing a key doesn't record things twice. If the person undid the entry, sending it again doesn't bring
+  it back.
+- Each request is one transaction: the entry, the money it moves and its audit line are written together or not at all.
