@@ -1,0 +1,119 @@
+# ADR-0040: API keys, writing through the API, and a full copy
+
+- **Status:** proposed
+- **Date:** 2026-12-27
+
+## Context
+
+Step 3.8 of ADR-0037 has three parts: keys so other programs can use a household's data, writing through the API, and a
+full copy that can be loaded again. All three affect security: a key works without a password, and a copy holds
+everything.
+
+What exists today:
+
+- `/api/v1` has read-only endpoints (household, coverage, what-if, alerts) that only accept a browser session.
+- The sign-in library's key plugin and its table are installed. Checked with a test: it stores only a hash of each key,
+  can limit requests per key, and can check a permission. Signed-in people can already create keys at the library's own
+  address (`/api/auth/api-key/create`), although those keys open nothing.
+- A person can belong to more than one household, but the app only switches between their own and the example (ADR-0032).
+
+## Decision
+
+### 1. Keys
+
+- **Created and deleted on a page, "API keys"**, linked from "Your data". Creating one asks for the password again, so a
+  browser left open isn't enough.
+- **Shown once.** Afterwards only its name, its first characters, what it can do, when it expires and when it was last
+  used.
+- **One household per key**, the one open when it's created. The server writes it; a request can't choose another.
+- **Read-only by default.** Permission to write is a separate choice, with a warning.
+- **Always expires:** 30 days, 90 days (the default) or a year.
+- **Membership is checked on every request**, as with sessions (ADR-0008). A key stops working when its creator leaves the
+  household or the household is deleted.
+- **Sent only in the `Authorization: Bearer` header.** Never in the address, where it would end up in logs.
+- **120 requests a minute per key**, then `429`. At most 10 keys per person and household.
+- **What no key can do:** manage keys, sign-in or people, open another household, mark a failure, delete anything, or
+  download the full copy.
+- The library's own key addresses are turned off. Tego's page is the only way to create one. Keys created there before
+  have no household, so they're refused.
+
+### 2. Reading
+
+- The existing endpoints accept keys too. New ones: accounts, products with their value, entries (in pages) and net worth.
+- They use the same services as the screens, and are described in the OpenAPI document.
+
+### 3. Writing
+
+- Three things, those that change most often: **a balance**, **an investment's entry** (purchase, sale, dividend, fee or
+  split) and **a price**. Creating or deleting accounts and products, failures and own coverage stay in the app for now.
+- They only accept a key with permission to write, **never a browser session**, so another website can't use someone's
+  open session to write.
+- Every request passes the same checks as the forms.
+- **Entries need an `Idempotency-Key` header.** Sending the same one again records nothing new; using it for something
+  different is an error. Repeating a balance or a price for the same day already replaces it.
+- Each write leaves a line in the audit log with the key's id, never amounts.
+
+### 4. Full copy
+
+- **Downloaded from "Your data"** as one JSON file with a version number: everything the household entered, its history
+  with corrections, own coverage, failures, alert settings and import templates.
+- **Never in it:** emails, passwords, sessions, keys, or data of the installation shared by everyone.
+- It isn't encrypted. The page says it has names and amounts, and to keep it somewhere safe.
+- **Loaded as a new household.** It never merges into, or changes, an existing one.
+- The file isn't trusted: at most 20 MB, checked in full before writing, every id replaced by a new one, and all or
+  nothing. A copy from a newer version of Tego is refused with an explanation.
+- Banks from Tego's own lists are matched by their key. If the installation doesn't have one, the page says which.
+- The person who loads it becomes its owner. Other people stay as names, without access.
+
+### 5. More than one household
+
+Loading a copy needs what ADR-0032 left out:
+
+- A page, "Your households", to open one of them. At most 5 per person, besides the example.
+- **Deleting a household**, which until now was only possible for the example. Only its owner can, by typing its name and
+  their password, after being offered a copy. Without this, a copy loaded by mistake would stay forever. It can't be
+  undone. The last one can't be deleted.
+- Signing in opens the last one used instead of the oldest. Otherwise, after moving to another installation, the empty
+  household created at sign-up would always open first.
+
+## Database
+
+One small change: `tenant_members.last_opened_at`, an optional date and time, to know which household to open. Shown to
+the owner before it's applied. Keys need none: the plugin's table already has what they use.
+
+## Build order
+
+| Step | Delivers                                            |
+| ---- | --------------------------------------------------- |
+| 3.8a | Keys, their page, and reading                       |
+| 3.8b | Writing balances, entries and prices                |
+| 3.8c | Households: open, delete (with the database change) |
+| 3.8d | Full copy: download and load                        |
+
+## Tests, written first
+
+- A key never reads or writes another household, even if its stored household is changed by hand.
+- A read-only key can't write. An expired or deleted key, or one whose creator left, opens nothing.
+- A browser session can't write through the API. A key can't create keys or download the copy.
+- The key itself is never stored or logged.
+- The same `Idempotency-Key` twice records one entry, also when both arrive at once.
+- Download, load and compare: net worth, coverage, returns and history are the same as in the original.
+- A damaged, altered, oversized or newer file writes nothing. A file can't reach another household by using its ids.
+- A new tenant-owned table that isn't in the copy makes a test fail, so nothing is left out by accident.
+
+## Consequences
+
+- Programs of the person's own, such as a spreadsheet or a script, can use their data without their password.
+- A stolen key with permission to write can add wrong entries until it's deleted or expires. They can be undone, and the
+  audit log says which key made them.
+- The copy's format becomes something to maintain: each database change must say how older copies are read.
+
+## Alternatives considered
+
+- **Keys of Tego's own, without the plugin.** Full control, but security code already written and maintained elsewhere is
+  safer (ADR-0010).
+- **Keys that never expire.** More convenient, but a forgotten key would work forever.
+- **Writing everything through the API from the start.** Much more to protect and keep stable. More can be added when
+  someone needs it.
+- **An encrypted copy.** A forgotten password would make it useless. People can encrypt the file themselves.
+- **Loading a copy into the open household.** Mixing two histories can't be done reliably (ADR-0037 §6).
