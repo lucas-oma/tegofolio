@@ -3,12 +3,16 @@ import { type TenantId } from "@tego/core";
 import { apiKeys, auditEvents, type Database } from "@tego/db";
 import { and, desc, eq, sql } from "drizzle-orm";
 
+import { type ApiKeyAccess } from "./api-key-options";
+import { parseApiKeyAccess } from "./api-key-schemas";
+
 /** A key as listed to the person who created it. The key itself can't be shown again. */
 export type ApiKeySummary = {
   readonly id: string;
   readonly name: string;
   /** Its first characters. */
   readonly start: string;
+  readonly access: ApiKeyAccess;
   readonly createdAt: Date;
   readonly expiresAt: Date | null;
   readonly lastUsedAt: Date | null;
@@ -25,6 +29,7 @@ export function createApiKeyRepository(db: Database) {
           id: apiKeys.id,
           name: apiKeys.name,
           start: apiKeys.start,
+          permissions: apiKeys.permissions,
           createdAt: apiKeys.createdAt,
           expiresAt: apiKeys.expiresAt,
           lastUsedAt: apiKeys.lastRequest,
@@ -32,7 +37,12 @@ export function createApiKeyRepository(db: Database) {
         .from(apiKeys)
         .where(isOwn(tenantId, userId))
         .orderBy(desc(apiKeys.createdAt));
-      return rows.map((row) => ({ ...row, name: row.name ?? "", start: row.start ?? "" }));
+      return rows.map(({ permissions, ...row }) => ({
+        ...row,
+        name: row.name ?? "",
+        start: row.start ?? "",
+        access: parseApiKeyAccess(permissions === null ? null : JSON.parse(permissions)) ?? "read",
+      }));
     },
 
     /** Deletes a key, which stops working at once. `false` if it isn't the person's or the household's. */

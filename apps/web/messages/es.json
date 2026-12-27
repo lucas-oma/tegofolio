@@ -101,7 +101,11 @@
     "price_service_unavailable": "No pudimos consultar el servicio de precios. Probá más tarde.",
     "asset_already_sold": "Ese bien ya figura como vendido.",
     "wrong_password": "La contraseña no es correcta.",
-    "too_many_api_keys": "Ya tenés el máximo de claves. Borrá una para crear otra."
+    "too_many_api_keys": "Ya tenés el máximo de claves. Borrá una para crear otra.",
+    "api_key_read_only": "Esa clave solo puede leer.",
+    "idempotency_key_reused": "Esa Idempotency-Key ya se usó para otro movimiento.",
+    "currency_mismatch": "La moneda no es la del producto.",
+    "product_valued_from_terms": "El valor de este producto sale de sus condiciones, no de un saldo."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -1519,10 +1523,10 @@
   },
   "apiKeys": {
     "title": "Claves para otros programas",
-    "lead": "Una clave permite que una planilla o un programa tuyo lea tus datos de Tego sin usar tu contraseña.",
+    "lead": "Una clave permite que una planilla o un programa tuyo use tus datos de Tego sin tu contraseña.",
     "open": "Administrar claves",
     "create": "Crear una clave",
-    "createLead": "Abre solo el hogar «{household}» y solo puede leer: no puede cambiar ni borrar nada.",
+    "createLead": "Abre solo el hogar «{household}». No puede borrar nada ni crear otras claves.",
     "name": "Nombre",
     "nameHint": "Para reconocerla después, por ejemplo «Mi planilla».",
     "lifetime": "Vence en",
@@ -1535,7 +1539,7 @@
     "passwordHint": "Te la pedimos para confirmar que sos vos.",
     "submit": "Crear clave",
     "createdTitle": "Tu clave está lista",
-    "createdLead": "Copiala ahora: por seguridad, no la vamos a mostrar de nuevo. Quien la tenga puede ver tus datos, así que no la compartas.",
+    "createdLead": "Copiala ahora: por seguridad, no la vamos a mostrar de nuevo. Quien la tenga puede usar tus datos, así que no la compartas.",
     "key": "Clave",
     "copy": "Copiar",
     "copied": "Copiada",
@@ -1548,13 +1552,22 @@
     "expired": "Venció el {date}",
     "lastUsed": "Usada por última vez el {date}",
     "neverUsed": "Todavía no se usó",
-    "readOnly": "Solo lectura",
     "delete": "Borrar",
     "deleteHint": "Los programas que la usan dejan de tener acceso enseguida.",
     "deleteConfirm": "Borrar clave",
     "use": "Cómo usarla",
     "useLead": "El programa la manda en cada pedido, así:",
-    "useDocs": "Ver todo lo que se puede consultar (OpenAPI)",
-    "limit": "Hasta {count} pedidos por minuto."
+    "useDocs": "Ver todo lo que se puede hacer (OpenAPI)",
+    "limit": "Hasta {count} pedidos por minuto.",
+    "access": "Qué puede hacer",
+    "accessOptions": {
+      "read": "Solo leer tus datos",
+      "read_write": "Leer y también cargar saldos, precios y movimientos de inversiones"
+    },
+    "accessLabels": {
+      "read": "Solo lectura",
+      "read_write": "Lee y carga datos"
+    },
+    "writeWarning": "Quien tenga esta clave puede cargar datos equivocados. Elegí esta opción solo si tu programa la necesita."
   }
 }

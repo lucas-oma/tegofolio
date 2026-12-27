@@ -56,14 +56,16 @@ export default async function ApiKeysPage() {
         <h2 className="font-serif text-insight font-medium">{t("list")}</h2>
         {apiKeys.length === 0 ? <p className="text-muted-foreground">{t("empty")}</p> : null}
         <ul className="flex flex-col gap-4">
-          {apiKeys.map(({ id, name, start, createdAt, expiresAt, lastUsedAt }) => {
+          {apiKeys.map(({ id, name, start, access, createdAt, expiresAt, lastUsedAt }) => {
             const isExpired = expiresAt !== null && expiresAt <= now;
             return (
               <li key={id}>
                 <Card className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-row-title font-semibold">{name}</h3>
-                    <StatusPill tone="neutral">{t("readOnly")}</StatusPill>
+                    <StatusPill tone={access === "read" ? "neutral" : "uncovered"}>
+                      {t(`accessLabels.${access}`)}
+                    </StatusPill>
                   </div>
                   <ul className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted-foreground">
                     <li>{t("start", { start })}</li>

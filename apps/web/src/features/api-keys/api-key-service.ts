@@ -35,7 +35,7 @@ export async function createApiKey(
       userId: context.userId,
       expiresIn: input.lifetimeDays * SECONDS_PER_DAY,
       metadata: { tenantId: context.tenantId },
-      permissions: API_KEY_PERMISSIONS,
+      permissions: API_KEY_PERMISSIONS[input.access],
     },
   });
   await recordAuditEvent(db, {
@@ -44,6 +44,7 @@ export async function createApiKey(
     action: "api_key_created",
     entityType: "api_key",
     entityId: created.id,
+    metadata: { access: input.access },
   });
   return ok({ key: created.key });
 }

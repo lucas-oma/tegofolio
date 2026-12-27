@@ -34,6 +34,7 @@ import {
   type InvestmentRepository,
   type NewInvestment,
   type NewInvestmentEntry,
+  type StoredInvestmentEntry,
 } from "./investment-repository";
 import {
   type AddInvestmentInput,
@@ -232,22 +233,19 @@ function toUnitEntry(input: RecordInvestmentEntryInput, date: IsoDate, history: 
   }
 }
 
-function toLedgerEntry(input: RecordInvestmentEntryInput, date: IsoDate): NewInvestmentEntry {
+/** What the ledger keeps of an entry. For a split, `quantity` is its ratio and `amount` is zero. */
+function toLedgerAmounts(
+  input: RecordInvestmentEntryInput,
+): Pick<NewInvestmentEntry, "quantity" | "amount" | "fee"> {
   switch (input.type) {
     case "buy":
     case "sell":
-      return {
-        type: input.type,
-        date,
-        quantity: input.quantity,
-        amount: input.amount,
-        fee: input.fee ?? null,
-      };
+      return { quantity: input.quantity, amount: input.amount, fee: input.fee ?? null };
     case "split":
-      return { type: "split", date, quantity: input.ratio, amount: "0", fee: null };
+      return { quantity: input.ratio, amount: "0", fee: null };
     case "dividend":
     case "fee":
-      return { type: input.type, date, quantity: null, amount: input.amount, fee: null };
+      return { quantity: null, amount: input.amount, fee: null };
   }
 }
 
@@ -267,12 +265,31 @@ function calculateMoneyChange(input: RecordInvestmentEntryInput): Decimal {
   }
 }
 
-async function changeInvestment(
+const isSameDecimal = (a: string | null, b: string | null): boolean =>
+  a === null || b === null ? a === b : new Decimal(a).equals(b);
+
+/** Whether an entry already recorded is what's being asked for. */
+function isSameEntry(stored: StoredInvestmentEntry, input: RecordInvestmentEntryInput): boolean {
+  const { quantity, amount, fee } = toLedgerAmounts(input);
+  const moneyPositionId =
+    input.type === "split" || calculateMoneyChange(input).isZero() ? undefined : input.moneyPositionId;
+  return (
+    stored.positionId === input.positionId &&
+    stored.type === input.type &&
+    stored.date === input.date &&
+    isSameDecimal(stored.quantity, quantity) &&
+    isSameDecimal(stored.amount, amount) &&
+    isSameDecimal(stored.fee, fee) &&
+    stored.moneyPositionId === (moneyPositionId ?? null)
+  );
+}
+
+async function changeInvestment<T>(
   context: TenantContext,
   positionId: string,
   investments: InvestmentRepository,
-  change: (investment: Investment, ledger: InvestmentLedger) => Promise<Result<void, AppError>>,
-): Promise<Result<void, AppError>> {
+  change: (investment: Investment, ledger: InvestmentLedger) => Promise<Result<T, AppError>>,
+): Promise<Result<T, AppError>> {
   const outcome = await investments.changeInvestment(context.tenantId, positionId, change);
   return outcome ?? err({ code: "position_not_found" });
 }
@@ -293,9 +310,14 @@ export function checkInvestmentEntry(
   return checked.ok ? ok({ date: date.value, unitEntries }) : checked;
 }
 
+/** The ledger entry; `isRepeated` when the same request had recorded it already. */
+export type RecordedInvestmentEntry = { readonly activityId: string; readonly isRepeated: boolean };
+
 /**
  * Records a purchase, a sale, a split, a dividend or a fee. Only if the person says which product the money
  * came from or went to, that product's balance changes too.
+ *
+ * With an `idempotencyKey`, the same entry sent again records nothing and answers with the first one.
  */
 export async function recordInvestmentEntry(
   context: TenantContext,
@@ -303,34 +325,56 @@ export async function recordInvestmentEntry(
   dependencies: Dependencies & {
     readonly balances: BalanceRepository;
     readonly resolutions: ResolutionRepository;
+    readonly idempotencyKey?: string;
   },
-): Promise<Result<void, AppError>> {
-  const { investments, asOf } = dependencies;
+): Promise<Result<RecordedInvestmentEntry, AppError>> {
+  const { investments, asOf, idempotencyKey } = dependencies;
   const moneyPositionId = input.type === "split" ? undefined : input.moneyPositionId;
   const products =
     moneyPositionId === undefined
       ? []
       : await dependencies.balances.listPositionsWithLatestBalance(context.tenantId);
   const stopped = await dependencies.resolutions.listStoppedPositions(context.tenantId, asOf);
-  return changeInvestment(context, input.positionId, investments, async ({ history }, ledger) => {
-    const checked = checkInvestmentEntry(input, history, asOf);
-    if (!checked.ok) return checked;
-    const product = listPaymentProducts(products, stopped, history.currency).find(
-      ({ positionId }) => positionId === moneyPositionId,
-    );
-    if (moneyPositionId !== undefined && product === undefined) return err({ code: "position_not_found" });
-    const change = calculateMoneyChange(input);
-    const money =
-      product === undefined || change.isZero()
-        ? undefined
-        : ({
-            type: change.isNegative() ? "withdrawal" : "deposit",
-            product: { positionId: product.positionId, accountId: product.accountId },
-            amount: createMoney(change.abs().toFixed(), history.currency),
-          } as const);
-    const isAdded = await ledger.addEntry(toLedgerEntry(input, checked.value.date), context.userId, money);
-    return isAdded ? ok(undefined) : err({ code: "not_enough_money" });
-  });
+  return changeInvestment<RecordedInvestmentEntry>(
+    context,
+    input.positionId,
+    investments,
+    async ({ history }, ledger) => {
+      // Before any other check: a sale sent twice may not have enough units left for the second.
+      const stored = idempotencyKey === undefined ? undefined : await ledger.findEntryByKey(idempotencyKey);
+      if (stored !== undefined) {
+        return isSameEntry(stored, input)
+          ? ok({ activityId: stored.activityId, isRepeated: true })
+          : err({ code: "idempotency_key_reused" });
+      }
+      const checked = checkInvestmentEntry(input, history, asOf);
+      if (!checked.ok) return checked;
+      const product = listPaymentProducts(products, stopped, history.currency).find(
+        ({ positionId }) => positionId === moneyPositionId,
+      );
+      if (moneyPositionId !== undefined && product === undefined) return err({ code: "position_not_found" });
+      const change = calculateMoneyChange(input);
+      const money =
+        product === undefined || change.isZero()
+          ? undefined
+          : ({
+              type: change.isNegative() ? "withdrawal" : "deposit",
+              product: { positionId: product.positionId, accountId: product.accountId },
+              amount: createMoney(change.abs().toFixed(), history.currency),
+            } as const);
+      const activityId = await ledger.addEntry(
+        { type: input.type, date: checked.value.date, ...toLedgerAmounts(input) },
+        context.userId,
+        {
+          money,
+          idempotencyKey,
+        },
+      );
+      return activityId === undefined
+        ? err({ code: "not_enough_money" })
+        : ok({ activityId, isRepeated: false });
+    },
+  );
 }
 
 /** Undoes something recorded, unless a later sale needs its units. */

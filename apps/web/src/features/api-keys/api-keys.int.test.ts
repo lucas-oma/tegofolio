@@ -14,7 +14,7 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testconta
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { resolveApiContext } from "../../server/api/resolve-api-context";
+import { resolveApiReader, resolveApiWriter } from "../../server/api/resolve-api-context";
 import { confirmPassword } from "../../server/auth/confirm-password";
 import {
   API_KEY_REQUESTS_PER_MINUTE,
@@ -25,6 +25,7 @@ import {
 import { resolveTenantContext, type TenantContext } from "../../server/tenant-context";
 import { createActivityRepository } from "../activities/activity-repository";
 import { createHouseholdRepository } from "../households/household-repository";
+import { type ApiKeyAccess } from "./api-key-options";
 import { createApiKeyRepository } from "./api-key-repository";
 import { MAX_API_KEYS } from "./api-key-schemas";
 import { createApiKey, deleteApiKey } from "./api-key-service";
@@ -77,17 +78,18 @@ async function signUp(): Promise<Person> {
 
 const households = () => createHouseholdRepository(connection.db);
 const bearer = (key: string) => new Headers({ authorization: `Bearer ${key}` });
-const resolve = (headers: Headers) => resolveApiContext({ auth, households: households(), headers });
+const resolve = (headers: Headers) => resolveApiReader({ auth, households: households(), headers });
+const resolveWriter = (headers: Headers) => resolveApiWriter({ auth, households: households(), headers });
 
-const create = ({ context, headers }: Person, password = PASSWORD) =>
+const create = ({ context, headers }: Person, password = PASSWORD, access: ApiKeyAccess = "read") =>
   createApiKey(
     context,
-    { name: "Spreadsheet", lifetimeDays: 90, password },
+    { name: "Spreadsheet", lifetimeDays: 90, access, password },
     { auth, db: connection.db, headers },
   );
 
-async function createKey(person: Person): Promise<string> {
-  const created = await create(person);
+async function createKey(person: Person, access: ApiKeyAccess = "read"): Promise<string> {
+  const created = await create(person, PASSWORD, access);
   if (!created.ok) throw new Error(created.error.code);
   return created.value.key;
 }
@@ -105,7 +107,7 @@ describe("a key", () => {
   it("opens the household it was created in, as the person who created it", async () => {
     const ana = await signUp();
     const context = await resolve(bearer(await createKey(ana)));
-    expect(context).toEqual({ ok: true, value: ana.context });
+    expect(context).toMatchObject({ ok: true, value: ana.context });
   });
 
   it("is never stored, only its hash and first characters", async () => {
@@ -227,6 +229,40 @@ describe("who is calling", () => {
         error: { code: "unauthenticated" },
       });
     }
+  });
+});
+
+describe("who can write", () => {
+  it("is only a key allowed to, for its own household", async () => {
+    const ana = await signUp();
+    const [readOnly, writer] = [await createKey(ana), await createKey(ana, "read_write")];
+    expect(await resolveWriter(bearer(readOnly))).toEqual({
+      ok: false,
+      error: { code: "api_key_read_only" },
+    });
+    const context = await resolveWriter(bearer(writer));
+    if (!context.ok) throw new Error(context.error.code);
+    expect(context.value).toMatchObject(ana.context);
+    const listed = await createApiKeyRepository(connection.db).listApiKeys(
+      ana.context.tenantId,
+      ana.context.userId,
+    );
+    expect(listed.find(({ id }) => id === context.value.apiKeyId)?.access).toBe("read_write");
+    expect(listed.map(({ access }) => access).sort()).toEqual(["read", "read_write"]);
+  });
+
+  it("is never a browser session", async () => {
+    const ana = await signUp();
+    expect((await resolve(ana.headers)).ok).toBe(true);
+    expect(await resolveWriter(ana.headers)).toEqual({ ok: false, error: { code: "unauthenticated" } });
+  });
+
+  it("is never someone whose key was moved to another household or who left theirs", async () => {
+    const ana = await signUp();
+    const bruno = await signUp();
+    const key = await createKey(ana, "read_write");
+    await setKey(ana, { metadata: JSON.stringify({ tenantId: bruno.context.tenantId }) });
+    expect(await resolveWriter(bearer(key))).toEqual({ ok: false, error: { code: "forbidden" } });
   });
 });
 

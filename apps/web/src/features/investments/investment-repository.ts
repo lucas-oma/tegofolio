@@ -10,7 +10,7 @@ import {
   prices,
   type Database,
 } from "@tego/db";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 
 import { moveMoney, undoMoneyMovement, type MoneyMovement } from "../balances/money-movement";
@@ -59,6 +59,15 @@ export type NewInvestmentEntry = {
   readonly quantity: string | null;
   readonly amount: string;
   readonly fee: string | null;
+};
+
+/** An entry as it was recorded, with the product its money came from or went to. */
+export type StoredInvestmentEntry = Omit<NewInvestmentEntry, "type" | "date"> & {
+  readonly activityId: string;
+  readonly positionId: string | null;
+  readonly type: string;
+  readonly date: string;
+  readonly moneyPositionId: string | null;
 };
 
 /** Links the money that moved in another product to the entry that moved it. */
@@ -111,18 +120,22 @@ function createInvestmentLedger(
 ) {
   return {
     /**
-     * Adds an entry and moves its money in the product it came from or went to, if given. Returns `false` if
-     * that product doesn't have enough, writing nothing.
+     * Adds an entry and moves its money in the product it came from or went to, if given. Returns its id, or
+     * `undefined`, writing nothing, if that product doesn't have enough.
      */
     async addEntry(
       entry: NewInvestmentEntry,
       createdBy: string,
-      money?: Pick<MoneyMovement, "type" | "product" | "amount">,
-    ): Promise<boolean> {
+      options: {
+        readonly money: Pick<MoneyMovement, "type" | "product" | "amount"> | undefined;
+        readonly idempotencyKey: string | undefined;
+      },
+    ): Promise<string | undefined> {
+      const { money, idempotencyKey } = options;
       const id = uuidv7();
       if (money !== undefined) {
         const movement = { ...money, key: toMoneyKey(id), date: entry.date };
-        if (!(await moveMoney(transaction, tenantId, movement, { createdBy }))) return false;
+        if (!(await moveMoney(transaction, tenantId, movement, { createdBy }))) return undefined;
       }
       await transaction.insert(activities).values({
         id,
@@ -136,8 +149,40 @@ function createInvestmentLedger(
         feeAmount: entry.fee,
         currency,
         createdBy,
+        idempotencyKey: idempotencyKey ?? null,
       });
-      return true;
+      return id;
+    },
+
+    /**
+     * The household's entry recorded with a key, on any investment. Until the transaction ends, others that
+     * use the same key wait, so the same request twice at once records one entry.
+     */
+    async findEntryByKey(idempotencyKey: string): Promise<StoredInvestmentEntry | undefined> {
+      await transaction.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${`${tenantId}:${idempotencyKey}`}, 0))`,
+      );
+      const findByKey = async (key: string) => {
+        const [row] = await transaction
+          .select()
+          .from(activities)
+          .where(and(eq(activities.tenantId, tenantId), eq(activities.idempotencyKey, key)))
+          .limit(1);
+        return row;
+      };
+      const entry = await findByKey(idempotencyKey);
+      if (entry === undefined) return undefined;
+      const money = await findByKey(toMoneyKey(entry.id));
+      return {
+        activityId: entry.id,
+        positionId: entry.positionId,
+        type: entry.type,
+        date: entry.activityDate,
+        quantity: entry.quantity,
+        amount: entry.amount,
+        fee: entry.feeAmount,
+        moneyPositionId: money?.positionId ?? null,
+      };
     },
 
     /**

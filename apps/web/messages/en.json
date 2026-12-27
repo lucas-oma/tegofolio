@@ -101,7 +101,11 @@
     "price_service_unavailable": "We couldn't reach the price service. Try again later.",
     "asset_already_sold": "That asset is already marked as sold.",
     "wrong_password": "The password isn't right.",
-    "too_many_api_keys": "You already have the maximum number of keys. Delete one to create another."
+    "too_many_api_keys": "You already have the maximum number of keys. Delete one to create another.",
+    "api_key_read_only": "That key can only read.",
+    "idempotency_key_reused": "That Idempotency-Key was already used for a different entry.",
+    "currency_mismatch": "The currency isn't the product's.",
+    "product_valued_from_terms": "This product's value comes from its terms, not from a balance."
   },
   "shell": {
     "navigation": "Main navigation",
@@ -1519,10 +1523,10 @@
   },
   "apiKeys": {
     "title": "Keys for other programs",
-    "lead": "A key lets a spreadsheet or program of yours read your Tego data without using your password.",
+    "lead": "A key lets a spreadsheet or program of yours use your Tego data without your password.",
     "open": "Manage keys",
     "create": "Create a key",
-    "createLead": "It only opens the “{household}” household and can only read: it can't change or delete anything.",
+    "createLead": "It only opens the “{household}” household. It can't delete anything or create other keys.",
     "name": "Name",
     "nameHint": "To recognize it later, for example “My spreadsheet”.",
     "lifetime": "Expires in",
@@ -1535,7 +1539,7 @@
     "passwordHint": "We ask for it to confirm it's you.",
     "submit": "Create key",
     "createdTitle": "Your key is ready",
-    "createdLead": "Copy it now: for security, we won't show it again. Anyone who has it can see your data, so don't share it.",
+    "createdLead": "Copy it now: for security, we won't show it again. Anyone who has it can use your data, so don't share it.",
     "key": "Key",
     "copy": "Copy",
     "copied": "Copied",
@@ -1548,13 +1552,22 @@
     "expired": "Expired on {date}",
     "lastUsed": "Last used on {date}",
     "neverUsed": "Not used yet",
-    "readOnly": "Read only",
     "delete": "Delete",
     "deleteHint": "Programs that use it lose access right away.",
     "deleteConfirm": "Delete key",
     "use": "How to use it",
     "useLead": "The program sends it with every request, like this:",
-    "useDocs": "See everything that can be read (OpenAPI)",
-    "limit": "Up to {count} requests per minute."
+    "useDocs": "See everything it can do (OpenAPI)",
+    "limit": "Up to {count} requests per minute.",
+    "access": "What it can do",
+    "accessOptions": {
+      "read": "Only read your data",
+      "read_write": "Read, and also record balances, prices and investment entries"
+    },
+    "accessLabels": {
+      "read": "Read only",
+      "read_write": "Reads and records data"
+    },
+    "writeWarning": "Anyone with this key can record wrong data. Choose this only if your program needs it."
   }
 }

@@ -7,7 +7,12 @@ import { useState } from "react";
 
 import { FormError } from "../../../components/forms/form-error";
 import { createApiKeyAction, type CreateApiKeyResult } from "../actions";
-import { API_KEY_LIFETIMES, DEFAULT_API_KEY_LIFETIME } from "../api-key-lifetimes";
+import {
+  API_KEY_ACCESSES,
+  API_KEY_LIFETIMES,
+  DEFAULT_API_KEY_LIFETIME,
+  type ApiKeyAccess,
+} from "../api-key-options";
 
 const MAX_NAME_LENGTH = 50;
 
@@ -17,6 +22,7 @@ export function CreateApiKeyForm({ householdName }: { readonly householdName: st
   const tForms = useTranslations("forms");
   const [name, setName] = useState("");
   const [lifetime, setLifetime] = useState(String(DEFAULT_API_KEY_LIFETIME));
+  const [access, setAccess] = useState<ApiKeyAccess>("read");
   const [result, setResult] = useState<CreateApiKeyResult | null>(null);
   const [isPending, setIsPending] = useState(false);
 
@@ -25,7 +31,10 @@ export function CreateApiKeyForm({ householdName }: { readonly householdName: st
     const created = await createApiKeyAction(form);
     setIsPending(false);
     setResult(created);
-    if (created.ok) setName("");
+    if (created.ok) {
+      setName("");
+      setAccess("read");
+    }
   }
 
   if (result?.ok === true) {
@@ -98,6 +107,32 @@ export function CreateApiKeyForm({ householdName }: { readonly householdName: st
             </p>
           </div>
         </div>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1.5 text-sm font-medium">{t("access")}</legend>
+          {API_KEY_ACCESSES.map((option) => (
+            <label key={option} className="flex items-start gap-3 text-sm">
+              <input
+                type="radio"
+                name="access"
+                value={option}
+                className="mt-0.5 size-4 shrink-0 accent-primary"
+                checked={access === option}
+                onChange={() => {
+                  setAccess(option);
+                }}
+              />
+              {t(`accessOptions.${option}`)}
+            </label>
+          ))}
+          {access === "read_write" ? (
+            <p
+              role="status"
+              className="rounded-md bg-uncovered-soft px-3 py-2 text-sm text-uncovered-foreground"
+            >
+              {t("writeWarning")}
+            </p>
+          ) : null}
+        </fieldset>
         <FormError state={result} />
         <Button type="submit" disabled={isPending} className="self-start">
           {isPending ? tForms("saving") : t("submit")}

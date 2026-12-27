@@ -63,6 +63,10 @@ export type AppErrorCode =
   | "invalid_credentials"
   | "wrong_password"
   | "too_many_api_keys"
+  | "api_key_read_only"
+  | "idempotency_key_reused"
+  | "currency_mismatch"
+  | "product_valued_from_terms"
   | "email_taken"
   | "weak_password"
   | "rate_limited"
@@ -107,11 +111,14 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "asset_already_sold":
     case "automatic_prices_off":
     case "too_many_api_keys":
+    case "idempotency_key_reused":
+    case "product_valued_from_terms":
       return 409;
     case "invalid_stored_terms":
     case "calendar_not_found":
     case "invalid_terms":
     case "wrong_password":
+    case "currency_mismatch":
     case "receipt_in_future":
     case "not_matured":
     case "overdue_exceeds_debt":
@@ -139,6 +146,7 @@ export function toHttpStatus(code: AppErrorCode): number {
       return 401;
     case "forbidden":
     case "no_active_tenant":
+    case "api_key_read_only":
       return 403;
     case "email_taken":
       return 409;

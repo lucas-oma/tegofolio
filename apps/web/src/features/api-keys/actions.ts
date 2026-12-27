@@ -24,6 +24,7 @@ export async function createApiKeyAction(formData: FormData): Promise<CreateApiK
   const input = createApiKeyInputSchema.safeParse({
     name: formData.get("name"),
     lifetimeDays: formData.get("lifetimeDays"),
+    access: formData.get("access"),
     password: formData.get("password"),
   });
   if (!input.success) return { ok: false, code: "invalid_request" };
