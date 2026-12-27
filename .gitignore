@@ -1,4 +1,6 @@
 .DS_Store
+# Private notes, only on this computer
+/docs/private/
 node_modules/
 .env
 .env.*
