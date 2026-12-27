@@ -14,12 +14,12 @@ import { parseCsv, serializeCsv } from "./csv";
 import {
   buildDepositRows,
   DEPOSIT_COLUMNS,
-  normalizeLabel,
   readDepositRows,
   VALUE_GROUPS,
   type CsvVocabulary,
   type ValueGroup,
 } from "./deposit-csv";
+import { normalizeLabel } from "./normalize-label";
 
 function d(value: string): IsoDate {
   const parsed = parseIsoDate(value);

@@ -565,7 +565,14 @@
       "invalid_terms": "Condiciones imposibles (revisá fechas y capital)",
       "duplicate": "Ya existe una inversión igual en esa cuenta",
       "unknown_issuer": "No encontramos esa entidad emisora",
-      "ambiguous_issuer": "Hay más de una entidad emisora con ese nombre"
+      "ambiguous_issuer": "Hay más de una entidad emisora con ese nombre",
+      "invalid_row": "Algún dato de esta fila no es válido",
+      "unexpected_sign": "{column} es negativo, y acá no lo esperábamos",
+      "repeated_in_file": "Aparece más de una vez en el archivo. Juntá las unidades en una sola fila",
+      "duplicate_entry": "Este movimiento ya está registrado",
+      "unknown_investment": "Esa cuenta no tiene esta inversión. Agregala primero",
+      "ambiguous_investment": "Más de una inversión de esa cuenta coincide",
+      "other_currency": "La moneda no es la de la inversión ({currency})"
     },
     "columns": {
       "account": "Cuenta",
@@ -611,7 +618,13 @@
       "first_day": "Desde",
       "last_day": "Hasta",
       "quantity": "Unidades",
-      "fee": "Comisión"
+      "fee": "Comisión",
+      "symbol": "Símbolo",
+      "ratio": "Unidades nuevas por cada una",
+      "unit_price": "Precio por unidad",
+      "cost": "Costo total",
+      "unit_cost": "Costo por unidad",
+      "price": "Precio actual por unidad"
     },
     "depositStatus": {
       "open": "Vigente",
@@ -639,7 +652,77 @@
     "rowImported": "Importada",
     "yes": "Sí",
     "no": "No",
-    "closed": "Cerrado"
+    "closed": "Cerrado",
+    "mapped": {
+      "title": "Importar de tu banco o bróker",
+      "open": "Importar otro archivo CSV",
+      "openLead": "¿Tu banco o bróker te da un archivo CSV? Indicá qué es cada columna y guardalo para la próxima vez.",
+      "lead": "Elegí el archivo, indicá qué es cada columna y revisá todo antes de importar.",
+      "back": "Volver a tus datos",
+      "noAccounts": "Primero agregá la cuenta donde están tus inversiones.",
+      "kindLabel": "Qué tiene el archivo",
+      "kinds": {
+        "investment_entries": "Compras, ventas y dividendos",
+        "investments": "Acciones, fondos y cripto que tenés",
+        "deposits": "Plazos fijos y bonos"
+      },
+      "kindHints": {
+        "investment_entries": "Cada fila es un movimiento de una inversión que ya está en Tego.",
+        "investments": "Cada fila es una inversión que se agrega a una cuenta.",
+        "deposits": "Cada fila es un plazo fijo o bono. Usamos las condiciones habituales del producto."
+      },
+      "template": "Plantilla",
+      "noTemplate": "Sin plantilla",
+      "deleteTemplate": "Borrar plantilla",
+      "headingRow": "Fila con los títulos de las columnas",
+      "headingRowOption": "Fila {line}: {headings}",
+      "columnsTitle": "Qué es cada columna",
+      "columnsLead": "Completamos lo que pudimos reconocer. Revisalo.",
+      "notInFile": "No está en el archivo",
+      "sameForAll": "Igual para todas las filas",
+      "valueFor": "{field}: valor para todas las filas",
+      "choose": "Elegí una opción",
+      "wordsTitle": "{field}: qué significa cada valor",
+      "wordLabel": "{field}: {word}",
+      "tooManyWords": "{field}: esa columna tiene demasiados valores distintos. ¿Es la correcta?",
+      "ignore": "No importar",
+      "dateOrder": "Cómo están escritas las fechas",
+      "dateOrders": {
+        "day_first": "Día primero (31/12/2026)",
+        "month_first": "Mes primero (12/31/2026)"
+      },
+      "decimalSeparator": "Cómo están escritos los números",
+      "decimalSeparators": {
+        "comma": "Coma para decimales (1.234,50)",
+        "dot": "Punto para decimales (1,234.50)"
+      },
+      "unused": "No usamos estas columnas: {columns}.",
+      "missing": "Falta indicar: {fields}.",
+      "oneOf": "{first} o {second}",
+      "hints": {
+        "amount": "Sin la comisión.",
+        "unit_price": "Solo se usa si no hay un monto.",
+        "ratio": "Solo para divisiones de acciones (split): 2 si cada acción pasó a ser 2.",
+        "cost": "Lo que pagaste por todas las unidades.",
+        "unit_cost": "Solo se usa si no hay un costo total.",
+        "price": "Se guarda con la fecha de hoy.",
+        "annual_rate_percent": "En porcentaje: 9,5 y no 0,095.",
+        "issuer": "Si no es la entidad de la cuenta.",
+        "since": "Desde cuándo las tenés."
+      },
+      "costOf": "Costo: {amount}",
+      "sinceDay": "Desde el {date}",
+      "confirm": "{count, plural, one {Importar # fila} other {Importar # filas}}",
+      "imported": "{count, plural, one {Importamos # fila.} other {Importamos # filas.}}",
+      "ignored": "{count, plural, one {No importamos # fila, como indicaste.} other {No importamos # filas, como indicaste.}}",
+      "saveTitle": "Guardar para la próxima vez",
+      "saveLead": "Guarda qué es cada columna. Nunca guarda tu archivo ni sus filas. Si ya hay una plantilla con ese nombre, la reemplaza.",
+      "templateName": "Nombre de la plantilla",
+      "templateNamePlaceholder": "Ej.: Mi bróker",
+      "save": "Guardar plantilla",
+      "saved": "Guardamos la plantilla.",
+      "example": "Por ejemplo: {value}"
+    }
   },
   "owners": {
     "title": "Titulares",

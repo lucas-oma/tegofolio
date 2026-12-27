@@ -565,7 +565,14 @@
       "invalid_terms": "Impossible terms (check dates and principal)",
       "duplicate": "The same investment already exists in that account",
       "unknown_issuer": "We couldn't find that issuer",
-      "ambiguous_issuer": "More than one institution has that name"
+      "ambiguous_issuer": "More than one institution has that name",
+      "invalid_row": "Something in this row isn't valid",
+      "unexpected_sign": "{column} is negative, which we didn't expect here",
+      "repeated_in_file": "It's in the file more than once. Put its units together in one row",
+      "duplicate_entry": "This entry is already recorded",
+      "unknown_investment": "That account doesn't have this investment. Add it first",
+      "ambiguous_investment": "More than one investment in that account matches",
+      "other_currency": "The currency isn't the investment's ({currency})"
     },
     "columns": {
       "account": "Account",
@@ -611,7 +618,13 @@
       "first_day": "From",
       "last_day": "Until",
       "quantity": "Units",
-      "fee": "Fee"
+      "fee": "Fee",
+      "symbol": "Symbol",
+      "ratio": "New units for each one",
+      "unit_price": "Price per unit",
+      "cost": "Total cost",
+      "unit_cost": "Cost per unit",
+      "price": "Current price per unit"
     },
     "depositStatus": {
       "open": "Active",
@@ -639,7 +652,77 @@
     "rowImported": "Imported",
     "yes": "Yes",
     "no": "No",
-    "closed": "Closed"
+    "closed": "Closed",
+    "mapped": {
+      "title": "Import from your bank or broker",
+      "open": "Import another CSV file",
+      "openLead": "Does your bank or broker give you a CSV file? Say what each column is, and save that for next time.",
+      "lead": "Choose the file, say what each column is, and review everything before importing.",
+      "back": "Back to your data",
+      "noAccounts": "First add the account that holds your investments.",
+      "kindLabel": "What's in the file",
+      "kinds": {
+        "investment_entries": "Purchases, sales and dividends",
+        "investments": "Shares, funds and crypto you hold",
+        "deposits": "Time deposits and bonds"
+      },
+      "kindHints": {
+        "investment_entries": "Each row is an entry of an investment already in Tego.",
+        "investments": "Each row is an investment to add to an account.",
+        "deposits": "Each row is a time deposit or bond. We use the product's usual terms."
+      },
+      "template": "Template",
+      "noTemplate": "No template",
+      "deleteTemplate": "Delete template",
+      "headingRow": "Row with the column titles",
+      "headingRowOption": "Row {line}: {headings}",
+      "columnsTitle": "What each column is",
+      "columnsLead": "We filled in what we recognized. Check it.",
+      "notInFile": "Not in the file",
+      "sameForAll": "The same for every row",
+      "valueFor": "{field}: value for every row",
+      "choose": "Choose an option",
+      "wordsTitle": "{field}: what each value means",
+      "wordLabel": "{field}: {word}",
+      "tooManyWords": "{field}: that column has too many different values. Is it the right one?",
+      "ignore": "Don't import",
+      "dateOrder": "How dates are written",
+      "dateOrders": {
+        "day_first": "Day first (31/12/2026)",
+        "month_first": "Month first (12/31/2026)"
+      },
+      "decimalSeparator": "How numbers are written",
+      "decimalSeparators": {
+        "comma": "Comma for decimals (1.234,50)",
+        "dot": "Dot for decimals (1,234.50)"
+      },
+      "unused": "We don't use these columns: {columns}.",
+      "missing": "Still to answer: {fields}.",
+      "oneOf": "{first} or {second}",
+      "hints": {
+        "amount": "Without the fee.",
+        "unit_price": "Only used if there's no amount.",
+        "ratio": "Only for share splits: 2 if each share became 2.",
+        "cost": "What you paid for all the units.",
+        "unit_cost": "Only used if there's no total cost.",
+        "price": "Saved with today's date.",
+        "annual_rate_percent": "As a percentage: 9.5, not 0.095.",
+        "issuer": "If it isn't the account's institution.",
+        "since": "Since when you've held them."
+      },
+      "costOf": "Cost: {amount}",
+      "sinceDay": "Since {date}",
+      "confirm": "{count, plural, one {Import # row} other {Import # rows}}",
+      "imported": "{count, plural, one {We imported # row.} other {We imported # rows.}}",
+      "ignored": "{count, plural, one {We left out # row, as you asked.} other {We left out # rows, as you asked.}}",
+      "saveTitle": "Save for next time",
+      "saveLead": "It saves what each column is. It never saves your file or its rows. A template with the same name is replaced.",
+      "templateName": "Template name",
+      "templateNamePlaceholder": "E.g. My broker",
+      "save": "Save template",
+      "saved": "We saved the template.",
+      "example": "For example: {value}"
+    }
   },
   "owners": {
     "title": "Owners",

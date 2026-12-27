@@ -11,13 +11,8 @@ import {
 import { getTranslations } from "next-intl/server";
 
 import { LOCALES, type Locale } from "../../i18n/routing";
-import {
-  DEPOSIT_COLUMNS,
-  normalizeLabel,
-  type CsvVocabulary,
-  type DepositColumn,
-  type ValueGroup,
-} from "./deposit-csv";
+import { DEPOSIT_COLUMNS, type CsvVocabulary, type DepositColumn, type ValueGroup } from "./deposit-csv";
+import { normalizeLabel } from "./normalize-label";
 
 type LabelSet = {
   readonly header: (column: DepositColumn) => string;

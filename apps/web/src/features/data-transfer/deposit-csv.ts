@@ -14,6 +14,7 @@ import { parseLocalizedDecimal } from "../../i18n/parse-localized-decimal";
 import { GENERIC_DEPOSIT_DEFAULTS, type DepositProductOption } from "../fixed-income/deposit-defaults";
 import { addDepositInputSchema, type AddDepositInput } from "../fixed-income/deposit-schemas";
 import { type CsvDelimiter } from "./csv";
+import { normalizeLabel } from "./normalize-label";
 
 /** Columns of the deposits file, in order. `institution` and `status` are informative and ignored on import. */
 export const DEPOSIT_COLUMNS = [
@@ -68,11 +69,6 @@ export type CsvVocabulary = {
   /** Per group, normalized value spellings (any language, or the code) → code. */
   readonly valueAliases: Readonly<Record<ValueGroup, ReadonlyMap<string, string>>>;
 };
-
-/** Case-, accent- and spacing-insensitive form used to match headers and values. */
-export function normalizeLabel(value: string): string {
-  return value.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
-}
 
 /** A decimal in the file's style: `,` decimals without grouping for `;` files, `.` decimals for `,` files. */
 function formatPlain(value: Decimal, delimiter: CsvDelimiter): string {

@@ -2,8 +2,11 @@
 import { Decimal, FIXED_RATE_INSTRUMENT_TYPES, type InstrumentType } from "@tego/core";
 import { getInstrumentAliasLabel, listInstrumentAliases } from "@tego/jurisdictions-loader/catalog";
 
-import { type DepositProductOption } from "./components/add-deposit-form";
-import { GENERIC_DEPOSIT_DEFAULTS, type DepositFormDefaults } from "./deposit-defaults";
+import {
+  GENERIC_DEPOSIT_DEFAULTS,
+  type DepositFormDefaults,
+  type DepositProductOption,
+} from "./deposit-defaults";
 
 type TermDefaults = NonNullable<ReturnType<typeof listInstrumentAliases>[number]["termDefaults"]>;
 
