@@ -237,6 +237,36 @@ async function insertPrice(
 /** Shares, funds and coins held in units, scoped to one household. */
 export function createInvestmentRepository(db: Database) {
   return {
+    /** Every investment still open, with its history. */
+    async listInvestments(tenantId: TenantId) {
+      const rows = await db
+        .select({
+          positionId: positions.id,
+          accountId: positions.accountId,
+          name: instruments.name,
+          symbol: instruments.symbol,
+        })
+        .from(positions)
+        .innerJoin(instruments, eq(positions.instrumentId, instruments.id))
+        .where(
+          and(
+            eq(positions.tenantId, tenantId),
+            isNull(positions.deletedAt),
+            isNull(positions.closedOn),
+            eq(instruments.valuationMode, "market_price"),
+          ),
+        );
+      const histories = await loadUnitHistories(
+        db,
+        tenantId,
+        rows.map(({ positionId }) => positionId),
+      );
+      return rows.flatMap((row) => {
+        const history = histories.get(row.positionId);
+        return history === undefined ? [] : [{ ...row, history }];
+      });
+    },
+
     findInvestment: (tenantId: TenantId, positionId: string) => findInvestment(db, tenantId, positionId),
 
     /** The product each entry's money came from or went to, by the entry's id. */

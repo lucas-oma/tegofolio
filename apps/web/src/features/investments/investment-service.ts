@@ -21,7 +21,7 @@ import {
 
 import { type AppError } from "../../server/domain-error-mapping";
 import { type TenantContext } from "../../server/tenant-context";
-import { type AccountRepository } from "../accounts/account-repository";
+import { type AccountRepository, type AccountSummary } from "../accounts/account-repository";
 import { type BalanceRepository } from "../balances/balance-repository";
 import { type FxRateRepository } from "../fx/fx-rate-repository";
 import { loadRateFinder } from "../fx/load-rate-finder";
@@ -32,6 +32,7 @@ import {
   type Investment,
   type InvestmentLedger,
   type InvestmentRepository,
+  type NewInvestment,
   type NewInvestmentEntry,
 } from "./investment-repository";
 import {
@@ -72,19 +73,18 @@ function parsePastDate(value: string, asOf: IsoDate): Result<IsoDate, AppError> 
   return date.value > asOf ? err({ code: "date_in_future" }) : ok(date.value);
 }
 
-/** Adds a share, fund or coin to an account, from the units held on a date. */
-export async function addInvestment(
-  context: TenantContext,
+/** Checks a share, fund or coin before adding it: its account, its product and its date. */
+export function prepareInvestment(
   input: AddInvestmentInput,
-  dependencies: Dependencies & { readonly accounts: AccountRepository },
-): Promise<Result<{ readonly positionId: string }, AppError>> {
-  const account = await dependencies.accounts.findAccount(context.tenantId, input.accountId);
+  account: AccountSummary | undefined,
+  asOf: IsoDate,
+): Result<NewInvestment, AppError> {
   if (account === undefined) return err({ code: "account_not_found" });
   const alias = resolveProductAlias(input, account);
   if (!alias.ok) return alias;
-  const date = parsePastDate(input.date, dependencies.asOf);
+  const date = parsePastDate(input.date, asOf);
   if (!date.ok) return date;
-  const positionId = await dependencies.investments.addInvestment(context.tenantId, {
+  return ok({
     accountId: account.id,
     instrumentType: input.instrumentType,
     alias: alias.value,
@@ -94,8 +94,20 @@ export async function addInvestment(
     date: date.value,
     quantity: input.quantity,
     cost: input.cost ?? null,
-    price: input.price === undefined ? null : { date: dependencies.asOf, amount: input.price },
+    price: input.price === undefined ? null : { date: asOf, amount: input.price },
   });
+}
+
+/** Adds a share, fund or coin to an account, from the units held on a date. */
+export async function addInvestment(
+  context: TenantContext,
+  input: AddInvestmentInput,
+  dependencies: Dependencies & { readonly accounts: AccountRepository },
+): Promise<Result<{ readonly positionId: string }, AppError>> {
+  const account = await dependencies.accounts.findAccount(context.tenantId, input.accountId);
+  const prepared = prepareInvestment(input, account, dependencies.asOf);
+  if (!prepared.ok) return prepared;
+  const positionId = await dependencies.investments.addInvestment(context.tenantId, prepared.value);
   return ok({ positionId });
 }
 
@@ -265,6 +277,22 @@ async function changeInvestment(
   return outcome ?? err({ code: "position_not_found" });
 }
 
+/** Checks an entry against what's recorded: its date, and that every sale still has enough units. */
+export function checkInvestmentEntry(
+  input: RecordInvestmentEntryInput,
+  history: UnitHistory,
+  asOf: IsoDate,
+): Result<{ readonly date: IsoDate; readonly unitEntries: readonly UnitEntry[] }, AppError> {
+  const date = parsePastDate(input.date, asOf);
+  if (!date.ok) return date;
+  if (history.opening !== undefined && date.value < history.opening.date) {
+    return err({ code: "entry_before_start", details: { date: history.opening.date } });
+  }
+  const unitEntries = toUnitEntry(input, date.value, history);
+  const checked = checkUnits(history, [...history.entries.filter(isUnitEntry), ...unitEntries]);
+  return checked.ok ? ok({ date: date.value, unitEntries }) : checked;
+}
+
 /**
  * Records a purchase, a sale, a split, a dividend or a fee. Only if the person says which product the money
  * came from or went to, that product's balance changes too.
@@ -278,8 +306,6 @@ export async function recordInvestmentEntry(
   },
 ): Promise<Result<void, AppError>> {
   const { investments, asOf } = dependencies;
-  const date = parsePastDate(input.date, asOf);
-  if (!date.ok) return date;
   const moneyPositionId = input.type === "split" ? undefined : input.moneyPositionId;
   const products =
     moneyPositionId === undefined
@@ -287,11 +313,7 @@ export async function recordInvestmentEntry(
       : await dependencies.balances.listPositionsWithLatestBalance(context.tenantId);
   const stopped = await dependencies.resolutions.listStoppedPositions(context.tenantId, asOf);
   return changeInvestment(context, input.positionId, investments, async ({ history }, ledger) => {
-    if (history.opening !== undefined && date.value < history.opening.date) {
-      return err({ code: "entry_before_start", details: { date: history.opening.date } });
-    }
-    const added = toUnitEntry(input, date.value, history);
-    const checked = checkUnits(history, [...history.entries.filter(isUnitEntry), ...added]);
+    const checked = checkInvestmentEntry(input, history, asOf);
     if (!checked.ok) return checked;
     const product = listPaymentProducts(products, stopped, history.currency).find(
       ({ positionId }) => positionId === moneyPositionId,
@@ -306,7 +328,7 @@ export async function recordInvestmentEntry(
             product: { positionId: product.positionId, accountId: product.accountId },
             amount: createMoney(change.abs().toFixed(), history.currency),
           } as const);
-    const isAdded = await ledger.addEntry(toLedgerEntry(input, date.value), context.userId, money);
+    const isAdded = await ledger.addEntry(toLedgerEntry(input, checked.value.date), context.userId, money);
     return isAdded ? ok(undefined) : err({ code: "not_enough_money" });
   });
 }
