@@ -4,6 +4,14 @@ import { z } from "zod";
 import { accountResponseSchema } from "../../features/accounts/account-response";
 import { activityResponseSchema } from "../../features/activities/activity-response";
 import { alertsResponseSchema } from "../../features/alerts/alert-schemas";
+import {
+  activityWriteResponseSchema,
+  datedWriteResponseSchema,
+  idempotencyKeySchema,
+  postActivityBodySchema,
+  putBalanceBodySchema,
+  putPriceBodySchema,
+} from "../../features/api-writes/api-write-schemas";
 import { positionResponseSchema } from "../../features/balances/position-response";
 import { householdResponseSchema } from "../../features/households/household-schemas";
 import {
@@ -72,6 +80,54 @@ const householdOperation = (operation: {
   },
 });
 
+/** Changes data; only a key allowed to. */
+const writeOperation = (operation: {
+  readonly operationId: string;
+  readonly summary: string;
+  readonly parameters: readonly Readonly<Record<string, unknown>>[];
+  readonly body: string;
+  readonly schema: string;
+}) => ({
+  operationId: operation.operationId,
+  summary: operation.summary,
+  security: [{ apiKey: [] }],
+  parameters: [
+    {
+      name: "positionId",
+      in: "path",
+      required: true,
+      description: "A position's id from /positions",
+      schema: { type: "string", format: "uuid" },
+    },
+    ...operation.parameters,
+  ],
+  requestBody: {
+    required: true,
+    content: { "application/json": { schema: { $ref: `#/components/schemas/${operation.body}` } } },
+  },
+  responses: {
+    "200": {
+      description: "Recorded",
+      content: { "application/json": { schema: { $ref: `#/components/schemas/${operation.schema}` } } },
+    },
+    "400": errorResponse("Something is missing or misspelled; `details.issues` says what"),
+    "401": errorResponse("The key is missing, wrong, expired or deleted"),
+    "403": errorResponse("The key can only read, or its creator left the household"),
+    "404": errorResponse("The household has no such position, or it doesn't take this"),
+    "409": errorResponse("It conflicts with what's recorded; `code` says how"),
+    "422": errorResponse("It doesn't pass the app's checks, e.g. a future date or more units than held"),
+    "429": errorResponse("Too many requests; wait the seconds in `Retry-After`"),
+  },
+});
+
+const DATE_PARAMETER = {
+  name: "date",
+  in: "path",
+  required: true,
+  description: "Not later than today. Sent again for the same date, it replaces the first",
+  schema: { type: "string", format: "date" },
+};
+
 /**
  * The public API's OpenAPI 3.1 document, generated from the same Zod schemas the routes use, so the docs
  * can't drift from the code (CONTRIBUTING §5). Served at `/api/v1/openapi.json`.
@@ -92,7 +148,8 @@ export function buildOpenApiDocument(options: { readonly serverUrl: string }) {
         apiKey: {
           type: "http",
           scheme: "bearer",
-          description: "A key created in the app, under Your data. It opens one household and can only read",
+          description:
+            "A key created in the app, under Your data. It opens one household and can only read, unless it was allowed to record data",
         },
         session: { type: "apiKey", in: "cookie", name: "better-auth.session_token" },
       },
@@ -108,6 +165,11 @@ export function buildOpenApiDocument(options: { readonly serverUrl: string }) {
         PositionPage: toSchema(pageSchema(positionResponseSchema)),
         ActivityPage: toSchema(pageSchema(activityResponseSchema)),
         NetWorth: toSchema(netWorthResponseSchema),
+        BalanceInput: toSchema(putBalanceBodySchema),
+        PriceInput: toSchema(putPriceBodySchema),
+        ActivityInput: toSchema(postActivityBodySchema),
+        DatedWrite: toSchema(datedWriteResponseSchema),
+        ActivityWrite: toSchema(activityWriteResponseSchema),
       },
     },
     paths: {
@@ -153,6 +215,42 @@ export function buildOpenApiDocument(options: { readonly serverUrl: string }) {
         schema: "PositionPage",
         isPaginated: true,
       }),
+      "/positions/{positionId}/balances/{date}": {
+        put: writeOperation({
+          operationId: "putBalance",
+          summary: "Record a product's or a debt's balance on a date",
+          parameters: [DATE_PARAMETER],
+          body: "BalanceInput",
+          schema: "DatedWrite",
+        }),
+      },
+      "/positions/{positionId}/prices/{date}": {
+        put: writeOperation({
+          operationId: "putPrice",
+          summary: "Record what one unit of an investment was worth on a date",
+          parameters: [DATE_PARAMETER],
+          body: "PriceInput",
+          schema: "DatedWrite",
+        }),
+      },
+      "/positions/{positionId}/activities": {
+        post: writeOperation({
+          operationId: "postActivity",
+          summary: "Record an investment's purchase, sale, split, dividend or fee",
+          parameters: [
+            {
+              name: "Idempotency-Key",
+              in: "header",
+              required: true,
+              description:
+                "Chosen by the program, one per entry. The same request sent again records nothing new",
+              schema: toSchema(idempotencyKeySchema),
+            },
+          ],
+          body: "ActivityInput",
+          schema: "ActivityWrite",
+        }),
+      },
       "/activities": householdOperation({
         operationId: "listActivities",
         summary: "The household's ledger, newest first, corrections included",
