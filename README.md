@@ -96,4 +96,6 @@ Tego builds on open data and open-source work. Thank you to:
 
 ## License
 
-[AGPL-3.0](LICENSE). "Tego" is a trademark; see [`TRADEMARKS.md`](TRADEMARKS.md).
+[AGPL-3.0](LICENSE), except Paraguay's consumer prices (`packages/jurisdictions/py/price-index.json`). Those figures are the
+International Monetary Fund's, and commercial use needs its permission
+([terms](https://www.imf.org/en/About/copyright-and-terms)). "Tego" is a trademark; see [`TRADEMARKS.md`](TRADEMARKS.md).

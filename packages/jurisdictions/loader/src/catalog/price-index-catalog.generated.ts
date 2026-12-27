@@ -3,5 +3,6 @@
 
 /** By the currency each index is for. */
 export const PRICE_INDEX_LOADERS: Readonly<Record<string, () => Promise<{ readonly default: unknown }>>> = {
+  PYG: () => import("../../../py/price-index.json"),
   USD: () => import("../../../us/price-index.json"),
 };

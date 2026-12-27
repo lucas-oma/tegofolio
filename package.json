@@ -29,6 +29,7 @@
     "spdx:check": "node scripts/check-spdx-headers.mjs",
     "messages:check": "node scripts/check-message-catalogs.mjs",
     "packs:refresh-us-prices": "node scripts/refresh-us-price-index.mjs",
+    "packs:refresh-py-prices": "node scripts/refresh-py-price-index.mjs",
     "packs:refresh-us-banks": "node scripts/refresh-us-bank-directory.mjs",
     "guide:compile": "tsx apps/web/src/features/guide/cli/compile-guide-files.ts",
     "guide:compile:check": "tsx apps/web/src/features/guide/cli/compile-guide-files.ts --check",

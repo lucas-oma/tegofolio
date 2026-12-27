@@ -45,6 +45,20 @@ describe("the packs' price indexes", () => {
     expect(index?.months.find(({ month }) => month === "2020-12")?.value.toString()).toBe("260.474");
   });
 
+  it("has the figures for the guaraní, with who must be credited and asked", async () => {
+    const index = await load("PYG");
+    const find = (wanted: string) => index?.months.find(({ month }) => month === wanted)?.value;
+    // December 2022 against December 2021: 8.1%.
+    expect(
+      find("2022-12")
+        ?.dividedBy(find("2021-12") ?? 1)
+        .minus(1)
+        .toFixed(3),
+    ).toBe("0.081");
+    expect(index?.publisher).toContain("International Monetary Fund");
+    expect(index?.source.note).toContain("copyright@imf.org");
+  });
+
   it("has none for a currency without one", async () => {
     expect(await load("EUR")).toBeUndefined();
   });

@@ -34,7 +34,7 @@ test("performance", async ({ page, t, fmt }, testInfo) => {
   await page.getByRole("link", { name: t("performance.view") }).click();
   // The amount has its sign: + for a gain.
   await expect(page.getByRole("row", { name: "Example shares" })).toContainText(fmt.number("300000"));
-  await expect(page.getByText(t("performance.inflationMissing.no_index", { currency: "PYG" }))).toBeVisible();
+  await expect(page.getByText(t("performance.withInflation"))).toBeVisible();
   await expect(page.getByText(t("performance.withoutRisk", { products: "Example shares" }))).toBeVisible();
 
   await page.getByRole("radio", { name: t("performance.groupings.account") }).click();

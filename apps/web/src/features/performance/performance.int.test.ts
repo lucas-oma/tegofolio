@@ -127,7 +127,12 @@ async function addYearlyDeposit(context: TenantContext, accountId: string, name:
 }
 
 /** Ten units that cost 1,000 dollars and are worth 1,200 a year later. */
-async function addFund(context: TenantContext, accountId: string, cost: string | undefined): Promise<void> {
+async function addFund(
+  context: TenantContext,
+  accountId: string,
+  cost: string | undefined,
+  currency = "USD",
+): Promise<void> {
   const investments = createInvestmentRepository(connection.db);
   const added = await addInvestment(
     context,
@@ -135,7 +140,7 @@ async function addFund(context: TenantContext, accountId: string, cost: string |
       accountId,
       instrumentType: "etf",
       name: "World fund",
-      currency: "USD",
+      currency,
       date: START,
       quantity: "10",
       cost,
@@ -153,12 +158,12 @@ async function addFund(context: TenantContext, accountId: string, cost: string |
   if (!priced.ok) throw new Error(priced.error.code);
 }
 
-async function setRates(context: TenantContext): Promise<void> {
+async function setRates(context: TenantContext, base = "USD"): Promise<void> {
   const rate = (rateDate: string, value: string) => ({
     origin: "manual",
     source: "manual",
     tenantId: context.tenantId,
-    base: "USD",
+    base,
     quote: "PYG",
     rateDate,
     rate: value,
@@ -224,10 +229,13 @@ describe("how the household's products did (ADR-0037 §5)", () => {
 
     const { inflation, comparisons } = await evaluate(ana);
     expect(inflation.map(({ currency, result }) => [currency, result.status])).toEqual([
-      ["PYG", "no_index"],
+      ["PYG", "compared"],
       ["USD", "compared"],
     ]);
-    const [, usd] = inflation;
+    const [pyg, usd] = inflation;
+    if (pyg?.result.status !== "compared") throw new Error("not compared");
+    // 100,000,000 × 142.3 (November 2026, the last published) ÷ 138.9 (December 2025).
+    expect(pyg.result.comparison.indexValue.amount.toFixed(0)).toBe("102447804");
     if (usd?.result.status !== "compared") throw new Error("not compared");
     // 1,000 × 336.040 (November 2026, the last published) ÷ 324.054 (December 2025).
     expect(usd.result.comparison.indexValue.amount.toFixed(2)).toBe("1036.99");
@@ -237,6 +245,13 @@ describe("how the household's products did (ADR-0037 §5)", () => {
     expect(
       comparisons.map(({ name, comparison }) => [name, comparison.difference.amount.toFixed(0)]),
     ).toEqual([["World fund", "-1428571"]]);
+  });
+
+  it("says so when a currency has no official figures", async () => {
+    const ana = await createHousehold("Ana");
+    await addFund(ana, await openAccount(ana, "Own", null), "1000", "EUR");
+    await setRates(ana, "EUR");
+    expect((await evaluate(ana)).inflation).toEqual([{ currency: "EUR", result: { status: "no_index" } }]);
   });
 
   it("a shorter period starts from what each product was worth then", async () => {
