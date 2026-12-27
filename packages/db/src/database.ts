@@ -1,15 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { drizzle, type NodePgDatabase, type NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
+import { type PgDatabase } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
 
 import * as schema from "./schema";
 
-/** Tego's database handle. Services receive it as a parameter; there's no global instance. */
-export type Database = NodePgDatabase<typeof schema>;
+/**
+ * Tego's database handle, or a transaction on it: both work the same way. Services receive it as a parameter;
+ * there's no global instance.
+ */
+export type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>;
+
+/** The database itself, never a transaction: what migrations need. */
+export type RootDatabase = NodePgDatabase<typeof schema>;
 
 /** A database handle plus the function that closes its connections. */
 export type DatabaseConnection = {
-  readonly db: Database;
+  readonly db: RootDatabase;
   readonly close: () => Promise<void>;
 };
 
