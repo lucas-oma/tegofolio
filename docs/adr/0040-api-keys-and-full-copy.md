@@ -1,6 +1,6 @@
 # ADR-0040: API keys, writing through the API, and a full copy
 
-- **Status:** proposed
+- **Status:** accepted (owner, 2026-12-27; the database change is shown to the owner before it is applied)
 - **Date:** 2026-12-27
 
 ## Context
@@ -117,3 +117,17 @@ the owner before it's applied. Keys need none: the plugin's table already has wh
   someone needs it.
 - **An encrypted copy.** A forgotten password would make it useless. People can encrypt the file themselves.
 - **Loading a copy into the open household.** Mixing two histories can't be done reliably (ADR-0037 §6).
+
+## As built
+
+**3.8a (keys and reading):**
+
+- Keys can only read for now. The choice to allow writing appears with 3.8b.
+- Confirming the password has its own limit: five wrong attempts, then a wait of 15 minutes, counted per person. The
+  sign-in library only limits requests that come from outside. Its own address for checking a password is turned off too.
+- When a request has an `Authorization` header, only the key counts. A wrong key never falls back to the session.
+- New endpoints: `/accounts`, `/positions` (what the app calls products), `/activities` and `/net-worth`. A position's
+  value is the household's part today. At a failed institution it's marked `isFrozen`; what counts of it is in
+  `/net-worth`.
+- The limit of 10 keys is checked before creating one, so two requests at the same moment could go one over. It's there
+  to keep the list manageable, not for security.
