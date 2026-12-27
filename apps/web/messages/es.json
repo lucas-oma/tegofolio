@@ -99,7 +99,9 @@
     "price_symbol_not_found": "No hay precios para ese símbolo. Podés seguir escribiéndolos.",
     "price_service_limit": "El servicio de precios no acepta más pedidos por ahora. Probá más tarde.",
     "price_service_unavailable": "No pudimos consultar el servicio de precios. Probá más tarde.",
-    "asset_already_sold": "Ese bien ya figura como vendido."
+    "asset_already_sold": "Ese bien ya figura como vendido.",
+    "wrong_password": "La contraseña no es correcta.",
+    "too_many_api_keys": "Ya tenés el máximo de claves. Borrá una para crear otra."
   },
   "shell": {
     "navigation": "Navegación principal",
@@ -1514,5 +1516,45 @@
     "calculate": "Calcular",
     "withoutRisk": "Hacen falta unos tres meses de precios seguidos, desde que lo tenés, para calcularlo: {products}.",
     "note": "No incluye inmuebles ni objetos de valor, ni cuentas donde solo cargás el saldo. No es una recomendación de inversión."
+  },
+  "apiKeys": {
+    "title": "Claves para otros programas",
+    "lead": "Una clave permite que una planilla o un programa tuyo lea tus datos de Tego sin usar tu contraseña.",
+    "open": "Administrar claves",
+    "create": "Crear una clave",
+    "createLead": "Abre solo el hogar «{household}» y solo puede leer: no puede cambiar ni borrar nada.",
+    "name": "Nombre",
+    "nameHint": "Para reconocerla después, por ejemplo «Mi planilla».",
+    "lifetime": "Vence en",
+    "lifetimes": {
+      "30": "30 días",
+      "90": "90 días",
+      "365": "Un año"
+    },
+    "password": "Tu contraseña",
+    "passwordHint": "Te la pedimos para confirmar que sos vos.",
+    "submit": "Crear clave",
+    "createdTitle": "Tu clave está lista",
+    "createdLead": "Copiala ahora: por seguridad, no la vamos a mostrar de nuevo. Quien la tenga puede ver tus datos, así que no la compartas.",
+    "key": "Clave",
+    "copy": "Copiar",
+    "copied": "Copiada",
+    "done": "Ya la guardé",
+    "list": "Tus claves",
+    "empty": "Todavía no creaste ninguna clave.",
+    "start": "Empieza con {start}",
+    "created": "Creada el {date}",
+    "expires": "Vence el {date}",
+    "expired": "Venció el {date}",
+    "lastUsed": "Usada por última vez el {date}",
+    "neverUsed": "Todavía no se usó",
+    "readOnly": "Solo lectura",
+    "delete": "Borrar",
+    "deleteHint": "Los programas que la usan dejan de tener acceso enseguida.",
+    "deleteConfirm": "Borrar clave",
+    "use": "Cómo usarla",
+    "useLead": "El programa la manda en cada pedido, así:",
+    "useDocs": "Ver todo lo que se puede consultar (OpenAPI)",
+    "limit": "Hasta {count} pedidos por minuto."
   }
 }

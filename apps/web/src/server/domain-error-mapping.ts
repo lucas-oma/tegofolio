@@ -61,6 +61,8 @@ export type AppErrorCode =
   | "forbidden"
   | "no_active_tenant"
   | "invalid_credentials"
+  | "wrong_password"
+  | "too_many_api_keys"
   | "email_taken"
   | "weak_password"
   | "rate_limited"
@@ -104,10 +106,12 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "investment_has_entries":
     case "asset_already_sold":
     case "automatic_prices_off":
+    case "too_many_api_keys":
       return 409;
     case "invalid_stored_terms":
     case "calendar_not_found":
     case "invalid_terms":
+    case "wrong_password":
     case "receipt_in_future":
     case "not_matured":
     case "overdue_exceeds_debt":

@@ -16,6 +16,32 @@ import { findFirstTenantIdForUser } from "./membership-repository";
 /** Minimum password length (also shown in the sign-up hint). */
 export const MIN_PASSWORD_LENGTH = 12;
 
+/** What a key looks like and how often it can be used (ADR-0040 §1). */
+export const API_KEY_PREFIX = "tego_";
+export const API_KEY_REQUESTS_PER_MINUTE = 120;
+export const MAX_API_KEY_NAME_LENGTH = 50;
+const API_KEY_RANDOM_LENGTH = 64;
+/** The prefix and a few characters more, kept to recognize a key later. */
+const API_KEY_START_LENGTH = API_KEY_PREFIX.length + 4;
+
+/** Wrong passwords allowed when confirming who is at the keyboard, and for how long they count. */
+export const PASSWORD_CONFIRMATION_RULE = { max: 5, windowSeconds: 15 * 60 };
+
+/**
+ * The library's own addresses for keys, and for checking a password. Keys are only created and deleted by
+ * Tego's page, which asks for the password again and ties each key to one household (ADR-0040 §1).
+ */
+const DISABLED_PATHS = [
+  "/api-key/create",
+  "/api-key/get",
+  "/api-key/list",
+  "/api-key/update",
+  "/api-key/delete",
+  "/api-key/verify",
+  "/api-key/delete-all-expired-api-keys",
+  "/verify-password",
+];
+
 /** Settings the auth instance needs; passed in so tests can use their own database. */
 export type CreateAuthOptions = {
   readonly db: Database;
@@ -41,6 +67,7 @@ export function createAuth(options: CreateAuthOptions) {
     baseURL: options.baseUrl,
     database: drizzleAdapter(db, { provider: "pg", schema: authSchema, transaction: true }),
     emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD_LENGTH },
+    disabledPaths: DISABLED_PATHS,
     user: { modelName: "users" },
     session: { modelName: "authSessions" },
     account: { modelName: "authAccounts" },
@@ -49,6 +76,13 @@ export function createAuth(options: CreateAuthOptions) {
       enabled: options.isRateLimitEnabled ?? true,
       storage: "database",
       modelName: "authRateLimits",
+      // Old rows are deleted after the longest window, so it has to know about ours (confirm-password.ts).
+      customRules: {
+        "/verify-password": {
+          window: PASSWORD_CONFIRMATION_RULE.windowSeconds,
+          max: PASSWORD_CONFIRMATION_RULE.max,
+        },
+      },
     },
     advanced: {
       database: { generateId: () => uuidv7() },
@@ -103,7 +137,18 @@ export function createAuth(options: CreateAuthOptions) {
         },
       }),
       twoFactor({ schema: { twoFactor: { modelName: "authTwoFactors" } } }),
-      apiKey({ schema: { apikey: { modelName: "apiKeys" } } }),
+      apiKey({
+        schema: { apikey: { modelName: "apiKeys" } },
+        enableMetadata: true,
+        requireName: true,
+        maximumNameLength: MAX_API_KEY_NAME_LENGTH,
+        defaultPrefix: API_KEY_PREFIX,
+        defaultKeyLength: API_KEY_RANDOM_LENGTH,
+        startingCharactersConfig: { shouldStore: true, charactersLength: API_KEY_START_LENGTH },
+        rateLimit: { enabled: true, maxRequests: API_KEY_REQUESTS_PER_MINUTE, timeWindow: 60_000 },
+        // A key is never a session: only /api/v1 accepts it (resolve-api-context.ts).
+        enableSessionForAPIKeys: false,
+      }),
       ...(options.cookieIntegration === "next" ? [nextCookies()] : []),
     ],
   });

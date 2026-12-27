@@ -472,6 +472,7 @@ Start every function name with a verb that states its intent:
 | Official consumer prices, to measure inflation      | `priceIndex`                          | cpi, ipc                                  |
 | What the rows of an imported file are               | `importKind`                          | file type, format                         |
 | How a bank's CSV is read, saved to use again        | `importTemplate` / `mapping`          | profile, preset                           |
+| Lets another program use a household's data         | `apiKey`                              | token, secret                             |
 | Interest and dividends received or expected         | `income`                              | earnings, yield                           |
 | Something the household is told about               | `alert`                               | notification (its delivery), warning      |
 | Who owes a deposit or bond, if not its keeper       | `issuer`                              | emitter, custodian (who keeps it)         |

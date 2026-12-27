@@ -99,7 +99,9 @@
     "price_symbol_not_found": "There are no prices for that symbol. You can keep typing them.",
     "price_service_limit": "The price service isn't taking more requests for now. Try again later.",
     "price_service_unavailable": "We couldn't reach the price service. Try again later.",
-    "asset_already_sold": "That asset is already marked as sold."
+    "asset_already_sold": "That asset is already marked as sold.",
+    "wrong_password": "The password isn't right.",
+    "too_many_api_keys": "You already have the maximum number of keys. Delete one to create another."
   },
   "shell": {
     "navigation": "Main navigation",
@@ -1514,5 +1516,45 @@
     "calculate": "Calculate",
     "withoutRisk": "It takes about three months of prices in a row, since you've had it, to work this out: {products}.",
     "note": "Doesn't include property or valuables, or accounts where you only enter the balance. This isn't investment advice."
+  },
+  "apiKeys": {
+    "title": "Keys for other programs",
+    "lead": "A key lets a spreadsheet or program of yours read your Tego data without using your password.",
+    "open": "Manage keys",
+    "create": "Create a key",
+    "createLead": "It only opens the “{household}” household and can only read: it can't change or delete anything.",
+    "name": "Name",
+    "nameHint": "To recognize it later, for example “My spreadsheet”.",
+    "lifetime": "Expires in",
+    "lifetimes": {
+      "30": "30 days",
+      "90": "90 days",
+      "365": "A year"
+    },
+    "password": "Your password",
+    "passwordHint": "We ask for it to confirm it's you.",
+    "submit": "Create key",
+    "createdTitle": "Your key is ready",
+    "createdLead": "Copy it now: for security, we won't show it again. Anyone who has it can see your data, so don't share it.",
+    "key": "Key",
+    "copy": "Copy",
+    "copied": "Copied",
+    "done": "I've saved it",
+    "list": "Your keys",
+    "empty": "You haven't created any keys yet.",
+    "start": "Starts with {start}",
+    "created": "Created on {date}",
+    "expires": "Expires on {date}",
+    "expired": "Expired on {date}",
+    "lastUsed": "Last used on {date}",
+    "neverUsed": "Not used yet",
+    "readOnly": "Read only",
+    "delete": "Delete",
+    "deleteHint": "Programs that use it lose access right away.",
+    "deleteConfirm": "Delete key",
+    "use": "How to use it",
+    "useLead": "The program sends it with every request, like this:",
+    "useDocs": "See everything that can be read (OpenAPI)",
+    "limit": "Up to {count} requests per minute."
   }
 }
