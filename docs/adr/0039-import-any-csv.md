@@ -36,6 +36,20 @@ One new table, `import_templates`: `id`, `tenant_id`, `name`, `kind`, `mapping` 
 `created_at` / `updated_at`. The name is unique in the household. ADR-0037 listed only the household, name and columns; the
 kind is added because the same column means different things in each. No existing table changes.
 
+## As built
+
+- A page of its own, `/data/import`, linked from "Your data". Tego's own deposits file keeps its simpler import.
+- The browser reads the file to show its columns and suggest a match. The server reads it again and checks everything.
+- A year at the start of a date is recognized, so Tego only asks whether the day or the month comes first, and only when
+  the dates don't settle it. The same goes for the decimal separator.
+- The row with the headings is found by its headings, so the lines above it can change between files.
+- Signs: a purchase, a fee, or units sold can have a minus or not. A minus on a dividend or on the total of a sale is an
+  error, because it usually means something was taken back.
+- The total can be worked out from the units and the price of one. A split needs its ratio in its own column.
+- Something held that appears twice in one file is an error, not a duplicate: skipping the second would lose its units.
+- Advanced terms of a deposit come from the product's usual ones. Only Tego's own file can carry them.
+- Rows are recorded one by one. If something stops halfway, importing the file again adds only what's missing.
+
 ## Consequences
 
 - Most files from a bank or broker can be loaded without waiting for a specific reader.
