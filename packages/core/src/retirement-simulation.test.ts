@@ -7,7 +7,7 @@ import { addYears, parseIsoDate } from "./iso-date";
 import { type ScheduledMonth } from "./projection";
 import { createSeededRandom } from "./random";
 import { createRate, fromPercent } from "./rate";
-import { simulateRetirement, type RetirementAssumptions } from "./retirement-simulation";
+import { planRetirementYears, simulateRetirement, type RetirementAssumptions } from "./retirement-simulation";
 
 const n = (value: string | number) => new Decimal(String(value));
 const parsed = parseIsoDate("2026-12-28");
@@ -158,5 +158,30 @@ describe("simulateRetirement with good and bad years", () => {
       ),
       { numRuns: 25 },
     );
+  });
+});
+
+describe("planRetirementYears", () => {
+  const plan = (date: string, retirementYear: number, lastYear: number) => {
+    const from = parseIsoDate(date);
+    if (!from.ok) throw new Error(date);
+    const { yearsUntilRetirement, yearsToLast, dates } = planRetirementYears({
+      asOf: from.value,
+      retirementYear,
+      lastYear,
+    });
+    expect(dates).toHaveLength(yearsToLast + 1);
+    return [yearsUntilRetirement, yearsToLast];
+  };
+
+  it("counts to the nearest whole year", () => {
+    // At the end of 2026, 2047 starts in 20 years; at its beginning, in 21.
+    expect(plan("2026-12-28", 2047, 2080)).toEqual([20, 54]);
+    expect(plan("2026-01-02", 2047, 2080)).toEqual([21, 55]);
+  });
+
+  it("starts now for someone who already stopped, with at least a year", () => {
+    expect(plan("2026-12-28", 2010, 2030)).toEqual([0, 4]);
+    expect(plan("2026-12-28", 2026, 2026)).toEqual([0, 1]);
   });
 });

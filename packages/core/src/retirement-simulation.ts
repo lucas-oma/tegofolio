@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Decimal } from "./decimal";
-import { type IsoDate } from "./iso-date";
+import { addYears, type IsoDate } from "./iso-date";
 import { type ScheduledMonth } from "./projection";
 import { drawNormal, type RandomSource } from "./random";
 import { type Rate } from "./rate";
@@ -96,12 +96,7 @@ export function simulateRetirement(options: {
       // Below zero, it's spent before a deposit pays: it neither earns nor costs anything.
       if (growing.isPositive()) growing = growing.times(factor);
       growing = growing.plus(deposits[year]?.received ?? 0).plus(isRetired ? 0 : yearlySaving);
-      totalsByYear[year]?.push(
-        growing
-          .plus(start.fixed)
-          .plus(deposits[year]?.held ?? 0)
-          .dividedBy(priceLevels[year] ?? 1),
-      );
+      totalsByYear[year]?.push(growing.plus(start.fixed).plus(deposits[year]?.held ?? 0));
     }
   }
 
@@ -111,12 +106,42 @@ export function simulateRetirement(options: {
       const date = dates[year];
       if (date === undefined) return [];
       const sorted = totals.sort((a, b) => a.comparedTo(b));
-      const at = (fraction: number) => sorted[Math.round((sorted.length - 1) * fraction)] ?? new Decimal(0);
+      const at = (fraction: number) =>
+        (sorted[Math.round((sorted.length - 1) * fraction)] ?? new Decimal(0)).dividedBy(
+          priceLevels[year] ?? 1,
+        );
       return [{ date, low: at(0.1), middle: at(0.5), high: at(0.9) }];
     }),
     runs,
     lastingRuns: runs - ends.length,
     typicalEnd: dates[ends[Math.floor((ends.length - 1) / 2)] ?? -1],
+  };
+}
+
+/**
+ * Turns calendar years into the whole years from today that a simulation needs, to the nearest: until
+ * `retirementYear` starts, and until `lastYear` ends. There's always at least one year to last.
+ */
+export function planRetirementYears(options: {
+  readonly asOf: IsoDate;
+  readonly retirementYear: number;
+  readonly lastYear: number;
+}): {
+  readonly yearsUntilRetirement: number;
+  readonly yearsToLast: number;
+  /** For `simulateRetirement`. */
+  readonly dates: readonly IsoDate[];
+} {
+  const { asOf, retirementYear, lastYear } = options;
+  const currentMonth = Number(asOf.slice(0, 4)) * MONTHS_PER_YEAR + Number(asOf.slice(5, 7)) - 1;
+  const countUntilStartOf = (year: number) =>
+    Math.round((year * MONTHS_PER_YEAR - currentMonth) / MONTHS_PER_YEAR);
+  const yearsUntilRetirement = Math.max(countUntilStartOf(retirementYear), 0);
+  const yearsToLast = Math.max(countUntilStartOf(lastYear + 1), yearsUntilRetirement + 1);
+  return {
+    yearsUntilRetirement,
+    yearsToLast,
+    dates: Array.from({ length: yearsToLast + 1 }, (_, year) => addYears(asOf, year)),
   };
 }
 
@@ -149,5 +174,5 @@ function createReturnFactorSource(
   const center = Math.log(average.toNumber()) - variance / 2;
   const deviation = Math.sqrt(variance);
   // A random rate, not money: the ledger's rule about binary numbers is about amounts.
-  return () => new Decimal(Math.exp(center + deviation * drawNormal(random)).toFixed(12));
+  return () => new Decimal(Math.exp(center + deviation * drawNormal(random)));
 }

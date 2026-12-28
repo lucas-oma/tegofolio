@@ -347,6 +347,7 @@ export { simulateRollovers, type RolloverSimulation, type RolloverSources } from
 export { calculateGoalProgress, type GoalProgress } from "./goal-progress";
 export { calculateRetirementTarget, planRetirement, type RetirementPlan } from "./retirement";
 export {
+  planRetirementYears,
   simulateRetirement,
   type RetirementAssumptions,
   type RetirementSimulation,
