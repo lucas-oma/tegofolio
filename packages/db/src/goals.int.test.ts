@@ -85,6 +85,9 @@ describe("goals (ADR-0041 §4)", () => {
     expect(await save({ ...goal, name: "x".repeat(81) })).toBe("goals_name_check");
     expect(await save({ ...goal, targetAmount: "0" })).toBe("goals_target_amount_check");
     expect(await save({ ...goal, currency: "pyg" })).toBe("goals_currency_check");
+    expect(await save({ ...goal, annualReturn: "-0.01" })).toBe("goals_annual_return_check");
+    expect(await save({ ...goal, annualReturn: "1" })).toBe("goals_annual_return_check");
+    expect(await save({ ...goal, annualReturn: "0.06" })).toBeUndefined();
   });
 
   it("counts an account once per goal, from more than nothing to all of it", async () => {

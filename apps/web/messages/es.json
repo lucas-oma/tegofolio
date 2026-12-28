@@ -1725,9 +1725,45 @@
     "withoutAccounts": "Ninguna cuenta suma para esta meta. Elegí al menos una para ver tu avance.",
     "missingRate": "Falta el tipo de cambio de {currencies} a {currency}, así que no se puede calcular tu avance.",
     "leftOut": "Sin contar, por estar en una entidad en quiebra o porque no se sabe cuánto valen: {products}.",
-    "note": "Usa lo que hay hoy en cada cuenta y los tipos de cambio de hoy. Si compartís una cuenta con alguien de afuera del hogar, solo suma la parte de ustedes. No resta deudas ni cuenta intereses o ganancias futuras.",
+    "note": "Usa lo que hay hoy en cada cuenta y los tipos de cambio de hoy. Si compartís una cuenta con alguien de afuera del hogar, solo suma la parte de ustedes. No resta deudas.",
     "delete": "Eliminar",
     "deleteHint": "Se elimina la meta. Tus cuentas y tu dinero no cambian.",
-    "deleteSubmit": "Sí, eliminar meta"
+    "deleteSubmit": "Sí, eliminar meta",
+    "annualReturn": "Rendimiento anual que esperás (%)",
+    "annualReturnHint": "Opcional. Es tu suposición, y con ella el monto por mes cuenta lo que tu dinero ganaría. Si lo dejás vacío, no cuenta ninguna ganancia futura.",
+    "monthlyWithReturn": "Te faltan {remaining}. Si rinde {rate} anual, guardando {amount} por mes llegás en {count, plural, one {# mes} other {# meses}}.",
+    "onTrack": "Te faltan {remaining}. Si rinde {rate} anual, llegás a tiempo sin guardar más."
+  },
+  "retirement": {
+    "title": "Jubilación",
+    "view": "Calcular jubilación",
+    "back": "Volver a la proyección",
+    "lead": "Cuánto dinero cubriría tus gastos sin trabajar, y cuándo podrías llegar. Es una estimación, no una promesa ni un consejo.",
+    "need": "Lo que vas a necesitar",
+    "spending": "Cuánto gastarías por año, en {currency}",
+    "spendingHint": "En dinero de hoy: lo que costaría vivir así ahora.",
+    "perMonth": "Son {amount} por mes.",
+    "income": "Otros ingresos por año, en {currency}",
+    "incomeHint": "Opcional. Por ejemplo, una jubilación o un alquiler, en dinero de hoy.",
+    "withdrawalRate": "Qué parte de tu dinero sacarías por año (%)",
+    "withdrawalRateHint": "Cuanto más saques, menos necesitás juntar, pero antes se puede acabar.",
+    "timesSpending": "Con {rate}, necesitás juntar {times} veces lo que tu dinero tiene que cubrir por año.",
+    "returnHint": "De lo que no es un depósito o bono con condiciones: hoy son {amount}.",
+    "savingHint": "Hasta que llegues. Es el mismo monto siempre, aunque suban los precios.",
+    "inflationHint": "Para que lo que juntes alcance a los precios de ese momento.",
+    "emptyFields": "Otros ingresos, rendimiento, ahorro e inflación cuentan como cero si los dejás vacíos. Lo que escribís no sale de tu dispositivo ni se guarda.",
+    "missing": "Escribí cuánto gastarías por año y qué parte de tu dinero sacarías, y acá vas a ver cuánto necesitás y cuándo podrías llegar.",
+    "target": "Necesitarías juntar",
+    "targetHint": "En dinero de hoy.",
+    "have": "Ya tenés {amount}.",
+    "reachedOn": "Podrías llegar el {date}: en {years, plural, =0 {} one {# año} other {# años}}{years, plural, =0 {} other {{months, plural, =0 {} other { y }}}}{months, plural, =0 {} one {# mes} other {# meses}}.",
+    "alreadyReached": "Con lo que suponés, ya tenés lo necesario.",
+    "notReached": "Con lo que suponés, no llegás en los próximos {count} años. Probá con otros gastos, otro ahorro u otra parte para sacar.",
+    "chart": "Tu dinero estimado, mes a mes",
+    "notes": {
+      "lasting": "Llegar a ese monto no asegura que el dinero dure toda la vida: depende de cuánto rinda y de cuántos años lo uses.",
+      "property": "No cuenta tus inmuebles ni objetos de valor, porque no se gastan. Las deudas sí se restan.",
+      "taxes": "No descuenta impuestos, tampoco sobre lo que saques."
+    }
   }
 }

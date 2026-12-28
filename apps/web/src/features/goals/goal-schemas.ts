@@ -10,6 +10,11 @@ export const goalInputSchema = z.object({
   targetAmount: z.string().regex(/^(?=.*[1-9])\d{1,18}(\.\d{1,10})?$/),
   currency: z.string().refine((value): value is CurrencyCode => isCurrencyCode(value)),
   targetDate: z.string().refine((value) => parseIsoDate(value).ok),
+  /** What the money is expected to earn a year, in percent. Optional. */
+  annualReturnPercent: z
+    .string()
+    .regex(/^\d{1,2}(\.\d{1,4})?$/)
+    .optional(),
   /** The accounts that count, and how much of each. */
   accounts: z
     .array(

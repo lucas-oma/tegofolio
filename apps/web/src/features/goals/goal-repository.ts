@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
   createMoney,
+  createRate,
   Decimal,
+  fromPercent,
   parseCurrencyCode,
   parseIsoDate,
   type IsoDate,
   type Money,
+  type Rate,
   type TenantId,
 } from "@tego/core";
 import { accounts, goalAccounts, goals, tenants, type Database } from "@tego/db";
@@ -19,6 +22,7 @@ export type StoredGoal = {
   readonly name: string;
   readonly target: Money;
   readonly targetDate: IsoDate;
+  readonly annualReturn: Rate | undefined;
   readonly accounts: readonly { readonly accountId: string; readonly percent: Decimal }[];
 };
 
@@ -52,6 +56,7 @@ export function createGoalRepository(db: Database) {
           name: row.name,
           target: createMoney(row.targetAmount, currency.value),
           targetDate: targetDate.value,
+          annualReturn: row.annualReturn === null ? undefined : createRate(row.annualReturn),
           accounts: (links.get(row.id) ?? []).map(({ accountId, percent }) => ({
             accountId,
             percent: new Decimal(percent),
@@ -64,8 +69,12 @@ export function createGoalRepository(db: Database) {
     async saveGoal(
       tenantId: TenantId,
       goalId: string | undefined,
-      { accounts: chosen, ...values }: GoalInput,
+      { accounts: chosen, annualReturnPercent, ...terms }: GoalInput,
     ): Promise<SaveGoalOutcome> {
+      const values = {
+        ...terms,
+        annualReturn: annualReturnPercent === undefined ? null : fromPercent(annualReturnPercent).toFixed(),
+      };
       return db.transaction(async (transaction) => {
         // One goal of a household is saved at a time, so an account's parts can't pass 100% between two.
         await transaction

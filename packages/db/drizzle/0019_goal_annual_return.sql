@@ -1,0 +1,2 @@
+ALTER TABLE "goals" ADD COLUMN "annual_return" numeric(28, 10);--> statement-breakpoint
+ALTER TABLE "goals" ADD CONSTRAINT "goals_annual_return_check" CHECK ("goals"."annual_return" >= 0 and "goals"."annual_return" < 1);

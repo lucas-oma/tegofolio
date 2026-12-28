@@ -19,6 +19,7 @@ type GoalFormProps = {
     readonly targetAmount: string;
     readonly currency: string;
     readonly targetDate: string;
+    readonly annualReturn: string;
   };
   readonly currencies: readonly string[];
   readonly accounts: readonly {
@@ -87,6 +88,16 @@ export function GoalForm({ initial, currencies, accounts }: GoalFormProps) {
             </option>
           ))}
         </select>
+      </label>
+      <label className={`${labelClass} sm:col-span-2`}>
+        {t("annualReturn")}
+        <Input
+          name="annualReturn"
+          inputMode="decimal"
+          defaultValue={initial.annualReturn}
+          autoComplete="off"
+        />
+        <small className={hintClass}>{t("annualReturnHint")}</small>
       </label>
       <fieldset className="flex flex-col gap-4 sm:col-span-2">
         <legend className="mb-1 text-sm font-medium">{t("accounts")}</legend>

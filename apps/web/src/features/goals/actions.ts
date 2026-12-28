@@ -39,12 +39,19 @@ export async function saveGoalAction(
       ];
     });
   if (targetAmount === undefined) return { ok: false, code: "invalid_amount" };
+  const typedReturn = field(formData, "annualReturn");
+  const annualReturnPercent =
+    typedReturn === undefined ? undefined : parseLocalizedDecimal(typedReturn, formatLocale);
+  if (typedReturn !== undefined && annualReturnPercent === undefined) {
+    return { ok: false, code: "invalid_amount" };
+  }
   if (accounts.some(({ percent }) => percent === undefined)) return { ok: false, code: "invalid_amount" };
   const input = goalInputSchema.safeParse({
     name: field(formData, "name"),
     targetAmount,
     currency: field(formData, "currency"),
     targetDate: field(formData, "targetDate"),
+    annualReturnPercent,
     accounts,
   });
   if (!input.success) return { ok: false, code: "invalid_request" };

@@ -316,6 +316,17 @@ describe("a full copy (ADR-0040 §4)", () => {
 });
 
 describe("a copy from an older version", () => {
+  it("version 2, from before goals had a return, loads them without one", async () => {
+    const text = await download(await fillHousehold(connection.db, await createPerson("Ana")));
+    const old = alter(text, (file) => {
+      file.version = 2;
+      delete rowOf(file, "goals")["annualReturn"];
+    });
+    const { tenantId } = await loadAs(await createPerson("Bruno"), old);
+    const loaded = await connection.db.select().from(goals).where(eq(goals.tenantId, tenantId));
+    expect(loaded.map(({ name, annualReturn }) => [name, annualReturn])).toEqual([["House", null]]);
+  });
+
   it("version 1, from before goals, loads without them", async () => {
     const text = await download(await fillHousehold(connection.db, await createPerson("Ana")));
     const old = alter(text, (file) => {

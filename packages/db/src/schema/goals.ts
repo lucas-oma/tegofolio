@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { sql } from "drizzle-orm";
-import { check, index, pgTable, text, unique, uuid } from "drizzle-orm/pg-core";
+import { check, index, numeric, pgTable, text, unique, uuid } from "drizzle-orm/pg-core";
 
 import {
   businessDateColumn,
@@ -24,11 +24,14 @@ export const goals = pgTable(
     targetAmount: moneyAmountColumn().notNull(),
     currency: currencyColumn().notNull(),
     targetDate: businessDateColumn().notNull(),
+    /** What the household expects its money to earn a year, as a fraction (0.06 is 6%), if it said so. */
+    annualReturn: numeric({ precision: 28, scale: 10 }),
     ...timestampColumns(),
   },
   (table) => [
     check("goals_name_check", sql`btrim(${table.name}) <> '' and char_length(${table.name}) <= 80`),
     check("goals_target_amount_check", sql`${table.targetAmount} > 0`),
+    check("goals_annual_return_check", sql`${table.annualReturn} >= 0 and ${table.annualReturn} < 1`),
     currencyCheck("goals_currency_check", table.currency),
     // Starts with the tenant, so it's also the index to list a household's goals.
     unique("goals_tenant_id_name_unique").on(table.tenantId, table.name),

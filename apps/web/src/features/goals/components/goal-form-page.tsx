@@ -52,6 +52,7 @@ export async function GoalFormPage({ context, goal }: GoalFormPageProps) {
             targetAmount: goal === undefined ? "" : number(goal.target.amount),
             currency,
             targetDate: goal?.targetDate ?? "",
+            annualReturn: goal?.annualReturn === undefined ? "" : number(goal.annualReturn.times(100)),
           }}
           currencies={[...new Set([currency, baseCurrency, "USD", "EUR"])]}
           accounts={options.map(({ accountId, name, institutionName, freePercent }) => {

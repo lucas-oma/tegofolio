@@ -173,6 +173,31 @@ describe("progress of goals (ADR-0041 §4)", () => {
     expect(result.progress.monthlySaving.toString()).toBe("62500");
   });
 
+  it("asks for less when a return is expected, and forgets it when it's emptied", async () => {
+    const context = await createHousehold("Return");
+    const goal = {
+      name: "House",
+      targetAmount: "1000000",
+      currency: "PYG",
+      targetDate: "2027-12-24",
+      accounts: [],
+    };
+    const { goals } = repositories();
+    const monthly = async () => {
+      const result = (await overview(context)).goals[0]?.result;
+      return result?.ok === true && result.progress.status === "saving"
+        ? result.progress.monthlySaving.toFixed(0)
+        : undefined;
+    };
+    await saveGoal(context, { input: goalInputSchema.parse({ ...goal, annualReturnPercent: "6" }) }, goals);
+    const [stored] = await goals.listGoals(context.tenantId);
+    expect(stored?.annualReturn?.toString()).toBe("0.06");
+    // 1,000,000 / ((1.06 − 1) / (1.06^(1/12) − 1)).
+    expect(await monthly()).toBe("81126");
+    await saveGoal(context, { goalId: stored?.id, input: goalInputSchema.parse(goal) }, goals);
+    expect(await monthly()).toBe("83333");
+  });
+
   it("works with nothing saved, no accounts, or no products at all", async () => {
     const context = await createHousehold("Empty");
     await save(context, "Trip", {});
@@ -334,6 +359,8 @@ describe("what a goal can be", () => {
     [{ targetAmount: "0" }],
     [{ targetAmount: "-5" }],
     [{ currency: "XXY" }],
+    [{ annualReturnPercent: "100" }],
+    [{ annualReturnPercent: "-1" }],
     [{ targetDate: "2030-02-31" }],
     [{ accounts: [{ ...goal.accounts[0], percent: "0" }] }],
     [{ accounts: [{ ...goal.accounts[0], percent: "100.5" }] }],

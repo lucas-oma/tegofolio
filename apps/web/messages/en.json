@@ -1725,9 +1725,45 @@
     "withoutAccounts": "No account counts toward this goal. Choose at least one to see your progress.",
     "missingRate": "The exchange rate from {currencies} to {currency} is missing, so your progress can't be calculated.",
     "leftOut": "Not counted, because they're at a failed institution or their value isn't known: {products}.",
-    "note": "It uses what's in each account today and today's exchange rates. If you share an account with someone outside the household, only your part counts. It doesn't take off debts or count future interest or gains.",
+    "note": "It uses what's in each account today and today's exchange rates. If you share an account with someone outside the household, only your part counts. It doesn't take off debts.",
     "delete": "Delete",
     "deleteHint": "The goal is deleted. Your accounts and money don't change.",
-    "deleteSubmit": "Yes, delete goal"
+    "deleteSubmit": "Yes, delete goal",
+    "annualReturn": "Yearly return you expect (%)",
+    "annualReturnHint": "Optional. It's your assumption, and with it the monthly amount counts what your money would earn. If you leave it empty, no future gains are counted.",
+    "monthlyWithReturn": "{remaining} to go. If it returns {rate} a year, saving {amount} a month gets you there in {count, plural, one {# month} other {# months}}.",
+    "onTrack": "{remaining} to go. If it returns {rate} a year, you get there on time without saving more."
+  },
+  "retirement": {
+    "title": "Retirement",
+    "view": "Plan retirement",
+    "back": "Back to projection",
+    "lead": "How much money would cover your spending without working, and when you could get there. It's an estimate, not a promise or advice.",
+    "need": "What you'll need",
+    "spending": "What you'd spend a year, in {currency}",
+    "spendingHint": "In today's money: what living that way would cost now.",
+    "perMonth": "That's {amount} a month.",
+    "income": "Other income a year, in {currency}",
+    "incomeHint": "Optional. For example, a pension or rent, in today's money.",
+    "withdrawalRate": "How much of your money you'd take out a year (%)",
+    "withdrawalRateHint": "The more you take out, the less you need to gather, but the sooner it can run out.",
+    "timesSpending": "With {rate}, you need to gather {times} times what your money has to cover each year.",
+    "returnHint": "Of what isn't a deposit or bond with terms: {amount} today.",
+    "savingHint": "Until you get there. It's always the same amount, even if prices rise.",
+    "inflationHint": "So that what you gather is enough at the prices of that time.",
+    "emptyFields": "Other income, return, savings and inflation count as zero if you leave them empty. What you type never leaves your device and isn't saved.",
+    "missing": "Enter what you'd spend a year and how much of your money you'd take out, and you'll see here how much you need and when you could get there.",
+    "target": "You'd need to gather",
+    "targetHint": "In today's money.",
+    "have": "You already have {amount}.",
+    "reachedOn": "You could get there on {date}: in {years, plural, =0 {} one {# year} other {# years}}{years, plural, =0 {} other {{months, plural, =0 {} other { and }}}}{months, plural, =0 {} one {# month} other {# months}}.",
+    "alreadyReached": "With what you assume, you already have enough.",
+    "notReached": "With what you assume, you don't get there in the next {count} years. Try other spending, savings or a different part to take out.",
+    "chart": "Your estimated money, month by month",
+    "notes": {
+      "lasting": "Getting to that amount doesn't guarantee that the money lasts a lifetime: it depends on what it returns and how many years you use it.",
+      "property": "It doesn't count your property or valuables, because they aren't spent. Debts are subtracted.",
+      "taxes": "It doesn't take off taxes, including on what you take out."
+    }
   }
 }

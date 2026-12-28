@@ -231,6 +231,7 @@ export async function fillHousehold(db: Database, person: TenantContext): Promis
         targetAmount: "500000000",
         currency: "PYG",
         targetDate: "2030-12-31",
+        annualReturn: "0.06",
       })
       .returning(),
   );

@@ -68,6 +68,9 @@ export type CopyTableName = keyof typeof COPY_TABLES;
 /** The first version of the format that has each table; 1 for the rest. Older copies are read without them. */
 export const TABLE_SINCE_VERSION: Partial<Record<CopyTableName, number>> = { goals: 2, goalAccounts: 2 };
 
+/** The same for columns added to a table later. Older copies are read as if they were empty. */
+const COLUMN_SINCE_VERSION: Readonly<Record<string, number>> = { "goals.annualReturn": 3 };
+
 /** Tables of a household that a copy leaves out, and why. */
 export const TABLES_LEFT_OUT: Readonly<Record<string, string>> = {
   alerts: "Worked out again from the rest when it's loaded",
@@ -144,10 +147,19 @@ function toValueSchema({ key, column }: CopyColumn): z.ZodType {
   }
 }
 
-/** Checks a table's rows: exactly its columns, each with a value of its type. */
-export function createRowsSchema(name: CopyTableName): z.ZodType<CopyRow[]> {
+/**
+ * Checks a table's rows: exactly its columns, each with a value of its type. With the `version` of an older
+ * copy, columns it didn't have are filled in as empty.
+ */
+export function createRowsSchema(
+  name: CopyTableName,
+  version = Number.POSITIVE_INFINITY,
+): z.ZodType<CopyRow[]> {
   const shape = Object.fromEntries(
     (COPY_COLUMNS.get(name) ?? []).map((entry) => {
+      if ((COLUMN_SINCE_VERSION[`${name}.${entry.key}`] ?? 1) > version) {
+        return [entry.key, z.null().default(null)];
+      }
       const schema = toValueSchema(entry);
       return [entry.key, entry.column.notNull ? schema : schema.nullable()];
     }),

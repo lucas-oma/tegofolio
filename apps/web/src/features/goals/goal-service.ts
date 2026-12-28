@@ -88,7 +88,7 @@ export async function getGoalOverview(
 
   const summaries: GoalSummary[] = [];
   for (const goal of stored) {
-    const { target, targetDate } = goal;
+    const { target, targetDate, annualReturn } = goal;
     const { currency } = target;
     const missingRates = new Set<CurrencyCode>();
     let saved = new Decimal(0);
@@ -117,7 +117,13 @@ export async function getGoalOverview(
           : {
               ok: true,
               saved: createMoney(saved, currency),
-              progress: calculateGoalProgress({ target: target.amount, saved, asOf, targetDate }),
+              progress: calculateGoalProgress({
+                target: target.amount,
+                saved,
+                asOf,
+                targetDate,
+                annualReturn,
+              }),
             },
     });
   }

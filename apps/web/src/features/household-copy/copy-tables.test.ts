@@ -36,7 +36,7 @@ describe("what a full copy has (ADR-0040 §4)", () => {
   });
 
   it("knows how to check every column", () => {
-    expect(() => COPY_TABLE_NAMES.map(createRowsSchema)).not.toThrow();
+    expect(() => COPY_TABLE_NAMES.map((name) => createRowsSchema(name))).not.toThrow();
   });
 
   /*
@@ -58,7 +58,7 @@ describe("what a full copy has (ADR-0040 §4)", () => {
           "expectedCashflows": "id positionId kind unadjustedDate dueDate amount currency status termsHash createdAt updatedAt",
           "fxRates": "id origin source base quote rateDate rate createdAt updatedAt",
           "goalAccounts": "id goalId accountId percent createdAt updatedAt",
-          "goals": "id name targetAmount currency targetDate createdAt updatedAt",
+          "goals": "id name targetAmount currency targetDate annualReturn createdAt updatedAt",
           "holdingsSnapshots": "id positionId asOfDate principalAmount accruedInterestAmount overdueAmount currency quantity source createdAt updatedAt",
           "householdMembers": "id displayName createdAt updatedAt deletedAt",
           "householdSchemeAssignments": "id householdSchemeId institutionId accountId createdAt updatedAt",
@@ -75,7 +75,7 @@ describe("what a full copy has (ADR-0040 §4)", () => {
           "resolutionSettlementShares": "id settlementId householdMemberId currency insuredAmount nettedAmount claimAmount createdAt updatedAt",
           "resolutionSettlements": "id institutionId resolutionDate schemeId rulesHash undoneAt createdAt updatedAt",
         },
-        "version": 2,
+        "version": 3,
       }
     `);
   });

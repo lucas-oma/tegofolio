@@ -17,7 +17,7 @@ import {
 
 export const COPY_FORMAT = "tego-household-copy";
 /** Goes up when what a copy has changes; `parseCopy` then says how older ones are read. */
-export const COPY_VERSION = 2;
+export const COPY_VERSION = 3;
 /** Far more than a household uses; each one is looked up. */
 const MAX_SHARED = 1_000;
 
@@ -80,13 +80,13 @@ export function parseCopy(text: string): Result<HouseholdCopy, AppError> {
     const { checksum, tables: rawTables, ...copy } = copySchema.parse(file);
     if (checksum !== calculateJsonHash({ ...copy, tables: rawTables })) return err({ code: "copy_invalid" });
     const names = Object.keys(rawTables);
-    // Version 1 had no goals.
+    // Version 1 had no goals, and version 2 none of their returns.
     const isInFile = (name: CopyTableName) => (TABLE_SINCE_VERSION[name] ?? 1) <= copy.version;
     if (names.length !== COPY_TABLE_NAMES.filter(isInFile).length) return err({ code: "copy_invalid" });
     const tables = new Map(
       COPY_TABLE_NAMES.map((name) => [
         name,
-        isInFile(name) ? createRowsSchema(name).parse(rawTables[name]) : [],
+        isInFile(name) ? createRowsSchema(name, copy.version).parse(rawTables[name]) : [],
       ]),
     );
     const parsed = { ...copy, version: COPY_VERSION, tables };

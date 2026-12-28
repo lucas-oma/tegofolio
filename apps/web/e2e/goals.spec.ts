@@ -44,8 +44,12 @@ test("goals", async ({ page, t, fmt }, testInfo) => {
   await page.getByRole("link", { name: t("goals.edit"), exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Savings bank" })).toHaveValue("50");
   await page.getByRole("textbox", { name: "Savings bank" }).fill("100");
+  await page.getByLabel(t("goals.annualReturn")).fill(fmt.number("99.5"));
   await page.getByRole("button", { name: t("goals.submit") }).click();
   await expect(saved("300000")).toBeVisible();
+  // At that rate, what's there gets to the goal on its own.
+  const onTrack = t("goals.onTrack", { remaining: fmt.money("700000", "PYG"), rate: "|" }).split("|");
+  await expect(page.getByText(onTrack[0] ?? "")).toContainText(onTrack[1] ?? "");
 
   await page.getByText(t("goals.delete"), { exact: true }).click();
   await page.getByRole("button", { name: t("goals.deleteSubmit") }).click();

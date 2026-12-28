@@ -47,7 +47,7 @@ export default async function GoalsPage() {
       maximumFractionDigits: 1,
     });
 
-  const progressOf = ({ target, result }: GoalSummary) => {
+  const progressOf = ({ target, annualReturn, result }: GoalSummary) => {
     if (!result.ok) {
       return (
         <div className="flex flex-col items-start gap-1">
@@ -64,6 +64,10 @@ export default async function GoalsPage() {
       );
     }
     const { saved, progress } = result;
+    const rate =
+      annualReturn === undefined || annualReturn.isZero()
+        ? undefined
+        : formatPercent(annualReturn, { locale: formatLocale, maximumFractionDigits: 4 });
     const money = (amount: Decimal) => formatMoney({ ...target, amount }, { locale: formatLocale });
     return (
       <>
@@ -86,14 +90,17 @@ export default async function GoalsPage() {
           <PrivateValue
             value={
               progress.status === "saving"
-                ? t("goals.monthly", {
+                ? t(rate === undefined ? "goals.monthly" : "goals.monthlyWithReturn", {
+                    rate: rate ?? "",
                     amount: money(progress.monthlySaving),
                     remaining: money(progress.remaining),
                     count: progress.monthsLeft,
                   })
-                : t(progress.status === "past" ? "goals.past" : "goals.underAMonth", {
-                    remaining: money(progress.remaining),
-                  })
+                : progress.status === "on_track"
+                  ? t("goals.onTrack", { remaining: money(progress.remaining), rate: rate ?? "" })
+                  : t(progress.status === "past" ? "goals.past" : "goals.underAMonth", {
+                      remaining: money(progress.remaining),
+                    })
             }
             className="text-sm tabular-nums"
           />
