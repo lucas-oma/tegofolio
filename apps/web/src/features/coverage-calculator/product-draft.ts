@@ -1,26 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import {
-  createMoney,
-  Decimal,
-  getMinorUnits,
-  getSchemeVersionAt,
-  INSTITUTION_TYPES,
-  parseCurrencyCode,
-  type InstrumentType,
-  type IsoDate,
-  type Money,
-} from "@tego/core";
+import { getSchemeVersionAt, INSTITUTION_TYPES, type InstrumentType, type IsoDate } from "@tego/core";
 import { listInstrumentAliases } from "@tego/jurisdictions-loader/catalog";
 import { type InsuranceRules } from "@tego/jurisdictions-schema";
 
-import { parseLocalizedDecimal } from "../../i18n/parse-localized-decimal";
+import { parseAmount } from "../../i18n/parse-amount";
 import { type CalculatorLine } from "./calculate-coverage";
 import { type CalculatorInstitution } from "./calculator-data";
 
 /** The value of the institution field for one that isn't on the list. */
 export const OTHER_INSTITUTION = "other";
 export const MAX_OWNERS = 10;
-const MAX_INTEGER_DIGITS = 15;
 
 /** One product's fields exactly as typed. */
 export type ProductDraft = {
@@ -43,21 +32,6 @@ export type DraftContext = {
   /** BCP 47 locale the amounts are typed in. */
   readonly formatLocale: string;
 };
-
-/** An amount as typed: `undefined` when empty, `"invalid"` when it isn't one in that currency. */
-export function parseAmount(
-  text: string,
-  currency: string,
-  formatLocale: string,
-): Money | "invalid" | undefined {
-  if (text.trim() === "") return undefined;
-  const code = parseCurrencyCode(currency);
-  const plain = parseLocalizedDecimal(text, formatLocale);
-  if (!code.ok || plain === undefined) return "invalid";
-  if ((plain.split(".")[0] ?? "").length > MAX_INTEGER_DIGITS) return "invalid";
-  if (new Decimal(plain).decimalPlaces() > getMinorUnits(code.value)) return "invalid";
-  return createMoney(plain, code.value);
-}
 
 /**
  * The institution of a draft. One that isn't on the list is recognised by its name and type, so the same

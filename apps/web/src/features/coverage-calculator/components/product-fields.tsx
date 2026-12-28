@@ -6,9 +6,10 @@ import { Button, Card, Input } from "@tego/ui";
 import { useTranslations } from "next-intl";
 import { type ReactNode } from "react";
 
+import { parseAmount } from "../../../i18n/parse-amount";
 import { InstitutionNameField } from "../../institutions/components/institution-name-field";
 import { type CalculatorInstitution } from "../calculator-data";
-import { MAX_OWNERS, OTHER_INSTITUTION, parseAmount, type ProductDraft } from "../product-draft";
+import { MAX_OWNERS, OTHER_INSTITUTION, type ProductDraft } from "../product-draft";
 
 export type Choice = { readonly value: string; readonly label: string };
 
