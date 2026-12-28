@@ -6,17 +6,21 @@ Esta guía es para quienes usan Tego. Explica qué hace con lo que cargás, qué
 pueden sorprenderte.
 
 1. [Cuentas y depósitos](#1-cuentas-y-depósitos)
-2. [Cobertura](#2-cobertura)
-3. [Tu propia cobertura](#3-tu-propia-cobertura)
-4. [Cuando una entidad quiebra](#4-cuando-una-entidad-quiebra)
-5. [Deudas](#5-deudas)
-6. [Avisos](#6-avisos)
-7. [Glosario](#7-glosario)
+2. [Inversiones y bienes](#2-inversiones-y-bienes)
+3. [Patrimonio y rendimiento](#3-patrimonio-y-rendimiento)
+4. [Cobertura](#4-cobertura)
+5. [Tu propia cobertura](#5-tu-propia-cobertura)
+6. [Cuando una entidad quiebra](#6-cuando-una-entidad-quiebra)
+7. [Deudas](#7-deudas)
+8. [Avisos](#8-avisos)
+9. [Tus datos](#9-tus-datos)
+10. [Glosario](#10-glosario)
 
 **Antes de empezar**
 
 - Tego muestra datos y hace las cuentas. No da consejos de inversión ni te dice a dónde mover tu dinero.
-- Tego no se conecta con tu banco. Solo sabe lo que cargás.
+- Tego no se conecta con tu banco ni con tu casa de bolsa. Solo sabe lo que cargás o importás, más los tipos de cambio y,
+  si están activados, los precios.
 - Los montos de cobertura son estimaciones. Si una entidad quiebra, los finales los define la autoridad.
 - **[sin confirmar]** marca una cifra o regla legal que una persona todavía no confirmó con una fuente oficial. La
   aplicación también las marca. _[Lista completa, en inglés](verification.md)._
@@ -35,7 +39,8 @@ empezás de nuevo. Quien administra una instalación privada puede apagarla. _No
 ## 1. Cuentas y depósitos
 
 Una **cuenta** pertenece a una entidad, o a ninguna si es efectivo en casa. Adentro agregás **productos**: depósitos,
-ahorros, bonos, fondos o deudas.
+ahorros, bonos, acciones, fondos, criptomonedas o deudas. Una casa o un auto no van en una cuenta: mirá
+[inmuebles y objetos de valor](#inmuebles-y-objetos-de-valor).
 
 **Entidades.** Las de Paraguay ya están en la lista. Para Estados Unidos, elegí otra entidad y
 el país, y buscá en la lista oficial de bancos con seguro.
@@ -83,42 +88,147 @@ anterior, y el rendimiento sigue sin cortes. Si no reinvertís los intereses, qu
   nuevo.
 - La moneda y el tipo de producto no se pueden corregir. Eliminá el producto y agregalo de nuevo.
 - **Eliminar un producto** hace que deje de contar en todas las fechas, y no se puede deshacer. Tego no lo permite si el
-  producto tiene pagos registrados, se renovó, pasó a otra entidad o es parte de una quiebra. Te dice qué deshacer
+  producto tiene pagos o movimientos registrados, se renovó, pasó a otra entidad o es parte de una quiebra. Te dice qué deshacer
   primero.
 - **Deshacer una renovación** deja el depósito anterior como estaba antes de renovarlo. Se hace desde el depósito nuevo,
   antes de registrarle pagos. Después podés corregir el anterior, renovarlo de nuevo o eliminarlo.
 - Una cuenta solo se puede eliminar cuando no tiene productos.
 
-**Descarga.** En **Tus datos** podés descargar tus cuentas y cotitulares, depósitos y bonos, saldos y deudas, pagos,
-movimientos y tu propia cobertura. Solo el archivo de depósitos y bonos se puede volver a importar.
-
-**Rendimiento.** Tego muestra XIRR y TWR, después de los impuestos que registraste y por separado para cada moneda. Solo
-incluyen productos cargados con sus condiciones.
+**Rendimiento.** Tego muestra XIRR y TWR de los productos cargados con sus condiciones, después de los impuestos que
+registraste. Van por separado para cada moneda, y también todo junto en la moneda de tu hogar, con lo que ganaste o
+perdiste por el tipo de cambio.
 
 **Cuentas compartidas.** Agregá a cada cotitular, de tu hogar o de afuera. La cuenta se divide en partes iguales; todavía
-no podés cargar otras proporciones. Tu patrimonio neto cuenta solo la parte de tu hogar. La página de la cuenta, el
-calendario y el rendimiento muestran igual los montos **completos**. De alguien fuera de tu hogar, Tego guarda solo el
+no podés cargar otras proporciones. Tu patrimonio neto cuenta solo la parte de tu hogar, igual que Ingresos y Rendimiento. Las páginas de la cuenta y de sus productos, el
+calendario, y la XIRR y la TWR muestran igual los montos **completos**. De alguien fuera de tu hogar, Tego guarda solo el
 nombre.
 
 **Tipos de cambio.** Para guaraníes, Tego trae todos los días las cotizaciones del Banco Central del Paraguay para el
 dólar, el euro, el real y el peso argentino, salvo que quien administra tu instalación lo haya desactivado. Gana la fecha
 más nueva. En una misma fecha gana la que cargaste vos, así que una oficial de un día posterior reemplaza a la tuya.
-Después de una semana, Tego te avisa que la cotización está vieja. Si falta una, Tego te la pide en vez de adivinar. El patrimonio neto se muestra en una sola moneda, que se define para toda la instalación.
+Después de una semana, Tego te avisa que la cotización está vieja. Si falta una, Tego te la pide en vez de adivinar. El patrimonio neto se muestra en una sola moneda, que se define para toda la instalación. También podés cargar el tipo de cambio de una fecha
+pasada, en **Evolución del patrimonio neto**.
 
 **Lo que todavía no hace**
 
-- No podés agregar acciones, criptomonedas, inmuebles ni objetos de valor.
 - Muestra las reglas de cancelación anticipada, pero no calcula cuánto te darían.
-- La descarga no incluye las quiebras que marcaste ni los tipos de cambio que cargaste.
+- Las cuentas de ahorro y otros productos con solo el saldo no se pueden cerrar. En su lugar, cargá un saldo de cero.
 
 _Notas de diseño (en inglés): [valuación](adr/0009-valuation-model.md), [condiciones](adr/0019-fixed-rate-terms.md),
 [pagos](adr/0020-expected-cashflow-sync.md), [condiciones habituales](adr/0021-product-term-defaults.md),
 [tipos de cambio](adr/0022-official-exchange-rates.md), [rendimiento](adr/0023-returns.md),
 [calendario y renovaciones](adr/0024-income-calendar-and-rollovers.md),
-[importar y exportar](adr/0025-csv-export-and-import.md),
 [emisor y correcciones](adr/0031-changing-products.md), [deshacer renovaciones](adr/0033-undoing-renewals.md)._
 
-## 2. Cobertura
+## 2. Inversiones y bienes
+
+### Acciones, fondos y criptomonedas
+
+Abrí la cuenta donde las tenés y elegí **En unidades**. Cargás cuántas tenés y desde cuándo. Lo que costaron y el precio
+de hoy son opcionales, pero sin el precio Tego no sabe cuánto valen, y sin el costo no puede calcular la ganancia.
+
+Hay dos formas de mantenerlas al día, y elegís una para cada inversión:
+
+|                 | Solo cuántas tenés                     | Cada movimiento                                 |
+| --------------- | -------------------------------------- | ----------------------------------------------- |
+| Qué cargás      | La cantidad de unidades, cuando cambia | Compras, ventas, dividendos, comisiones, splits |
+| Ganancia        | Solo si decís cuánto pagaste           | Sí, también la de lo que vendiste               |
+| Pasar a la otra | Registrá un movimiento cuando quieras  | Primero deshacé todos los movimientos           |
+
+- Una venta no puede superar lo que tenías en esa fecha. Los movimientos no pueden ser anteriores al día en que empieza la
+  inversión.
+- **Las comisiones** van aparte del total. Suben lo que costó una compra y bajan lo que te dejó una venta.
+- **Un split** cambia cuántas unidades tenés, no lo que valen. Cargá cuántas unidades nuevas recibiste por cada una: 2 si
+  cada acción pasó a ser 2.
+- Cuando registrás un movimiento, podés indicar de qué producto salió el dinero o a cuál fue. Entonces cambia su saldo,
+  salvo que ya tenga uno **posterior**. Si no lo indicás, no cambia ningún saldo.
+- Para corregir un movimiento, deshacelo y registralo de nuevo. Los dos quedan en el historial. Tego no lo deshace si una
+  venta posterior necesita esas unidades, o si ya se usó el dinero que trajo.
+
+**Cómo se calcula la ganancia.** Tego usa el **costo promedio** de tus unidades, con comisiones. Ejemplo: comprás 10 a
+US$ 100 y 10 a US$ 120, así que cada una te costó US$ 110 en promedio. Si vendés 5 a US$ 130, ganás US$ 100, y las 15 que
+te quedan costaron US$ 1.650. Es información, no un cálculo de impuestos: tu país puede pedir otro método.
+
+### Precios
+
+- Podés escribir un precio para cualquier fecha. Tego usa el último que haya hasta cada día, y siempre muestra su fecha.
+  Después de 30 días lo marca como viejo.
+- Sin ningún precio, la inversión no tiene valor. Tego lo dice en vez de contarla como cero.
+- **Los precios automáticos** están apagados, salvo que quien administra tu instalación los active. En ese caso podés
+  buscar cada inversión, elegir su símbolo, y Tego busca una vez por día el precio de cierre del día anterior.
+- Si escribís un precio para una fecha, el tuyo gana sobre el automático.
+- El símbolo tiene que cotizar en la moneda de la inversión. Algunas bolsas cotizan en centésimos, como los peniques. Tego
+  no acepta esos.
+- Al servicio de precios le llega lo que buscás y los símbolos que elegís, nunca quién los tiene ni cuánto.
+- El servicio limita los pedidos por día, así que con muchas inversiones algunos precios pueden tener unos días.
+- Si el precio de una acción o un fondo sube al doble o más, o baja a la mitad o menos, de un día para otro, Tego te pregunta si hubo un split. Nunca lo registra solo.
+- No hay precio automático para acciones y fondos paraguayos. Esos los escribís vos.
+
+### Inmuebles y objetos de valor
+
+Una casa, un auto o joyas van en **Inmuebles y objetos de valor**, en el inicio. Decís cuánto vale y desde cuándo, y lo
+actualizás cuando quieras. Tego no estima su precio.
+
+- Cargá el valor completo. Si lo compraste con un préstamo, agregá el préstamo como una [deuda](#7-deudas).
+- Cuenta en tu patrimonio neto, pero no en la cobertura: ningún seguro de depósitos lo alcanza.
+- Puede tener varios titulares, en partes iguales, como una cuenta.
+- Si lo vendés, elegí **Lo vendí**. Deja de contar desde ese día, y lo que valía antes queda en el historial.
+  **Eliminarlo** lo saca de todas las fechas.
+
+_Notas de diseño (en inglés): [inversiones y bienes](adr/0037-investments-and-dashboard.md),
+[precios automáticos](adr/0038-automatic-prices.md)._
+
+## 3. Patrimonio y rendimiento
+
+Debajo de tu patrimonio neto, el inicio tiene enlaces a cuatro páginas. Todas cuentan solo la parte de tu hogar.
+
+### Ver cómo cambió
+
+Lo que tenías a fin de cada mes, de uno o cinco años, con los valores y tipos de cambio de ese momento.
+
+- Incluye el dinero que agregaste o sacaste, no solo lo que ganaste.
+- Si falta el tipo de cambio de un mes, ese mes no tiene total. Podés cargarlo en la misma página.
+- Los puntos vacíos son meses donde falta algo o el tipo de cambio tiene más de un mes. La lista de abajo dice qué.
+- Si corregís algo del pasado, los meses anteriores también cambian.
+
+### Ver cómo se divide
+
+Lo que tenés, por tipo, moneda, país, entidad o seguro. Las deudas van aparte.
+
+- **El país** es el de la entidad que te debe el dinero. Para una acción, un fondo, una casa o un objeto de valor, elegilo
+  en su página. Si no, aparece como «Sin país».
+- **El seguro** muestra cuánto está cubierto, cuánto no y cuánto no se puede saber.
+
+### Ver ingresos
+
+Los intereses y dividendos que recibiste, por mes y por año, y los intereses que esperás cobrar en los próximos 12 meses.
+
+- Cada moneda va por separado, y ya tienen descontado el impuesto retenido.
+- Los intereses de cuentas de ahorro no aparecen, porque ahí solo cargás el saldo.
+- Tego no adivina dividendos futuros.
+
+### Ver rendimiento
+
+**Qué te hizo ganar más,** por producto, cuenta o tipo, en 12 meses, este año o desde el inicio. Incluye intereses,
+dividendos, cambios de precio y el efecto del tipo de cambio. Lo que no se puede calcular aparece con su nombre y el
+motivo.
+
+**Comparaciones.** Tego toma el dinero que pusiste y retiraste, en las mismas fechas, y calcula cuánto tendrías si hubiera
+crecido como la inflación, o como una de tus propias inversiones. La tasa anual aparece solo después de un año. Es lo que
+pasó, no lo que va a pasar.
+
+- La inflación sale de datos oficiales para el guaraní y el dólar. La página dice su fuente y su último mes. Si tienen más
+  de tres meses, Tego no los usa.
+
+**Cuánto suben y bajan.** Para las inversiones con precios, Tego muestra la volatilidad y la mayor caída. Hacen falta al
+menos 60 precios en unos tres meses, sin huecos largos. El ratio de Sharpe necesita un año de precios y una tasa sin
+riesgo, que escribís vos y no se guarda.
+
+**Lo que no incluye:** inmuebles, objetos de valor y productos con solo el saldo.
+
+_Nota de diseño (en inglés): [inversiones y panel](adr/0037-investments-and-dashboard.md)._
+
+## 4. Cobertura
 
 La cobertura responde una pregunta: **si esta entidad quebrara hoy, ¿cuánto te pagaría el seguro de depósitos?** Tego la
 calcula de nuevo cada vez que abrís la página, por persona y por entidad.
@@ -156,6 +266,9 @@ Ningún seguro tiene todas sus reglas confirmadas por una persona todavía, así
 - **Vínculos con la entidad:** en Paraguay, sus gerentes, directores y personas vinculadas no tienen cobertura **[sin confirmar]**. Lo marcás en la cuenta.
 - **Las reglas tienen fechas.** Los datos de Paraguay empiezan el 1 de julio de 2025. Para fechas anteriores, Tego dice
   que no sabe.
+- **Inversiones:** las acciones, los fondos y otros títulos en una casa de bolsa de Estados Unidos cuentan para el tope de la SIPC, a su último precio. La SIPC
+  interviene si la casa de bolsa quiebra y faltan tus títulos. Ningún seguro cubre una baja del precio. En Paraguay no se cubren las acciones ni los fondos **[sin confirmar]**.
+- **Una inversión sin precio** va a la lista de lo que no se puede calcular.
 - **El efectivo en casa** aparece como «fuera de entidades». Ningún seguro lo alcanza.
 
 Al final de la página de cobertura de la aplicación están cada regla, su fuente y si está confirmada.
@@ -164,7 +277,7 @@ _Notas de diseño (en inglés): [cobertura](adr/0027-coverage-and-resolution.md)
 [reglas de los seguros](adr/0007-insurance-scheme-rule-schema.md),
 [sin tope y garantía del Estado](adr/0017-unlimited-cap-and-state-guarantees.md)._
 
-## 3. Tu propia cobertura
+## 5. Tu propia cobertura
 
 Quizás tenés una protección que Tego no conoce, como una póliza privada o una garantía. Podés cargarla en
 **Cobertura → Definir tu propia cobertura**.
@@ -193,7 +306,7 @@ Quizás tenés una protección que Tego no conoce, como una póliza privada o un
 
 _Nota de diseño (en inglés): [cobertura que define un hogar](adr/0030-user-defined-coverage.md)._
 
-## 4. Cuando una entidad quiebra
+## 6. Cuando una entidad quiebra
 
 ### Probalo antes
 
@@ -218,7 +331,7 @@ Desde la fecha de resolución:
 - Un pago que vencía antes y nunca llegó te lo siguen debiendo.
 - Tu patrimonio neto cuenta solo lo que pagaría el seguro y lo que paga tus deudas. El resto aparece como «por reclamar» y
   cuenta como cero. Si falta algún dato para calcularlo, sigue contando tu saldo completo, y Tego lo dice.
-- Las cuotas de fondos son tuyas, no de la entidad, así que mantienen su valor.
+- Las acciones, los fondos y las criptomonedas son tuyos, no de la entidad, así que mantienen su valor.
 
 No perdés nada por marcarla: si lo deshacés, todo vuelve a como estaba. Si ya habías confirmado los montos, deshacé también eso.
 
@@ -263,7 +376,7 @@ Comportamientos chicos:
 
 _Nota de diseño (en inglés): [registrar una quiebra](adr/0028-institution-failures.md)._
 
-## 5. Deudas
+## 7. Deudas
 
 Cargá lo que debés en la cuenta de la entidad a la que se lo debés: un préstamo, una tarjeta o un sobregiro. Poné el
 **saldo pendiente**, no la cuota.
@@ -286,7 +399,7 @@ depósitos y un préstamo de ₲50M en el mismo banco, ₲50M pagan el préstamo
 _Notas de diseño (en inglés): [qué deudas se descuentan](adr/0029-debt-netting-rule.md),
 [cobertura](adr/0027-coverage-and-resolution.md)._
 
-## 6. Avisos
+## 8. Avisos
 
 | Aviso                     | Cuándo se abre                                                                 |
 | ------------------------- | ------------------------------------------------------------------------------ |
@@ -306,6 +419,7 @@ recibir ese aviso.
 - Si falta una cotización o un saldo, los avisos afectados siguen abiertos, porque Tego no puede saber si se resolvieron.
 - Tu propia cobertura no cierra un aviso. El aviso dice cuánto cubriría.
 - Después de una quiebra, «superás el tope» deja de aparecer para esa entidad, porque ya no podés mover el dinero.
+- Las inversiones que tenés en una casa de bolsa cuentan para «mucho en una sola entidad», en esa casa de bolsa.
 - Un bono en un banco con seguro no abre «dinero sin seguro». Lo vas a ver sin cobertura en Cobertura.
 - Si tus deudas igualan lo que tenés, los avisos por porcentaje no aparecen.
 
@@ -314,28 +428,98 @@ llegó solo en parte; eso lo ves en el calendario.
 
 _Nota de diseño (en inglés): [cobertura, exposición y avisos](adr/0027-coverage-and-resolution.md)._
 
-## 7. Glosario
+## 9. Tus datos
+
+Lo que cargás es tuyo. **Tus datos** tiene todo para llevártelo, traerlo o conectarlo con otra cosa.
+
+### Descargar archivos
+
+Hay seis archivos CSV, que se abren con cualquier planilla: depósitos y bonos con sus condiciones, saldos y deudas (con
+las unidades de las inversiones y el valor de los bienes), pagos esperados, movimientos, cuentas y titulares, y tu propia
+cobertura.
+
+### Importar archivos
+
+- **El archivo de depósitos de Tego** se puede completar e importar de nuevo.
+- **El archivo CSV de tu banco o casa de bolsa** también sirve. Puede tener depósitos y bonos, las inversiones que tenés
+  hoy, o compras, ventas y dividendos. Indicás qué es cada columna, Tego sugiere lo que reconoce, y revisás cada fila antes
+  de importar.
+
+Comportamientos chicos:
+
+- Primero creá la cuenta. Para compras y ventas, la inversión ya tiene que estar en Tego.
+- Lo que ya está se saltea, así que podés importar el mismo archivo dos veces.
+- Si una fecha o un número se puede leer de dos formas, Tego te pregunta.
+- Podés guardar qué es cada columna como una **plantilla** para la próxima vez. Tego nunca guarda el archivo.
+- Hasta 500 filas por archivo. No lee archivos PDF ni Excel, ni extractos de cuentas de ahorro.
+
+### Copia completa
+
+Un archivo con todo lo de un hogar: cuentas, productos, historial, cobertura propia, las quiebras que marcaste, los precios
+y tipos de cambio que escribiste, y la configuración. Sirve de respaldo o para pasarte a otra instalación de Tego.
+
+- **Guardala en un lugar seguro.** Tiene nombres y montos, y no está cifrada. No incluye correos, contraseñas ni claves.
+- No incluye los precios automáticos ni las cotizaciones oficiales. Cada instalación busca los suyos.
+- Tampoco guarda qué avisos habías leído.
+- Cargarla siempre crea un **hogar nuevo**. Nunca cambia los que tenés.
+- Si el archivo está dañado o fue modificado, o la instalación no tiene un banco o país que usás, Tego lo dice y no carga
+  nada.
+- Las otras personas de tu hogar quedan como nombres, sin acceso.
+
+### Tus hogares
+
+Cada hogar tiene sus propias cuentas e historial. Podés tener hasta 5, además del ejemplo. Al ingresar se abre el último que
+usaste.
+
+- Por ahora, un segundo hogar solo se crea cargando una copia completa.
+- **Eliminar un hogar** borra todo lo que tiene y no se puede deshacer. Solo puede hacerlo su dueño, con el nombre del
+  hogar y su contraseña. Antes, Tego te ofrece una copia. No podés eliminar el único que tenés.
+
+### Claves para otros programas
+
+Una clave permite que una planilla o un programa tuyo use tus datos sin tu contraseña.
+
+- Abre un solo hogar: el que tenés abierto cuando la creás.
+- **Solo lee**, salvo que elijas otra cosa. Una clave que también escribe puede cargar saldos, precios y movimientos de
+  inversiones. Ninguna clave puede borrar nada, crear otras claves ni descargar la copia completa.
+- Se muestra una sola vez, cuando la creás. Quien la tenga puede usar tus datos, así que no la compartas.
+- Vence en 30 días, 90 días o un año. Si la borrás, deja de funcionar enseguida.
+- Podés tener hasta 10, y cada una puede hacer 120 pedidos por minuto.
+
+_Notas de diseño (en inglés): [importar y exportar](adr/0025-csv-export-and-import.md),
+[importar cualquier CSV](adr/0039-import-any-csv.md),
+[claves, hogares y copia completa](adr/0040-api-keys-and-full-copy.md)._
+
+## 10. Glosario
 
 | Término                      | Qué significa                                                                                       |
 | ---------------------------- | --------------------------------------------------------------------------------------------------- |
 | **Intereses devengados**     | Intereses que ya ganaste pero todavía no te pagaron                                                 |
 | **Acreencia**                | Lo que te deben después de una quiebra, el seguro o en la liquidación                               |
 | **Capitalización**           | Los intereses se suman al capital y generan más intereses                                           |
+| **Costo promedio**           | Lo que pagaste en promedio por cada unidad que todavía tenés, con comisiones                        |
 | **Cupón**                    | Cada pago de intereses que te hace una inversión                                                    |
 | **Tope de cobertura**        | Lo máximo que paga el seguro                                                                        |
 | **Base de cálculo**          | Cómo se cuentan los días para calcular intereses, como días reales sobre un año de 365              |
 | **Compensación de deudas**   | Descontar de tus depósitos en una entidad lo que le debés                                           |
 | **Cancelación anticipada**   | Retirar la plata antes del vencimiento                                                              |
+| **Ganancia sin vender**      | Lo que valen hoy tus unidades menos lo que te costaron                                              |
+| **Ganancia de lo vendido**   | Lo que te dejó una venta menos lo que te costaron esas unidades                                     |
 | **Hogar**                    | Vos y las personas cuyo dinero seguís en conjunto                                                   |
+| **Inflación**                | Cuánto suben los precios. Si tu dinero crece menos, con él podés comprar menos que antes            |
 | **Entidad**                  | Un banco, financiera, cooperativa, casa de bolsa u otro lugar donde está tu dinero                  |
+| **Mayor caída**              | Lo máximo que bajó desde un punto alto hasta el más bajo que vino después                           |
 | **Liquidación**              | Vender lo que tenía una entidad que quebró para pagar lo que debía                                  |
 | **Patrimonio neto**          | Lo que tenés menos lo que debés, en una sola moneda                                                 |
 | **Categoría de titularidad** | De quién es una cuenta en Estados Unidos, como individual o conjunta. Cada una tiene su propio tope |
 | **Capital**                  | El dinero que pusiste, sin intereses                                                                |
 | **Resolución**               | Cuando la autoridad cierra una entidad y empieza a devolver el dinero                               |
 | **Mercado secundario**       | Comprarle un depósito a otra persona en vez de al banco                                             |
+| **Ratio de Sharpe**          | Cuánto rindió algo por encima de una tasa sin riesgo, por cada punto de volatilidad                 |
+| **Split**                    | Cada acción pasa a ser varias, o varias pasan a ser una. El valor total no cambia                   |
 | **Bono subordinado**         | Un bono que está entre los primeros en absorber pérdidas si su emisor quiebra                       |
 | **TWR**                      | El rendimiento de una inversión sin el efecto de cuándo pusiste o retiraste dinero                  |
+| **Volatilidad**              | Cuánto se mueve un precio en un año típico, para arriba o para abajo                                |
 | **XIRR**                     | Tu rendimiento anual real, según cuándo pusiste y cuándo cobraste cada monto                        |
 
 En la aplicación, tocá un término subrayado o pasá el cursor por encima para ver qué significa.

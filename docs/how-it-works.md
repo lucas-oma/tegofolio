@@ -6,17 +6,21 @@ This guide is for people who use Tego. It explains what Tego does with what you 
 small behaviours that can surprise you.
 
 1. [Accounts and deposits](#1-accounts-and-deposits)
-2. [Coverage](#2-coverage)
-3. [Your own coverage](#3-your-own-coverage)
-4. [When an institution fails](#4-when-an-institution-fails)
-5. [Debts](#5-debts)
-6. [Alerts](#6-alerts)
-7. [Glossary](#7-glossary)
+2. [Investments and property](#2-investments-and-property)
+3. [Net worth and performance](#3-net-worth-and-performance)
+4. [Coverage](#4-coverage)
+5. [Your own coverage](#5-your-own-coverage)
+6. [When an institution fails](#6-when-an-institution-fails)
+7. [Debts](#7-debts)
+8. [Alerts](#8-alerts)
+9. [Your data](#9-your-data)
+10. [Glossary](#10-glossary)
 
 **Before you start**
 
 - Tego shows data and does the math. It doesn't give investment advice or tell you where to move your money.
-- Tego doesn't connect to your bank. It only knows what you enter.
+- Tego doesn't connect to your bank or broker. It only knows what you enter or import, plus exchange rates and, if
+  they're turned on, prices.
 - Coverage amounts are estimates. If an institution fails, the authority sets the final ones.
 - **[unconfirmed]** marks a legal figure or rule that a person hasn't yet confirmed against an official source. The app
   marks them too. _[Full list](verification.md)._
@@ -34,7 +38,8 @@ runs a private installation can turn it off. _Design note: [public calculator](a
 ## 1. Accounts and deposits
 
 An **account** belongs to an institution, or to none if it's cash at home. Inside it you add **products**: deposits,
-savings, bonds, funds or debts.
+savings, bonds, shares, funds, crypto or debts. A house or a car doesn't go in an account: see
+[property and valuables](#property-and-valuables).
 
 **Institutions.** Paraguay's are already listed. For the United States, choose another
 institution and the country, and search the official list of insured banks.
@@ -80,41 +85,146 @@ return continues without a break. If you don't reinvest the interest, it stays a
   change. If one of those doesn't fit the new terms, Tego asks you to undo it, correct the terms and record it again.
 - The currency and the type of product can't be corrected. Delete the product and add it again.
 - **Deleting a product** makes it stop counting on every date, and can't be undone. Tego doesn't allow it if the product
-  has recorded payments, was renewed, was moved to another institution or is part of a failure. It says what to undo
+  has recorded payments or entries, was renewed, was moved to another institution or is part of a failure. It says what to undo
   first.
 - **Undoing a renewal** brings the previous deposit back to how it was before you renewed it. Do it from the new deposit,
   before recording payments on it. Then you can correct the previous one, renew it again or delete it.
 - An account can only be deleted once it has no products.
 
-**Download.** In **Your data** you can download your accounts and co-owners, deposits and bonds, balances and debts,
-payments, activity and your own coverage. Only the deposits and bonds file can be imported again.
-
-**Returns.** Tego shows XIRR and TWR, after the taxes you recorded and separately for each currency. They only include
-products entered with their terms.
+**Returns.** Tego shows XIRR and TWR for products entered with their terms, after the taxes you recorded. They're separate
+for each currency, and also together in your household's currency, with what you gained or lost through the exchange rate.
 
 **Shared accounts.** Add each co-owner, from your household or outside it. The account is divided in equal parts; you
-can't enter other shares yet. Your net worth only counts your household's part. The account page, the calendar and the
-returns still show the **whole** amounts. For someone outside your household, Tego only keeps a name.
+can't enter other shares yet. Your net worth only counts your household's part, and so do Income and Performance. The pages of the account and its products, the calendar, and the
+XIRR and TWR still show the **whole** amounts. For someone outside your household, Tego only keeps a name.
 
 **Exchange rates.** For guaraníes, Tego fetches the Central Bank of Paraguay's rates for the dollar, euro, real and
 Argentine peso every day, unless whoever runs your installation turned that off. The latest date wins. On the same date,
 the one you entered wins, so an official rate from a later day replaces yours. After a week, Tego tells you the rate is
 old. If a rate is missing, Tego asks for it instead of guessing. Net worth is shown in one currency, which is set for the whole installation.
+You can also enter a rate for a past date, in **Net worth over time**.
 
 **What it doesn't do yet**
 
-- You can't add shares, crypto, real estate or valuables.
 - It shows the rules for early redemption, but doesn't work out what you'd get.
-- The download doesn't include the failures you marked or the exchange rates you entered.
+- Savings accounts and other products with only a balance can't be closed. Enter a balance of zero instead.
 
 _Design notes: [valuation](adr/0009-valuation-model.md), [terms](adr/0019-fixed-rate-terms.md),
 [payments](adr/0020-expected-cashflow-sync.md), [usual terms](adr/0021-product-term-defaults.md),
 [exchange rates](adr/0022-official-exchange-rates.md), [returns](adr/0023-returns.md),
 [calendar and renewals](adr/0024-income-calendar-and-rollovers.md),
-[import and export](adr/0025-csv-export-and-import.md),
 [issuers and corrections](adr/0031-changing-products.md), [undoing renewals](adr/0033-undoing-renewals.md)._
 
-## 2. Coverage
+## 2. Investments and property
+
+### Shares, funds and crypto
+
+Open the account where you keep them and choose **In units**. You enter how many you have and since when. What they cost
+and today's price are optional, but without the price Tego doesn't know their value, and without the cost it can't work
+out the gain.
+
+There are two ways to keep them up to date, and you choose for each investment:
+
+|                    | Only how many you have               | Every entry                               |
+| ------------------ | ------------------------------------ | ----------------------------------------- |
+| What you enter     | The number of units, when it changes | Purchases, sales, dividends, fees, splits |
+| Gain               | Only if you say what you paid        | Yes, also on what you sold                |
+| Going to the other | Record an entry whenever you want    | Undo every entry first                    |
+
+- A sale can't be larger than what you had on that date. Entries can't be dated before the day the investment starts.
+- **Fees** go apart from the total. They raise what a purchase cost and lower what a sale gave you.
+- **A split** changes how many units you have, not what they're worth. Enter how many new units you got for each one: 2 if
+  each share became 2.
+- When you record an entry, you can say which product the money came from or went to. Its balance then changes, unless it
+  already has a **later** one. If you don't say, no balance changes.
+- To fix an entry, undo it and record it again. Both stay in the history. Tego doesn't undo it if a later sale needs those
+  units, or if the money it brought in was already used.
+
+**How the gain is worked out.** Tego uses the **average cost** of your units, fees included. Example: you buy 10 at $100
+and 10 at $120, so each cost you $110 on average. If you sell 5 at $130, you gain $100, and the 15 you have left cost
+$1,650. It's information, not a tax calculation: your country may ask for another method.
+
+### Prices
+
+- You can type a price for any date. Tego uses the latest one up to each day, and always shows its date. After 30 days it
+  marks it as old.
+- Without any price, the investment has no value. Tego says so instead of counting zero.
+- **Automatic prices** are off unless whoever runs your installation turns them on. Then you can search for each
+  investment, choose its symbol, and Tego looks up the previous day's closing price once a day.
+- If you type a price for a date, yours wins over the automatic one.
+- The symbol has to be quoted in the investment's currency. Some exchanges quote in hundredths, such as pence. Tego
+  doesn't accept those.
+- The price service gets what you search for and the symbols you choose, never who holds them or how much.
+- The service limits requests per day, so with many investments some prices can be a few days old.
+- If the price of a share or fund at least doubles or halves from one day to the next, Tego asks if there was a split. It never records it by itself.
+- There's no automatic price for Paraguayan shares and funds. You type those.
+
+### Property and valuables
+
+A house, a car or jewelry goes under **Property and valuables**, on the home page. You say what it's worth and since when,
+and update it whenever you like. Tego doesn't estimate its price.
+
+- Enter the full value. If you bought it with a loan, add the loan as a [debt](#7-debts).
+- It counts in your net worth, but not in coverage: no deposit insurance reaches it.
+- It can have several owners, in equal parts, like an account.
+- If you sell it, choose **I sold it**. It stops counting from that day, and what it was worth before stays in the
+  history. **Deleting it** removes it from every date.
+
+_Design notes: [investments and property](adr/0037-investments-and-dashboard.md),
+[automatic prices](adr/0038-automatic-prices.md)._
+
+## 3. Net worth and performance
+
+Under your net worth, the home page links to four pages. All of them count only your household's part.
+
+### See how it changed
+
+What you had at the end of each month, for one or five years, at that moment's values and exchange rates.
+
+- It includes money you added or took out, not just what you earned.
+- If the exchange rate of a month is missing, that month has no total. You can enter it on the same page.
+- Hollow points are months where something is missing or the exchange rate is more than a month old. The list below says
+  what.
+- If you correct something from the past, the past months change too.
+
+### See how it's divided
+
+What you own by type, currency, country, institution or insurance. Debts are shown apart.
+
+- **Country** is that of the institution that owes you the money. For a share, a fund, a house or a valuable, choose it on
+  its page. Otherwise it appears as "No country".
+- **Insurance** shows how much is covered, how much isn't and how much can't be known.
+
+### See income
+
+The interest and dividends you received, by month and year, and the interest you expect in the next 12 months.
+
+- Each currency goes separately, and tax withheld is already taken off.
+- Interest from savings accounts isn't shown, because you only enter their balance.
+- Tego doesn't guess future dividends.
+
+### See performance
+
+**What earned you the most,** by product, account or type, over 12 months, this year or from the start. It includes
+interest, dividends, price changes and the effect of the exchange rate. What can't be worked out is named, with the
+reason.
+
+**Comparisons.** Tego takes the money you put in and took out, on the same dates, and works out what you'd have if it had
+grown like inflation, or like one of your own investments. A yearly rate only appears after a year. It's what happened,
+not what will happen.
+
+- Inflation comes from official figures for the guaraní and the US dollar. The page says their source and their last
+  month. If they're more than three months old, Tego doesn't use them.
+
+**How much they go up and down.** For investments with prices, Tego shows the volatility and the largest fall. It takes at
+least 60 prices over about three months, without long gaps. The Sharpe ratio needs a year of prices and a risk-free rate,
+which you enter and isn't saved.
+
+**What it doesn't include:** property, valuables, and products with only a balance.
+
+_Design note: [investments and dashboard](adr/0037-investments-and-dashboard.md)._
+
+## 4. Coverage
 
 Coverage answers one question: **if this institution failed today, how much would deposit insurance pay you?** Tego works
 it out again each time you open the page, for each person and institution.
@@ -150,6 +260,9 @@ No insurance has all its rules confirmed by a person yet, so treat everything in
 - **Special uses:** in Paraguay, foreign-trade guarantees and judicial deposits are covered without a cap **[unconfirmed]**. You mark that on the deposit. You can also mark that you bought it from someone else, since the payment could take longer.
 - **Links with the institution:** in Paraguay, its managers, directors and related parties aren't covered **[unconfirmed]**. You mark that on the account.
 - **Rules have dates.** Paraguay's data starts on 1 July 2025. For earlier dates, Tego says it doesn't know.
+- **Investments:** shares, funds and other securities at a US broker count toward the SIPC cap at their latest price. The SIPC steps in
+  if the broker fails and your securities are missing. No insurance covers a fall in price. In Paraguay, neither shares nor funds are covered **[unconfirmed]**.
+- **An investment without a price** goes on the list of what can't be worked out.
 - **Cash at home** appears as "outside institutions". No insurance reaches it.
 
 At the end of the app's coverage page you'll find each rule, its source and whether it's confirmed.
@@ -157,7 +270,7 @@ At the end of the app's coverage page you'll find each rule, its source and whet
 _Design notes: [coverage](adr/0027-coverage-and-resolution.md), [insurance rules](adr/0007-insurance-scheme-rule-schema.md),
 [no cap and State guarantee](adr/0017-unlimited-cap-and-state-guarantees.md)._
 
-## 3. Your own coverage
+## 5. Your own coverage
 
 You may have protection Tego doesn't know about, such as a private policy or a guarantee. You can add it yourself in
 **Coverage → Define your own coverage**.
@@ -186,7 +299,7 @@ You may have protection Tego doesn't know about, such as a private policy or a g
 
 _Design note: [coverage a household defines](adr/0030-user-defined-coverage.md)._
 
-## 4. When an institution fails
+## 6. When an institution fails
 
 ### Try it first
 
@@ -211,7 +324,7 @@ From the resolution date:
 - A payment that was due earlier and never arrived is still owed to you.
 - Your net worth only counts what the insurance would pay and what pays off your debts. The rest shows as "to claim" and
   counts as zero. If something is missing to work it out, your full balance still counts, and Tego says so.
-- Fund units are yours, not the institution's, so they keep their value.
+- Shares, funds and crypto are yours, not the institution's, so they keep their value.
 
 Nothing is lost by marking it: if you undo it, everything goes back to how it was. If you had already confirmed the amounts, undo that too.
 
@@ -257,7 +370,7 @@ Small behaviours:
 
 _Design note: [recording a failure](adr/0028-institution-failures.md)._
 
-## 5. Debts
+## 7. Debts
 
 Add what you owe in the account of the institution you owe it to: a loan, a card balance or an overdraft. Enter the
 **outstanding balance**, not the installment.
@@ -280,7 +393,7 @@ deposits and a ₲50M loan at the same bank, ₲50M pays off the loan. Of the ot
 _Design notes: [which debts are deducted](adr/0029-debt-netting-rule.md),
 [coverage](adr/0027-coverage-and-resolution.md)._
 
-## 6. Alerts
+## 8. Alerts
 
 | Alert                    | When it opens                                                              |
 | ------------------------ | -------------------------------------------------------------------------- |
@@ -300,6 +413,7 @@ alert off.
 - If a rate or a balance is missing, the affected alerts stay open, because Tego can't tell whether they're solved.
 - Your own coverage doesn't close an alert. The alert says how much it would cover.
 - After a failure, "over the cap" stops for that institution, because you can no longer move the money.
+- Investments you keep at a broker count toward "a lot at one institution", for that broker.
 - A bond at an insured bank doesn't open "money without insurance". You'll see it as not covered in Coverage.
 - If your debts are as large as what you have, the percentage alerts don't appear.
 
@@ -308,29 +422,97 @@ a payment is only partial; you'll see that in the calendar.
 
 _Design note: [coverage, exposure and alerts](adr/0027-coverage-and-resolution.md)._
 
-## 7. Glossary
+## 9. Your data
 
-| Term                   | What it means                                                                      |
-| ---------------------- | ---------------------------------------------------------------------------------- |
-| **Accrued interest**   | Interest you've earned but haven't been paid yet                                   |
-| **Claim**              | What you're owed after a failure, by the insurance or in the liquidation           |
-| **Compounding**        | Interest is added to the principal and earns more interest                         |
-| **Coupon**             | Each interest payment an investment makes to you                                   |
-| **Coverage cap**       | The most the insurance pays                                                        |
-| **Day count**          | How days are counted to work out interest, such as actual days over a 365-day year |
-| **Debt netting**       | Deducting what you owe an institution from your deposits there                     |
-| **Early redemption**   | Taking the money out before maturity                                               |
-| **Household**          | You and the people whose money you track together                                  |
-| **Institution**        | A bank, finance company, cooperative, broker or other place that holds your money  |
-| **Liquidation**        | Selling what a failed institution had, to pay what it owed                         |
-| **Net worth**          | What you own minus what you owe, in one currency                                   |
-| **Ownership category** | How a US account is owned, such as single or joint. Each has its own cap           |
-| **Principal**          | The money you put in, without interest                                             |
-| **Resolution**         | When the authority closes an institution and starts returning the money            |
-| **Secondary market**   | Buying a deposit from another person instead of from the bank                      |
-| **Subordinated bond**  | A bond that is among the first to absorb losses if its issuer fails                |
-| **TWR**                | An investment's return without the effect of when you put money in or took it out  |
-| **XIRR**               | Your real annual return, given when you put in and received each amount            |
+What you enter is yours. **Your data** has everything to take it out, bring it in or connect it to something else.
+
+### Download files
+
+There are six CSV files, which open in any spreadsheet: deposits and bonds with their terms, balances and debts (with
+units of investments and the value of property), expected payments, activity, accounts and owners, and your own coverage.
+
+### Import files
+
+- **Tego's own deposits file** can be filled in and imported again.
+- **The CSV file of your bank or broker** works too. It can have deposits and bonds, the investments you hold today, or
+  purchases, sales and dividends. You say what each column is, Tego suggests what it recognizes, and you review every row
+  before importing.
+
+Small behaviours:
+
+- Create the account first. For purchases and sales, the investment has to be in Tego already.
+- What's already there is skipped, so you can import the same file twice.
+- If a date or a number can be read in two ways, Tego asks.
+- You can save what each column is as a **template** for next time. Tego never keeps the file.
+- Up to 500 rows per file. It doesn't read PDF or Excel files, or statements of savings accounts.
+
+### Full copy
+
+One file with everything in a household: accounts, products, history, own coverage, failures you marked, prices and
+exchange rates you typed, and settings. Use it as a backup, or to move to another Tego installation.
+
+- **Keep it somewhere safe.** It has names and amounts, and it isn't encrypted. It has no emails, passwords or keys.
+- It doesn't have automatic prices or official exchange rates. Each installation gets its own.
+- Which alerts you had read isn't kept either.
+- Loading it always creates a **new household**. It never changes the ones you have.
+- If the file is damaged or was changed, or the installation doesn't have a bank or country you use, Tego says so and loads
+  nothing.
+- The other people in your household stay as names, without access.
+
+### Your households
+
+Each household has its own accounts and history. You can have up to 5, besides the example. Signing in opens the last one you
+used.
+
+- For now, a second household can only be created by loading a full copy.
+- **Deleting a household** deletes everything in it and can't be undone. Only its owner can, with its name and their
+  password. Tego offers you a copy first. You can't delete the only one you have.
+
+### Keys for other programs
+
+A key lets a spreadsheet or program of yours use your data without your password.
+
+- It opens only one household: the one you have open when you create it.
+- It **only reads**, unless you choose otherwise. A key that also writes can record balances, prices and investment
+  entries. No key can delete anything, create other keys or download the full copy.
+- It's shown only once, when you create it. Anyone who has it can use your data, so don't share it.
+- It expires in 30 days, 90 days or a year. If you delete it, it stops working right away.
+- You can have up to 10, and each one can make 120 requests per minute.
+
+_Design notes: [import and export](adr/0025-csv-export-and-import.md), [import any CSV](adr/0039-import-any-csv.md),
+[keys, households and full copy](adr/0040-api-keys-and-full-copy.md)._
+
+## 10. Glossary
+
+| Term                      | What it means                                                                      |
+| ------------------------- | ---------------------------------------------------------------------------------- |
+| **Accrued interest**      | Interest you've earned but haven't been paid yet                                   |
+| **Average cost**          | What you paid on average for each unit you still have, fees included               |
+| **Claim**                 | What you're owed after a failure, by the insurance or in the liquidation           |
+| **Compounding**           | Interest is added to the principal and earns more interest                         |
+| **Coupon**                | Each interest payment an investment makes to you                                   |
+| **Coverage cap**          | The most the insurance pays                                                        |
+| **Day count**             | How days are counted to work out interest, such as actual days over a 365-day year |
+| **Debt netting**          | Deducting what you owe an institution from your deposits there                     |
+| **Early redemption**      | Taking the money out before maturity                                               |
+| **Gain not sold yet**     | What your units are worth today minus what they cost you                           |
+| **Gain on what you sold** | What a sale gave you minus what those units cost you                               |
+| **Household**             | You and the people whose money you track together                                  |
+| **Inflation**             | How much prices rise. If your money grows less, it buys less than before           |
+| **Institution**           | A bank, finance company, cooperative, broker or other place that holds your money  |
+| **Largest fall**          | The most it dropped from a high point to the lowest point after it                 |
+| **Liquidation**           | Selling what a failed institution had, to pay what it owed                         |
+| **Net worth**             | What you own minus what you owe, in one currency                                   |
+| **Ownership category**    | How a US account is owned, such as single or joint. Each has its own cap           |
+| **Principal**             | The money you put in, without interest                                             |
+| **Resolution**            | When the authority closes an institution and starts returning the money            |
+| **Secondary market**      | Buying a deposit from another person instead of from the bank                      |
+| **Sharpe ratio**          | How much something returned above a risk-free rate, for each point of volatility   |
+| **Split**                 | Each share becomes several, or several become one. The total value doesn't change  |
+| **Subordinated bond**     | A bond that is among the first to absorb losses if its issuer fails                |
+| **TWR**                   | An investment's return without the effect of when you put money in or took it out  |
+| **Volatility**            | How much a price moves in a typical year, up or down                               |
+| **XIRR**                  | Your real annual return, given when you put in and received each amount            |
 
 In the app, tap or hover over an underlined term to see what it means.
 

@@ -61,7 +61,8 @@ and `docs/how-it-works.es.md`, that only someone with the code can read. Those f
 
 - Changing the guide means running a command, and the check reminds whoever forgets.
 - The guide can only use the Markdown that the app knows how to show. Anything else fails the check instead of showing wrong.
-- After phases 3 and 4, a new numbered section in both files becomes a new page.
+- After phases 3 and 4, a new numbered section in both files becomes a new page. Phase 3 added three (2026-12-28):
+  investments and property, net worth and performance, and your data. Their pages in the app link to them.
 
 ## Alternatives considered
 

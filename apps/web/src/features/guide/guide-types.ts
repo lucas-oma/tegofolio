@@ -6,11 +6,14 @@
  */
 export const GUIDE_TOPICS = [
   "accounts",
+  "investments",
+  "net-worth",
   "coverage",
   "own-coverage",
   "failures",
   "debts",
   "alerts",
+  "data",
   "glossary",
 ] as const;
 export type GuideTopicSlug = (typeof GUIDE_TOPICS)[number];

@@ -53,7 +53,7 @@ describe("compileGuide", () => {
     const guide = compile("x", {
       coverage: "### Try it first\n\n- One\n  - Two\n\n| A | B |\n| - | - |\n| 1 | **2** |",
     });
-    expect(guide.topics[1]?.blocks).toEqual([
+    expect(guide.topics.find(({ slug }) => slug === "coverage")?.blocks).toEqual([
       { type: "subheading", id: "try-it-first", text: "Try it first" },
       {
         type: "list",
@@ -74,7 +74,7 @@ describe("compileGuide", () => {
   });
 
   it("points links between sections to their pages", () => {
-    const guide = compile("See [this](#2-topic-coverage) and [that](#try-it-first).", {
+    const guide = compile("See [this](#4-topic-coverage) and [that](#try-it-first).", {
       coverage: "### Try it first\n\nText.",
     });
     expect(guide.introduction[0]).toMatchObject({
@@ -101,7 +101,7 @@ describe("compileGuide", () => {
   });
 
   it("rejects a section without an address", () => {
-    expect(() => compileGuide(`# G\n\n${sections()}\n\n## 8. New\n\nText.`, LABEL)).toThrow(/GUIDE_TOPICS/);
+    expect(() => compileGuide(`# G\n\n${sections()}\n\n## 11. New\n\nText.`, LABEL)).toThrow(/GUIDE_TOPICS/);
   });
 });
 

@@ -51,7 +51,7 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
               "children": [
                 {
                   "type": "text",
-                  "text": "Tego no se conecta con tu banco. Solo sabe lo que cargás."
+                  "text": "Tego no se conecta con tu banco ni con tu casa de bolsa. Solo sabe lo que cargás o importás, más los tipos de cambio y, si están activados, los precios."
                 }
               ]
             }
@@ -177,7 +177,21 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
               },
               {
                 "type": "text",
-                "text": ": depósitos, ahorros, bonos, fondos o deudas."
+                "text": ": depósitos, ahorros, bonos, acciones, fondos, criptomonedas o deudas. Una casa o un auto no van en una cuenta: mirá "
+              },
+              {
+                "type": "link",
+                "href": "/docs/investments#inmuebles-y-objetos-de-valor",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "inmuebles y objetos de valor"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "."
               }
             ]
           },
@@ -619,7 +633,7 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                     },
                     {
                       "type": "text",
-                      "text": " hace que deje de contar en todas las fechas, y no se puede deshacer. Tego no lo permite si el producto tiene pagos registrados, se renovó, pasó a otra entidad o es parte de una quiebra. Te dice qué deshacer primero."
+                      "text": " hace que deje de contar en todas las fechas, y no se puede deshacer. Tego no lo permite si el producto tiene pagos o movimientos registrados, se renovó, pasó a otra entidad o es parte de una quiebra. Te dice qué deshacer primero."
                     }
                   ]
                 }
@@ -665,44 +679,13 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                 "children": [
                   {
                     "type": "text",
-                    "text": "Descarga."
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": " En "
-              },
-              {
-                "type": "strong",
-                "children": [
-                  {
-                    "type": "text",
-                    "text": "Tus datos"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": " podés descargar tus cuentas y cotitulares, depósitos y bonos, saldos y deudas, pagos, movimientos y tu propia cobertura. Solo el archivo de depósitos y bonos se puede volver a importar."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "children": [
-              {
-                "type": "strong",
-                "children": [
-                  {
-                    "type": "text",
                     "text": "Rendimiento."
                   }
                 ]
               },
               {
                 "type": "text",
-                "text": " Tego muestra XIRR y TWR, después de los impuestos que registraste y por separado para cada moneda. Solo incluyen productos cargados con sus condiciones."
+                "text": " Tego muestra XIRR y TWR de los productos cargados con sus condiciones, después de los impuestos que registraste. Van por separado para cada moneda, y también todo junto en la moneda de tu hogar, con lo que ganaste o perdiste por el tipo de cambio."
               }
             ]
           },
@@ -720,7 +703,7 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
               },
               {
                 "type": "text",
-                "text": " Agregá a cada cotitular, de tu hogar o de afuera. La cuenta se divide en partes iguales; todavía no podés cargar otras proporciones. Tu patrimonio neto cuenta solo la parte de tu hogar. La página de la cuenta, el calendario y el rendimiento muestran igual los montos "
+                "text": " Agregá a cada cotitular, de tu hogar o de afuera. La cuenta se divide en partes iguales; todavía no podés cargar otras proporciones. Tu patrimonio neto cuenta solo la parte de tu hogar, igual que Ingresos y Rendimiento. Las páginas de la cuenta y de sus productos, el calendario, y la XIRR y la TWR muestran igual los montos "
               },
               {
                 "type": "strong",
@@ -751,7 +734,20 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
               },
               {
                 "type": "text",
-                "text": " Para guaraníes, Tego trae todos los días las cotizaciones del Banco Central del Paraguay para el dólar, el euro, el real y el peso argentino, salvo que quien administra tu instalación lo haya desactivado. Gana la fecha más nueva. En una misma fecha gana la que cargaste vos, así que una oficial de un día posterior reemplaza a la tuya. Después de una semana, Tego te avisa que la cotización está vieja. Si falta una, Tego te la pide en vez de adivinar. El patrimonio neto se muestra en una sola moneda, que se define para toda la instalación."
+                "text": " Para guaraníes, Tego trae todos los días las cotizaciones del Banco Central del Paraguay para el dólar, el euro, el real y el peso argentino, salvo que quien administra tu instalación lo haya desactivado. Gana la fecha más nueva. En una misma fecha gana la que cargaste vos, así que una oficial de un día posterior reemplaza a la tuya. Después de una semana, Tego te avisa que la cotización está vieja. Si falta una, Tego te la pide en vez de adivinar. El patrimonio neto se muestra en una sola moneda, que se define para toda la instalación. También podés cargar el tipo de cambio de una fecha pasada, en "
+              },
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Evolución del patrimonio neto"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "."
               }
             ]
           },
@@ -779,17 +775,6 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   "children": [
                     {
                       "type": "text",
-                      "text": "No podés agregar acciones, criptomonedas, inmuebles ni objetos de valor."
-                    }
-                  ]
-                }
-              ],
-              [
-                {
-                  "type": "paragraph",
-                  "children": [
-                    {
-                      "type": "text",
                       "text": "Muestra las reglas de cancelación anticipada, pero no calcula cuánto te darían."
                     }
                   ]
@@ -801,11 +786,778 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   "children": [
                     {
                       "type": "text",
-                      "text": "La descarga no incluye las quiebras que marcaste ni los tipos de cambio que cargaste."
+                      "text": "Las cuentas de ahorro y otros productos con solo el saldo no se pueden cerrar. En su lugar, cargá un saldo de cero."
                     }
                   ]
                 }
               ]
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "investments",
+        "title": "Inversiones y bienes",
+        "blocks": [
+          {
+            "type": "subheading",
+            "id": "acciones-fondos-y-criptomonedas",
+            "text": "Acciones, fondos y criptomonedas"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Abrí la cuenta donde las tenés y elegí "
+              },
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "En unidades"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ". Cargás cuántas tenés y desde cuándo. Lo que costaron y el precio de hoy son opcionales, pero sin el precio Tego no sabe cuánto valen, y sin el costo no puede calcular la ganancia."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Hay dos formas de mantenerlas al día, y elegís una para cada inversión:"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "header": [
+              [],
+              [
+                {
+                  "type": "text",
+                  "text": "Solo cuántas tenés"
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "Cada movimiento"
+                }
+              ]
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "type": "text",
+                    "text": "Qué cargás"
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "La cantidad de unidades, cuando cambia"
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Compras, ventas, dividendos, comisiones, splits"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "text",
+                    "text": "Ganancia"
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Solo si decís cuánto pagaste"
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Sí, también la de lo que vendiste"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "text",
+                    "text": "Pasar a la otra"
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Registrá un movimiento cuando quieras"
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Primero deshacé todos los movimientos"
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Una venta no puede superar lo que tenías en esa fecha. Los movimientos no pueden ser anteriores al día en que empieza la inversión."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Las comisiones"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " van aparte del total. Suben lo que costó una compra y bajan lo que te dejó una venta."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Un split"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " cambia cuántas unidades tenés, no lo que valen. Cargá cuántas unidades nuevas recibiste por cada una: 2 si cada acción pasó a ser 2."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Cuando registrás un movimiento, podés indicar de qué producto salió el dinero o a cuál fue. Entonces cambia su saldo, salvo que ya tenga uno "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "posterior"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ". Si no lo indicás, no cambia ningún saldo."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Para corregir un movimiento, deshacelo y registralo de nuevo. Los dos quedan en el historial. Tego no lo deshace si una venta posterior necesita esas unidades, o si ya se usó el dinero que trajo."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Cómo se calcula la ganancia."
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " Tego usa el "
+              },
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "costo promedio"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " de tus unidades, con comisiones. Ejemplo: comprás 10 a US$ 100 y 10 a US$ 120, así que cada una te costó US$ 110 en promedio. Si vendés 5 a US$ 130, ganás US$ 100, y las 15 que te quedan costaron US$ 1.650. Es información, no un cálculo de impuestos: tu país puede pedir otro método."
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "precios",
+            "text": "Precios"
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Podés escribir un precio para cualquier fecha. Tego usa el último que haya hasta cada día, y siempre muestra su fecha. Después de 30 días lo marca como viejo."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Sin ningún precio, la inversión no tiene valor. Tego lo dice en vez de contarla como cero."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Los precios automáticos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " están apagados, salvo que quien administra tu instalación los active. En ese caso podés buscar cada inversión, elegir su símbolo, y Tego busca una vez por día el precio de cierre del día anterior."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Si escribís un precio para una fecha, el tuyo gana sobre el automático."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "El símbolo tiene que cotizar en la moneda de la inversión. Algunas bolsas cotizan en centésimos, como los peniques. Tego no acepta esos."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Al servicio de precios le llega lo que buscás y los símbolos que elegís, nunca quién los tiene ni cuánto."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "El servicio limita los pedidos por día, así que con muchas inversiones algunos precios pueden tener unos días."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Si el precio de una acción o un fondo sube al doble o más, o baja a la mitad o menos, de un día para otro, Tego te pregunta si hubo un split. Nunca lo registra solo."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "No hay precio automático para acciones y fondos paraguayos. Esos los escribís vos."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "inmuebles-y-objetos-de-valor",
+            "text": "Inmuebles y objetos de valor"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Una casa, un auto o joyas van en "
+              },
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Inmuebles y objetos de valor"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ", en el inicio. Decís cuánto vale y desde cuándo, y lo actualizás cuando quieras. Tego no estima su precio."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Cargá el valor completo. Si lo compraste con un préstamo, agregá el préstamo como una "
+                    },
+                    {
+                      "type": "link",
+                      "href": "/docs/debts",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "deuda"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Cuenta en tu patrimonio neto, pero no en la cobertura: ningún seguro de depósitos lo alcanza."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Puede tener varios titulares, en partes iguales, como una cuenta."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Si lo vendés, elegí "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Lo vendí"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ". Deja de contar desde ese día, y lo que valía antes queda en el historial. "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Eliminarlo"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " lo saca de todas las fechas."
+                    }
+                  ]
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "net-worth",
+        "title": "Patrimonio y rendimiento",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Debajo de tu patrimonio neto, el inicio tiene enlaces a cuatro páginas. Todas cuentan solo la parte de tu hogar."
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "ver-cómo-cambió",
+            "text": "Ver cómo cambió"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Lo que tenías a fin de cada mes, de uno o cinco años, con los valores y tipos de cambio de ese momento."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Incluye el dinero que agregaste o sacaste, no solo lo que ganaste."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Si falta el tipo de cambio de un mes, ese mes no tiene total. Podés cargarlo en la misma página."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Los puntos vacíos son meses donde falta algo o el tipo de cambio tiene más de un mes. La lista de abajo dice qué."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Si corregís algo del pasado, los meses anteriores también cambian."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "ver-cómo-se-divide",
+            "text": "Ver cómo se divide"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Lo que tenés, por tipo, moneda, país, entidad o seguro. Las deudas van aparte."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "El país"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " es el de la entidad que te debe el dinero. Para una acción, un fondo, una casa o un objeto de valor, elegilo en su página. Si no, aparece como «Sin país»."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "El seguro"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " muestra cuánto está cubierto, cuánto no y cuánto no se puede saber."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "ver-ingresos",
+            "text": "Ver ingresos"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Los intereses y dividendos que recibiste, por mes y por año, y los intereses que esperás cobrar en los próximos 12 meses."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Cada moneda va por separado, y ya tienen descontado el impuesto retenido."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Los intereses de cuentas de ahorro no aparecen, porque ahí solo cargás el saldo."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Tego no adivina dividendos futuros."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "ver-rendimiento",
+            "text": "Ver rendimiento"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Qué te hizo ganar más,"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " por producto, cuenta o tipo, en 12 meses, este año o desde el inicio. Incluye intereses, dividendos, cambios de precio y el efecto del tipo de cambio. Lo que no se puede calcular aparece con su nombre y el motivo."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Comparaciones."
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " Tego toma el dinero que pusiste y retiraste, en las mismas fechas, y calcula cuánto tendrías si hubiera crecido como la inflación, o como una de tus propias inversiones. La tasa anual aparece solo después de un año. Es lo que pasó, no lo que va a pasar."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "La inflación sale de datos oficiales para el guaraní y el dólar. La página dice su fuente y su último mes. Si tienen más de tres meses, Tego no los usa."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Cuánto suben y bajan."
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " Para las inversiones con precios, Tego muestra la volatilidad y la mayor caída. Hacen falta al menos 60 precios en unos tres meses, sin huecos largos. El ratio de Sharpe necesita un año de precios y una tasa sin riesgo, que escribís vos y no se guarda."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Lo que no incluye:"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " inmuebles, objetos de valor y productos con solo el saldo."
+              }
             ]
           }
         ]
@@ -1272,6 +2024,53 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                     {
                       "type": "text",
                       "text": " Los datos de Paraguay empiezan el 1 de julio de 2025. Para fechas anteriores, Tego dice que no sabe."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Inversiones:"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " las acciones, los fondos y otros títulos en una casa de bolsa de Estados Unidos cuentan para el tope de la SIPC, a su último precio. La SIPC interviene si la casa de bolsa quiebra y faltan tus títulos. Ningún seguro cubre una baja del precio. En Paraguay no se cubren las acciones ni los fondos "
+                    },
+                    {
+                      "type": "unconfirmed"
+                    },
+                    {
+                      "type": "text",
+                      "text": "."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Una inversión sin precio"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " va a la lista de lo que no se puede calcular."
                     }
                   ]
                 }
@@ -1759,7 +2558,7 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   "children": [
                     {
                       "type": "text",
-                      "text": "Las cuotas de fondos son tuyas, no de la entidad, así que mantienen su valor."
+                      "text": "Las acciones, los fondos y las criptomonedas son tuyos, no de la entidad, así que mantienen su valor."
                     }
                   ]
                 }
@@ -2510,6 +3309,17 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   "children": [
                     {
                       "type": "text",
+                      "text": "Las inversiones que tenés en una casa de bolsa cuentan para «mucho en una sola entidad», en esa casa de bolsa."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
                       "text": "Un bono en un banco con seguro no abre «dinero sin seguro». Lo vas a ver sin cobertura en Cobertura."
                     }
                   ]
@@ -2544,6 +3354,425 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                 "type": "text",
                 "text": " Los avisos aparecen solo dentro de Tego: no manda correos ni mensajes. Tampoco te avisa si un pago llegó solo en parte; eso lo ves en el calendario."
               }
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "data",
+        "title": "Tus datos",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Lo que cargás es tuyo. "
+              },
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Tus datos"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " tiene todo para llevártelo, traerlo o conectarlo con otra cosa."
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "descargar-archivos",
+            "text": "Descargar archivos"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Hay seis archivos CSV, que se abren con cualquier planilla: depósitos y bonos con sus condiciones, saldos y deudas (con las unidades de las inversiones y el valor de los bienes), pagos esperados, movimientos, cuentas y titulares, y tu propia cobertura."
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "importar-archivos",
+            "text": "Importar archivos"
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "El archivo de depósitos de Tego"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " se puede completar e importar de nuevo."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "El archivo CSV de tu banco o casa de bolsa"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " también sirve. Puede tener depósitos y bonos, las inversiones que tenés hoy, o compras, ventas y dividendos. Indicás qué es cada columna, Tego sugiere lo que reconoce, y revisás cada fila antes de importar."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Comportamientos chicos:"
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Primero creá la cuenta. Para compras y ventas, la inversión ya tiene que estar en Tego."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Lo que ya está se saltea, así que podés importar el mismo archivo dos veces."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Si una fecha o un número se puede leer de dos formas, Tego te pregunta."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Podés guardar qué es cada columna como una "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "plantilla"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " para la próxima vez. Tego nunca guarda el archivo."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Hasta 500 filas por archivo. No lee archivos PDF ni Excel, ni extractos de cuentas de ahorro."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "copia-completa",
+            "text": "Copia completa"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Un archivo con todo lo de un hogar: cuentas, productos, historial, cobertura propia, las quiebras que marcaste, los precios y tipos de cambio que escribiste, y la configuración. Sirve de respaldo o para pasarte a otra instalación de Tego."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Guardala en un lugar seguro."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " Tiene nombres y montos, y no está cifrada. No incluye correos, contraseñas ni claves."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "No incluye los precios automáticos ni las cotizaciones oficiales. Cada instalación busca los suyos."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Tampoco guarda qué avisos habías leído."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Cargarla siempre crea un "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "hogar nuevo"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ". Nunca cambia los que tenés."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Si el archivo está dañado o fue modificado, o la instalación no tiene un banco o país que usás, Tego lo dice y no carga nada."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Las otras personas de tu hogar quedan como nombres, sin acceso."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "tus-hogares",
+            "text": "Tus hogares"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Cada hogar tiene sus propias cuentas e historial. Podés tener hasta 5, además del ejemplo. Al ingresar se abre el último que usaste."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Por ahora, un segundo hogar solo se crea cargando una copia completa."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Eliminar un hogar"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " borra todo lo que tiene y no se puede deshacer. Solo puede hacerlo su dueño, con el nombre del hogar y su contraseña. Antes, Tego te ofrece una copia. No podés eliminar el único que tenés."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "claves-para-otros-programas",
+            "text": "Claves para otros programas"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Una clave permite que una planilla o un programa tuyo use tus datos sin tu contraseña."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Abre un solo hogar: el que tenés abierto cuando la creás."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Solo lee"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", salvo que elijas otra cosa. Una clave que también escribe puede cargar saldos, precios y movimientos de inversiones. Ninguna clave puede borrar nada, crear otras claves ni descargar la copia completa."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Se muestra una sola vez, cuando la creás. Quien la tenga puede usar tus datos, así que no la compartas."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Vence en 30 días, 90 días o un año. Si la borrás, deja de funcionar enseguida."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Podés tener hasta 10, y cada una puede hacer 120 pedidos por minuto."
+                    }
+                  ]
+                }
+              ]
             ]
           }
         ]
@@ -2623,6 +3852,25 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   {
                     "type": "text",
                     "text": "Los intereses se suman al capital y generan más intereses"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Costo promedio"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Lo que pagaste en promedio por cada unidad que todavía tenés, con comisiones"
                   }
                 ]
               ],
@@ -2728,6 +3976,44 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                     "children": [
                       {
                         "type": "text",
+                        "text": "Ganancia sin vender"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Lo que valen hoy tus unidades menos lo que te costaron"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Ganancia de lo vendido"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Lo que te dejó una venta menos lo que te costaron esas unidades"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
                         "text": "Hogar"
                       }
                     ]
@@ -2747,6 +4033,25 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                     "children": [
                       {
                         "type": "text",
+                        "text": "Inflación"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Cuánto suben los precios. Si tu dinero crece menos, con él podés comprar menos que antes"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
                         "text": "Entidad"
                       }
                     ]
@@ -2756,6 +4061,25 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   {
                     "type": "text",
                     "text": "Un banco, financiera, cooperativa, casa de bolsa u otro lugar donde está tu dinero"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Mayor caída"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Lo máximo que bajó desde un punto alto hasta el más bajo que vino después"
                   }
                 ]
               ],
@@ -2880,6 +4204,44 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                     "children": [
                       {
                         "type": "text",
+                        "text": "Ratio de Sharpe"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Cuánto rindió algo por encima de una tasa sin riesgo, por cada punto de volatilidad"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Split"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Cada acción pasa a ser varias, o varias pasan a ser una. El valor total no cambia"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
                         "text": "Bono subordinado"
                       }
                     ]
@@ -2908,6 +4270,25 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   {
                     "type": "text",
                     "text": "El rendimiento de una inversión sin el efecto de cuándo pusiste o retiraste dinero"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Volatilidad"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Cuánto se mueve un precio en un año típico, para arriba o para abajo"
                   }
                 ]
               ],
@@ -2992,7 +4373,7 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
               "children": [
                 {
                   "type": "text",
-                  "text": "Tego doesn't connect to your bank. It only knows what you enter."
+                  "text": "Tego doesn't connect to your bank or broker. It only knows what you enter or import, plus exchange rates and, if they're turned on, prices."
                 }
               ]
             }
@@ -3118,7 +4499,21 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
               },
               {
                 "type": "text",
-                "text": ": deposits, savings, bonds, funds or debts."
+                "text": ": deposits, savings, bonds, shares, funds, crypto or debts. A house or a car doesn't go in an account: see "
+              },
+              {
+                "type": "link",
+                "href": "/docs/investments#property-and-valuables",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "property and valuables"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "."
               }
             ]
           },
@@ -3560,7 +4955,7 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                     },
                     {
                       "type": "text",
-                      "text": " makes it stop counting on every date, and can't be undone. Tego doesn't allow it if the product has recorded payments, was renewed, was moved to another institution or is part of a failure. It says what to undo first."
+                      "text": " makes it stop counting on every date, and can't be undone. Tego doesn't allow it if the product has recorded payments or entries, was renewed, was moved to another institution or is part of a failure. It says what to undo first."
                     }
                   ]
                 }
@@ -3606,44 +5001,13 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                 "children": [
                   {
                     "type": "text",
-                    "text": "Download."
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": " In "
-              },
-              {
-                "type": "strong",
-                "children": [
-                  {
-                    "type": "text",
-                    "text": "Your data"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": " you can download your accounts and co-owners, deposits and bonds, balances and debts, payments, activity and your own coverage. Only the deposits and bonds file can be imported again."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "children": [
-              {
-                "type": "strong",
-                "children": [
-                  {
-                    "type": "text",
                     "text": "Returns."
                   }
                 ]
               },
               {
                 "type": "text",
-                "text": " Tego shows XIRR and TWR, after the taxes you recorded and separately for each currency. They only include products entered with their terms."
+                "text": " Tego shows XIRR and TWR for products entered with their terms, after the taxes you recorded. They're separate for each currency, and also together in your household's currency, with what you gained or lost through the exchange rate."
               }
             ]
           },
@@ -3661,7 +5025,7 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
               },
               {
                 "type": "text",
-                "text": " Add each co-owner, from your household or outside it. The account is divided in equal parts; you can't enter other shares yet. Your net worth only counts your household's part. The account page, the calendar and the returns still show the "
+                "text": " Add each co-owner, from your household or outside it. The account is divided in equal parts; you can't enter other shares yet. Your net worth only counts your household's part, and so do Income and Performance. The pages of the account and its products, the calendar, and the XIRR and TWR still show the "
               },
               {
                 "type": "strong",
@@ -3692,7 +5056,20 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
               },
               {
                 "type": "text",
-                "text": " For guaraníes, Tego fetches the Central Bank of Paraguay's rates for the dollar, euro, real and Argentine peso every day, unless whoever runs your installation turned that off. The latest date wins. On the same date, the one you entered wins, so an official rate from a later day replaces yours. After a week, Tego tells you the rate is old. If a rate is missing, Tego asks for it instead of guessing. Net worth is shown in one currency, which is set for the whole installation."
+                "text": " For guaraníes, Tego fetches the Central Bank of Paraguay's rates for the dollar, euro, real and Argentine peso every day, unless whoever runs your installation turned that off. The latest date wins. On the same date, the one you entered wins, so an official rate from a later day replaces yours. After a week, Tego tells you the rate is old. If a rate is missing, Tego asks for it instead of guessing. Net worth is shown in one currency, which is set for the whole installation. You can also enter a rate for a past date, in "
+              },
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Net worth over time"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "."
               }
             ]
           },
@@ -3720,17 +5097,6 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   "children": [
                     {
                       "type": "text",
-                      "text": "You can't add shares, crypto, real estate or valuables."
-                    }
-                  ]
-                }
-              ],
-              [
-                {
-                  "type": "paragraph",
-                  "children": [
-                    {
-                      "type": "text",
                       "text": "It shows the rules for early redemption, but doesn't work out what you'd get."
                     }
                   ]
@@ -3742,11 +5108,778 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   "children": [
                     {
                       "type": "text",
-                      "text": "The download doesn't include the failures you marked or the exchange rates you entered."
+                      "text": "Savings accounts and other products with only a balance can't be closed. Enter a balance of zero instead."
                     }
                   ]
                 }
               ]
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "investments",
+        "title": "Investments and property",
+        "blocks": [
+          {
+            "type": "subheading",
+            "id": "shares-funds-and-crypto",
+            "text": "Shares, funds and crypto"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Open the account where you keep them and choose "
+              },
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "In units"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ". You enter how many you have and since when. What they cost and today's price are optional, but without the price Tego doesn't know their value, and without the cost it can't work out the gain."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "There are two ways to keep them up to date, and you choose for each investment:"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "header": [
+              [],
+              [
+                {
+                  "type": "text",
+                  "text": "Only how many you have"
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "Every entry"
+                }
+              ]
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "type": "text",
+                    "text": "What you enter"
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "The number of units, when it changes"
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Purchases, sales, dividends, fees, splits"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "text",
+                    "text": "Gain"
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Only if you say what you paid"
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Yes, also on what you sold"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "text",
+                    "text": "Going to the other"
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Record an entry whenever you want"
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Undo every entry first"
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "A sale can't be larger than what you had on that date. Entries can't be dated before the day the investment starts."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Fees"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " go apart from the total. They raise what a purchase cost and lower what a sale gave you."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "A split"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " changes how many units you have, not what they're worth. Enter how many new units you got for each one: 2 if each share became 2."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "When you record an entry, you can say which product the money came from or went to. Its balance then changes, unless it already has a "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "later"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " one. If you don't say, no balance changes."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "To fix an entry, undo it and record it again. Both stay in the history. Tego doesn't undo it if a later sale needs those units, or if the money it brought in was already used."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "How the gain is worked out."
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " Tego uses the "
+              },
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "average cost"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " of your units, fees included. Example: you buy 10 at $100 and 10 at $120, so each cost you $110 on average. If you sell 5 at $130, you gain $100, and the 15 you have left cost $1,650. It's information, not a tax calculation: your country may ask for another method."
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "prices",
+            "text": "Prices"
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "You can type a price for any date. Tego uses the latest one up to each day, and always shows its date. After 30 days it marks it as old."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Without any price, the investment has no value. Tego says so instead of counting zero."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Automatic prices"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " are off unless whoever runs your installation turns them on. Then you can search for each investment, choose its symbol, and Tego looks up the previous day's closing price once a day."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "If you type a price for a date, yours wins over the automatic one."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The symbol has to be quoted in the investment's currency. Some exchanges quote in hundredths, such as pence. Tego doesn't accept those."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The price service gets what you search for and the symbols you choose, never who holds them or how much."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The service limits requests per day, so with many investments some prices can be a few days old."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "If the price of a share or fund at least doubles or halves from one day to the next, Tego asks if there was a split. It never records it by itself."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "There's no automatic price for Paraguayan shares and funds. You type those."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "property-and-valuables",
+            "text": "Property and valuables"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "A house, a car or jewelry goes under "
+              },
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Property and valuables"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ", on the home page. You say what it's worth and since when, and update it whenever you like. Tego doesn't estimate its price."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Enter the full value. If you bought it with a loan, add the loan as a "
+                    },
+                    {
+                      "type": "link",
+                      "href": "/docs/debts",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "debt"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "It counts in your net worth, but not in coverage: no deposit insurance reaches it."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "It can have several owners, in equal parts, like an account."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "If you sell it, choose "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "I sold it"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ". It stops counting from that day, and what it was worth before stays in the history. "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Deleting it"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " removes it from every date."
+                    }
+                  ]
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "net-worth",
+        "title": "Net worth and performance",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Under your net worth, the home page links to four pages. All of them count only your household's part."
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "see-how-it-changed",
+            "text": "See how it changed"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "What you had at the end of each month, for one or five years, at that moment's values and exchange rates."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "It includes money you added or took out, not just what you earned."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "If the exchange rate of a month is missing, that month has no total. You can enter it on the same page."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Hollow points are months where something is missing or the exchange rate is more than a month old. The list below says what."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "If you correct something from the past, the past months change too."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "see-how-its-divided",
+            "text": "See how it's divided"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "What you own by type, currency, country, institution or insurance. Debts are shown apart."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Country"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " is that of the institution that owes you the money. For a share, a fund, a house or a valuable, choose it on its page. Otherwise it appears as \"No country\"."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Insurance"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " shows how much is covered, how much isn't and how much can't be known."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "see-income",
+            "text": "See income"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "The interest and dividends you received, by month and year, and the interest you expect in the next 12 months."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Each currency goes separately, and tax withheld is already taken off."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Interest from savings accounts isn't shown, because you only enter their balance."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Tego doesn't guess future dividends."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "see-performance",
+            "text": "See performance"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "What earned you the most,"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " by product, account or type, over 12 months, this year or from the start. It includes interest, dividends, price changes and the effect of the exchange rate. What can't be worked out is named, with the reason."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Comparisons."
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " Tego takes the money you put in and took out, on the same dates, and works out what you'd have if it had grown like inflation, or like one of your own investments. A yearly rate only appears after a year. It's what happened, not what will happen."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Inflation comes from official figures for the guaraní and the US dollar. The page says their source and their last month. If they're more than three months old, Tego doesn't use them."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "How much they go up and down."
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " For investments with prices, Tego shows the volatility and the largest fall. It takes at least 60 prices over about three months, without long gaps. The Sharpe ratio needs a year of prices and a risk-free rate, which you enter and isn't saved."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "What it doesn't include:"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " property, valuables, and products with only a balance."
+              }
             ]
           }
         ]
@@ -4213,6 +6346,53 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                     {
                       "type": "text",
                       "text": " Paraguay's data starts on 1 July 2025. For earlier dates, Tego says it doesn't know."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Investments:"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " shares, funds and other securities at a US broker count toward the SIPC cap at their latest price. The SIPC steps in if the broker fails and your securities are missing. No insurance covers a fall in price. In Paraguay, neither shares nor funds are covered "
+                    },
+                    {
+                      "type": "unconfirmed"
+                    },
+                    {
+                      "type": "text",
+                      "text": "."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "An investment without a price"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " goes on the list of what can't be worked out."
                     }
                   ]
                 }
@@ -4700,7 +6880,7 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   "children": [
                     {
                       "type": "text",
-                      "text": "Fund units are yours, not the institution's, so they keep their value."
+                      "text": "Shares, funds and crypto are yours, not the institution's, so they keep their value."
                     }
                   ]
                 }
@@ -5447,6 +7627,17 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   "children": [
                     {
                       "type": "text",
+                      "text": "Investments you keep at a broker count toward \"a lot at one institution\", for that broker."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
                       "text": "A bond at an insured bank doesn't open \"money without insurance\". You'll see it as not covered in Coverage."
                     }
                   ]
@@ -5481,6 +7672,429 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                 "type": "text",
                 "text": " Alerts only appear inside Tego: it doesn't send emails or messages. It also doesn't tell you when a payment is only partial; you'll see that in the calendar."
               }
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "data",
+        "title": "Your data",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "What you enter is yours. "
+              },
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Your data"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " has everything to take it out, bring it in or connect it to something else."
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "download-files",
+            "text": "Download files"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "There are six CSV files, which open in any spreadsheet: deposits and bonds with their terms, balances and debts (with units of investments and the value of property), expected payments, activity, accounts and owners, and your own coverage."
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "import-files",
+            "text": "Import files"
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Tego's own deposits file"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " can be filled in and imported again."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "The CSV file of your bank or broker"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " works too. It can have deposits and bonds, the investments you hold today, or purchases, sales and dividends. You say what each column is, Tego suggests what it recognizes, and you review every row before importing."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Small behaviours:"
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Create the account first. For purchases and sales, the investment has to be in Tego already."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "What's already there is skipped, so you can import the same file twice."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "If a date or a number can be read in two ways, Tego asks."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "You can save what each column is as a "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "template"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " for next time. Tego never keeps the file."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Up to 500 rows per file. It doesn't read PDF or Excel files, or statements of savings accounts."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "full-copy",
+            "text": "Full copy"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "One file with everything in a household: accounts, products, history, own coverage, failures you marked, prices and exchange rates you typed, and settings. Use it as a backup, or to move to another Tego installation."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Keep it somewhere safe."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " It has names and amounts, and it isn't encrypted. It has no emails, passwords or keys."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "It doesn't have automatic prices or official exchange rates. Each installation gets its own."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Which alerts you had read isn't kept either."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Loading it always creates a "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "new household"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ". It never changes the ones you have."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "If the file is damaged or was changed, or the installation doesn't have a bank or country you use, Tego says so and loads nothing."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The other people in your household stay as names, without access."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "your-households",
+            "text": "Your households"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Each household has its own accounts and history. You can have up to 5, besides the example. Signing in opens the last one you used."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "For now, a second household can only be created by loading a full copy."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Deleting a household"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " deletes everything in it and can't be undone. Only its owner can, with its name and their password. Tego offers you a copy first. You can't delete the only one you have."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "keys-for-other-programs",
+            "text": "Keys for other programs"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "A key lets a spreadsheet or program of yours use your data without your password."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "It opens only one household: the one you have open when you create it."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "It "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "only reads"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", unless you choose otherwise. A key that also writes can record balances, prices and investment entries. No key can delete anything, create other keys or download the full copy."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "It's shown only once, when you create it. Anyone who has it can use your data, so don't share it."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "It expires in 30 days, 90 days or a year. If you delete it, it stops working right away."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "You can have up to 10, and each one can make 120 requests per minute."
+                    }
+                  ]
+                }
+              ]
             ]
           }
         ]
@@ -5522,6 +8136,25 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   {
                     "type": "text",
                     "text": "Interest you've earned but haven't been paid yet"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Average cost"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "What you paid on average for each unit you still have, fees included"
                   }
                 ]
               ],
@@ -5665,6 +8298,44 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                     "children": [
                       {
                         "type": "text",
+                        "text": "Gain not sold yet"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "What your units are worth today minus what they cost you"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Gain on what you sold"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "What a sale gave you minus what those units cost you"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
                         "text": "Household"
                       }
                     ]
@@ -5684,6 +8355,25 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                     "children": [
                       {
                         "type": "text",
+                        "text": "Inflation"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "How much prices rise. If your money grows less, it buys less than before"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
                         "text": "Institution"
                       }
                     ]
@@ -5693,6 +8383,25 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   {
                     "type": "text",
                     "text": "A bank, finance company, cooperative, broker or other place that holds your money"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Largest fall"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "The most it dropped from a high point to the lowest point after it"
                   }
                 ]
               ],
@@ -5817,6 +8526,44 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                     "children": [
                       {
                         "type": "text",
+                        "text": "Sharpe ratio"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "How much something returned above a risk-free rate, for each point of volatility"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Split"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Each share becomes several, or several become one. The total value doesn't change"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
                         "text": "Subordinated bond"
                       }
                     ]
@@ -5845,6 +8592,25 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   {
                     "type": "text",
                     "text": "An investment's return without the effect of when you put money in or took it out"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Volatility"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "How much a price moves in a typical year, up or down"
                   }
                 ]
               ],
