@@ -1,0 +1,93 @@
+# ADR-0041: Planning (Phase 4 design)
+
+- **Status:** accepted (owner, 2026-12-28; each migration is shown to the owner before it is applied)
+- **Date:** 2026-12-28
+
+## Context
+
+Tego says what a household has today and how it got there. Phase 4 looks ahead: where net worth is going, what a goal
+needs each month, and whether money lasts in retirement. Nobody knows future returns, and Tego gives no advice.
+
+## Decision
+
+### 1. Rules for every step
+
+- **The person types the assumptions**, and every result shows them. There's no made-up default: an empty return is zero,
+  and the page says so. A field can mention a figure from official or the household's own data, with its source.
+- What can't be known is named. Results are estimates, never promises or recommendations.
+- Only the household's part counts. Money at a failed institution counts for what net worth counts today.
+- The math is pure, in `packages/core`. Simulations receive a seeded random source, so equal inputs give equal results.
+
+### 2. Projected net worth (step 4.1)
+
+- Month by month, from today to 1–30 years ahead, in the household's currency at **today's exchange rates**.
+- **Deposits and bonds with terms** follow their real schedule: interest accrues, and payments arrive on their dates.
+- **Everything else that can grow** (savings, cash, shares, funds, coins, balances) uses one yearly return the person types.
+- **Payments and new savings** join that money at the end of their month, and start earning the month after. A deposit that
+  matures isn't renewed; step 4.2 covers that.
+- **Property and valuables** have their own yearly change. **Debts, claims and what a failed institution owes** stay as
+  they are, because when they'll be paid isn't known. Using savings to pay a debt doesn't change net worth.
+- Optionally, inflation shows the result in today's money.
+- The result is divided into what there is today, what's added, deposit interest, growth, and the change in property. The
+  parts add up exactly.
+- Taxes aren't estimated. The page says so.
+- **What's typed never leaves the browser.** The server sends the deposits' schedule, added up by month; the browser does
+  the rest.
+
+### 3. Reinvestment simulator (4.2)
+
+"If I renew all my deposits at X% for N years", per currency, with or without inflation.
+
+### 4. Goals (4.3)
+
+A name, an amount, a date and which accounts count, whole or a percentage. An account's parts can't pass 100%. Shows
+progress and how much to save each month.
+
+### 5. Retirement (4.4 and 4.5)
+
+- The calculator starts from yearly spending **in today's money** and a withdrawal rate the person chooses.
+- The simulator runs many possible futures and shows a bad, a middle and a good case (10%, 50% and 90%), and how often the
+  money lasts. Deposits keep their known payments instead of a random return.
+- Taxes on withdrawals and public pensions are left out. A pension can be typed as income.
+
+### 6. Contribution limits (4.6)
+
+Yearly maximums are pack data with a source, unconfirmed until a person checks them.
+
+### 7. Build order
+
+| Step | Delivers                                   | Database change             |
+| ---- | ------------------------------------------ | --------------------------- |
+| 4.1  | Projected net worth                        | None                        |
+| 4.2  | Reinvestment simulator                     | None                        |
+| 4.3  | Goals                                      | Goals and their accounts    |
+| 4.4  | Retirement calculator                      | None                        |
+| 4.5  | Retirement simulator                       | Saved assumptions           |
+| 4.6  | Contribution limits                        | Plan type and contributions |
+| 4.7  | A design note on plugins; nothing is built | None                        |
+| 4.8  | The guide and `/docs`, in both languages   | None                        |
+
+New tables go in the full copy (ADR-0040), with a new version that still loads older copies.
+
+## Consequences
+
+- With one return for everything that isn't a deposit, someone with cash and shares has to type an average.
+- Today's exchange rates for decades is a strong simplification. It's better than guessing where they'll go.
+
+## Alternatives considered
+
+- **Suggested returns by type of product.** Easier to fill in, but it looks like a forecast or advice.
+- **Assumptions in the page's address,** as with the risk-free rate. What someone saves each month is personal, and
+  addresses end up in histories and logs.
+- **Renewing deposits by default.** It invents a rate that no bank has offered.
+
+## As built
+
+**4.1 (projected net worth):**
+
+- A page of its own, `/projection`, linked from home. Projects 1, 5, 10, 20 or 30 years. It starts exactly at today's net worth.
+- The only figure mentioned is official inflation over the last 12 months published, with its source. It's never filled in.
+- A payment that's already late, or a deposit with only late payments left, stays as it is: there's no date to count on.
+- A deposit's payment schedule is now generated once per valuation instead of once per date. Twenty 30-year bonds take
+  0.23 seconds instead of 3, and net worth over time benefits too.
+- The guide explains it in step 4.8, with the rest of the phase.
