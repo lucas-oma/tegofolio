@@ -94,8 +94,8 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
 - **Co-insurance in the coverage engine (Phase 2):** the format supports it (ADR-0007); implement both
   `applies_to` variants with golden tests.
 
-- **Add-on / plugin system ADR (Phase 4+):** add-ons that run inside Tego must be AGPL. Our own private
-  cloud modules are fine only because we own all the copyright (see CLA). Decide how add-ons are isolated
-  (separate process or WASM) if we ever allow untrusted ones.
+- **Plugins:** designed in ADR-0042 (separate programs, never code inside the app); build it when there's a real source
+  that needs it. Code compiled into Tego must be AGPL. Our own private cloud modules are fine only because we own all the
+  copyright (see CLA).
 - **Toolchain upgrades (ADR-0002):** TypeScript 7 once typescript-eslint supports it; ESLint 10 once
   `eslint-plugin-react` supports it; pnpm 12 once corepack can launch its native binary.
