@@ -62,6 +62,8 @@ export type AppErrorCode =
   | "no_active_tenant"
   | "invalid_credentials"
   | "wrong_password"
+  | "household_name_mismatch"
+  | "last_household"
   | "too_many_api_keys"
   | "api_key_read_only"
   | "idempotency_key_reused"
@@ -111,6 +113,7 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "asset_already_sold":
     case "automatic_prices_off":
     case "too_many_api_keys":
+    case "last_household":
     case "idempotency_key_reused":
     case "product_valued_from_terms":
       return 409;
@@ -118,6 +121,7 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "calendar_not_found":
     case "invalid_terms":
     case "wrong_password":
+    case "household_name_mismatch":
     case "currency_mismatch":
     case "receipt_in_future":
     case "not_matured":

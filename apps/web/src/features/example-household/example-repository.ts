@@ -1,44 +1,37 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { parseEntityId, type TenantId } from "@tego/core";
-import {
-  auditEvents,
-  authSessions,
-  householdMembers,
-  tenantMembers,
-  tenants,
-  users,
-  type Database,
-} from "@tego/db";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { auditEvents, householdMembers, tenantMembers, tenants, users, type Database } from "@tego/db";
+import { and, eq } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
+
+import { findDefaultTenantIdForUser } from "../../server/auth/membership-repository";
+import { deleteTenant } from "../households/delete-tenant";
 
 /**
  * A person's example household (ADR-0032). Keyed by user, like finding their default household: it's how the
  * tenant is found in the first place.
  */
 export function createExampleRepository(db: Database) {
-  const findOwned = async (userId: string, isExample: boolean): Promise<TenantId | undefined> => {
-    const [row] = await db
-      .select({ id: tenants.id })
-      .from(tenants)
-      .innerJoin(tenantMembers, eq(tenantMembers.organizationId, tenants.id))
-      .where(
-        and(
-          eq(tenantMembers.userId, userId),
-          eq(tenants.isExample, isExample),
-          isExample ? eq(tenantMembers.role, "owner") : undefined,
-        ),
-      )
-      .orderBy(asc(tenantMembers.createdAt))
-      .limit(1);
-    return row === undefined ? undefined : toTenantId(row.id);
-  };
-
   return {
     /** The person's example, if they have one. */
-    findExample: (userId: string) => findOwned(userId, true),
-    /** The person's own household: the oldest that isn't an example. */
-    findOwnHousehold: (userId: string) => findOwned(userId, false),
+    async findExample(userId: string): Promise<TenantId | undefined> {
+      const [row] = await db
+        .select({ id: tenants.id })
+        .from(tenants)
+        .innerJoin(tenantMembers, eq(tenantMembers.organizationId, tenants.id))
+        .where(
+          and(eq(tenantMembers.userId, userId), eq(tenants.isExample, true), eq(tenantMembers.role, "owner")),
+        )
+        .limit(1);
+      return row === undefined ? undefined : toTenantId(row.id);
+    },
+
+    /** The person's own household to go back to: the one they'd sign in to. */
+    async findOwnHousehold(userId: string): Promise<TenantId | undefined> {
+      const id = await findDefaultTenantIdForUser(db, userId);
+      const tenantId = id === undefined ? undefined : toTenantId(id);
+      return tenantId === undefined || (await this.isExample(tenantId)) ? undefined : tenantId;
+    },
 
     async isExample(tenantId: TenantId): Promise<boolean> {
       const [row] = await db
@@ -103,14 +96,7 @@ export function createExampleRepository(db: Database) {
           .for("update")
           .limit(1);
         if (owned === undefined) return false;
-        // Sessions that had it open go back to the person's own household.
-        await transaction
-          .update(authSessions)
-          .set({ activeOrganizationId: null })
-          .where(eq(authSessions.activeOrganizationId, tenantId));
-        // The ledger only allows deleting what a person asked to delete (migration 0003).
-        await transaction.execute(sql`set local tego.allow_ledger_delete = 'on'`);
-        await transaction.delete(tenants).where(and(eq(tenants.id, tenantId), eq(tenants.isExample, true)));
+        await deleteTenant(transaction, tenantId);
         await transaction.insert(auditEvents).values({ tenantId, userId, action: "example_deleted" });
         return true;
       });

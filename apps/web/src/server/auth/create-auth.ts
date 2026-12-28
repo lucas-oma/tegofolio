@@ -11,7 +11,7 @@ import { twoFactor } from "better-auth/plugins/two-factor";
 import { v7 as uuidv7 } from "uuid";
 
 import { recordAuditEvent } from "../audit/audit-repository";
-import { findFirstTenantIdForUser } from "./membership-repository";
+import { findDefaultTenantIdForUser } from "./membership-repository";
 
 /** Minimum password length (also shown in the sign-up hint). */
 export const MIN_PASSWORD_LENGTH = 12;
@@ -28,10 +28,12 @@ const API_KEY_START_LENGTH = API_KEY_PREFIX.length + 4;
 export const PASSWORD_CONFIRMATION_RULE = { max: 5, windowSeconds: 15 * 60 };
 
 /**
- * The library's own addresses for keys, and for checking a password. Keys are only created and deleted by
+ * The library's own addresses for keys, for checking a password and for creating households. Keys are only created and deleted by
  * Tego's page, which asks for the password again and ties each key to one household (ADR-0040 §1).
  */
 const DISABLED_PATHS = [
+  // Households are only created by Tego, which limits how many a person has (ADR-0040 §5).
+  "/organization/create",
   "/api-key/create",
   "/api-key/get",
   "/api-key/list",
@@ -111,7 +113,7 @@ export function createAuth(options: CreateAuthOptions) {
         create: {
           // New sessions start in the user's household, so every request has an active tenant.
           before: async (session) => {
-            const tenantId = await findFirstTenantIdForUser(db, session.userId);
+            const tenantId = await findDefaultTenantIdForUser(db, session.userId);
             return { data: { ...session, activeOrganizationId: tenantId ?? null } };
           },
         },
@@ -128,7 +130,7 @@ export function createAuth(options: CreateAuthOptions) {
     },
     plugins: [
       organization({
-        // Only example households can be deleted, through their own service (ADR-0032).
+        // Only through our own services, which check more (ADR-0032 and ADR-0040 §5).
         disableOrganizationDeletion: true,
         schema: {
           organization: { modelName: "tenants" },
