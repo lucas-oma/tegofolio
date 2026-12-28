@@ -12,10 +12,11 @@ deposits:
 - **It records bank failures.** When an institution fails, Tego records what actually happens (a transfer
   to another bank, payouts in tranches, a claim in liquidation), so your net worth stays honest.
 
-It also tracks savings, bonds, funds, cash and debts, in several currencies. Stocks, ETFs, crypto, real estate and
-valuables are planned.
+It also tracks savings, bonds, stocks, funds, crypto, real estate, valuables, cash and debts, in several currencies, and
+helps you plan: projected net worth, goals and retirement.
 
-> **Status:** early development (Phase 3, investments and your data, is done). Not ready for use yet.
+> **Status:** early development. The planned features are built, and we're preparing the first public release. Not ready for
+> use yet.
 
 ## Principles
 
@@ -24,8 +25,7 @@ valuables are planned.
   jurisdiction packs, as data with sources. Paraguay is the first pack, with the United States alongside.
 - **Correct money math.** Decimal arithmetic only, ISO 4217 minor units, and reproducible point-in-time
   valuations.
-- **Private by default.** Self-hostable, no third-party analytics, and CSV downloads of your accounts, products and
-  payments.
+- **Private by default.** Self-hostable, no third-party analytics, and downloads of your data: CSV files or a full copy.
 
 ## Quickstart (self-host)
 
@@ -73,12 +73,20 @@ More reading:
 
 - [`docs/how-it-works.md`](docs/how-it-works.md): how Tego works, for people who use it
   ([en español](docs/how-it-works.es.md))
-- [`CONTRIBUTING.md`](CONTRIBUTING.md): engineering practices and naming conventions
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): what we accept, engineering practices and naming conventions
 - [`AGENTS.md`](AGENTS.md): instructions for AI coding agents
 - [`docs/design-system.md`](docs/design-system.md): visual language and design tokens
 - [`docs/adding-a-jurisdiction.md`](docs/adding-a-jurisdiction.md): how to add a country
 - [`docs/verification.md`](docs/verification.md): regulatory values still to be confirmed
 - [`docs/adr/`](docs/adr/): architecture decision records
+
+## Contributing
+
+Problem reports, ideas, and corrections to a country's rules or data (with an official source) are welcome as
+[issues](https://github.com/lucas-oma/tegofolio/issues/new/choose). **We can't merge outside pull requests yet:** our
+contributor agreement ([`CLA.md`](CLA.md)) is waiting for a lawyer's review. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+Found a security problem? Report it in private: [`SECURITY.md`](SECURITY.md).
 
 ## Credits and data sources
 

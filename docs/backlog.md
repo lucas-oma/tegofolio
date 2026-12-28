@@ -9,6 +9,7 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
 - **Context:** Outside contributors keep the copyright on the code they send. Without a CLA, we only get
   AGPL rights to it, which blocks private cloud modules and commercial licenses for any code they wrote.
 - **Decided** (owner, 2026-12-28): there is one, and it comes first when going online. Plan in ADR-0043, section 1.
+  `CLA.md` is written; a lawyer has to review it before the first outside pull request is merged.
 
 ## Later
 

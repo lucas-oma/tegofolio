@@ -1,17 +1,17 @@
 # ADR-0043: Going online
 
-- **Status:** proposed (the owner approves the plan, and each step before it starts)
+- **Status:** accepted (owner, 2026-12-28). The owner still approves each step before it starts
 - **Date:** 2026-12-28
 
 ## Context
 
 Phases 1 to 4 are done, and Tego has only run on the owner's computer. This is the plan for publishing the code and then the app.
-Nothing here is built yet.
+Step O1 is in progress; the rest isn't built.
 
 What's ready: the Docker setup, automatic checks on GitHub, sign-in with rate limits, basic security headers, the full copy of a
 household, and the public calculator.
 
-What was found missing while writing this:
+What was missing when this was written:
 
 - `CONTRIBUTING.md` asks contributors to sign `CLA.md`, but **that file doesn't exist**, and nothing asks anyone to sign.
 - **Tego sends no email.** Someone who forgets their password loses access, and nobody checks that an address is real.
@@ -62,6 +62,13 @@ get it under the AGPL, and couldn't offer it under another license later.
 **A lawyer reviews `CLA.md` and `TRADEMARKS.md` before the first outside contribution is accepted.** Two questions for them:
 registering the name in Paraguay, and whether code written with AI assistance changes anything. Until then the files can be public,
 and the README says outside code isn't accepted yet.
+
+**As built (2026-12-28).** The files are written. Two things differ from the plan:
+
+- Until the lawyer's review, corrections to rules and data come as **issues with a source**, not pull requests. We make the change
+  ourselves, so no agreement is needed yet.
+- The GitHub settings are listed in [`docs/repository-setup.md`](../repository-setup.md). Some only exist for public repositories,
+  so the owner sets those in step O2, right after making it public. The agreement app is installed after the lawyer's review.
 
 ### 2. Publish the code (step O2)
 
@@ -133,6 +140,8 @@ and the README says outside code isn't accepted yet.
 Charging for Tego isn't part of this. It needs other sources for inflation and prices first.
 
 ## Questions for the owner
+
+The first two were answered as proposed (owner, 2026-12-28).
 
 1. **Who receives the rights in `CLA.md`?** Proposed: the owner personally, by legal name, able to pass them on to a company.
 2. **Is outside code welcome from the start?** Proposed: yes for reports and data with sources; code once the lawyer has reviewed the
