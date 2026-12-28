@@ -91,3 +91,13 @@ New tables go in the full copy (ADR-0040), with a new version that still loads o
 - A deposit's payment schedule is now generated once per valuation instead of once per date. Twenty 30-year bonds take
   0.23 seconds instead of 3, and net worth over time benefits too.
 - The guide explains it in step 4.8, with the rest of the phase.
+
+**4.2 (reinvestment simulator):**
+
+- A page of its own, `/rollovers`, linked from the calendar and the projection. It uses the same schedule as 4.1, but keeps
+  each currency apart, so it needs no exchange rates. Each currency has its own rate and inflation.
+- Each deposit keeps its rate and dates until it matures. Then it's renewed one year at a time at the rate typed, with
+  simple interest during the year. A one-year term is a simplification: the household's deposits may have others.
+- The person chooses whether interest is reinvested or collected. Collected interest counts, but earns nothing.
+- What the deposits pay today, on average, is mentioned next to the rate. It's never filled in.
+- Deposits with only late payments, or at a failed institution, aren't counted. The page names them.
