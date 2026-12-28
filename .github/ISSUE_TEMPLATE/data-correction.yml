@@ -1,0 +1,27 @@
+name: Rule or data correction / Corrección de reglas o datos
+description: A wrong or missing rule, amount, institution or holiday. / Una regla, monto, entidad o feriado incorrecto o que falta.
+labels: [data]
+body:
+  - type: input
+    id: country
+    attributes:
+      label: Country / País
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What does Tego say, and what should it say? / ¿Qué dice Tego y qué debería decir?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Official source / Fuente oficial
+      description: Link and article or page of a law, a regulator or the institution. / Enlace y artículo o página de una ley, un regulador o la entidad.
+    validations:
+      required: true
+  - type: input
+    id: effective
+    attributes:
+      label: In effect since / Vigente desde

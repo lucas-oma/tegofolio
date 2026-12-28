@@ -1,0 +1,15 @@
+name: Idea
+description: Something Tego could do. / Algo que Tego podría hacer.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need to do, and why? / ¿Qué necesitás hacer y por qué?
+      description: Tego never recommends where to put money. / Tego nunca recomienda dónde poner el dinero.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today? / ¿Cómo lo hacés hoy?

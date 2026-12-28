@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem / Problema de seguridad
+    url: https://github.com/lucas-oma/tegofolio/security/advisories/new
+    about: Report it in private, never as a public issue. / Avisanos en privado, nunca en un issue público.

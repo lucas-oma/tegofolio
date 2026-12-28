@@ -1,0 +1,33 @@
+name: Problem / Problema
+description: Something doesn't work or shows a wrong result. / Algo no funciona o da un resultado incorrecto.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. **Use invented amounts and names, also in screenshots.** Spanish or English, as you prefer.
+
+        Los issues son públicos. **Usá montos y nombres inventados, también en las capturas.** En español o en inglés.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / ¿Qué pasó y qué esperabas?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it / Pasos para verlo
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit, browser and device / Commit, navegador y dispositivo
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Privacidad
+      options:
+        - label: There's no real financial data, passwords or keys here. / No hay datos financieros reales, contraseñas ni claves.
+          required: true
