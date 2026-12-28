@@ -343,3 +343,4 @@ export {
   type ScheduledHolding,
   type ScheduledMonth,
 } from "./projection";
+export { simulateRollovers, type RolloverSimulation, type RolloverSources } from "./rollover-simulation";

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Decimal } from "./decimal";
 import { addMonths, type IsoDate } from "./iso-date";
+import { type CashflowKind } from "./ledger-vocabulary";
 import { type Rate } from "./rate";
 
 /** Something with known future payments, such as a deposit valued from its terms. One currency for all. */
@@ -8,7 +9,11 @@ export type ScheduledHolding = {
   /** Everything it has been worth by `date`: principal and interest earned, paid out since today or not. */
   valueOn(date: IsoDate): Decimal;
   /** When each payment reaches the holder. */
-  readonly payments: readonly { readonly date: IsoDate; readonly amount: Decimal }[];
+  readonly payments: readonly {
+    readonly date: IsoDate;
+    readonly kind: CashflowKind;
+    readonly amount: Decimal;
+  }[];
 };
 
 /** What scheduled holdings are worth at the end of a month, and what they paid during it. */
@@ -16,11 +21,14 @@ export type ScheduledMonth = {
   readonly date: IsoDate;
   /** Still in the holdings, after that month's payments. */
   readonly held: Decimal;
-  readonly received: Decimal;
+  readonly principal: Decimal;
+  readonly interest: Decimal;
 };
 
 const sum = (values: readonly Decimal[]): Decimal =>
   values.reduce((total, value) => total.plus(value), new Decimal(0));
+const sumAmounts = (payments: ScheduledHolding["payments"]): Decimal =>
+  sum(payments.map(({ amount }) => amount));
 
 /** Adds up holdings with known payments: today first, then each of the next `months` months. */
 export function planScheduledMoney(options: {
@@ -34,21 +42,26 @@ export function planScheduledMoney(options: {
     const ahead = holding.payments.filter(({ date }) => date > asOf);
     const lastDate = ahead.reduce((latest, { date }) => (date > latest ? date : latest), asOf);
     const paidBetween = (after: IsoDate, until: IsoDate) =>
-      sum(ahead.filter(({ date }) => date > after && date <= until).map(({ amount }) => amount));
+      ahead.filter(({ date }) => date > after && date <= until);
     // Nothing changes after the last payment, so it's valued only until then.
     let afterLast: Decimal | undefined;
     return dates.map((date, index) => {
-      const received = paidBetween(dates[index - 1] ?? asOf, date);
-      if (afterLast !== undefined) return { held: afterLast, received };
-      const held = holding.valueOn(date).minus(paidBetween(asOf, date));
+      const paid = paidBetween(dates[index - 1] ?? asOf, date);
+      const received = {
+        principal: sumAmounts(paid.filter(({ kind }) => kind === "principal")),
+        interest: sumAmounts(paid.filter(({ kind }) => kind === "coupon")),
+      };
+      if (afterLast !== undefined) return { held: afterLast, ...received };
+      const held = holding.valueOn(date).minus(sumAmounts(paidBetween(asOf, date)));
       if (date >= lastDate) afterLast = held;
-      return { held, received };
+      return { held, ...received };
     });
   });
   return dates.map((date, index) => ({
     date,
     held: sum(byHolding.flatMap((holding) => holding[index]?.held ?? [])),
-    received: sum(byHolding.flatMap((holding) => holding[index]?.received ?? [])),
+    principal: sum(byHolding.flatMap((holding) => holding[index]?.principal ?? [])),
+    interest: sum(byHolding.flatMap((holding) => holding[index]?.interest ?? [])),
   }));
 }
 
@@ -110,11 +123,12 @@ export function projectNetWorth(options: {
   let priceLevel = new Decimal(1);
   const points = months.map((month, index): ProjectionPoint => {
     if (index > 0) {
+      const paid = month.principal.plus(month.interest);
       const grown = growing.times(growthFactor);
       growth = growth.plus(grown).minus(growing);
-      growing = grown.plus(month.received).plus(assumptions.monthlySaving);
+      growing = grown.plus(paid).plus(assumptions.monthlySaving);
       savings = savings.plus(assumptions.monthlySaving);
-      received = received.plus(month.received);
+      received = received.plus(paid);
       property = property.times(propertyFactor);
       priceLevel = priceLevel.times(inflationFactor ?? 1);
     }

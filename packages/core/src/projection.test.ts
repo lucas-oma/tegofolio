@@ -37,9 +37,10 @@ const deposit: ScheduledHolding = {
       [day("2026-02-28"), day("2026-03-31"), day("2026-04-30")].filter((end) => end <= date).length * 12,
     ),
   payments: [
-    { date: day("2026-02-28"), amount: n(12) },
-    { date: day("2026-03-31"), amount: n(12) },
-    { date: day("2026-05-04"), amount: n(1212) },
+    { date: day("2026-02-28"), kind: "coupon", amount: n(12) },
+    { date: day("2026-03-31"), kind: "coupon", amount: n(12) },
+    { date: day("2026-05-04"), kind: "coupon", amount: n(12) },
+    { date: day("2026-05-04"), kind: "principal", amount: n(1200) },
   ],
 };
 
@@ -55,23 +56,23 @@ describe("planScheduledMoney", () => {
 
   it("holds what was earned until its payment arrives, even when it's paid late in another month", () => {
     const months = planScheduledMoney({ holdings: [deposit], asOf, months: 4 });
-    expect(months.map(({ held, received }) => [held.toString(), received.toString()])).toEqual([
-      ["1200", "0"],
-      ["1200", "12"],
-      ["1200", "12"],
-      ["1212", "0"],
-      ["0", "1212"],
+    expect(months.map(({ held, principal, interest }) => [held, principal, interest].map(String))).toEqual([
+      ["1200", "0", "0"],
+      ["1200", "0", "12"],
+      ["1200", "0", "12"],
+      ["1212", "0", "0"],
+      ["0", "1200", "12"],
     ]);
   });
 
   it("keeps what is owed since before today, and ignores payments already due", () => {
     const owed: ScheduledHolding = {
       valueOn: () => n(50),
-      payments: [{ date: day("2026-01-10"), amount: n(50) }],
+      payments: [{ date: day("2026-01-10"), kind: "principal", amount: n(50) }],
     };
     const months = planScheduledMoney({ holdings: [owed], asOf, months: 2 });
     expect(months.map(({ held }) => held.toString())).toEqual(["50", "50", "50"]);
-    expect(months.every(({ received }) => received.isZero())).toBe(true);
+    expect(months.every(({ principal, interest }) => principal.plus(interest).isZero())).toBe(true);
   });
 });
 

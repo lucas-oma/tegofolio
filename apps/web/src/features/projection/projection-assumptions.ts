@@ -16,7 +16,7 @@ export type AssumptionField = keyof AssumptionDraft;
 const MAX_PERCENT = 100;
 
 /** A yearly percentage as typed, `-2,5` included: `undefined` when empty. It has to be between −100 and 100. */
-function parsePercent(text: string, formatLocale: string) {
+export function parsePercent(text: string, formatLocale: string) {
   const typed = text.trim();
   if (typed === "") return undefined;
   const isNegative = /^[-−]/.test(typed);

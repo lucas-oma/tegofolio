@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
+  assertNever,
   convertMoney,
   createMoney,
   createRate,
@@ -16,21 +17,15 @@ import {
 } from "@tego/core";
 import { findPriceIndexOn, loadPriceIndex } from "@tego/jurisdictions-loader/price-index";
 
-import { groupBy } from "../../server/group-by";
 import { type TenantContext } from "../../server/tenant-context";
-import { calculateHouseholdFractionByAccount } from "../accounts/owner-service";
 import { type CalendarRepository } from "../fixed-income/calendar-repository";
-import { loadDepositValuations } from "../fixed-income/returns-service";
 import { getHouseholdCoverage, type CoverageDependencies } from "../insurance-coverage/coverage-service";
 import { listNetWorthItems } from "../insurance-coverage/frozen-money";
 import { getNetWorth } from "../net-worth/net-worth-service";
-import { isPaymentPaused } from "../resolutions/resolution-repository";
 import { PROJECTION_YEARS, type ProjectionData } from "./projection-data";
+import { loadDepositSchedules, toSentAmount, toSentMonths } from "./scheduled-deposits";
 
 const MAX_MONTHS = Math.max(...PROJECTION_YEARS) * 12;
-
-/** Decimals sent to the browser: far below a cent, and much shorter than exact ones. */
-const SENT_DECIMALS = 8;
 
 export type ProjectionStart =
   | { readonly status: "empty" }
@@ -73,26 +68,15 @@ export async function getProjectionStart(
     };
   }
 
-  const [payments, owners, valuations] = await Promise.all([
-    dependencies.calendar.listPayments(tenantId),
-    dependencies.owners.listAccountOwners(tenantId),
-    loadDepositValuations({ tenantId, asOf }, { ...dependencies, frozen: coverage.stopped }),
-  ]);
-  const fractions = calculateHouseholdFractionByAccount(owners);
-  const valuationById = new Map(valuations.map(({ positionId, valuation }) => [positionId, valuation]));
-  const paymentsById = groupBy(
-    payments.filter(
-      (payment) => payment.status === "expected" && !isPaymentPaused(coverage.stopped, payment),
-    ),
-    ({ positionId }) => positionId,
-  );
+  const findSchedule = await loadDepositSchedules({ tenantId, asOf }, coverage, dependencies);
   const toBase = createBaseConverter(baseCurrency, netWorth.value.ratesUsed);
 
   let growing = new Decimal(0);
   let property = new Decimal(0);
   let fixed = new Decimal(0);
   const scheduled: ScheduledHolding[] = [];
-  for (const { value, isDebt, holding } of items) {
+  for (const item of items) {
+    const { value, isDebt, holding } = item;
     const amount = toBase(value);
     // Debts, claims and money at a failed institution: when they'll be paid isn't known.
     if (
@@ -108,45 +92,37 @@ export async function getProjectionStart(
       property = property.plus(amount);
       continue;
     }
-    const position = coverage.positions.get(holding.positionId);
-    if (position?.instrument.valuationMode !== "accrual") {
-      growing = growing.plus(amount);
-      continue;
+    const schedule = findSchedule(item);
+    switch (schedule.kind) {
+      case "without_terms":
+        growing = growing.plus(amount);
+        break;
+      case "undated":
+        fixed = fixed.plus(amount);
+        break;
+      case "scheduled": {
+        const deposit = schedule.deposit.holding;
+        const convert = (whole: Decimal) => toBase(createMoney(whole, value.currency));
+        scheduled.push({
+          valueOn: (date) => convert(deposit.valueOn(date)),
+          payments: deposit.payments.map((payment) => ({ ...payment, amount: convert(payment.amount) })),
+        });
+        break;
+      }
+      default:
+        assertNever(schedule);
     }
-    const valuation = valuationById.get(holding.positionId);
-    const ahead = (paymentsById.get(holding.positionId) ?? []).filter(({ dueDate }) => dueDate > asOf);
-    // Only late payments are left, or its payments aren't generated yet: there's no date to count on.
-    if (valuation === undefined || ahead.length === 0) {
-      fixed = fixed.plus(amount);
-      continue;
-    }
-    const fraction = fractions.get(position.accountId) ?? new Decimal(1);
-    const { currency } = value;
-    const toPart = (whole: Decimal) => toBase(createMoney(whole.times(fraction), currency));
-    scheduled.push({
-      // Before it starts, net worth already counts its principal.
-      valueOn: (date) =>
-        date < valuation.terms.startDate || date === asOf ? amount : toPart(valuation.valueOn(date)),
-      payments: ahead.map(({ dueDate, unadjustedDate, amount: due }) => ({
-        // Some are paid a few days before they're earned.
-        date: dueDate > unadjustedDate ? dueDate : unadjustedDate,
-        amount: toPart(due.amount),
-      })),
-    });
   }
 
-  const toSent = (amount: Decimal) => amount.toDecimalPlaces(SENT_DECIMALS).toFixed();
   return {
     status: "ready",
     leftOut,
     data: {
       currency: baseCurrency,
-      growing: toSent(growing),
-      property: toSent(property),
-      fixed: toSent(fixed),
-      months: planScheduledMoney({ holdings: scheduled, asOf, months: MAX_MONTHS }).map(
-        ({ date, held, received }) => ({ date, held: toSent(held), received: toSent(received) }),
-      ),
+      growing: toSentAmount(growing),
+      property: toSentAmount(property),
+      fixed: toSentAmount(fixed),
+      months: toSentMonths(planScheduledMoney({ holdings: scheduled, asOf, months: MAX_MONTHS })),
     },
   };
 }

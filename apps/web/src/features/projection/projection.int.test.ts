@@ -4,6 +4,9 @@ import {
   createDatabaseConnection,
   findBusinessDayCalendar,
   fxRates,
+  institutions,
+  institutionStatusEvents,
+  resolutionEvents,
   tenants,
   users,
   type CalendarReference,
@@ -38,6 +41,7 @@ import { addInvestmentInputSchema } from "../investments/investment-schemas";
 import { addInvestment, setPrice } from "../investments/investment-service";
 import { getNetWorth } from "../net-worth/net-worth-service";
 import { findRecentInflation, getProjectionStart } from "./projection-service";
+import { getRolloverStart } from "./rollover-service";
 
 let container: StartedPostgreSqlContainer;
 let connection: DatabaseConnection;
@@ -106,7 +110,13 @@ async function addYearlyDeposit(
   context: TenantContext,
   accountId: string,
   name: string,
-  dates = { startDate: "2025-12-24", maturityDate: "2027-12-24" },
+  options: {
+    readonly startDate?: string;
+    readonly maturityDate?: string;
+    readonly currency?: string;
+    readonly principalAmount?: string;
+    readonly annualRatePercent?: string;
+  } = {},
 ): Promise<void> {
   const added = await addDeposit(
     context,
@@ -117,12 +127,14 @@ async function addYearlyDeposit(
       currency: "PYG",
       principalAmount: "100000000",
       annualRatePercent: "10",
-      ...dates,
+      startDate: START,
+      maturityDate: "2027-12-24",
       couponFrequency: "at_maturity",
       dayCount: "act_365_fixed",
       compounding: "simple",
       businessDayConvention: "none",
       earlyRedemption: { type: "not_allowed" },
+      ...options,
     }),
     {
       accounts: createAccountRepository(connection.db),
@@ -226,12 +238,21 @@ describe("what a projection starts from", () => {
     const { data } = await startOf(context);
     expect(data).toMatchObject({ currency: "PYG", growing: "7800000", property: "0", fixed: "-3000000" });
     expect(data.months).toHaveLength(361);
-    expect(data.months[0]).toEqual({ date: AS_OF, held: "110000000", received: "0" });
+    expect(data.months[0]).toEqual({ date: AS_OF, held: "110000000", principal: "0", interest: "0" });
     // 182 days of the second year.
-    expect(data.months[6]).toMatchObject({ date: "2027-06-24", received: "0" });
+    expect(data.months[6]).toMatchObject({ date: "2027-06-24", principal: "0", interest: "0" });
     expect(Number(data.months[6]?.held)).toBeCloseTo(110_000_000 + (10_000_000 * 182) / 365, 4);
-    expect(data.months[12]).toEqual({ date: "2027-12-24", held: "0", received: "120000000" });
-    expect(data.months.slice(13).every(({ held, received }) => held === "0" && received === "0")).toBe(true);
+    expect(data.months[12]).toEqual({
+      date: "2027-12-24",
+      held: "0",
+      principal: "100000000",
+      interest: "20000000",
+    });
+    expect(
+      data.months
+        .slice(13)
+        .every((month) => [month.held, month.principal, month.interest].every((part) => part === "0")),
+    ).toBe(true);
   });
 
   it("counts only the household's part of a shared account", async () => {
@@ -246,7 +267,7 @@ describe("what a projection starts from", () => {
     if (!added.ok) throw new Error(added.error.code);
     const { data } = await startOf(context);
     expect(data.months[0]?.held).toBe("55000000");
-    expect(data.months[12]?.received).toBe("60000000");
+    expect(data.months[12]).toMatchObject({ principal: "50000000", interest: "10000000" });
   });
 
   it("doesn't guess when a late payment will arrive", async () => {
@@ -271,7 +292,7 @@ describe("what a projection starts from", () => {
     const { data } = await startOf(context);
     expect(data.months[0]?.held).toBe("100000000");
     expect(data.months[1]?.held).toBe("100000000");
-    expect(data.months[13]).toMatchObject({ held: "0", received: "110000000" });
+    expect(data.months[13]).toMatchObject({ held: "0", principal: "100000000", interest: "10000000" });
   });
 
   it("says which exchange rate is missing", async () => {
@@ -295,6 +316,79 @@ describe("what a projection starts from", () => {
       new Decimal(0),
     );
     expect(total.toFixed(4)).toBe(netWorth.value.total.amount.toFixed(4));
+  });
+});
+
+describe("what a rollover simulation starts from", () => {
+  it("has nothing without deposits", async () => {
+    const context = await createHousehold("Only a fund");
+    await addFund(context, await openAccount(context, "Home", null), "1000");
+    expect(await getRolloverStart(context, dependencies(AS_OF))).toEqual({ currencies: [], leftOut: [] });
+  });
+
+  it("separates currencies without needing exchange rates, and averages rates by principal", async () => {
+    const context = await createHousehold("Two currencies");
+    const accountId = await openAccount(context, "Home", null);
+    await addYearlyDeposit(context, accountId, "Large");
+    await addYearlyDeposit(context, accountId, "Small", {
+      principalAmount: "25000000",
+      annualRatePercent: "5",
+    });
+    await addYearlyDeposit(context, accountId, "Dollars", {
+      currency: "USD",
+      principalAmount: "1000",
+      annualRatePercent: "4",
+    });
+    const { currencies, leftOut } = await getRolloverStart(context, dependencies(AS_OF));
+    expect(leftOut).toEqual([]);
+    // (100 × 10% + 25 × 5%) / 125 = 9%.
+    expect(currencies.map(({ currency, averageRate }) => [currency, averageRate?.toString()])).toEqual([
+      ["PYG", "0.09"],
+      ["USD", "0.04"],
+    ]);
+    expect(currencies[0]?.months[12]).toMatchObject({
+      held: "0",
+      principal: "125000000",
+      interest: "22500000",
+    });
+    expect(currencies[1]?.months[12]).toMatchObject({ held: "0", principal: "1000", interest: "80" });
+  });
+
+  it("names the deposits nobody knows when will pay", async () => {
+    const context = await createHousehold("Late");
+    const dates = { startDate: "2025-12-01", maturityDate: "2026-12-01" };
+    await addYearlyDeposit(context, await openAccount(context, "Home", null), "Matured", dates);
+    expect(await getRolloverStart(context, dependencies(AS_OF))).toEqual({
+      currencies: [],
+      leftOut: ["Matured"],
+    });
+  });
+
+  it("leaves out money at a failed institution", async () => {
+    const context = await createHousehold("Failure");
+    const { tenantId } = context;
+    const [institution] = await connection.db
+      .insert(institutions)
+      .values({ origin: "user", tenantId, jurisdictionCode: "py", name: "Failed", type: "bank" })
+      .returning();
+    if (institution === undefined) throw new Error("institution");
+    await addYearlyDeposit(context, await openAccount(context, "Failed", institution.id), "Frozen");
+    await addYearlyDeposit(context, await openAccount(context, "Home", null), "Healthy");
+    const [status] = await connection.db
+      .insert(institutionStatusEvents)
+      .values({
+        tenantId,
+        institutionId: institution.id,
+        status: "in_resolution",
+        effectiveDate: "2026-12-01",
+      })
+      .returning();
+    if (status === undefined) throw new Error("status");
+    await connection.db.insert(resolutionEvents).values({ tenantId, statusEventId: status.id });
+
+    const { currencies, leftOut } = await getRolloverStart(context, dependencies(AS_OF));
+    expect(leftOut).toEqual(["Frozen"]);
+    expect(currencies.map(({ months }) => months[0]?.held)).toEqual(["110000000"]);
   });
 });
 
