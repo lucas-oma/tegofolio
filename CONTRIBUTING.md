@@ -472,6 +472,7 @@ Start every function name with a verb that states its intent:
 | What a person supposes about the future             | `assumption`                          | parameter, scenario                       |
 | Something a household saves for                     | `goal`                                | target, objective                         |
 | Part of the money taken out each year               | `withdrawalRate`                      | safe rate, drawdown                       |
+| How much a yearly return varies                     | `annualVolatility`                    | risk                                      |
 | How much a price moves in a year                    | `volatility`                          | risk score                                |
 | Official consumer prices, to measure inflation      | `priceIndex`                          | cpi, ipc                                  |
 | What the rows of an imported file are               | `importKind`                          | file type, format                         |

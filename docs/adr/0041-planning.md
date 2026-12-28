@@ -123,3 +123,14 @@ New tables go in the full copy (ADR-0040), with a new version that still loads o
   return for the rest. With inflation, both sides are compared in today's money.
 - Property isn't counted, because a home isn't spent. Debts are subtracted.
 - It doesn't say how long the money lasts; that's step 4.5. The page says so.
+
+**4.5 (retirement simulator, migration 0020):**
+
+- `/retirement/simulator` saves one plan per household (`retirement_plans`) and tries it in 1,000 futures. Results aren't
+  saved. The seed is fixed, so the answer only changes when the plan or the money does.
+- It goes a year at a time. Deposits pay what was agreed; the rest earns a random return whose logarithm is normal, with
+  the average and deviation the person typed. A year's spending is taken out when it starts, at that year's prices.
+- It shows in how many futures the money lasts, when it typically runs out in the others, and three cases for each year:
+  1 in 10 is below the bad one and 1 in 10 above the good one, in today's money.
+- Copies of a household include the plan (copy version 4); older ones load without it.
+- Left out: a pension that starts after they stop working, taxes, and years that depend on the one before.
