@@ -23,6 +23,7 @@ import { createAccountRepository } from "../../../../features/accounts/account-r
 import { createBalanceRepository } from "../../../../features/balances/balance-repository";
 import { getProductLabel } from "../../../../features/balances/product-labels";
 import { createFxRateRepository } from "../../../../features/fx/fx-rate-repository";
+import { GuideLink } from "../../../../features/guide/components/guide-link";
 import { PriceSourcePanel } from "../../../../features/investments/components/price-source-panel";
 import { RecordEntryForm } from "../../../../features/investments/components/record-entry-form";
 import { SetPriceForm } from "../../../../features/investments/components/set-price-form";
@@ -165,6 +166,7 @@ export default async function InvestmentPage({ params }: InvestmentPageProps) {
             .filter(Boolean)
             .join(" · ")}
         </p>
+        <GuideLink topic="investments" />
       </header>
 
       <section className="mt-8 flex flex-col items-start gap-2">

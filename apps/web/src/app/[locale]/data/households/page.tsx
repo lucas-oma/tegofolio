@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { AppShell } from "../../../../components/shell/app-shell";
 import { getServerEnv } from "../../../../env";
+import { GuideLink } from "../../../../features/guide/components/guide-link";
 import { LoadCopyForm } from "../../../../features/household-copy/components/load-copy-form";
 import { DeleteHouseholdForm } from "../../../../features/households/components/delete-household-form";
 import { OpenHouseholdForm } from "../../../../features/households/components/open-household-form";
@@ -41,6 +42,7 @@ export default async function HouseholdsPage() {
       <header className="flex flex-col gap-1">
         <h1 className="font-serif text-page-title font-bold">{t("title")}</h1>
         <p className="text-lead text-muted-foreground">{t("lead")}</p>
+        <GuideLink topic="data" />
       </header>
 
       <section className="mt-10 flex flex-col gap-4">

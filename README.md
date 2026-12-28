@@ -15,7 +15,7 @@ deposits:
 It also tracks savings, bonds, funds, cash and debts, in several currencies. Stocks, ETFs, crypto, real estate and
 valuables are planned.
 
-> **Status:** early development (Phase 2, coverage and bank failures). Not ready for use yet.
+> **Status:** early development (Phase 3, investments and your data, is done). Not ready for use yet.
 
 ## Principles
 

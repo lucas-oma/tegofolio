@@ -8,6 +8,7 @@ import { AppShell } from "../../../components/shell/app-shell";
 import { getServerEnv } from "../../../env";
 import { createBalanceRepository } from "../../../features/balances/balance-repository";
 import { SetRateForm } from "../../../features/fx/components/set-rate-form";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { createCoverageDependencies } from "../../../features/insurance-coverage/create-coverage-dependencies";
 import { NetWorthChart } from "../../../features/net-worth/components/net-worth-chart";
 import {
@@ -97,6 +98,7 @@ export default async function NetWorthPage({ searchParams }: NetWorthPageProps) 
       <header className="mt-4 flex flex-col gap-1">
         <h1 className="font-serif text-page-title font-bold">{t("netWorth.history.title")}</h1>
         <p className="text-lead text-muted-foreground">{t("netWorth.history.lead")}</p>
+        <GuideLink topic="net-worth" />
       </header>
 
       {points.length === 0 ? (

@@ -21,6 +21,7 @@ import { getServerEnv } from "../../../env";
 import { createOwnerRepository } from "../../../features/accounts/owner-repository";
 import { createReturnsRepository } from "../../../features/fixed-income/returns-repository";
 import { createFxRateRepository } from "../../../features/fx/fx-rate-repository";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { GainBar } from "../../../features/performance/components/gain-bar";
 import {
   GAIN_GROUPINGS,
@@ -161,6 +162,7 @@ export default async function PerformancePage({ searchParams }: PerformancePageP
       <header className="mt-4 flex flex-col gap-1">
         <h1 className="font-serif text-page-title font-bold">{t("performance.title")}</h1>
         <p className="text-lead text-muted-foreground">{t("performance.lead")}</p>
+        <GuideLink topic="net-worth" />
       </header>
 
       {groups.length === 0 && leftOut.length === 0 && risks.length === 0 && withoutRisk.length === 0 ? (

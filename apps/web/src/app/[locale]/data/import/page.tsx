@@ -14,6 +14,7 @@ import { type ImportChoices } from "../../../../features/data-transfer/import-ma
 import { MAX_IMPORT_CHARACTERS, MAX_IMPORT_ROWS } from "../../../../features/data-transfer/import-service";
 import { createImportTemplateRepository } from "../../../../features/data-transfer/import-template-repository";
 import { listDepositProductOptions } from "../../../../features/fixed-income/deposit-product-options";
+import { GuideLink } from "../../../../features/guide/components/guide-link";
 import { Link, redirect } from "../../../../i18n/navigation";
 import { getDatabase } from "../../../../server/database";
 import { getRequestTenantContext } from "../../../../server/request-tenant-context";
@@ -99,6 +100,7 @@ export default async function ImportPage() {
         </Link>
         <h1 className="font-serif text-page-title font-bold">{t("dataTransfer.mapped.title")}</h1>
         <p className="text-lead text-muted-foreground">{t("dataTransfer.mapped.lead")}</p>
+        <GuideLink topic="data" />
       </header>
       <section className="mt-10">
         {accounts.length === 0 ? (

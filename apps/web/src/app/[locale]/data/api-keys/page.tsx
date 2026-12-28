@@ -8,6 +8,7 @@ import { getServerEnv } from "../../../../env";
 import { deleteApiKeyAction } from "../../../../features/api-keys/actions";
 import { createApiKeyRepository } from "../../../../features/api-keys/api-key-repository";
 import { CreateApiKeyForm } from "../../../../features/api-keys/components/create-api-key-form";
+import { GuideLink } from "../../../../features/guide/components/guide-link";
 import { createHouseholdRepository } from "../../../../features/households/household-repository";
 import { getCurrentHousehold } from "../../../../features/households/household-service";
 import { formatIsoDate } from "../../../../i18n/format-iso-date";
@@ -46,6 +47,7 @@ export default async function ApiKeysPage() {
       <header className="flex flex-col gap-1">
         <h1 className="font-serif text-page-title font-bold">{t("title")}</h1>
         <p className="text-lead text-muted-foreground">{t("lead")}</p>
+        <GuideLink topic="data" />
       </header>
 
       <section className="mt-10">

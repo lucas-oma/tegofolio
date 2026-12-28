@@ -8,6 +8,7 @@ import { DepositImport } from "../../../features/data-transfer/components/deposi
 import { EXPORT_FILES } from "../../../features/data-transfer/export-service";
 import { MAX_IMPORT_CHARACTERS, MAX_IMPORT_ROWS } from "../../../features/data-transfer/import-service";
 import { ExampleOffer } from "../../../features/example-household/components/example-offer";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { Link, redirect } from "../../../i18n/navigation";
 import { getRequestTenantContext } from "../../../server/request-tenant-context";
 
@@ -31,6 +32,7 @@ export default async function DataPage() {
       <header className="flex flex-col gap-1">
         <h1 className="font-serif text-page-title font-bold">{t("title")}</h1>
         <p className="text-lead text-muted-foreground">{t("lead")}</p>
+        <GuideLink topic="data" />
       </header>
 
       <section className="mt-10 flex flex-col gap-4">

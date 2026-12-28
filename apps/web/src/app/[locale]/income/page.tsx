@@ -7,6 +7,7 @@ import { AppShell } from "../../../components/shell/app-shell";
 import { getServerEnv } from "../../../env";
 import { createOwnerRepository } from "../../../features/accounts/owner-repository";
 import { createCalendarRepository } from "../../../features/fixed-income/calendar-repository";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { IncomeChart } from "../../../features/income/components/income-chart";
 import { createIncomeRepository } from "../../../features/income/income-repository";
 import { getIncome } from "../../../features/income/income-service";
@@ -67,6 +68,7 @@ export default async function IncomePage() {
       <header className="mt-4 flex flex-col gap-1">
         <h1 className="font-serif text-page-title font-bold">{t("income.title")}</h1>
         <p className="text-lead text-muted-foreground">{t("income.lead")}</p>
+        <GuideLink topic="net-worth" />
       </header>
 
       {income.length === 0 ? (

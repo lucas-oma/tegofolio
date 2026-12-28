@@ -36,4 +36,17 @@ test("a page links to the topic that explains it", async ({ page, t, lang }, tes
   await page.getByRole("link", { name: t("guide.howItWorks") }).click();
   const alerts = GUIDE_BY_LOCALE[lang].topics.find(({ slug }) => slug === "alerts");
   await expect(page.getByRole("heading", { level: 1, name: alerts?.title ?? "" })).toBeVisible();
+
+  const linked = [
+    ["net-worth", "net-worth"],
+    ["performance", "net-worth"],
+    ["data", "data"],
+    ["data/households", "data"],
+  ] as const;
+  for (const [path, slug] of linked) {
+    await page.goto(path);
+    await page.getByRole("link", { name: t("guide.howItWorks") }).click();
+    const topic = GUIDE_BY_LOCALE[lang].topics.find((candidate) => candidate.slug === slug);
+    await expect(page.getByRole("heading", { level: 1, name: topic?.title ?? "" })).toBeVisible();
+  }
 });

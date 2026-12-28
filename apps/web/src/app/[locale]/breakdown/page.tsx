@@ -14,6 +14,7 @@ import {
 } from "../../../features/breakdown/breakdown-dimension";
 import { getBreakdown, type HouseholdBreakdown } from "../../../features/breakdown/breakdown-service";
 import { BreakdownBar, getPartColor } from "../../../features/breakdown/components/breakdown-bar";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { getHouseholdCoverage } from "../../../features/insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../../../features/insurance-coverage/create-coverage-dependencies";
 import { PrivateValue } from "../../../features/privacy/private-value";
@@ -89,6 +90,7 @@ export default async function BreakdownPage({ searchParams }: BreakdownPageProps
         <p className="text-lead text-muted-foreground">
           {t("breakdown.lead", { currency: baseCurrency.value })}
         </p>
+        <GuideLink topic="net-worth" />
       </header>
 
       {!breakdown.ok ? (
