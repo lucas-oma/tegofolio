@@ -8,12 +8,10 @@ import { getServerEnv } from "../../../env";
 import { createCalendarRepository } from "../../../features/fixed-income/calendar-repository";
 import { createCoverageDependencies } from "../../../features/insurance-coverage/create-coverage-dependencies";
 import { ProjectionCalculator } from "../../../features/projection/components/projection-calculator";
+import { describeRecentInflation } from "../../../features/projection/describe-inflation";
 import { PROJECTION_YEARS } from "../../../features/projection/projection-data";
-import { findRecentInflation, getProjectionStart } from "../../../features/projection/projection-service";
-import { formatPercent } from "../../../i18n/format-percent";
-import { formatYearMonth } from "../../../i18n/format-year-month";
+import { getProjectionStart } from "../../../features/projection/projection-service";
 import { Link, redirect } from "../../../i18n/navigation";
-import { FORMAT_LOCALE_BY_LOCALE } from "../../../i18n/routing";
 import { getBusinessDate } from "../../../server/business-date";
 import { getDatabase } from "../../../server/database";
 import { getRequestTenantContext } from "../../../server/request-tenant-context";
@@ -38,9 +36,7 @@ export default async function ProjectionPage() {
     calendar: createCalendarRepository(db),
     baseCurrency: baseCurrency.value,
   });
-  const inflation = await findRecentInflation(baseCurrency.value, asOf);
   const t = await getTranslations();
-  const formatLocale = FORMAT_LOCALE_BY_LOCALE[locale];
 
   return (
     <AppShell>
@@ -50,6 +46,12 @@ export default async function ProjectionPage() {
       <header className="mt-4 mb-8 flex flex-col gap-1">
         <h1 className="font-serif text-page-title font-bold">{t("projection.title")}</h1>
         <p className="text-lead text-muted-foreground">{t("projection.lead")}</p>
+        <Link
+          href="/rollovers"
+          className="self-start text-sm text-brand-foreground underline-offset-4 hover:underline"
+        >
+          {t("rollovers.view")}
+        </Link>
       </header>
       {start.status === "empty" ? (
         <Card className="bg-brand-soft shadow-none">
@@ -76,15 +78,7 @@ export default async function ProjectionPage() {
           <ProjectionCalculator
             data={start.data}
             years={PROJECTION_YEARS}
-            inflationFact={
-              inflation === undefined
-                ? undefined
-                : t("projection.inflationFact", {
-                    month: formatYearMonth(inflation.lastMonth, { locale: formatLocale }),
-                    rate: formatPercent(inflation.rate, { locale: formatLocale, maximumFractionDigits: 1 }),
-                    publisher: inflation.publisher,
-                  })
-            }
+            inflationFact={await describeRecentInflation(baseCurrency.value, asOf)}
           />
         </>
       )}

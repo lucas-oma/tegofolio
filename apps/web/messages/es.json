@@ -1658,5 +1658,32 @@
       "rates": "Usa los tipos de cambio de hoy para todas las fechas.",
       "taxes": "No descuenta impuestos."
     }
+  },
+  "rollovers": {
+    "title": "Si renovás tus depósitos",
+    "view": "Ver qué pasa si renovás tus depósitos",
+    "back": "Volver al calendario",
+    "lead": "Cuánto tendrías si renovaras tus depósitos y bonos una y otra vez, a la tasa que vos supongas. Es una estimación, no una promesa ni un consejo.",
+    "empty": "Cuando tengas un depósito o bono con pagos por cobrar, acá vas a ver cuánto tendrías si lo renovaras.",
+    "leftOut": "Sin contar, porque no se sabe cuándo van a pagar: {products}.",
+    "currency": "Moneda",
+    "interest": "Qué hacés con los intereses",
+    "reinvest": "Reinvertir los intereses",
+    "collect": "Cobrar los intereses",
+    "rate": "Tasa anual al renovar, en {currency} (%)",
+    "rateHint": "La misma para todas las renovaciones.",
+    "averageRate": "Hoy tus depósitos y bonos en {currency} pagan {rate} anual en promedio.",
+    "chart": "Valor estimado de tus depósitos, mes a mes",
+    "sourceParts": {
+      "today": "Lo que valen hoy",
+      "contractedInterest": "Intereses ya pactados",
+      "rolloverInterest": "Intereses de las renovaciones"
+    },
+    "notes": {
+      "maturity": "Hasta su vencimiento, cada depósito sigue con la tasa y las fechas que ya tiene.",
+      "yearly": "Cada renovación dura un año. El cálculo va mes a mes, así que puede empezar unos días después de que cobrás.",
+      "reinvest": "Los intereses que cobrás antes del vencimiento también se invierten a esa tasa.",
+      "collect": "Los intereses que cobrás se suman al total, pero no rinden nada más."
+    }
   }
 }

@@ -100,6 +100,12 @@ export default async function CalendarPage() {
         <h1 className="font-serif text-page-title font-bold">{t("calendar.title")}</h1>
         <p className="text-lead text-muted-foreground">{t("calendar.lead")}</p>
         <GuideLink topic="accounts" />
+        <Link
+          href="/rollovers"
+          className="self-start text-sm text-brand-foreground underline-offset-4 hover:underline"
+        >
+          {t("rollovers.view")}
+        </Link>
       </header>
 
       {income.overdue.length === 0 ? null : (

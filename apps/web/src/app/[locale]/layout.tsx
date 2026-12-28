@@ -58,6 +58,7 @@ const CLIENT_NAMESPACES = [
   "projection",
   "ranges",
   "resolutions",
+  "rollovers",
   "settlement",
   "shell",
 ] as const;

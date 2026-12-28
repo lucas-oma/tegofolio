@@ -1658,5 +1658,32 @@
       "rates": "It uses today's exchange rates for every date.",
       "taxes": "It doesn't take off taxes."
     }
+  },
+  "rollovers": {
+    "title": "If you renew your deposits",
+    "view": "See what happens if you renew your deposits",
+    "back": "Back to calendar",
+    "lead": "What you'd have if you renewed your deposits and bonds again and again, at the rate you assume. It's an estimate, not a promise or advice.",
+    "empty": "Once you have a deposit or bond with payments to come, you'll see here what you'd have if you renewed it.",
+    "leftOut": "Not counted, because nobody knows when they'll pay: {products}.",
+    "currency": "Currency",
+    "interest": "What you do with the interest",
+    "reinvest": "Reinvest the interest",
+    "collect": "Collect the interest",
+    "rate": "Yearly rate when renewing, in {currency} (%)",
+    "rateHint": "The same for every renewal.",
+    "averageRate": "Today your deposits and bonds in {currency} pay {rate} a year on average.",
+    "chart": "Estimated value of your deposits, month by month",
+    "sourceParts": {
+      "today": "What they're worth today",
+      "contractedInterest": "Interest already agreed",
+      "rolloverInterest": "Interest from the renewals"
+    },
+    "notes": {
+      "maturity": "Until it matures, each deposit keeps the rate and dates it already has.",
+      "yearly": "Each renewal lasts one year. The estimate goes month by month, so it can start some days after you're paid.",
+      "reinvest": "Interest you're paid before maturity is also invested at that rate.",
+      "collect": "Interest you're paid is added to the total, but earns nothing more."
+    }
   }
 }
