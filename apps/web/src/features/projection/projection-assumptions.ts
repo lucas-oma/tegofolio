@@ -25,6 +25,17 @@ export function parsePercent(text: string, formatLocale: string) {
   return fromPercent(isNegative ? new Decimal(plain).negated() : plain);
 }
 
+export const DEFAULT_TERM_MONTHS = 12;
+const MAX_TERM_MONTHS = 120;
+
+/** How long a renewal lasts, as typed: whole months, from 1 to 10 years. A year when empty. */
+export function parseTermMonths(text: string): number | "invalid" {
+  const typed = text.trim();
+  if (typed === "") return DEFAULT_TERM_MONTHS;
+  const months = /^\d{1,3}$/.test(typed) ? Number(typed) : 0;
+  return months >= 1 && months <= MAX_TERM_MONTHS ? months : "invalid";
+}
+
 /** What was typed, ready to use: an empty field is zero, and so is an invalid one, which is named. */
 export function parseAssumptions(
   draft: AssumptionDraft,

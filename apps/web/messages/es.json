@@ -1681,9 +1681,13 @@
     },
     "notes": {
       "maturity": "Hasta su vencimiento, cada depósito sigue con la tasa y las fechas que ya tiene.",
-      "yearly": "Cada renovación dura un año. El cálculo va mes a mes, así que puede empezar unos días después de que cobrás.",
       "reinvest": "Los intereses que cobrás antes del vencimiento también se invierten a esa tasa.",
-      "collect": "Los intereses que cobrás se suman al total, pero no rinden nada más."
-    }
+      "collect": "Los intereses que cobrás se suman al total, pero no rinden nada más.",
+      "term": "Cada renovación dura {count, plural, one {# mes} other {# meses}} y paga los intereses al final. El cálculo va mes a mes, así que puede empezar unos días después de que cobrás."
+    },
+    "term": "Cuánto dura cada renovación (meses)",
+    "termHint": "Por ejemplo, 6, 12 o 24. Vale para todas las monedas.",
+    "invalidTerm": "Escribí un número entero de meses, de 1 a 120.",
+    "emptyFields": "La tasa o la inflación que dejes vacía cuenta como cero, y el plazo como un año. Lo que escribís no sale de tu dispositivo ni se guarda."
   }
 }

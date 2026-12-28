@@ -29,6 +29,7 @@ describe("simulateRollovers", () => {
     const simulation = simulateRollovers({
       months: oneDeposit(31),
       rate: fromPercent("10"),
+      termMonths: 12,
       reinvestsInterest: true,
     });
     expect(totalAt(simulation, 0)).toBe("1000");
@@ -45,6 +46,7 @@ describe("simulateRollovers", () => {
     const simulation = simulateRollovers({
       months: oneDeposit(25),
       rate: fromPercent("10"),
+      termMonths: 12,
       reinvestsInterest: false,
     });
     // 1,000 renewed twice, plus 10 and twice 100 collected.
@@ -53,9 +55,34 @@ describe("simulateRollovers", () => {
     expect(simulation.sources.rolloverInterest.toString()).toBe("200");
   });
 
+  it("renews for as long as the person says", () => {
+    const run = (termMonths: number, reinvestsInterest = true) =>
+      totalAt(
+        simulateRollovers({
+          months: oneDeposit(25),
+          rate: fromPercent("10"),
+          termMonths,
+          reinvestsInterest,
+        }),
+        25,
+      );
+    // Two years in terms of 6 months: 1,010 × 1.05⁴. In one of 24: 1,010 × 1.2.
+    expect(run(6)).toBe(n(1010).times(n("1.05").pow(4)).toString());
+    expect(run(24)).toBe("1212");
+    // Longer than what's shown: it's still running, with 24 of its 60 months earned.
+    expect(run(60)).toBe("1212");
+    // Collected interest earns nothing, so the length doesn't matter.
+    expect([run(6, false), run(24, false)]).toEqual(["1210", "1210"]);
+  });
+
   it("doesn't change a deposit before it matures", () => {
     const run = (percent: string) =>
-      simulateRollovers({ months: oneDeposit(6, 6), rate: fromPercent(percent), reinvestsInterest: true });
+      simulateRollovers({
+        months: oneDeposit(6, 6),
+        rate: fromPercent(percent),
+        termMonths: 12,
+        reinvestsInterest: true,
+      });
     expect(totalAt(run("50"), 6)).toBe("1010");
     expect(totalAt(run("0"), 6)).toBe("1010");
   });
@@ -64,6 +91,7 @@ describe("simulateRollovers", () => {
     const { points } = simulateRollovers({
       months: oneDeposit(12),
       rate: fromPercent("0"),
+      termMonths: 12,
       reinvestsInterest: true,
       inflation: fromPercent("1"),
     });
@@ -77,7 +105,8 @@ describe("simulateRollovers", () => {
       fc.property(
         fc.array(fc.record({ principal: amount, interest: amount }), { minLength: 1, maxLength: 40 }),
         fc.integer({ min: 0, max: 60 }),
-        (flows, percent) => {
+        fc.integer({ min: 1, max: 60 }),
+        (flows, percent, termMonths) => {
           const months = flows.map(({ principal, interest }, index) => ({
             date: addMonths(asOf, index),
             held: n(500),
@@ -85,7 +114,7 @@ describe("simulateRollovers", () => {
             interest: n(index === 0 ? 0 : interest),
           }));
           const run = (reinvestsInterest: boolean) =>
-            simulateRollovers({ months, rate: fromPercent(String(percent)), reinvestsInterest });
+            simulateRollovers({ months, rate: fromPercent(String(percent)), termMonths, reinvestsInterest });
           for (const { points, sources } of [run(true), run(false)]) {
             const sum = sources.today.plus(sources.contractedInterest).plus(sources.rolloverInterest);
             expect(

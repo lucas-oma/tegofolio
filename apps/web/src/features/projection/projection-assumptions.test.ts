@@ -2,7 +2,7 @@
 import { parseCurrencyCode } from "@tego/core";
 import { describe, expect, it } from "vitest";
 
-import { parseAssumptions, type AssumptionDraft } from "./projection-assumptions";
+import { parseAssumptions, parseTermMonths, type AssumptionDraft } from "./projection-assumptions";
 
 const empty: AssumptionDraft = { annualReturn: "", monthlySaving: "", propertyChange: "", inflation: "" };
 const parse = (draft: Partial<AssumptionDraft>, formatLocale = "es-PY") => {
@@ -46,5 +46,15 @@ describe("parseAssumptions", () => {
         inflation: "100",
       }).invalid.sort(),
     ).toEqual(["annualReturn", "inflation", "monthlySaving", "propertyChange"]);
+  });
+});
+
+describe("parseTermMonths", () => {
+  it("reads whole months, a year when empty", () => {
+    expect(["1", " 18 ", "120", ""].map(parseTermMonths)).toEqual([1, 18, 120, 12]);
+  });
+
+  it.each(["0", "121", "-6", "1.5", "1,5", "x"])("refuses %s", (text) => {
+    expect(parseTermMonths(text)).toBe("invalid");
   });
 });

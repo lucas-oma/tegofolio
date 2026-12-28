@@ -45,6 +45,12 @@ test("what deposits become when they're renewed", async ({ page, t, fmt }, testI
   const rate = page.getByLabel(t("rollovers.rate", { currency: "PYG" }));
   await rate.fill(fmt.number("7.123"));
   await expect(part("rolloverInterest")).not.toHaveText(nothing);
+  const yearly = await part("rolloverInterest").textContent();
+  // Interest is reinvested sooner with shorter renewals.
+  const term = page.getByLabel(t("rollovers.term"));
+  await expect(term).toHaveValue("12");
+  await term.fill("6");
+  await expect(part("rolloverInterest")).not.toHaveText(yearly ?? "");
   const reinvested = await part("rolloverInterest").textContent();
   await page.getByRole("radio", { name: t("rollovers.collect") }).click();
   await expect(part("rolloverInterest")).not.toHaveText(reinvested ?? "");
@@ -54,6 +60,8 @@ test("what deposits become when they're renewed", async ({ page, t, fmt }, testI
   // The menu may load its pages ahead, but nothing carries what was typed.
   expect(requests.filter((request) => /7\D?123/.test(request))).toEqual([]);
 
+  await term.fill("0");
+  await expect(page.getByText(t("rollovers.invalidTerm"))).toBeVisible();
   // A renewal can't have a negative rate.
   await rate.fill("-1");
   await expect(

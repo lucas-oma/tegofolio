@@ -1681,9 +1681,13 @@
     },
     "notes": {
       "maturity": "Until it matures, each deposit keeps the rate and dates it already has.",
-      "yearly": "Each renewal lasts one year. The estimate goes month by month, so it can start some days after you're paid.",
       "reinvest": "Interest you're paid before maturity is also invested at that rate.",
-      "collect": "Interest you're paid is added to the total, but earns nothing more."
-    }
+      "collect": "Interest you're paid is added to the total, but earns nothing more.",
+      "term": "Each renewal lasts {count, plural, one {# month} other {# months}} and pays its interest at the end. The estimate goes month by month, so it can start some days after you're paid."
+    },
+    "term": "How long each renewal lasts (months)",
+    "termHint": "For example, 6, 12 or 24. It applies to every currency.",
+    "invalidTerm": "Enter a whole number of months, from 1 to 120.",
+    "emptyFields": "A rate or inflation you leave empty counts as zero, and the length as one year. What you type never leaves your device and isn't saved."
   }
 }

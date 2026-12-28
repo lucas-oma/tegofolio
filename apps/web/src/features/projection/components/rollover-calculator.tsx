@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 
 import { formatDecimal } from "../../../i18n/format-decimal";
 import { FORMAT_LOCALE_BY_LOCALE } from "../../../i18n/routing";
-import { parsePercent } from "../projection-assumptions";
+import { DEFAULT_TERM_MONTHS, parsePercent, parseTermMonths } from "../projection-assumptions";
 import { readScheduledMonths, type ScheduledMonthData } from "../projection-data";
 import { AssumptionInput } from "./assumption-input";
 import { ProjectionResult } from "./projection-result";
@@ -43,6 +43,7 @@ export function RolloverCalculator({ currencies, years }: RolloverCalculatorProp
   const formatLocale = FORMAT_LOCALE_BY_LOCALE[useLocale()];
   const [horizon, setHorizon] = useState(DEFAULT_YEARS);
   const [reinvestsInterest, setReinvestsInterest] = useState(true);
+  const [term, setTerm] = useState(String(DEFAULT_TERM_MONTHS));
   const [chosen, setChosen] = useState<string>(currencies[0].currency);
   // Each currency has its own rate and inflation.
   const [drafts, setDrafts] = useState<Readonly<Record<string, Draft>>>({});
@@ -54,9 +55,12 @@ export function RolloverCalculator({ currencies, years }: RolloverCalculatorProp
   const typedRate = parsePercent(draft.rate, formatLocale);
   const isRateInvalid = typedRate === "invalid" || typedRate?.isNegative() === true;
   const inflation = parsePercent(draft.inflation, formatLocale);
+  const typedTerm = parseTermMonths(term);
+  const termMonths = typedTerm === "invalid" ? DEFAULT_TERM_MONTHS : typedTerm;
   const { points, sources } = simulateRollovers({
     months: months.slice(0, horizon * 12 + 1),
     rate: isRateInvalid || typedRate === undefined ? createRate("0") : typedRate,
+    termMonths,
     reinvestsInterest,
     inflation: inflation === "invalid" ? undefined : inflation,
   });
@@ -126,6 +130,13 @@ export function RolloverCalculator({ currencies, years }: RolloverCalculatorProp
         />
         <Card className="grid gap-5 sm:grid-cols-2">
           {field("rate", t("rate", { currency }), [t("rateHint"), rateFact], isRateInvalid)}
+          <AssumptionInput
+            label={t("term")}
+            hints={[t("termHint")]}
+            value={term}
+            error={typedTerm === "invalid" ? t("invalidTerm") : undefined}
+            onChange={setTerm}
+          />
           {field(
             "inflation",
             tProjection("inflation"),
@@ -133,7 +144,7 @@ export function RolloverCalculator({ currencies, years }: RolloverCalculatorProp
             inflation === "invalid",
           )}
         </Card>
-        <p className="text-meta text-muted-foreground">{tProjection("emptyIsZero")}</p>
+        <p className="text-meta text-muted-foreground">{t("emptyFields")}</p>
       </section>
 
       <ProjectionResult
@@ -149,7 +160,7 @@ export function RolloverCalculator({ currencies, years }: RolloverCalculatorProp
 
       <ul className="flex list-disc flex-col gap-1 pl-5 text-meta text-muted-foreground">
         <li>{t("notes.maturity")}</li>
-        <li>{t("notes.yearly")}</li>
+        <li>{t("notes.term", { count: termMonths })}</li>
         <li>{t(reinvestsInterest ? "notes.reinvest" : "notes.collect")}</li>
         <li>{tProjection("notes.taxes")}</li>
       </ul>
