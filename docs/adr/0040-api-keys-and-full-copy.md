@@ -146,10 +146,32 @@ the owner before it's applied. Keys need none: the plugin's table already has wh
 
 **3.8c (households):**
 
-- Deleting is built and tested, but no page offers it yet. It has to offer a copy first, so its form arrives with 3.8d.
+- Deleting has to offer a copy first, so its form arrived with 3.8d.
 - Signing in never opens the example. Opening a household on one device doesn't change what another has open.
 - A person with more than one household sees which one is open, with a link to change it, on every screen.
 - When deleting, the name is checked before the password, so a typing mistake doesn't use up an attempt. The
   household's API keys are deleted too, now also with the example's.
 - The sign-in library's own address for creating households is turned off. The limit of 5 is checked where new ones are
   created, which is loading a copy (3.8d).
+
+**3.8d (full copy):**
+
+- `GET /api/household-copies/{id}` downloads and `POST /api/household-copies` loads. Both only accept the browser's
+  session. The page lists the person's households, and each can be copied without opening it.
+- What the file has comes from the database schema, table by table. Two tests fail when the schema changes: one if a
+  household's table is missing, another if a column was added or removed. That's when to raise the version and say how
+  older copies are read.
+- **Alerts aren't in it.** They're worked out again when it's loaded, so which ones were read is lost. Neither is who
+  recorded each thing, because that's a person of the other installation.
+- A checksum notices a damaged file. It isn't protection against someone who changes it on purpose; the other checks are.
+- Ids inside the keys that link an entry to the money it moved are replaced too, so entries can still be undone.
+- Before keeping it, Tego works out coverage, returns and alerts for the new household, in the same transaction. If that
+  fails, the file is refused, instead of leaving a household that can't be opened or that stops the daily jobs.
+- Missing banks, countries, schemes or official failures are named, and nothing is loaded. A second one with the same
+  name gets a number: "Ana (2)".
+- Each download is read back before it's sent: better an error than a copy that can't be loaded the day it's needed.
+- Automatic prices and official exchange rates are shared data, so they aren't in it. Another installation gets them
+  again from its own sources. Without one, those products have no price until someone types it.
+- A file can follow many price symbols at once, which would use up the installation's daily requests. That matters only
+  when strangers share an installation, so it's noted for the paid version.
+- Measured: a file of 17.7 MB (53,000 balances) is written in 1.3 seconds and loaded in 4.2.
