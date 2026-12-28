@@ -5,6 +5,7 @@ import {
   accounts,
   activities,
   alertSettings,
+  contributions,
   depositorExclusions,
   expectedCashflows,
   fxRates,
@@ -63,6 +64,7 @@ export const COPY_TABLES = {
   goals,
   goalAccounts,
   retirementPlans,
+  contributions,
 } as const satisfies Record<string, PgTable>;
 
 export type CopyTableName = keyof typeof COPY_TABLES;
@@ -72,10 +74,15 @@ export const TABLE_SINCE_VERSION: Partial<Record<CopyTableName, number>> = {
   goals: 2,
   goalAccounts: 2,
   retirementPlans: 4,
+  contributions: 5,
 };
 
 /** The same for columns added to a table later. Older copies are read as if they were empty. */
-const COLUMN_SINCE_VERSION: Readonly<Record<string, number>> = { "goals.annualReturn": 3 };
+const COLUMN_SINCE_VERSION: Readonly<Record<string, number>> = {
+  "goals.annualReturn": 3,
+  "accounts.planType": 5,
+  "householdMembers.birthYear": 5,
+};
 
 /** Tables of a household that a copy leaves out, and why. */
 export const TABLES_LEFT_OUT: Readonly<Record<string, string>> = {

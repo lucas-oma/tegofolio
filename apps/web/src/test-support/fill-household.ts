@@ -4,6 +4,7 @@ import {
   accounts,
   alerts,
   alertSettings,
+  contributions,
   depositorExclusions,
   fxRates,
   householdMembers,
@@ -248,6 +249,18 @@ export async function fillHousehold(db: Database, person: TenantContext): Promis
     annualReturn: "0.08",
     annualVolatility: "0.12",
     inflation: "0.04",
+  });
+  await db.update(householdMembers).set({ birthYear: 1977 }).where(eq(householdMembers.id, member.id));
+  await db.update(accounts).set({ planType: "roth_ira_us" }).where(eq(accounts.id, account.id));
+  await db.insert(contributions).values({
+    tenantId,
+    accountId: account.id,
+    householdMemberId: member.id,
+    contributedOn: FILLED_ON,
+    limitYear: 2026,
+    amount: "1000",
+    currency: "USD",
+    note: "First one",
   });
   await db.insert(importTemplates).values({
     tenantId,

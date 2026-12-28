@@ -28,6 +28,7 @@ export {
   resolutionSettlements,
   resolutionSettlementShares,
 } from "./ledger";
+export { contributions } from "./contributions";
 export { retirementPlans } from "./retirement-plans";
 export {
   insuranceSchemeOverrides,

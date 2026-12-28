@@ -5,6 +5,7 @@ import {
   activities,
   auditEvents,
   calculateJsonHash,
+  contributions,
   createDatabaseConnection,
   findBusinessDayCalendar,
   householdMembers,
@@ -21,7 +22,7 @@ import {
 import { recordOfficialStatus, runMigrations, seedReferenceData } from "@tego/db/tooling";
 import { loadJurisdictionRegistry } from "@tego/jurisdictions-loader";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
-import { count, eq, isNull, like } from "drizzle-orm";
+import { and, count, eq, isNotNull, isNull, like } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -162,6 +163,13 @@ const rowOf = (file: File, table: string, index = 0): Record<string, unknown> =>
   if (row === undefined) throw new Error(`${table} is empty`);
   return row;
 };
+
+/** Makes a file as it was before contributions. */
+function removeContributions(file: File): void {
+  delete file.tables["contributions"];
+  for (const row of file.tables["accounts"] ?? []) delete row["planType"];
+  for (const row of file.tables["householdMembers"] ?? []) delete row["birthYear"];
+}
 
 const countHouseholds = async () => (await connection.db.select({ total: count() }).from(tenants))[0]?.total;
 
@@ -317,10 +325,33 @@ describe("a full copy (ADR-0040 §4)", () => {
 });
 
 describe("a copy from an older version", () => {
+  it("version 4, from before contributions, loads without them", async () => {
+    const text = await download(await fillHousehold(connection.db, await createPerson("Ana")));
+    const old = alter(text, (file) => {
+      file.version = 4;
+      removeContributions(file);
+    });
+    const findLoaded = async (id: string) => ({
+      amounts: await connection.db
+        .select({ amount: contributions.amount })
+        .from(contributions)
+        .where(eq(contributions.tenantId, toTenantId(id))),
+      plans: await connection.db
+        .select({ planType: accounts.planType })
+        .from(accounts)
+        .where(and(eq(accounts.tenantId, toTenantId(id)), isNotNull(accounts.planType))),
+    });
+    const { tenantId } = await loadAs(await createPerson("Bruno"), old);
+    expect(await findLoaded(tenantId)).toEqual({ amounts: [], plans: [] });
+    const whole = await findLoaded((await loadAs(await createPerson("Eva"), text)).tenantId);
+    expect(whole).toMatchObject({ amounts: [{}], plans: [{ planType: "roth_ira_us" }] });
+  });
+
   it("version 3, from before retirement plans, loads without one", async () => {
     const text = await download(await fillHousehold(connection.db, await createPerson("Ana")));
     const old = alter(text, (file) => {
       file.version = 3;
+      removeContributions(file);
       delete file.tables["retirementPlans"];
     });
     const { tenantId } = await loadAs(await createPerson("Bruno"), old);
@@ -337,6 +368,7 @@ describe("a copy from an older version", () => {
     const text = await download(await fillHousehold(connection.db, await createPerson("Ana")));
     const old = alter(text, (file) => {
       file.version = 2;
+      removeContributions(file);
       delete rowOf(file, "goals")["annualReturn"];
       delete file.tables["retirementPlans"];
     });
@@ -349,6 +381,7 @@ describe("a copy from an older version", () => {
     const text = await download(await fillHousehold(connection.db, await createPerson("Ana")));
     const old = alter(text, (file) => {
       file.version = 1;
+      removeContributions(file);
       file.tables = Object.fromEntries(
         Object.entries(file.tables).filter(
           ([name]) => !["goals", "goalAccounts", "retirementPlans"].includes(name),

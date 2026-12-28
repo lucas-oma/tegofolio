@@ -51,16 +51,17 @@ describe("what a full copy has (ADR-0040 §4)", () => {
       {
         "columns": {
           "accountOwners": "id accountId householdMemberId externalName shareType shareValue createdAt updatedAt",
-          "accounts": "id institutionId name kind trackingMode ownershipCategory createdAt updatedAt deletedAt",
+          "accounts": "id institutionId name kind trackingMode ownershipCategory planType createdAt updatedAt deletedAt",
           "activities": "id accountId positionId type activityDate quantity amount currency feeAmount fxRateId expectedCashflowId reversesActivityId idempotencyKey note createdAt",
           "alertSettings": "concentrationThreshold subordinatedThreshold createdAt updatedAt",
+          "contributions": "id accountId householdMemberId contributedOn limitYear amount currency note createdAt updatedAt",
           "depositorExclusions": "id householdMemberId institutionId exclusion createdAt updatedAt",
           "expectedCashflows": "id positionId kind unadjustedDate dueDate amount currency status termsHash createdAt updatedAt",
           "fxRates": "id origin source base quote rateDate rate createdAt updatedAt",
           "goalAccounts": "id goalId accountId percent createdAt updatedAt",
           "goals": "id name targetAmount currency targetDate annualReturn createdAt updatedAt",
           "holdingsSnapshots": "id positionId asOfDate principalAmount accruedInterestAmount overdueAmount currency quantity source createdAt updatedAt",
-          "householdMembers": "id displayName createdAt updatedAt deletedAt",
+          "householdMembers": "id displayName birthYear createdAt updatedAt deletedAt",
           "householdSchemeAssignments": "id householdSchemeId institutionId accountId createdAt updatedAt",
           "householdSchemes": "id name guarantorName guarantorInstitutionId currency effectiveFrom effectiveTo rules rulesHash source createdAt updatedAt deletedAt",
           "importTemplates": "id name kind mapping createdAt updatedAt",
@@ -76,7 +77,7 @@ describe("what a full copy has (ADR-0040 §4)", () => {
           "resolutionSettlements": "id institutionId resolutionDate schemeId rulesHash undoneAt createdAt updatedAt",
           "retirementPlans": "retirementYear lastYear currency yearlySpending yearlyIncome monthlySaving annualReturn annualVolatility inflation createdAt updatedAt",
         },
-        "version": 4,
+        "version": 5,
       }
     `);
   });

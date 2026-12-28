@@ -64,11 +64,14 @@ export const householdMembers = pgTable(
     id: idColumn(),
     tenantId: tenantReference(),
     displayName: text().notNull(),
+    /** Only to know limits that depend on age, if they said it. */
+    birthYear: integer(),
     userId: text().references(() => users.id, { onDelete: "set null" }),
     ...timestampColumns(),
     deletedAt: deletedAt(),
   },
   (table) => [
+    check("household_members_birth_year_check", sql`${table.birthYear} between 1900 and 2200`),
     index("household_members_tenant_id_idx").on(table.tenantId),
     unique("household_members_tenant_id_user_id_unique").on(table.tenantId, table.userId),
   ],
@@ -319,6 +322,8 @@ export const accounts = pgTable(
     trackingMode: text().notNull().default("holdings"),
     /** Scheme ownership category (e.g. FDIC single/joint), when the scheme has categories. */
     ownershipCategory: text(),
+    /** A pack's plan type (e.g. an individual retirement account), when it has a yearly limit (ADR-0041 §6). */
+    planType: text(),
     ...timestampColumns(),
     deletedAt: deletedAt(),
   },
