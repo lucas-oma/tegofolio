@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AppShell } from "../../../components/shell/app-shell";
 import { getServerEnv } from "../../../env";
 import { createCalendarRepository } from "../../../features/fixed-income/calendar-repository";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { createCoverageDependencies } from "../../../features/insurance-coverage/create-coverage-dependencies";
 import { ProjectionCalculator } from "../../../features/projection/components/projection-calculator";
 import { ProjectionStartView } from "../../../features/projection/components/projection-start-view";
@@ -59,6 +60,7 @@ export default async function ProjectionPage() {
         >
           {t("retirement.view")}
         </Link>
+        <GuideLink topic="planning" />
       </header>
       <ProjectionStartView start={start}>
         {(data) => (

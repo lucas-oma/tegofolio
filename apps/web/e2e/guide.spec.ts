@@ -40,6 +40,12 @@ test("a page links to the topic that explains it", async ({ page, t, lang }, tes
   const linked = [
     ["net-worth", "net-worth"],
     ["performance", "net-worth"],
+    ["projection", "planning"],
+    ["rollovers", "planning"],
+    ["goals", "planning"],
+    ["retirement", "planning"],
+    ["retirement/simulator", "planning"],
+    ["contributions", "planning"],
     ["data", "data"],
     ["data/households", "data"],
   ] as const;

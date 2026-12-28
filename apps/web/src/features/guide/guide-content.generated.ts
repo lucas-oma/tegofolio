@@ -1285,7 +1285,7 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
             "children": [
               {
                 "type": "text",
-                "text": "Debajo de tu patrimonio neto, el inicio tiene enlaces a cuatro páginas. Todas cuentan solo la parte de tu hogar."
+                "text": "Debajo de tu patrimonio neto, el inicio tiene enlaces a estas cuatro páginas. Todas cuentan solo la parte de tu hogar."
               }
             ]
           },
@@ -1558,6 +1558,591 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                 "type": "text",
                 "text": " inmuebles, objetos de valor y productos con solo el saldo."
               }
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "planning",
+        "title": "Planificación",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Seis páginas que miran hacia adelante. El inicio tiene enlaces a la proyección, la jubilación y tus metas, y las demás se abren desde ahí."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "En todas"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Son estimaciones, no promesas ni consejos. "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Vos decidís qué suponer,"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " y Tego nunca sugiere una tasa. A lo sumo, muestra la inflación oficial o la tasa promedio que pagan tus propios depósitos."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "El porcentaje o monto que dejes vacío cuenta como cero."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Usan los tipos de cambio de hoy para todas las fechas y no descuentan impuestos."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "«En dinero de hoy»"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " quiere decir sin el efecto de la suba de precios. Con 4% de inflación por año, con 148 dentro de diez años comprás lo mismo que hoy con 100."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "ver-tu-proyección",
+            "text": "Ver tu proyección"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Cuánto podrías tener dentro de 1 a 30 años, mes a mes, si guardás un monto por mes y tu dinero rinde lo que suponés."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Los depósitos y bonos con condiciones pagan en sus fechas reales. Lo que cobrás pasa a rendir lo que supusiste. Tego no supone que los renovás."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "El rendimiento vale para todo lo demás: ahorros, efectivo, acciones, fondos y criptomonedas. Si tenés cosas distintas, poné un promedio."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Los bienes cambian con su propio porcentaje, que puede ser negativo."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Las deudas, y lo que te debe una entidad que quebró, quedan como están."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Lo que escribís no sale de tu dispositivo ni se guarda."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "si-renovás-tus-depósitos",
+            "text": "Si renovás tus depósitos"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Cuánto tendrías si renovaras tus depósitos y bonos una y otra vez. Elegís la tasa, cuántos meses dura cada renovación, y si reinvertís los intereses o los cobrás."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Hasta su vencimiento, cada depósito sigue con la tasa que ya tiene."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "La tasa nueva es la misma para todas las renovaciones. Podés poner una distinta para cada moneda."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Si dejás vacía la duración, cada renovación dura un año."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Acá tampoco se guarda lo que escribís. Esta página se abre desde la proyección y desde el calendario de pagos."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "metas",
+            "text": "Metas"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Algo para lo que ahorrás, como una casa: cuánto, para cuándo y qué cuentas suman."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Elegís qué porcentaje de cada cuenta suma. Entre todas tus metas, una cuenta no puede pasar el 100%, así el mismo dinero nunca cuenta dos veces."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Tego divide lo que falta por los meses que quedan. Si agregás un rendimiento anual, el monto por mes también cuenta lo que tu dinero ganaría."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "No se restan las deudas, y el dinero en una entidad que quebró no suma."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Las metas se guardan. Eliminar una no cambia tus cuentas."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "calcular-tu-jubilación",
+            "text": "Calcular tu jubilación"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Cuánto dinero cubriría tus gastos sin trabajar, y cuándo podrías llegar."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Escribís cuánto gastarías por año en dinero de hoy, otros ingresos como una jubilación, y qué parte de tu dinero sacarías por año. Por ejemplo, si gastarías 100 por año y sacarías el 5% de tu dinero, necesitás 2.000. Con una jubilación de 40 por año, necesitás 1.200."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Mira hasta 50 años hacia adelante."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Los inmuebles y objetos de valor no cuentan, porque no los gastás. Las deudas se restan."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Llegar a ese monto no quiere decir que el dinero dure toda la vida."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " Eso es lo que mira el simulador."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Lo que escribís no sale de tu dispositivo ni se guarda."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "simular-años-buenos-y-malos",
+            "text": "Simular años buenos y malos"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "El simulador prueba tu plan en 1.000 futuros posibles, cada uno con sus años buenos y malos, y dice en cuántos te alcanza el dinero hasta el año que elijas."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Cuánto varía el rendimiento"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " es cuánto se aleja un año normal del promedio. Con un promedio de 8% que varía 12%, unos dos de cada tres años rinden entre −4% y 20%."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "El "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "caso malo"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " es el que solo 1 de cada 10 futuros no alcanza. El "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "caso bueno"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", el que solo 1 de cada 10 supera."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Los depósitos con condiciones pagan lo pactado. Solo el resto tiene años buenos y malos."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Cada año es al azar por separado, así que no imita crisis largas. Los años reales pueden ser peores."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Todavía no se puede cargar una jubilación que empieza después de que dejás de trabajar."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "El plan se guarda en tu hogar. El resultado no: Tego lo calcula cada vez, con el dinero que tenés ese día."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "topes-de-aportes",
+            "text": "Topes de aportes"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Algunas cuentas para la jubilación tienen un máximo que podés poner por año. Marcás la cuenta, anotás lo que ponés, y ves cuánto te queda o por cuánto te pasaste."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Por ahora solo hay topes de Estados Unidos: cuentas IRA, y planes 401(k) y 403(b), para 2026 y 2027. "
+                    },
+                    {
+                      "type": "unconfirmed"
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Las cuentas que comparten un tope se suman juntas, como una IRA tradicional y una Roth. Cada persona tiene su propio tope."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Algunos topes son más altos desde cierta edad. El año de nacimiento es opcional, y Tego lo usa solo para eso."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Anotar un aporte no cambia el saldo de la cuenta."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "No cuenta lo que agrega tu empleador, y tu tope puede ser menor según tus ingresos. Tego no calcula eso."
+                    }
+                  ]
+                }
+              ]
             ]
           }
         ]
@@ -3542,7 +4127,7 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
             "children": [
               {
                 "type": "text",
-                "text": "Un archivo con todo lo de un hogar: cuentas, productos, historial, cobertura propia, las quiebras que marcaste, los precios y tipos de cambio que escribiste, y la configuración. Sirve de respaldo o para pasarte a otra instalación de Tego."
+                "text": "Un archivo con todo lo de un hogar: cuentas, productos, historial, cobertura propia, las quiebras que marcaste, los precios y tipos de cambio que escribiste, tus metas, tu plan de jubilación, tus aportes y la configuración. Sirve de respaldo o para pasarte a otra instalación de Tego."
               }
             ]
           },
@@ -3919,6 +4504,25 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                     "children": [
                       {
                         "type": "text",
+                        "text": "Tope de aportes"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Lo máximo que podés poner por año en algunas cuentas"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
                         "text": "Base de cálculo"
                       }
                     ]
@@ -3966,6 +4570,25 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   {
                     "type": "text",
                     "text": "Retirar la plata antes del vencimiento"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "En dinero de hoy"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "Un monto del futuro, sin el efecto de la suba de precios"
                   }
                 ]
               ],
@@ -5607,7 +6230,7 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
             "children": [
               {
                 "type": "text",
-                "text": "Under your net worth, the home page links to four pages. All of them count only your household's part."
+                "text": "Under your net worth, the home page links to these four pages. All of them count only your household's part."
               }
             ]
           },
@@ -5880,6 +6503,591 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                 "type": "text",
                 "text": " property, valuables, and products with only a balance."
               }
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "planning",
+        "title": "Planning",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Six pages that look ahead. The home page links to the projection, retirement and your goals, and the others open from there."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "strong",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "In all of them"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "They're estimates, not promises or advice. "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "You decide what to assume,"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " and Tego never suggests a rate. At most, it shows official inflation, or the average rate your own deposits pay."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "A percentage or amount you leave empty counts as zero."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "They use today's exchange rates for every date and don't take off taxes."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "\"In today's money\""
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " means without the effect of rising prices. With 4% inflation a year, 148 in ten years buys what 100 buys today."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "see-your-projection",
+            "text": "See your projection"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "What you could have in 1 to 30 years, month by month, if you save an amount each month and your money earns what you assume."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Deposits and bonds with terms pay on their real dates. What you're paid then earns the return you assumed. Tego doesn't assume that you renew them."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The return applies to everything else: savings, cash, shares, funds and crypto. If you have different things, enter an average."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Property changes with its own percentage, which can be negative."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Debts, and what a failed institution owes you, stay as they are."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "What you type never leaves your device and isn't saved."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "if-you-renew-your-deposits",
+            "text": "If you renew your deposits"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "What you'd have if you renewed your deposits and bonds again and again. You choose the rate, how many months each renewal lasts, and whether you reinvest the interest or collect it."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Until it matures, each deposit keeps the rate it already has."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The new rate is the same for every renewal. You can enter a different one for each currency."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "If you leave the length empty, each renewal lasts a year."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "What you type isn't saved here either. This page opens from the projection and from the payment calendar."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "goals",
+            "text": "Goals"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Something you save for, such as a house: how much, by when, and which accounts count."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "You choose what percentage of each account counts. Between all your goals, an account can't pass 100%, so the same money never counts twice."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Tego divides what's missing by the months left. If you add a yearly return, the monthly amount also counts what your money would earn."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Debts aren't taken off, and money at a failed institution doesn't count."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Goals are saved. Deleting one doesn't change your accounts."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "work-out-your-retirement",
+            "text": "Work out your retirement"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "How much money would cover your spending without working, and when you could get there."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "You enter what you'd spend a year in today's money, other income such as a pension, and what part of your money you'd take out each year. For example, if you'd spend 100 a year and take out 5% of your money, you need 2,000. With a pension of 40 a year, you need 1,200."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "It looks up to 50 years ahead."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Property and valuables don't count, because you don't spend them. Debts are taken off."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "Getting to that amount doesn't mean the money lasts for life."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " That's what the simulator looks at."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "What you type never leaves your device and isn't saved."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "simulate-good-and-bad-years",
+            "text": "Simulate good and bad years"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "The simulator tries your plan in 1,000 possible futures, each with its own good and bad years, and says in how many the money lasts until the year you choose."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "How much the return varies"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " is how far a normal year is from the average. With an average of 8% that varies by 12%, about two out of three years return between −4% and 20%."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "bad case"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " is the one only 1 in 10 futures falls below. The "
+                    },
+                    {
+                      "type": "strong",
+                      "children": [
+                        {
+                          "type": "text",
+                          "text": "good case"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", the one only 1 in 10 goes above."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Deposits with terms pay what was agreed. Only the rest has good and bad years."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Each year is random on its own, so it doesn't imitate long crises. Real years can be worse."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "A pension that starts after you stop working can't be entered yet."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "The plan is saved in your household. The result isn't: Tego works it out again each time, with the money you have that day."
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "type": "subheading",
+            "id": "contribution-limits",
+            "text": "Contribution limits"
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "text",
+                "text": "Some retirement accounts have a maximum you can put in each year. You mark the account, write down what you put in, and see how much you have left or how much you went over."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "isOrdered": false,
+            "items": [
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "For now, there are only limits for the United States: IRAs, and 401(k) and 403(b) plans, for 2026 and 2027. "
+                    },
+                    {
+                      "type": "unconfirmed"
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Accounts that share a limit are added up together, such as a traditional and a Roth IRA. Each person has their own limit."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Some limits are higher from a certain age. The birth year is optional, and Tego uses it only for that."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Writing down a contribution doesn't change the account's balance."
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "What your employer adds isn't counted, and your limit may be lower depending on your income. Tego doesn't work that out."
+                    }
+                  ]
+                }
+              ]
             ]
           }
         ]
@@ -7860,7 +9068,7 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
             "children": [
               {
                 "type": "text",
-                "text": "One file with everything in a household: accounts, products, history, own coverage, failures you marked, prices and exchange rates you typed, and settings. Use it as a backup, or to move to another Tego installation."
+                "text": "One file with everything in a household: accounts, products, history, own coverage, failures you marked, prices and exchange rates you typed, goals, your retirement plan, contributions, and settings. Use it as a backup, or to move to another Tego installation."
               }
             ]
           },
@@ -8203,6 +9411,25 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                     "children": [
                       {
                         "type": "text",
+                        "text": "Contribution limit"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "The most you can put in some accounts each year"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
                         "text": "Coupon"
                       }
                     ]
@@ -8345,6 +9572,25 @@ export const GUIDE_BY_LOCALE: Readonly<Record<Locale, Guide>> = {
                   {
                     "type": "text",
                     "text": "You and the people whose money you track together"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "type": "strong",
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "In today's money"
+                      }
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "type": "text",
+                    "text": "An amount in the future, without the effect of rising prices"
                   }
                 ]
               ],

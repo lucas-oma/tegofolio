@@ -74,7 +74,8 @@ describe("compileGuide", () => {
   });
 
   it("points links between sections to their pages", () => {
-    const guide = compile("See [this](#4-topic-coverage) and [that](#try-it-first).", {
+    const number = String(GUIDE_TOPICS.indexOf("coverage") + 1);
+    const guide = compile(`See [this](#${number}-topic-coverage) and [that](#try-it-first).`, {
       coverage: "### Try it first\n\nText.",
     });
     expect(guide.introduction[0]).toMatchObject({

@@ -8,6 +8,7 @@ export const GUIDE_TOPICS = [
   "accounts",
   "investments",
   "net-worth",
+  "planning",
   "coverage",
   "own-coverage",
   "failures",

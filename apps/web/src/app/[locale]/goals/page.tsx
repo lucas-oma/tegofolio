@@ -9,6 +9,7 @@ import { createAccountRepository } from "../../../features/accounts/account-repo
 import { DeleteGoalForm } from "../../../features/goals/components/delete-goal-form";
 import { createGoalRepository } from "../../../features/goals/goal-repository";
 import { getGoalOverview, type GoalSummary } from "../../../features/goals/goal-service";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { createCoverageDependencies } from "../../../features/insurance-coverage/create-coverage-dependencies";
 import { PrivateValue } from "../../../features/privacy/private-value";
 import { formatIsoDate } from "../../../i18n/format-iso-date";
@@ -117,6 +118,7 @@ export default async function GoalsPage() {
       <header className="mt-4 mb-8 flex flex-col gap-1">
         <h1 className="font-serif text-page-title font-bold">{t("goals.title")}</h1>
         <p className="text-lead text-muted-foreground">{t("goals.lead")}</p>
+        <GuideLink topic="planning" />
       </header>
       {!overview.ok ? (
         <Card role="alert" className="bg-uncovered-soft text-uncovered-foreground shadow-none">

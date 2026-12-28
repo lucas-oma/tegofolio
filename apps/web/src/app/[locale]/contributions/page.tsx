@@ -21,6 +21,7 @@ import {
   listLimitYears,
   type LimitUse,
 } from "../../../features/contributions/contribution-service";
+import { GuideLink } from "../../../features/guide/components/guide-link";
 import { PrivateValue } from "../../../features/privacy/private-value";
 import { formatIsoDate } from "../../../i18n/format-iso-date";
 import { formatMoney } from "../../../i18n/format-money";
@@ -163,6 +164,7 @@ export default async function ContributionsPage({ searchParams }: ContributionsP
       <header className="mt-4 mb-8 flex flex-col gap-1">
         <h1 className="font-serif text-page-title font-bold">{t("title")}</h1>
         <p className="text-lead text-muted-foreground">{t("lead")}</p>
+        <GuideLink topic="planning" />
       </header>
       <div className="flex flex-col gap-10">
         {limits.length === 0 ? (

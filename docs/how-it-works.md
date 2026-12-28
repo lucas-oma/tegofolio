@@ -8,13 +8,14 @@ small behaviours that can surprise you.
 1. [Accounts and deposits](#1-accounts-and-deposits)
 2. [Investments and property](#2-investments-and-property)
 3. [Net worth and performance](#3-net-worth-and-performance)
-4. [Coverage](#4-coverage)
-5. [Your own coverage](#5-your-own-coverage)
-6. [When an institution fails](#6-when-an-institution-fails)
-7. [Debts](#7-debts)
-8. [Alerts](#8-alerts)
-9. [Your data](#9-your-data)
-10. [Glossary](#10-glossary)
+4. [Planning](#4-planning)
+5. [Coverage](#5-coverage)
+6. [Your own coverage](#6-your-own-coverage)
+7. [When an institution fails](#7-when-an-institution-fails)
+8. [Debts](#8-debts)
+9. [Alerts](#9-alerts)
+10. [Your data](#10-your-data)
+11. [Glossary](#11-glossary)
 
 **Before you start**
 
@@ -164,7 +165,7 @@ $1,650. It's information, not a tax calculation: your country may ask for anothe
 A house, a car or jewelry goes under **Property and valuables**, on the home page. You say what it's worth and since when,
 and update it whenever you like. Tego doesn't estimate its price.
 
-- Enter the full value. If you bought it with a loan, add the loan as a [debt](#7-debts).
+- Enter the full value. If you bought it with a loan, add the loan as a [debt](#8-debts).
 - It counts in your net worth, but not in coverage: no deposit insurance reaches it.
 - It can have several owners, in equal parts, like an account.
 - If you sell it, choose **I sold it**. It stops counting from that day, and what it was worth before stays in the
@@ -175,7 +176,7 @@ _Design notes: [investments and property](adr/0037-investments-and-dashboard.md)
 
 ## 3. Net worth and performance
 
-Under your net worth, the home page links to four pages. All of them count only your household's part.
+Under your net worth, the home page links to these four pages. All of them count only your household's part.
 
 ### See how it changed
 
@@ -224,7 +225,94 @@ which you enter and isn't saved.
 
 _Design note: [investments and dashboard](adr/0037-investments-and-dashboard.md)._
 
-## 4. Coverage
+## 4. Planning
+
+Six pages that look ahead. The home page links to the projection, retirement and your goals, and the others open from
+there.
+
+**In all of them**
+
+- They're estimates, not promises or advice. **You decide what to assume,** and Tego never suggests a rate. At most, it shows
+  official inflation, or the average rate your own deposits pay.
+- A percentage or amount you leave empty counts as zero.
+- They use today's exchange rates for every date and don't take off taxes.
+- **"In today's money"** means without the effect of rising prices. With 4% inflation a year, 148 in ten years buys what 100
+  buys today.
+
+### See your projection
+
+What you could have in 1 to 30 years, month by month, if you save an amount each month and your money earns what you assume.
+
+- Deposits and bonds with terms pay on their real dates. What you're paid then earns the return you assumed. Tego doesn't
+  assume that you renew them.
+- The return applies to everything else: savings, cash, shares, funds and crypto. If you have different things, enter an
+  average.
+- Property changes with its own percentage, which can be negative.
+- Debts, and what a failed institution owes you, stay as they are.
+- What you type never leaves your device and isn't saved.
+
+### If you renew your deposits
+
+What you'd have if you renewed your deposits and bonds again and again. You choose the rate, how many months each renewal
+lasts, and whether you reinvest the interest or collect it.
+
+- Until it matures, each deposit keeps the rate it already has.
+- The new rate is the same for every renewal. You can enter a different one for each currency.
+- If you leave the length empty, each renewal lasts a year.
+- What you type isn't saved here either. This page opens from the projection and from the payment calendar.
+
+### Goals
+
+Something you save for, such as a house: how much, by when, and which accounts count.
+
+- You choose what percentage of each account counts. Between all your goals, an account can't pass 100%, so the same money
+  never counts twice.
+- Tego divides what's missing by the months left. If you add a yearly return, the monthly amount also counts what your money
+  would earn.
+- Debts aren't taken off, and money at a failed institution doesn't count.
+- Goals are saved. Deleting one doesn't change your accounts.
+
+### Work out your retirement
+
+How much money would cover your spending without working, and when you could get there.
+
+You enter what you'd spend a year in today's money, other income such as a pension, and what part of your money you'd take
+out each year. For example, if you'd spend 100 a year and take out 5% of your money, you need 2,000. With a pension of 40 a
+year, you need 1,200.
+
+- It looks up to 50 years ahead.
+- Property and valuables don't count, because you don't spend them. Debts are taken off.
+- **Getting to that amount doesn't mean the money lasts for life.** That's what the simulator looks at.
+- What you type never leaves your device and isn't saved.
+
+### Simulate good and bad years
+
+The simulator tries your plan in 1,000 possible futures, each with its own good and bad years, and says in how many the money
+lasts until the year you choose.
+
+- **How much the return varies** is how far a normal year is from the average. With an average of 8% that varies by 12%,
+  about two out of three years return between −4% and 20%.
+- The **bad case** is the one only 1 in 10 futures falls below. The **good case**, the one only 1 in 10 goes above.
+- Deposits with terms pay what was agreed. Only the rest has good and bad years.
+- Each year is random on its own, so it doesn't imitate long crises. Real years can be worse.
+- A pension that starts after you stop working can't be entered yet.
+- The plan is saved in your household. The result isn't: Tego works it out again each time, with the money you have that day.
+
+### Contribution limits
+
+Some retirement accounts have a maximum you can put in each year. You mark the account, write down what you put in, and see
+how much you have left or how much you went over.
+
+- For now, there are only limits for the United States: IRAs, and 401(k) and 403(b) plans, for 2026 and 2027.
+  **[unconfirmed]**
+- Accounts that share a limit are added up together, such as a traditional and a Roth IRA. Each person has their own limit.
+- Some limits are higher from a certain age. The birth year is optional, and Tego uses it only for that.
+- Writing down a contribution doesn't change the account's balance.
+- What your employer adds isn't counted, and your limit may be lower depending on your income. Tego doesn't work that out.
+
+_Design note: [planning](adr/0041-planning.md)._
+
+## 5. Coverage
 
 Coverage answers one question: **if this institution failed today, how much would deposit insurance pay you?** Tego works
 it out again each time you open the page, for each person and institution.
@@ -270,7 +358,7 @@ At the end of the app's coverage page you'll find each rule, its source and whet
 _Design notes: [coverage](adr/0027-coverage-and-resolution.md), [insurance rules](adr/0007-insurance-scheme-rule-schema.md),
 [no cap and State guarantee](adr/0017-unlimited-cap-and-state-guarantees.md)._
 
-## 5. Your own coverage
+## 6. Your own coverage
 
 You may have protection Tego doesn't know about, such as a private policy or a guarantee. You can add it yourself in
 **Coverage → Define your own coverage**.
@@ -299,7 +387,7 @@ You may have protection Tego doesn't know about, such as a private policy or a g
 
 _Design note: [coverage a household defines](adr/0030-user-defined-coverage.md)._
 
-## 6. When an institution fails
+## 7. When an institution fails
 
 ### Try it first
 
@@ -370,7 +458,7 @@ Small behaviours:
 
 _Design note: [recording a failure](adr/0028-institution-failures.md)._
 
-## 7. Debts
+## 8. Debts
 
 Add what you owe in the account of the institution you owe it to: a loan, a card balance or an overdraft. Enter the
 **outstanding balance**, not the installment.
@@ -393,7 +481,7 @@ deposits and a ₲50M loan at the same bank, ₲50M pays off the loan. Of the ot
 _Design notes: [which debts are deducted](adr/0029-debt-netting-rule.md),
 [coverage](adr/0027-coverage-and-resolution.md)._
 
-## 8. Alerts
+## 9. Alerts
 
 | Alert                    | When it opens                                                              |
 | ------------------------ | -------------------------------------------------------------------------- |
@@ -422,7 +510,7 @@ a payment is only partial; you'll see that in the calendar.
 
 _Design note: [coverage, exposure and alerts](adr/0027-coverage-and-resolution.md)._
 
-## 9. Your data
+## 10. Your data
 
 What you enter is yours. **Your data** has everything to take it out, bring it in or connect it to something else.
 
@@ -449,7 +537,7 @@ Small behaviours:
 ### Full copy
 
 One file with everything in a household: accounts, products, history, own coverage, failures you marked, prices and
-exchange rates you typed, and settings. Use it as a backup, or to move to another Tego installation.
+exchange rates you typed, goals, your retirement plan, contributions, and settings. Use it as a backup, or to move to another Tego installation.
 
 - **Keep it somewhere safe.** It has names and amounts, and it isn't encrypted. It has no emails, passwords or keys.
 - It doesn't have automatic prices or official exchange rates. Each installation gets its own.
@@ -482,7 +570,7 @@ A key lets a spreadsheet or program of yours use your data without your password
 _Design notes: [import and export](adr/0025-csv-export-and-import.md), [import any CSV](adr/0039-import-any-csv.md),
 [keys, households and full copy](adr/0040-api-keys-and-full-copy.md)._
 
-## 10. Glossary
+## 11. Glossary
 
 | Term                      | What it means                                                                      |
 | ------------------------- | ---------------------------------------------------------------------------------- |
@@ -490,6 +578,7 @@ _Design notes: [import and export](adr/0025-csv-export-and-import.md), [import a
 | **Average cost**          | What you paid on average for each unit you still have, fees included               |
 | **Claim**                 | What you're owed after a failure, by the insurance or in the liquidation           |
 | **Compounding**           | Interest is added to the principal and earns more interest                         |
+| **Contribution limit**    | The most you can put in some accounts each year                                    |
 | **Coupon**                | Each interest payment an investment makes to you                                   |
 | **Coverage cap**          | The most the insurance pays                                                        |
 | **Day count**             | How days are counted to work out interest, such as actual days over a 365-day year |
@@ -498,6 +587,7 @@ _Design notes: [import and export](adr/0025-csv-export-and-import.md), [import a
 | **Gain not sold yet**     | What your units are worth today minus what they cost you                           |
 | **Gain on what you sold** | What a sale gave you minus what those units cost you                               |
 | **Household**             | You and the people whose money you track together                                  |
+| **In today's money**      | An amount in the future, without the effect of rising prices                       |
 | **Inflation**             | How much prices rise. If your money grows less, it buys less than before           |
 | **Institution**           | A bank, finance company, cooperative, broker or other place that holds your money  |
 | **Largest fall**          | The most it dropped from a high point to the lowest point after it                 |

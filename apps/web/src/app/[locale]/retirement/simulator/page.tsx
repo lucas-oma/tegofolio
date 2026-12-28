@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AppShell } from "../../../../components/shell/app-shell";
 import { getServerEnv } from "../../../../env";
 import { createCalendarRepository } from "../../../../features/fixed-income/calendar-repository";
+import { GuideLink } from "../../../../features/guide/components/guide-link";
 import { createCoverageDependencies } from "../../../../features/insurance-coverage/create-coverage-dependencies";
 import { ProjectionStartView } from "../../../../features/projection/components/projection-start-view";
 import { describeRecentInflation } from "../../../../features/projection/describe-inflation";
@@ -62,6 +63,7 @@ export default async function RetirementSimulatorPage() {
       <header className="mt-4 mb-8 flex flex-col gap-1">
         <h1 className="font-serif text-page-title font-bold">{t("title")}</h1>
         <p className="text-lead text-muted-foreground">{t("lead")}</p>
+        <GuideLink topic="planning" />
       </header>
       <div className="flex flex-col gap-10">
         {outlook === undefined ? null : (

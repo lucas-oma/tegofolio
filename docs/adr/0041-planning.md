@@ -151,3 +151,5 @@ New tables go in the full copy (ADR-0040), with a new version that still loads o
 - A year without a known limit still takes contributions; the page says the limit isn't there yet.
 - An account that isn't marked any more keeps its contributions, but they don't count.
 - Copies of a household include all of it (copy version 5); older ones load without it.
+
+**4.7 and 4.8:** the plugin design note is ADR-0042. The guide has a new section, planning, and the six pages link to it.

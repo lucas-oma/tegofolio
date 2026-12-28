@@ -8,13 +8,14 @@ pueden sorprenderte.
 1. [Cuentas y depósitos](#1-cuentas-y-depósitos)
 2. [Inversiones y bienes](#2-inversiones-y-bienes)
 3. [Patrimonio y rendimiento](#3-patrimonio-y-rendimiento)
-4. [Cobertura](#4-cobertura)
-5. [Tu propia cobertura](#5-tu-propia-cobertura)
-6. [Cuando una entidad quiebra](#6-cuando-una-entidad-quiebra)
-7. [Deudas](#7-deudas)
-8. [Avisos](#8-avisos)
-9. [Tus datos](#9-tus-datos)
-10. [Glosario](#10-glosario)
+4. [Planificación](#4-planificación)
+5. [Cobertura](#5-cobertura)
+6. [Tu propia cobertura](#6-tu-propia-cobertura)
+7. [Cuando una entidad quiebra](#7-cuando-una-entidad-quiebra)
+8. [Deudas](#8-deudas)
+9. [Avisos](#9-avisos)
+10. [Tus datos](#10-tus-datos)
+11. [Glosario](#11-glosario)
 
 **Antes de empezar**
 
@@ -169,7 +170,7 @@ te quedan costaron US$ 1.650. Es información, no un cálculo de impuestos: tu p
 Una casa, un auto o joyas van en **Inmuebles y objetos de valor**, en el inicio. Decís cuánto vale y desde cuándo, y lo
 actualizás cuando quieras. Tego no estima su precio.
 
-- Cargá el valor completo. Si lo compraste con un préstamo, agregá el préstamo como una [deuda](#7-deudas).
+- Cargá el valor completo. Si lo compraste con un préstamo, agregá el préstamo como una [deuda](#8-deudas).
 - Cuenta en tu patrimonio neto, pero no en la cobertura: ningún seguro de depósitos lo alcanza.
 - Puede tener varios titulares, en partes iguales, como una cuenta.
 - Si lo vendés, elegí **Lo vendí**. Deja de contar desde ese día, y lo que valía antes queda en el historial.
@@ -180,7 +181,7 @@ _Notas de diseño (en inglés): [inversiones y bienes](adr/0037-investments-and-
 
 ## 3. Patrimonio y rendimiento
 
-Debajo de tu patrimonio neto, el inicio tiene enlaces a cuatro páginas. Todas cuentan solo la parte de tu hogar.
+Debajo de tu patrimonio neto, el inicio tiene enlaces a estas cuatro páginas. Todas cuentan solo la parte de tu hogar.
 
 ### Ver cómo cambió
 
@@ -228,7 +229,94 @@ riesgo, que escribís vos y no se guarda.
 
 _Nota de diseño (en inglés): [inversiones y panel](adr/0037-investments-and-dashboard.md)._
 
-## 4. Cobertura
+## 4. Planificación
+
+Seis páginas que miran hacia adelante. El inicio tiene enlaces a la proyección, la jubilación y tus metas, y las demás se
+abren desde ahí.
+
+**En todas**
+
+- Son estimaciones, no promesas ni consejos. **Vos decidís qué suponer,** y Tego nunca sugiere una tasa. A lo sumo, muestra
+  la inflación oficial o la tasa promedio que pagan tus propios depósitos.
+- El porcentaje o monto que dejes vacío cuenta como cero.
+- Usan los tipos de cambio de hoy para todas las fechas y no descuentan impuestos.
+- **«En dinero de hoy»** quiere decir sin el efecto de la suba de precios. Con 4% de inflación por año, con 148 dentro de
+  diez años comprás lo mismo que hoy con 100.
+
+### Ver tu proyección
+
+Cuánto podrías tener dentro de 1 a 30 años, mes a mes, si guardás un monto por mes y tu dinero rinde lo que suponés.
+
+- Los depósitos y bonos con condiciones pagan en sus fechas reales. Lo que cobrás pasa a rendir lo que supusiste. Tego no
+  supone que los renovás.
+- El rendimiento vale para todo lo demás: ahorros, efectivo, acciones, fondos y criptomonedas. Si tenés cosas distintas,
+  poné un promedio.
+- Los bienes cambian con su propio porcentaje, que puede ser negativo.
+- Las deudas, y lo que te debe una entidad que quebró, quedan como están.
+- Lo que escribís no sale de tu dispositivo ni se guarda.
+
+### Si renovás tus depósitos
+
+Cuánto tendrías si renovaras tus depósitos y bonos una y otra vez. Elegís la tasa, cuántos meses dura cada renovación, y si
+reinvertís los intereses o los cobrás.
+
+- Hasta su vencimiento, cada depósito sigue con la tasa que ya tiene.
+- La tasa nueva es la misma para todas las renovaciones. Podés poner una distinta para cada moneda.
+- Si dejás vacía la duración, cada renovación dura un año.
+- Acá tampoco se guarda lo que escribís. Esta página se abre desde la proyección y desde el calendario de pagos.
+
+### Metas
+
+Algo para lo que ahorrás, como una casa: cuánto, para cuándo y qué cuentas suman.
+
+- Elegís qué porcentaje de cada cuenta suma. Entre todas tus metas, una cuenta no puede pasar el 100%, así el mismo dinero
+  nunca cuenta dos veces.
+- Tego divide lo que falta por los meses que quedan. Si agregás un rendimiento anual, el monto por mes también cuenta lo que
+  tu dinero ganaría.
+- No se restan las deudas, y el dinero en una entidad que quebró no suma.
+- Las metas se guardan. Eliminar una no cambia tus cuentas.
+
+### Calcular tu jubilación
+
+Cuánto dinero cubriría tus gastos sin trabajar, y cuándo podrías llegar.
+
+Escribís cuánto gastarías por año en dinero de hoy, otros ingresos como una jubilación, y qué parte de tu dinero sacarías
+por año. Por ejemplo, si gastarías 100 por año y sacarías el 5% de tu dinero, necesitás 2.000. Con una jubilación de 40 por
+año, necesitás 1.200.
+
+- Mira hasta 50 años hacia adelante.
+- Los inmuebles y objetos de valor no cuentan, porque no los gastás. Las deudas se restan.
+- **Llegar a ese monto no quiere decir que el dinero dure toda la vida.** Eso es lo que mira el simulador.
+- Lo que escribís no sale de tu dispositivo ni se guarda.
+
+### Simular años buenos y malos
+
+El simulador prueba tu plan en 1.000 futuros posibles, cada uno con sus años buenos y malos, y dice en cuántos te alcanza el
+dinero hasta el año que elijas.
+
+- **Cuánto varía el rendimiento** es cuánto se aleja un año normal del promedio. Con un promedio de 8% que varía 12%, unos
+  dos de cada tres años rinden entre −4% y 20%.
+- El **caso malo** es el que solo 1 de cada 10 futuros no alcanza. El **caso bueno**, el que solo 1 de cada 10 supera.
+- Los depósitos con condiciones pagan lo pactado. Solo el resto tiene años buenos y malos.
+- Cada año es al azar por separado, así que no imita crisis largas. Los años reales pueden ser peores.
+- Todavía no se puede cargar una jubilación que empieza después de que dejás de trabajar.
+- El plan se guarda en tu hogar. El resultado no: Tego lo calcula cada vez, con el dinero que tenés ese día.
+
+### Topes de aportes
+
+Algunas cuentas para la jubilación tienen un máximo que podés poner por año. Marcás la cuenta, anotás lo que ponés, y ves
+cuánto te queda o por cuánto te pasaste.
+
+- Por ahora solo hay topes de Estados Unidos: cuentas IRA, y planes 401(k) y 403(b), para 2026 y 2027.
+  **[sin confirmar]**
+- Las cuentas que comparten un tope se suman juntas, como una IRA tradicional y una Roth. Cada persona tiene su propio tope.
+- Algunos topes son más altos desde cierta edad. El año de nacimiento es opcional, y Tego lo usa solo para eso.
+- Anotar un aporte no cambia el saldo de la cuenta.
+- No cuenta lo que agrega tu empleador, y tu tope puede ser menor según tus ingresos. Tego no calcula eso.
+
+_Nota de diseño (en inglés): [planificación](adr/0041-planning.md)._
+
+## 5. Cobertura
 
 La cobertura responde una pregunta: **si esta entidad quebrara hoy, ¿cuánto te pagaría el seguro de depósitos?** Tego la
 calcula de nuevo cada vez que abrís la página, por persona y por entidad.
@@ -277,7 +365,7 @@ _Notas de diseño (en inglés): [cobertura](adr/0027-coverage-and-resolution.md)
 [reglas de los seguros](adr/0007-insurance-scheme-rule-schema.md),
 [sin tope y garantía del Estado](adr/0017-unlimited-cap-and-state-guarantees.md)._
 
-## 5. Tu propia cobertura
+## 6. Tu propia cobertura
 
 Quizás tenés una protección que Tego no conoce, como una póliza privada o una garantía. Podés cargarla en
 **Cobertura → Definir tu propia cobertura**.
@@ -306,7 +394,7 @@ Quizás tenés una protección que Tego no conoce, como una póliza privada o un
 
 _Nota de diseño (en inglés): [cobertura que define un hogar](adr/0030-user-defined-coverage.md)._
 
-## 6. Cuando una entidad quiebra
+## 7. Cuando una entidad quiebra
 
 ### Probalo antes
 
@@ -376,7 +464,7 @@ Comportamientos chicos:
 
 _Nota de diseño (en inglés): [registrar una quiebra](adr/0028-institution-failures.md)._
 
-## 7. Deudas
+## 8. Deudas
 
 Cargá lo que debés en la cuenta de la entidad a la que se lo debés: un préstamo, una tarjeta o un sobregiro. Poné el
 **saldo pendiente**, no la cuota.
@@ -399,7 +487,7 @@ depósitos y un préstamo de ₲50M en el mismo banco, ₲50M pagan el préstamo
 _Notas de diseño (en inglés): [qué deudas se descuentan](adr/0029-debt-netting-rule.md),
 [cobertura](adr/0027-coverage-and-resolution.md)._
 
-## 8. Avisos
+## 9. Avisos
 
 | Aviso                     | Cuándo se abre                                                                 |
 | ------------------------- | ------------------------------------------------------------------------------ |
@@ -428,7 +516,7 @@ llegó solo en parte; eso lo ves en el calendario.
 
 _Nota de diseño (en inglés): [cobertura, exposición y avisos](adr/0027-coverage-and-resolution.md)._
 
-## 9. Tus datos
+## 10. Tus datos
 
 Lo que cargás es tuyo. **Tus datos** tiene todo para llevártelo, traerlo o conectarlo con otra cosa.
 
@@ -456,7 +544,7 @@ Comportamientos chicos:
 ### Copia completa
 
 Un archivo con todo lo de un hogar: cuentas, productos, historial, cobertura propia, las quiebras que marcaste, los precios
-y tipos de cambio que escribiste, y la configuración. Sirve de respaldo o para pasarte a otra instalación de Tego.
+y tipos de cambio que escribiste, tus metas, tu plan de jubilación, tus aportes y la configuración. Sirve de respaldo o para pasarte a otra instalación de Tego.
 
 - **Guardala en un lugar seguro.** Tiene nombres y montos, y no está cifrada. No incluye correos, contraseñas ni claves.
 - No incluye los precios automáticos ni las cotizaciones oficiales. Cada instalación busca los suyos.
@@ -490,7 +578,7 @@ _Notas de diseño (en inglés): [importar y exportar](adr/0025-csv-export-and-im
 [importar cualquier CSV](adr/0039-import-any-csv.md),
 [claves, hogares y copia completa](adr/0040-api-keys-and-full-copy.md)._
 
-## 10. Glosario
+## 11. Glosario
 
 | Término                      | Qué significa                                                                                       |
 | ---------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -500,9 +588,11 @@ _Notas de diseño (en inglés): [importar y exportar](adr/0025-csv-export-and-im
 | **Costo promedio**           | Lo que pagaste en promedio por cada unidad que todavía tenés, con comisiones                        |
 | **Cupón**                    | Cada pago de intereses que te hace una inversión                                                    |
 | **Tope de cobertura**        | Lo máximo que paga el seguro                                                                        |
+| **Tope de aportes**          | Lo máximo que podés poner por año en algunas cuentas                                                |
 | **Base de cálculo**          | Cómo se cuentan los días para calcular intereses, como días reales sobre un año de 365              |
 | **Compensación de deudas**   | Descontar de tus depósitos en una entidad lo que le debés                                           |
 | **Cancelación anticipada**   | Retirar la plata antes del vencimiento                                                              |
+| **En dinero de hoy**         | Un monto del futuro, sin el efecto de la suba de precios                                            |
 | **Ganancia sin vender**      | Lo que valen hoy tus unidades menos lo que te costaron                                              |
 | **Ganancia de lo vendido**   | Lo que te dejó una venta menos lo que te costaron esas unidades                                     |
 | **Hogar**                    | Vos y las personas cuyo dinero seguís en conjunto                                                   |
