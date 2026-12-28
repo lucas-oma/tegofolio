@@ -45,6 +45,7 @@ const CLIENT_NAMESPACES = [
   "example",
   "glossary",
   "forms",
+  "goals",
   "householdCopy",
   "households",
   "investments",

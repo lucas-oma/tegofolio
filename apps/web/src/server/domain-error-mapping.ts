@@ -74,6 +74,8 @@ export type AppErrorCode =
   | "idempotency_key_reused"
   | "currency_mismatch"
   | "product_valued_from_terms"
+  | "goal_name_taken"
+  | "account_over_assigned"
   | "email_taken"
   | "weak_password"
   | "rate_limited"
@@ -120,6 +122,8 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "too_many_api_keys":
     case "last_household":
     case "too_many_households":
+    case "goal_name_taken":
+    case "account_over_assigned":
     case "copy_needs_references":
     case "idempotency_key_reused":
     case "product_valued_from_terms":
