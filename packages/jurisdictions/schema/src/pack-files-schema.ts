@@ -7,6 +7,7 @@ import {
   DAY_COUNT_CONVENTIONS,
   INSTITUTION_TYPES,
   INSTRUMENT_TYPES,
+  type ContributionLimit,
   type ParameterSeries,
 } from "@tego/core";
 import { z } from "zod";
@@ -207,22 +208,55 @@ export const holidayCalendarSchema = z.strictObject({
 });
 export type HolidayCalendar = z.infer<typeof holidayCalendarSchema>;
 
-/** `contribution-limits.yaml`: annual limits for tax-advantaged account types. */
+const ageSchema = z.number().int().min(0).max(120);
+
+/** The limit of one year. Each age has at most one extra. */
+const contributionLimitYearSchema = z
+  .strictObject({
+    year: z.number().int().min(1900).max(2200),
+    amount: decimalStringSchema,
+    ageExtras: z
+      .array(
+        z
+          .strictObject({ fromAge: ageSchema, toAge: ageSchema.optional(), amount: decimalStringSchema })
+          .refine(({ fromAge, toAge }) => toAge === undefined || toAge >= fromAge, {
+            error: "to_age can't be before from_age",
+          }),
+      )
+      .default([]),
+    source: sourceReferenceSchema,
+  })
+  .refine(
+    ({ ageExtras }) =>
+      ageExtras.every((extra, index) => {
+        const next = ageExtras[index + 1];
+        return next === undefined || (extra.toAge !== undefined && extra.toAge < next.fromAge);
+      }),
+    { error: "Ages must go in order and must not overlap" },
+  );
+
+/**
+ * `contribution-limits.yaml`: the most a person can put in each year in tax-advantaged accounts. The plan types
+ * of a limit share it (ADR-0041 §6).
+ */
 export const contributionLimitsFileSchema = z.strictObject({
   limits: z.array(
     z
       .strictObject({
         id: snakeCaseIdSchema,
-        accountType: snakeCaseIdSchema,
-        effectiveFrom: isoDateSchema,
-        effectiveTo: isoDateSchema.optional(),
-        amount: decimalStringSchema,
+        planTypes: z.array(snakeCaseIdSchema).min(1),
         currency: currencyCodeSchema,
-        source: sourceReferenceSchema,
+        years: z.array(contributionLimitYearSchema).min(1),
       })
-      .transform(({ amount, currency, ...rest }) => ({ ...rest, amount: createMoney(amount, currency) })),
+      .refine(({ years }) => new Set(years.map(({ year }) => year)).size === years.length, {
+        error: "Each year can only be there once",
+      })
+      .transform(({ currency, years, ...rest }) => ({
+        ...rest,
+        years: years.map(({ amount, ...year }) => ({ ...year, amount: createMoney(amount, currency) })),
+      })),
   ),
-});
+}) satisfies z.ZodType<{ limits: ContributionLimit[] }>;
 export type ContributionLimitsFile = z.infer<typeof contributionLimitsFileSchema>;
 
 /**
@@ -235,6 +269,9 @@ export const packMessagesSchema = z.strictObject({
   providers: z.record(snakeCaseIdSchema, z.string().min(1)).default({}),
   /** Display names of the ownership categories its schemes use, by category id. */
   ownershipCategories: z.record(snakeCaseIdSchema, z.string().min(1)).default({}),
+  /** Display names of the plan types and limits in `contribution-limits.yaml`, by id. */
+  planTypes: z.record(snakeCaseIdSchema, z.string().min(1)).default({}),
+  contributionLimits: z.record(snakeCaseIdSchema, z.string().min(1)).default({}),
   schemes: z.record(z.string(), z.strictObject({ name: z.string().min(1), shortName: z.string().min(1) })),
 });
 export type PackMessages = z.infer<typeof packMessagesSchema>;

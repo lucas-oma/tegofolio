@@ -271,6 +271,8 @@ function checkCrossReferences(options: {
     ["instrument alias", pack.instrumentAliases.map(({ id }) => id), "instrument-aliases.yaml"],
     ["scheme", pack.schemes.map(({ id }) => id), "schemes"],
     ["parameter series", pack.parameterSeries.map(({ id }) => id), "parameters"],
+    ["contribution limit", pack.contributionLimits.map(({ id }) => id), "contribution-limits.yaml"],
+    ["plan type", pack.contributionLimits.flatMap(({ planTypes }) => planTypes), "contribution-limits.yaml"],
   ] as const) {
     for (const duplicate of findDuplicates(ids)) {
       add(file, "", `Duplicate ${label} id "${duplicate}"`);
@@ -279,6 +281,13 @@ function checkCrossReferences(options: {
 
   const seriesById = new Map(pack.parameterSeries.map((series) => [series.id, series]));
   const institutionIds = new Set(pack.institutions.map(({ id }) => id));
+
+  // An account only stores its plan type, so the id has to say the country.
+  for (const id of pack.contributionLimits.flatMap(({ id: limitId, planTypes }) => [limitId, ...planTypes])) {
+    if (!id.endsWith(`_${code}`)) {
+      add("contribution-limits.yaml", "", `Ids in this pack end with "_${code}": "${id}"`);
+    }
+  }
 
   for (const series of pack.parameterSeries) {
     if (series.jurisdiction !== code) {
@@ -365,6 +374,18 @@ function checkCrossReferences(options: {
   });
   const aliasIds = new Set(pack.instrumentAliases.map(({ id }) => id));
   const schemeIds = new Set(pack.schemes.map(({ id }) => id));
+  const defaultMessages = pack.messagesByLanguage[defaultLanguage];
+  for (const { id, planTypes } of pack.contributionLimits) {
+    const file = `i18n/${defaultLanguage}.json`;
+    if (!Object.hasOwn(defaultMessages?.contributionLimits ?? {}, id)) {
+      add(file, `contributionLimits.${id}`, "Missing label");
+    }
+    for (const planType of planTypes) {
+      if (!Object.hasOwn(defaultMessages?.planTypes ?? {}, planType)) {
+        add(file, `planTypes.${planType}`, "Missing label");
+      }
+    }
+  }
   for (const [language, messages] of Object.entries(pack.messagesByLanguage)) {
     const file = `i18n/${language}.json`;
     for (const aliasId of aliasIds) {

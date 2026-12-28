@@ -34,11 +34,15 @@ Regulatory values that aren't confirmed yet. A pack can't become `stable` while 
 | `py/schemes/PY-FGD.yaml` | `versions.1.sources.debtNetting` | Press reports say Ley 7745/2026 deducts only overdue debts from the advance on the guarantee. Confirm in the text of Ley 7745/2026 and Ley 7756/2026 whether that also applies to the whole guarantee. |
 | `py/schemes/PY-FGD.yaml` | `versions.1.sources.payoutCurrency` | Confirm in an official BCP or FGD publication (resolution, regulation or FAQ). |
 
-## `us` (35 open)
+## `us` (39 open)
 
 | File | Field | What to verify |
 |---|---|---|
 | `us/calendars/us_federal.yaml` | `source` | Dates after 2027 follow the default rules; holidays moved by decree must be added when announced (re-run pnpm calendars:generate). The Federal Reserve doesn't close on the Friday before a holiday that falls on a Saturday; check the observed dates against the Federal Reserve holiday schedule. |
+| `us/contribution-limits.yaml` | `limits.0.years.0.source` | Confirm the 2026 amounts against the notice before shipping. |
+| `us/contribution-limits.yaml` | `limits.0.years.1.source` | Confirm the 2027 amounts against the notice before shipping. |
+| `us/contribution-limits.yaml` | `limits.1.years.0.source` | Confirm the 2026 amounts against the notice before shipping. |
+| `us/contribution-limits.yaml` | `limits.1.years.1.source` | Confirm the 2027 amounts against the notice before shipping. |
 | `us/instrument-aliases.yaml` | `aliases.0.termDefaults.source` | Early-withdrawal penalties and compounding vary by bank (many CDs compound daily or monthly, which Tego doesn't model yet); check typical disclosures before relying on these defaults. |
 | `us/schemes/US-FDIC.yaml` | `source` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |
 | `us/schemes/US-FDIC.yaml` | `versions.0.sources.aggregation` | Verify against fdic.gov and 12 CFR Part 330 before shipping. |

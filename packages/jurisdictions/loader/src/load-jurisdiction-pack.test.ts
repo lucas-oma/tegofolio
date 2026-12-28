@@ -3,7 +3,14 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { Decimal, parseIsoDate, type CapRule, type IsoDate, type ParameterSeries } from "@tego/core";
+import {
+  calculateContributionRoom,
+  Decimal,
+  parseIsoDate,
+  type CapRule,
+  type IsoDate,
+  type ParameterSeries,
+} from "@tego/core";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { loadJurisdictionPack } from "./load-jurisdiction-pack";
@@ -36,6 +43,28 @@ describe("committed packs", () => {
     const loaded = await loadJurisdictionRegistry({});
     if (!loaded.ok) throw new Error(JSON.stringify(loaded.error, null, 2));
     expect(loaded.value.map((pack) => pack.manifest.code)).toEqual(["py", "us"]);
+  });
+
+  it.each([
+    // [limit, year, birth year, expected]: Notices 2025-67 and 2026-66.
+    ["ira_limit_us", 2026, 1990, "7500"],
+    ["ira_limit_us", 2026, 1976, "8600"],
+    ["ira_limit_us", 2027, 1977, "8600"],
+    ["elective_deferral_limit_us", 2026, 1990, "24500"],
+    ["elective_deferral_limit_us", 2026, 1976, "32500"],
+    ["elective_deferral_limit_us", 2026, 1966, "35750"],
+    ["elective_deferral_limit_us", 2027, 1990, "25500"],
+    ["elective_deferral_limit_us", 2027, 1977, "34000"],
+    ["elective_deferral_limit_us", 2027, 1964, "37250"],
+    ["elective_deferral_limit_us", 2027, 1963, "34000"],
+  ])("US %s for %i, born in %i, is %s (golden)", async (id, year, birthYear, expected) => {
+    const loaded = await loadJurisdictionRegistry({ codes: ["us"] });
+    if (!loaded.ok) throw new Error(JSON.stringify(loaded.error));
+    const limit = loaded.value[0]?.contributionLimits.find((entry) => entry.id === id);
+    if (limit === undefined) throw new Error("missing limit");
+    expect(calculateContributionRoom({ limit, year, birthYear, contributions: [] })?.limit.toString()).toBe(
+      expected,
+    );
   });
 
   it("PY-FGD caps match the published amounts (golden)", async () => {

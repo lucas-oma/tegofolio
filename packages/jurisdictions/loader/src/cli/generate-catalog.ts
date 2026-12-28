@@ -44,6 +44,23 @@ const catalog: PackCatalogEntry[] = loaded.value.map((pack) => ({
           upstream: pack.manifest.officialFx.upstream,
           baseCurrencies: pack.manifest.officialFx.baseCurrencies,
         },
+  contributionLimits: pack.contributionLimits.flatMap(({ id, planTypes, years: [first, ...rest] }) =>
+    first === undefined
+      ? []
+      : [
+          {
+            id,
+            planTypes,
+            currency: first.amount.currency,
+            years: [first, ...rest].map(({ year, amount, ageExtras, source }) => ({
+              year,
+              amount: amount.amount.toFixed(),
+              ageExtras: ageExtras.map((extra) => ({ ...extra, amount: extra.amount.toFixed() })),
+              source,
+            })),
+          },
+        ],
+  ),
   messagesByLanguage: pack.messagesByLanguage,
 }));
 

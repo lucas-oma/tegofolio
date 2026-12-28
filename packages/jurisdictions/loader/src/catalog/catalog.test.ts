@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { loadJurisdictionRegistry } from "../load-jurisdiction-registry";
 import {
+  getContributionLabel,
+  listContributionLimits,
   getInstrumentAliasLabel,
   getOwnershipCategoryLabel,
   getProviderLabel,
@@ -92,6 +94,21 @@ describe("scheme and ownership category labels", () => {
         expect(
           getOwnershipCategoryLabel({ jurisdictionCode: manifest.code, categoryId: id, language: "en" }),
         ).toBeDefined();
+      }
+    }
+  });
+});
+
+describe("contribution limits", () => {
+  it("are the enabled packs', with their names in any language", () => {
+    expect(listContributionLimits(["py"])).toEqual([]);
+    const limits = listContributionLimits(["py", "us"]);
+    expect(limits.map(({ id }) => id)).toEqual(["ira_limit_us", "elective_deferral_limit_us"]);
+    expect(limits[0]?.years[0]?.amount.amount.toString()).toBe("7500");
+    for (const { id, planTypes } of limits) {
+      expect(getContributionLabel({ kind: "contributionLimits", id, language: "es" })).toBeDefined();
+      for (const planType of planTypes) {
+        expect(getContributionLabel({ kind: "planTypes", id: planType, language: "es" })).toBeDefined();
       }
     }
   });

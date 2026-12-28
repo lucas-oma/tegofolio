@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { type InstrumentType } from "@tego/core";
+import { type InstrumentType, type SourceReference } from "@tego/core";
 import { type FixedRateTermDefaults } from "@tego/jurisdictions-schema";
 
 /** Runtime data the app needs from one pack (ADR-0006: compiled at build time, no file access). */
@@ -21,6 +21,22 @@ export type PackCatalogEntry = {
     readonly upstream: string;
     readonly baseCurrencies: readonly string[];
   } | null;
+  /** The most a person can put in each year (ADR-0041 §6). Amounts are decimals written as text. */
+  readonly contributionLimits: readonly {
+    readonly id: string;
+    readonly planTypes: readonly string[];
+    readonly currency: string;
+    readonly years: readonly {
+      readonly year: number;
+      readonly amount: string;
+      readonly ageExtras: readonly {
+        readonly fromAge: number;
+        readonly toAge?: number | undefined;
+        readonly amount: string;
+      }[];
+      readonly source: SourceReference;
+    }[];
+  }[];
   /** Pack labels by language (`es`, `en`…). */
   readonly messagesByLanguage: Readonly<
     Record<
@@ -30,6 +46,8 @@ export type PackCatalogEntry = {
         readonly schemes: Readonly<Record<string, { readonly name: string; readonly shortName: string }>>;
         readonly providers: Readonly<Record<string, string>>;
         readonly ownershipCategories: Readonly<Record<string, string>>;
+        readonly planTypes: Readonly<Record<string, string>>;
+        readonly contributionLimits: Readonly<Record<string, string>>;
       }
     >
   >;

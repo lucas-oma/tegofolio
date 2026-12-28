@@ -3,6 +3,8 @@
  * `@tego/jurisdictions-loader/catalog`: pack data for the running app, with no filesystem access.
  * Regenerate with `pnpm packs:compile` after changing a pack.
  */
+import { createMoney, Decimal, parseCurrencyCode, type ContributionLimit } from "@tego/core";
+
 import { type PackCatalogEntry } from "./pack-catalog-types";
 import { PACK_CATALOG } from "./pack-catalog.generated";
 
@@ -100,5 +102,36 @@ export function getOwnershipCategoryLabel(options: {
 }): string | undefined {
   return listPackMessages(options.jurisdictionCode, options.language)
     .map(({ ownershipCategories }) => ownershipCategories[options.categoryId])
+    .find((label) => label !== undefined);
+}
+
+/** The yearly contribution limits of the enabled packs (ADR-0041 §6). */
+export function listContributionLimits(jurisdictionCodes: readonly string[]): ContributionLimit[] {
+  return jurisdictionCodes.flatMap((code) =>
+    (findPackCatalogEntry(code)?.contributionLimits ?? []).map(({ id, planTypes, currency, years }) => {
+      const parsed = parseCurrencyCode(currency);
+      if (!parsed.ok) throw new Error(`Unknown currency in the catalog: ${currency}`);
+      return {
+        id,
+        planTypes,
+        years: years.map(({ year, amount, ageExtras, source }) => ({
+          year,
+          amount: createMoney(amount, parsed.value),
+          ageExtras: ageExtras.map((extra) => ({ ...extra, amount: new Decimal(extra.amount) })),
+          source,
+        })),
+      };
+    }),
+  );
+}
+
+/** The display name of a plan type or a contribution limit. Their ids are unique across packs. */
+export function getContributionLabel(options: {
+  readonly kind: "planTypes" | "contributionLimits";
+  readonly id: string;
+  readonly language: string;
+}): string | undefined {
+  return PACK_CATALOG.flatMap(({ code }) => listPackMessages(code, options.language))
+    .map((messages) => messages[options.kind][options.id])
     .find((label) => label !== undefined);
 }

@@ -74,6 +74,7 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
         "ARS"
       ]
     },
+    "contributionLimits": [],
     "messagesByLanguage": {
       "en": {
         "instrumentAliases": {
@@ -91,6 +92,8 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
           "frankfurter_bcp": "BCP via Frankfurter"
         },
         "ownershipCategories": {},
+        "planTypes": {},
+        "contributionLimits": {},
         "schemes": {
           "PY-FGD": {
             "name": "Deposit Guarantee Fund (Fondo de Garantía de Depósitos)",
@@ -118,6 +121,8 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
           "frankfurter_bcp": "BCP vía Frankfurter"
         },
         "ownershipCategories": {},
+        "planTypes": {},
+        "contributionLimits": {},
         "schemes": {
           "PY-FGD": {
             "name": "Fondo de Garantía de Depósitos",
@@ -183,6 +188,108 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
       }
     ],
     "officialFx": null,
+    "contributionLimits": [
+      {
+        "id": "ira_limit_us",
+        "planTypes": [
+          "traditional_ira_us",
+          "roth_ira_us"
+        ],
+        "currency": "USD",
+        "years": [
+          {
+            "year": 2026,
+            "amount": "7500",
+            "ageExtras": [
+              {
+                "fromAge": 50,
+                "amount": "1100"
+              }
+            ],
+            "source": {
+              "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+              "article": "Notice 2025-67. Limits under sections 219(b)(5)(A) and 219(b)(5)(B)(ii)",
+              "todoVerify": "Confirm the 2026 amounts against the notice before shipping."
+            }
+          },
+          {
+            "year": 2027,
+            "amount": "7500",
+            "ageExtras": [
+              {
+                "fromAge": 50,
+                "amount": "1100"
+              }
+            ],
+            "source": {
+              "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+              "article": "Notice 2026-66. Limits under sections 219(b)(5)(A) and 219(b)(5)(B)(ii)",
+              "todoVerify": "Confirm the 2027 amounts against the notice before shipping."
+            }
+          }
+        ]
+      },
+      {
+        "id": "elective_deferral_limit_us",
+        "planTypes": [
+          "plan_401k_us",
+          "plan_403b_us"
+        ],
+        "currency": "USD",
+        "years": [
+          {
+            "year": 2026,
+            "amount": "24500",
+            "ageExtras": [
+              {
+                "fromAge": 50,
+                "toAge": 59,
+                "amount": "8000"
+              },
+              {
+                "fromAge": 60,
+                "toAge": 63,
+                "amount": "11250"
+              },
+              {
+                "fromAge": 64,
+                "amount": "8000"
+              }
+            ],
+            "source": {
+              "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+              "article": "Notice 2025-67. Limits under sections 402(g)(1), 414(v)(2)(B)(i) and 414(v)(2)(E)(i)",
+              "todoVerify": "Confirm the 2026 amounts against the notice before shipping."
+            }
+          },
+          {
+            "year": 2027,
+            "amount": "25500",
+            "ageExtras": [
+              {
+                "fromAge": 50,
+                "toAge": 59,
+                "amount": "8500"
+              },
+              {
+                "fromAge": 60,
+                "toAge": 63,
+                "amount": "11750"
+              },
+              {
+                "fromAge": 64,
+                "amount": "8500"
+              }
+            ],
+            "source": {
+              "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+              "article": "Notice 2026-66. Limits under sections 402(g)(1), 414(v)(2)(B)(i) and 414(v)(2)(E)(i)",
+              "todoVerify": "Confirm the 2027 amounts against the notice before shipping."
+            }
+          }
+        ]
+      }
+    ],
     "messagesByLanguage": {
       "en": {
         "instrumentAliases": {
@@ -203,6 +310,16 @@ export const PACK_CATALOG: readonly PackCatalogEntry[] = [
           "business_accounts": "Business accounts",
           "government_accounts": "Government accounts",
           "employee_benefit_plan_accounts": "Employee benefit plan accounts"
+        },
+        "planTypes": {
+          "traditional_ira_us": "Traditional IRA",
+          "roth_ira_us": "Roth IRA",
+          "plan_401k_us": "401(k)",
+          "plan_403b_us": "403(b)"
+        },
+        "contributionLimits": {
+          "ira_limit_us": "IRA",
+          "elective_deferral_limit_us": "401(k) / 403(b)"
         },
         "schemes": {
           "US-FDIC": {

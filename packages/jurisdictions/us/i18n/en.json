@@ -26,5 +26,15 @@
     "business_accounts": "Business accounts",
     "government_accounts": "Government accounts",
     "employee_benefit_plan_accounts": "Employee benefit plan accounts"
+  },
+  "planTypes": {
+    "traditional_ira_us": "Traditional IRA",
+    "roth_ira_us": "Roth IRA",
+    "plan_401k_us": "401(k)",
+    "plan_403b_us": "403(b)"
+  },
+  "contributionLimits": {
+    "ira_limit_us": "IRA",
+    "elective_deferral_limit_us": "401(k) / 403(b)"
   }
 }

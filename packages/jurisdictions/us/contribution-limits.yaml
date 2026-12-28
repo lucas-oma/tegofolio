@@ -1,0 +1,50 @@
+# The most a person can put in each year. Ages are the ones reached by the end of the year.
+limits:
+  # All of a person's traditional and Roth IRAs share one limit. It's lower for someone who earned less than it
+  # that year, and Roth IRAs also depend on income; neither is worked out here.
+  - id: ira_limit_us
+    plan_types: [traditional_ira_us, roth_ira_us]
+    currency: USD
+    years:
+      - year: 2026
+        amount: "7500"
+        age_extras:
+          - { from_age: 50, amount: "1100" }
+        source:
+          url: https://www.irs.gov/pub/irs-drop/n-25-67.pdf
+          article: Notice 2025-67. Limits under sections 219(b)(5)(A) and 219(b)(5)(B)(ii)
+          todo_verify: Confirm the 2026 amounts against the notice before shipping.
+      - year: 2027
+        amount: "7500"
+        age_extras:
+          - { from_age: 50, amount: "1100" }
+        source:
+          url: https://www.irs.gov/pub/irs-drop/n-26-66.pdf
+          article: Notice 2026-66. Limits under sections 219(b)(5)(A) and 219(b)(5)(B)(ii)
+          todo_verify: Confirm the 2027 amounts against the notice before shipping.
+  # What an employee puts in from their pay, in all their plans of these types. What the employer adds has
+  # another limit.
+  - id: elective_deferral_limit_us
+    plan_types: [plan_401k_us, plan_403b_us]
+    currency: USD
+    years:
+      - year: 2026
+        amount: "24500"
+        age_extras:
+          - { from_age: 50, to_age: 59, amount: "8000" }
+          - { from_age: 60, to_age: 63, amount: "11250" }
+          - { from_age: 64, amount: "8000" }
+        source:
+          url: https://www.irs.gov/pub/irs-drop/n-25-67.pdf
+          article: Notice 2025-67. Limits under sections 402(g)(1), 414(v)(2)(B)(i) and 414(v)(2)(E)(i)
+          todo_verify: Confirm the 2026 amounts against the notice before shipping.
+      - year: 2027
+        amount: "25500"
+        age_extras:
+          - { from_age: 50, to_age: 59, amount: "8500" }
+          - { from_age: 60, to_age: 63, amount: "11750" }
+          - { from_age: 64, amount: "8500" }
+        source:
+          url: https://www.irs.gov/pub/irs-drop/n-26-66.pdf
+          article: Notice 2026-66. Limits under sections 402(g)(1), 414(v)(2)(B)(i) and 414(v)(2)(E)(i)
+          todo_verify: Confirm the 2027 amounts against the notice before shipping.
