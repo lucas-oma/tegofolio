@@ -101,3 +101,15 @@ New tables go in the full copy (ADR-0040), with a new version that still loads o
 - The person chooses whether interest is reinvested or collected. Collected interest counts, but earns nothing.
 - What the deposits pay today, on average, is mentioned next to the rate. It's never filled in.
 - Deposits with only late payments, or at a failed institution, aren't counted. The page names them.
+
+**4.3 (goals, migration 0018):**
+
+- `goals` has a name, an amount, a currency and a date. `goal_accounts` has which accounts count and how much of each.
+- An account's parts can't pass 100% between goals. It involves several rows, so the service checks it and saves one goal
+  of a household at a time. Loading a full copy checks it too.
+- Progress is never stored. It uses today's net worth values: the household's part, at today's exchange rates, without
+  subtracting debts. Money at a failed institution doesn't count, and the page names it.
+- What to save each month is what's missing divided by the whole months left. It counts no future interest, so it may be
+  more than what's needed.
+- Accounts that only hold property can't be chosen. Deleting an account takes it out of its goals.
+- The full copy is now version 2. Version 1 copies load without goals.
