@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { parseCurrencyCode } from "@tego/core";
+import { listContributionLimits } from "@tego/jurisdictions-loader/catalog";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { AppShell } from "../../../components/shell/app-shell";
@@ -57,6 +58,14 @@ export default async function RetirementPage() {
         >
           {t("retirementPlan.view")}
         </Link>
+        {listContributionLimits(env.ENABLED_JURISDICTIONS).length === 0 ? null : (
+          <Link
+            href="/contributions"
+            className="self-start text-sm text-brand-foreground underline-offset-4 hover:underline"
+          >
+            {t("contributions.view")}
+          </Link>
+        )}
       </header>
       <ProjectionStartView start={start}>
         {(data) => <RetirementCalculator data={data} inflationFact={inflationFact} />}
