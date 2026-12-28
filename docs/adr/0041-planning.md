@@ -54,6 +54,13 @@ progress and how much to save each month.
 
 Yearly maximums are pack data with a source, unconfirmed until a person checks them.
 
+- `contribution-limits.yaml` had a place in the packs since ADR-0006, but nothing used it. It changes shape: a limit is
+  shared by one or more plan types, has one amount per year, and may be higher at some ages.
+- An account may have a plan type. Its id ends with the country's code, so the account doesn't need to store the country.
+- What a person puts in is written down apart from the ledger, with the year it counts for. It changes no balance.
+- The limit is per person, across accounts. A member's birth year is optional and only used for limits by age.
+- Left out: income rules, what an employer adds, and health savings accounts, whose limit depends on the health plan.
+
 ### 7. Build order
 
 | Step | Delivers                                   | Database change             |
@@ -134,3 +141,13 @@ New tables go in the full copy (ADR-0040), with a new version that still loads o
   1 in 10 is below the bad one and 1 in 10 above the good one, in today's money.
 - Copies of a household include the plan (copy version 4); older ones load without it.
 - Left out: a pension that starts after they stop working, taxes, and years that depend on the one before.
+
+**4.6 (contribution limits, migration 0021):**
+
+- `/contributions`, opened from `/retirement`. An account is marked with a plan type of the enabled packs, and
+  contributions are written down by hand. For each person and limit it says what's left or what's over.
+- Only the `us` pack has limits: IRAs and 401(k)/403(b) deferrals for 2026 and 2027, from Notices 2025-67 and 2026-66,
+  unconfirmed. New ones are added by hand every year.
+- A year without a known limit still takes contributions; the page says the limit isn't there yet.
+- An account that isn't marked any more keeps its contributions, but they don't count.
+- Copies of a household include all of it (copy version 5); older ones load without it.
