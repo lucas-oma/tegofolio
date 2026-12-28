@@ -143,3 +143,13 @@ the owner before it's applied. Keys need none: the plugin's table already has wh
   per key, so replacing a key doesn't record things twice. If the person undid the entry, sending it again doesn't bring
   it back.
 - Each request is one transaction: the entry, the money it moves and its audit line are written together or not at all.
+
+**3.8c (households):**
+
+- Deleting is built and tested, but no page offers it yet. It has to offer a copy first, so its form arrives with 3.8d.
+- Signing in never opens the example. Opening a household on one device doesn't change what another has open.
+- A person with more than one household sees which one is open, with a link to change it, on every screen.
+- When deleting, the name is checked before the password, so a typing mistake doesn't use up an attempt. The
+  household's API keys are deleted too, now also with the example's.
+- The sign-in library's own address for creating households is turned off. The limit of 5 is checked where new ones are
+  created, which is loading a copy (3.8d).
