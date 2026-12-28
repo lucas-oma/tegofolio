@@ -25,6 +25,7 @@ import {
   resolutionPayoutStages,
   resolutionSettlements,
   resolutionSettlementShares,
+  retirementPlans,
 } from "@tego/db";
 import { getTableColumns } from "drizzle-orm";
 import { getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
@@ -61,12 +62,17 @@ export const COPY_TABLES = {
   importTemplates,
   goals,
   goalAccounts,
+  retirementPlans,
 } as const satisfies Record<string, PgTable>;
 
 export type CopyTableName = keyof typeof COPY_TABLES;
 
 /** The first version of the format that has each table; 1 for the rest. Older copies are read without them. */
-export const TABLE_SINCE_VERSION: Partial<Record<CopyTableName, number>> = { goals: 2, goalAccounts: 2 };
+export const TABLE_SINCE_VERSION: Partial<Record<CopyTableName, number>> = {
+  goals: 2,
+  goalAccounts: 2,
+  retirementPlans: 4,
+};
 
 /** The same for columns added to a table later. Older copies are read as if they were empty. */
 const COLUMN_SINCE_VERSION: Readonly<Record<string, number>> = { "goals.annualReturn": 3 };

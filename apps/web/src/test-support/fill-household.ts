@@ -16,6 +16,7 @@ import {
   resolutionEvents,
   resolutionExchangeRates,
   resolutionPayoutStages,
+  retirementPlans,
   tenants,
   type Database,
 } from "@tego/db";
@@ -236,6 +237,18 @@ export async function fillHousehold(db: Database, person: TenantContext): Promis
       .returning(),
   );
   await db.insert(goalAccounts).values({ tenantId, goalId: goal.id, accountId: account.id, percent: "60" });
+  await db.insert(retirementPlans).values({
+    tenantId,
+    retirementYear: 2047,
+    lastYear: 2080,
+    currency: "PYG",
+    yearlySpending: "120000000",
+    yearlyIncome: "0",
+    monthlySaving: "5000000",
+    annualReturn: "0.08",
+    annualVolatility: "0.12",
+    inflation: "0.04",
+  });
   await db.insert(importTemplates).values({
     tenantId,
     name: "Bank",

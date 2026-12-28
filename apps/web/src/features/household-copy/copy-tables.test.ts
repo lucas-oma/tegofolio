@@ -74,8 +74,9 @@ describe("what a full copy has (ADR-0040 §4)", () => {
           "resolutionPayoutStages": "id resolutionEventId payableOn cumulativeCeiling currency maximumBalance debtTreatment source createdAt updatedAt",
           "resolutionSettlementShares": "id settlementId householdMemberId currency insuredAmount nettedAmount claimAmount createdAt updatedAt",
           "resolutionSettlements": "id institutionId resolutionDate schemeId rulesHash undoneAt createdAt updatedAt",
+          "retirementPlans": "retirementYear lastYear currency yearlySpending yearlyIncome monthlySaving annualReturn annualVolatility inflation createdAt updatedAt",
         },
-        "version": 3,
+        "version": 4,
       }
     `);
   });

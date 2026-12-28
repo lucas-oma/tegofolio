@@ -13,6 +13,7 @@ import {
   resolutionPayoutStages,
   tenantMembers,
   goals,
+  retirementPlans,
   tenants,
   users,
   type DatabaseConnection,
@@ -316,11 +317,28 @@ describe("a full copy (ADR-0040 §4)", () => {
 });
 
 describe("a copy from an older version", () => {
+  it("version 3, from before retirement plans, loads without one", async () => {
+    const text = await download(await fillHousehold(connection.db, await createPerson("Ana")));
+    const old = alter(text, (file) => {
+      file.version = 3;
+      delete file.tables["retirementPlans"];
+    });
+    const { tenantId } = await loadAs(await createPerson("Bruno"), old);
+    const plansOf = (id: string) =>
+      connection.db
+        .select()
+        .from(retirementPlans)
+        .where(eq(retirementPlans.tenantId, toTenantId(id)));
+    expect(await plansOf(tenantId)).toEqual([]);
+    expect(await plansOf((await loadAs(await createPerson("Eva"), text)).tenantId)).toHaveLength(1);
+  });
+
   it("version 2, from before goals had a return, loads them without one", async () => {
     const text = await download(await fillHousehold(connection.db, await createPerson("Ana")));
     const old = alter(text, (file) => {
       file.version = 2;
       delete rowOf(file, "goals")["annualReturn"];
+      delete file.tables["retirementPlans"];
     });
     const { tenantId } = await loadAs(await createPerson("Bruno"), old);
     const loaded = await connection.db.select().from(goals).where(eq(goals.tenantId, tenantId));
@@ -332,7 +350,9 @@ describe("a copy from an older version", () => {
     const old = alter(text, (file) => {
       file.version = 1;
       file.tables = Object.fromEntries(
-        Object.entries(file.tables).filter(([name]) => name !== "goals" && name !== "goalAccounts"),
+        Object.entries(file.tables).filter(
+          ([name]) => !["goals", "goalAccounts", "retirementPlans"].includes(name),
+        ),
       );
     });
     const loaded = await loadAs(await createPerson("Bruno"), old);
