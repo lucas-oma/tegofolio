@@ -187,12 +187,21 @@ export function calculateAccruedInterest(options: {
   readonly calendar: BusinessDayCalendar;
   readonly asOf: IsoDate;
 }): Result<Money, InvalidTermsError> {
-  const { terms, calendar, asOf } = options;
+  const { terms, calendar } = options;
   const schedule = generateCashflowSchedule({ terms, calendar });
-  if (!schedule.ok) return schedule;
-  const current = schedule.value.find(
-    ({ accrualStart, accrualEnd }) => accrualStart <= asOf && asOf < accrualEnd,
-  );
-  if (current === undefined) return ok(createMoney("0", terms.principal.currency));
-  return ok(calculateInterest(terms, current.accrualStart, asOf, calendar));
+  return schedule.ok ? ok(calculateInterestInPeriods({ ...options, periods: schedule.value })) : schedule;
+}
+
+/** The same with the schedule already generated, to value many dates. */
+export function calculateInterestInPeriods(options: {
+  readonly terms: FixedRateTerms;
+  readonly calendar: BusinessDayCalendar;
+  readonly periods: readonly CashflowPeriod[];
+  readonly asOf: IsoDate;
+}): Money {
+  const { terms, calendar, periods, asOf } = options;
+  const current = periods.find(({ accrualStart, accrualEnd }) => accrualStart <= asOf && asOf < accrualEnd);
+  return current === undefined
+    ? createMoney("0", terms.principal.currency)
+    : calculateInterest(terms, current.accrualStart, asOf, calendar);
 }

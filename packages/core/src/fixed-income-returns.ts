@@ -2,7 +2,7 @@
 import { type BusinessDayCalendar } from "./business-day-calendar";
 import { type CurrencyCode } from "./currency";
 import { Decimal } from "./decimal";
-import { calculateAccruedInterest, type FixedRateTerms } from "./fixed-income";
+import { calculateInterestInPeriods, generateCashflowSchedule, type FixedRateTerms } from "./fixed-income";
 import { type IsoDate } from "./iso-date";
 import { type CashflowKind } from "./ledger-vocabulary";
 import { createMoney, type Money } from "./money";
@@ -64,6 +64,8 @@ export function createFixedIncomeValuation(options: {
 }): FixedIncomeValuation {
   const { terms, calendar, expected, receipts, frozenOn } = options;
   const principal = terms.principal.amount;
+  const schedule = generateCashflowSchedule({ terms, calendar });
+  const periods = schedule.ok ? schedule.value : [];
 
   const amountsOn = (date: IsoDate): { principal: Decimal; interest: Decimal } => {
     if (date < terms.startDate) return { principal: new Decimal(0), interest: new Decimal(0) };
@@ -74,9 +76,8 @@ export function createFixedIncomeValuation(options: {
       counted
         .filter((receipt) => receipt.cashflowId === cashflowId)
         .reduce((sum, receipt) => sum.plus(receipt.cash).plus(receipt.tax), new Decimal(0));
-    const accrued = calculateAccruedInterest({ terms, calendar, asOf: earnedUntil });
     let owed = earnedUntil < terms.maturityDate ? principal : new Decimal(0);
-    let interest = accrued.ok ? accrued.value.amount : new Decimal(0);
+    let interest = calculateInterestInPeriods({ terms, calendar, periods, asOf: earnedUntil }).amount;
     for (const payment of expected) {
       if (payment.unadjustedDate > earnedUntil) continue;
       const outstanding = payment.amount.amount.minus(settled(payment.id));
