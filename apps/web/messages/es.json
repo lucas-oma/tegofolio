@@ -1571,5 +1571,19 @@
       "read_write": "Lee y carga datos"
     },
     "writeWarning": "Quien tenga esta clave puede cargar datos equivocados. Elegí esta opción solo si tu programa la necesita."
+  },
+  "households": {
+    "title": "Tus hogares",
+    "lead": "Cada hogar tiene sus propias cuentas, productos e historial. No se mezclan.",
+    "manage": "Ver tus hogares",
+    "signInHint": "Al ingresar se abre el último que usaste. El de ejemplo no cuenta.",
+    "open": "Abrir",
+    "openNamed": "Abrir {name}",
+    "isOpen": "Abierto ahora",
+    "example": "Ejemplo",
+    "created": "Creado el {date}",
+    "lastOpened": "Elegido por última vez el {date}",
+    "current": "Hogar: {name}",
+    "change": "Cambiar de hogar"
   }
 }

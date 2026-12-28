@@ -1571,5 +1571,19 @@
       "read_write": "Reads and records data"
     },
     "writeWarning": "Anyone with this key can record wrong data. Choose this only if your program needs it."
+  },
+  "households": {
+    "title": "Your households",
+    "lead": "Each household has its own accounts, products and history. They're never mixed.",
+    "manage": "See your households",
+    "signInHint": "Signing in opens the last one you used. The example doesn't count.",
+    "open": "Open",
+    "openNamed": "Open {name}",
+    "isOpen": "Open now",
+    "example": "Example",
+    "created": "Created on {date}",
+    "lastOpened": "Last chosen on {date}",
+    "current": "Household: {name}",
+    "change": "Change household"
   }
 }

@@ -23,6 +23,7 @@ export default async function DataPage() {
   }
   const t = await getTranslations("dataTransfer");
   const tApiKeys = await getTranslations("apiKeys");
+  const tHouseholds = await getTranslations("households");
 
   return (
     <AppShell>
@@ -84,6 +85,18 @@ export default async function DataPage() {
           </div>
           <Link href="/data/api-keys" className={buttonVariants({ variant: "secondary" })}>
             {tApiKeys("open")}
+          </Link>
+        </Card>
+      </section>
+
+      <section className="mt-10">
+        <Card className="flex flex-col items-start gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="font-serif text-insight font-medium">{tHouseholds("title")}</h2>
+            <p className="text-meta text-muted-foreground">{tHouseholds("lead")}</p>
+          </div>
+          <Link href="/data/households" className={buttonVariants({ variant: "secondary" })}>
+            {tHouseholds("manage")}
           </Link>
         </Card>
       </section>

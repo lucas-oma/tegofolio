@@ -17,6 +17,18 @@ export async function getCurrentHousehold(
   return household === undefined ? err({ code: "no_active_tenant" }) : ok(household);
 }
 
+/**
+ * The open household, for people who have to tell it apart: with more than one of their own, every screen names
+ * it. `undefined` for everyone else, and in the example, which has its own notice.
+ */
+export async function findHouseholdToName(
+  context: TenantContext,
+  households: HouseholdRepository,
+): Promise<Household | undefined> {
+  const own = (await households.listHouseholds(context.userId)).filter(({ isExample }) => !isExample);
+  return own.length < 2 ? undefined : own.find(({ tenantId }) => tenantId === context.tenantId);
+}
+
 /** Opens one of the person's households in this session, and from now on when they sign in. */
 export async function openHousehold(
   context: TenantContext,

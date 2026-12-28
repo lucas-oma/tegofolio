@@ -33,7 +33,7 @@ import {
 import { SetRateForm } from "../../features/fx/components/set-rate-form";
 import { createFxRateRepository } from "../../features/fx/fx-rate-repository";
 import { createHouseholdRepository } from "../../features/households/household-repository";
-import { getCurrentHousehold } from "../../features/households/household-service";
+import { findHouseholdToName, getCurrentHousehold } from "../../features/households/household-service";
 import { getHouseholdCoverage } from "../../features/insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../../features/insurance-coverage/create-coverage-dependencies";
 import { getNetWorth } from "../../features/net-worth/net-worth-service";
@@ -89,7 +89,10 @@ export default async function HomePage() {
   const baseCurrency = parseCurrencyCode(env.DEFAULT_BASE_CURRENCY);
   const translateType = (type: InstrumentType) => t(`instrumentTypes.${type}`);
 
-  const household = await getCurrentHousehold(context.value, createHouseholdRepository(db));
+  const households = createHouseholdRepository(db);
+  const household = await getCurrentHousehold(context.value, households);
+  // Every screen already names it for people with more than one.
+  const isNamedAbove = (await findHouseholdToName(context.value, households)) !== undefined;
   const accounts = await createAccountRepository(db).listAccounts(context.value.tenantId);
   const allAssets = await createPhysicalAssetRepository(db).listAssets(context.value.tenantId);
   const assets = allAssets.filter(({ soldOn }) => soldOn === null);
@@ -153,7 +156,7 @@ export default async function HomePage() {
   return (
     <AppShell>
       <header className="flex flex-col gap-3">
-        {household.ok ? (
+        {household.ok && !isNamedAbove ? (
           <StatusPill tone="neutral" className="self-start">
             {t("home.household", { name: household.value.name })}
           </StatusPill>

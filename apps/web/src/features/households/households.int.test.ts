@@ -41,7 +41,7 @@ import { createApiKey } from "../api-keys/api-key-service";
 import { createExampleRepository } from "../example-household/example-repository";
 import { openExample } from "../example-household/example-service";
 import { createHouseholdRepository } from "./household-repository";
-import { deleteHousehold, openHousehold } from "./household-service";
+import { deleteHousehold, findHouseholdToName, openHousehold } from "./household-service";
 
 const PASSWORD = "correct horse battery staple";
 const SHARED_TABLES = new Set(["audit_events"]);
@@ -174,6 +174,21 @@ describe("opening a household (ADR-0040 §5)", () => {
     expect((await openIn(ana, second, phone)).ok).toBe(true);
     expect(await openedBy(phone)).toBe(second);
     expect(await openedBy(ana.headers)).toBe(ana.context.tenantId);
+  });
+
+  it("is named on every screen only for people with more than one", async () => {
+    const ana = await signUp();
+    const example = await createExampleRepository(connection.db).createExample(ana.context.userId, {
+      name: "Example",
+      ownerName: "Ana",
+    });
+    if (example === undefined) throw new Error("example");
+    expect(await findHouseholdToName(ana.context, households())).toBeUndefined();
+    const second = await addHousehold(ana, "Second");
+    expect((await findHouseholdToName({ ...ana.context, tenantId: second }, households()))?.name).toBe(
+      "Second",
+    );
+    expect(await findHouseholdToName({ ...ana.context, tenantId: example }, households())).toBeUndefined();
   });
 
   it("refuses someone else's, and stays where it was", async () => {

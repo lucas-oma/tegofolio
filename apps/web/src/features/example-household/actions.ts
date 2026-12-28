@@ -1,33 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use server";
 
-import { type TenantId } from "@tego/core";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { getServerEnv } from "../../env";
 import { redirect } from "../../i18n/navigation";
 import { type ActionResult } from "../../server/action-result";
-import { getAuth } from "../../server/auth/get-auth";
 import { getBusinessDate } from "../../server/business-date";
 import { getDatabase } from "../../server/database";
 import { getLocaleFromForm } from "../../server/locale-from-form";
 import { getRequestTenantContext } from "../../server/request-tenant-context";
+import { switchHousehold } from "../households/switch-household";
 import { createExampleRepository } from "./example-repository";
 import { deleteExample, openExample } from "./example-service";
 
 const openExampleInputSchema = z.object({ jurisdictionCode: z.string().regex(/^[a-z]{2}$/) });
-
-/** Opens a household in this session. The library checks the membership, and so does every later request. */
-async function switchHousehold(tenantId: TenantId): Promise<void> {
-  await getAuth().api.setActiveOrganization({
-    body: { organizationId: tenantId },
-    headers: await headers(),
-  });
-  revalidatePath("/", "layout");
-}
 
 /** Opens the person's example household, creating it the first time. */
 export async function openExampleAction(
@@ -55,7 +44,8 @@ export async function openExampleAction(
     getDatabase(),
   );
   if (!opened.ok) return { ok: false, code: opened.error.code };
-  await switchHousehold(opened.value.tenantId);
+  const switched = await switchHousehold(context.value, opened.value.tenantId);
+  if (!switched.ok) return { ok: false, code: switched.error.code };
   redirect({ href: "/", locale });
   return { ok: true };
 }
@@ -70,7 +60,8 @@ export async function leaveExampleAction(
   const { locale } = getLocaleFromForm(formData);
   const own = await createExampleRepository(getDatabase()).findOwnHousehold(context.value.userId);
   if (own === undefined) return { ok: false, code: "no_active_tenant" };
-  await switchHousehold(own);
+  const switched = await switchHousehold(context.value, own);
+  if (!switched.ok) return { ok: false, code: switched.error.code };
   redirect({ href: "/", locale });
   return { ok: true };
 }
