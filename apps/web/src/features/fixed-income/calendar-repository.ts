@@ -22,6 +22,8 @@ export type CalendarPayment = {
   readonly depositName: string;
   readonly kind: CashflowKind;
   readonly dueDate: IsoDate;
+  /** When it's earned, before moving it to a business day. */
+  readonly unadjustedDate: IsoDate;
   readonly amount: Money;
   readonly status: CashflowStatus;
 };
@@ -39,6 +41,7 @@ export function createCalendarRepository(db: Database) {
           depositName: instruments.name,
           kind: expectedCashflows.kind,
           dueDate: expectedCashflows.dueDate,
+          unadjustedDate: expectedCashflows.unadjustedDate,
           amount: expectedCashflows.amount,
           currency: expectedCashflows.currency,
           status: expectedCashflows.status,
@@ -56,8 +59,15 @@ export function createCalendarRepository(db: Database) {
         .orderBy(asc(expectedCashflows.dueDate), asc(instruments.name));
       return rows.flatMap((row) => {
         const dueDate = parseIsoDate(row.dueDate);
+        const unadjustedDate = parseIsoDate(row.unadjustedDate);
         const currency = parseCurrencyCode(row.currency);
-        if (!dueDate.ok || !currency.ok || !isCashflowKind(row.kind) || !isCashflowStatus(row.status))
+        if (
+          !dueDate.ok ||
+          !unadjustedDate.ok ||
+          !currency.ok ||
+          !isCashflowKind(row.kind) ||
+          !isCashflowStatus(row.status)
+        )
           return [];
         return [
           {
@@ -67,6 +77,7 @@ export function createCalendarRepository(db: Database) {
             depositName: row.depositName,
             kind: row.kind,
             dueDate: dueDate.value,
+            unadjustedDate: unadjustedDate.value,
             amount: createMoney(row.amount, currency.value),
             status: row.status,
           },

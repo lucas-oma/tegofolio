@@ -1613,5 +1613,50 @@
     "loaded": "Listo: cargamos «{name}». Ya podés abrirlo.",
     "missing": "Falta: {names}.",
     "full": "Tenés {count} hogares, que es el máximo. Para cargar una copia, primero eliminá uno."
+  },
+  "projection": {
+    "title": "Proyección",
+    "view": "Ver proyección",
+    "lead": "Cuánto podrías tener más adelante, según lo que vos supongas. Es una estimación, no una promesa ni un consejo.",
+    "empty": "Cuando cargues tus cuentas y bienes, acá vas a ver cuánto podrías tener más adelante.",
+    "missingRate": "Falta el tipo de cambio de {currencies}, así que no se puede sumar todo.",
+    "addRate": "Cargar tipo de cambio",
+    "missingValue": "Sin contar, porque no se sabe cuánto valen: {products}.",
+    "horizon": "Hasta cuándo",
+    "years": "{count, plural, one {# año} other {# años}}",
+    "assumptions": "Lo que suponés",
+    "emptyIsZero": "Lo que dejes vacío cuenta como cero. Lo que escribís no sale de tu dispositivo ni se guarda.",
+    "return": "Rendimiento anual (%)",
+    "returnHint": "De todo lo que no es un depósito o bono con condiciones ni un bien: hoy son {amount}. Si tenés cosas distintas, poné un promedio.",
+    "saving": "Cuánto agregás por mes, en {currency}",
+    "savingHint": "Se suma a fin de cada mes y rinde lo mismo.",
+    "property": "Cambio anual de tus bienes (%)",
+    "propertyHint": "Inmuebles y objetos de valor: hoy son {amount}. Puede ser negativo.",
+    "inflation": "Inflación anual (%)",
+    "inflationHint": "Para ver el resultado en dinero de hoy.",
+    "inflationFact": "En los 12 meses hasta {month} fue {rate}, según {publisher}.",
+    "invalidPercent": "Escribí un porcentaje, por ejemplo {example}.",
+    "invalidAmount": "Escribí un monto, por ejemplo {example}.",
+    "result": "Podrías tener, el {date}",
+    "inTodaysMoney": "en dinero de hoy",
+    "chart": "Patrimonio neto estimado, mes a mes",
+    "sources": "De dónde sale",
+    "sourceParts": {
+      "today": "Lo que tenés hoy",
+      "savings": "Lo que agregás",
+      "depositInterest": "Intereses de tus depósitos y bonos",
+      "growth": "Rendimiento que supusiste",
+      "property": "Cambio de tus bienes"
+    },
+    "byDate": "Paso a paso",
+    "date": "Fecha",
+    "amount": "Estimado",
+    "todaysMoney": "En dinero de hoy",
+    "notes": {
+      "deposits": "Tus depósitos y bonos con condiciones pagan en sus fechas. Lo que cobrás pasa a rendir lo que supusiste, también al vencer: no los renovamos solos.",
+      "fixed": "Las deudas, y lo que te deben por una quiebra o de pagos atrasados, quedan como están.",
+      "rates": "Usa los tipos de cambio de hoy para todas las fechas.",
+      "taxes": "No descuenta impuestos."
+    }
   }
 }

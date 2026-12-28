@@ -18,6 +18,8 @@ export type NetWorthChartPoint = {
   readonly formatted: string;
   /** What's missing or approximate that day, if anything. */
   readonly note: string | undefined;
+  /** Something else worth showing about a normal point. */
+  readonly detail?: string | undefined;
 };
 
 type NetWorthChartProps = {
@@ -67,8 +69,12 @@ export function NetWorthChart({ points, label, hiddenAmount }: NetWorthChartProp
                   <div className="font-semibold tabular-nums">
                     {isPrivate ? hiddenAmount : point.formatted}
                   </div>
-                  {point.note === undefined ? null : (
-                    <div className="text-meta text-muted-foreground">{point.note}</div>
+                  {[point.note, point.detail].map((text) =>
+                    text === undefined ? null : (
+                      <div key={text} className="text-meta text-muted-foreground">
+                        {text}
+                      </div>
+                    ),
                   )}
                 </div>
               );

@@ -229,6 +229,7 @@ export default async function HomePage() {
               { href: "/breakdown", label: t("breakdown.view") },
               { href: "/income", label: t("income.view") },
               { href: "/performance", label: t("performance.view") },
+              { href: "/projection", label: t("projection.view") },
             ].map(({ href, label }) => (
               <li key={href}>
                 <Link href={href} className="text-brand-foreground underline-offset-4 hover:underline">

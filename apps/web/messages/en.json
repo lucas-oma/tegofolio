@@ -1613,5 +1613,50 @@
     "loaded": "Done: we loaded “{name}”. You can open it now.",
     "missing": "Missing: {names}.",
     "full": "You have {count} households, the most you can have. To load a copy, delete one first."
+  },
+  "projection": {
+    "title": "Projection",
+    "view": "See projection",
+    "lead": "What you could have later on, based on what you assume. It's an estimate, not a promise or advice.",
+    "empty": "Once you add your accounts and property, you'll see here what you could have later on.",
+    "missingRate": "The exchange rate for {currencies} is missing, so not everything can be added up.",
+    "addRate": "Add exchange rate",
+    "missingValue": "Not counted, because their value isn't known: {products}.",
+    "horizon": "Until when",
+    "years": "{count, plural, one {# year} other {# years}}",
+    "assumptions": "What you assume",
+    "emptyIsZero": "Anything you leave empty counts as zero. What you type never leaves your device and isn't saved.",
+    "return": "Yearly return (%)",
+    "returnHint": "Of everything that isn't a deposit or bond with terms, or property: {amount} today. If you have different things, enter an average.",
+    "saving": "What you add each month, in {currency}",
+    "savingHint": "It's added at the end of each month and earns the same.",
+    "property": "Yearly change of your property (%)",
+    "propertyHint": "Property and valuables: {amount} today. It can be negative.",
+    "inflation": "Yearly inflation (%)",
+    "inflationHint": "To see the result in today's money.",
+    "inflationFact": "In the 12 months to {month} it was {rate}, according to {publisher}.",
+    "invalidPercent": "Enter a percentage, for example {example}.",
+    "invalidAmount": "Enter an amount, for example {example}.",
+    "result": "You could have, on {date}",
+    "inTodaysMoney": "in today's money",
+    "chart": "Estimated net worth, month by month",
+    "sources": "Where it comes from",
+    "sourceParts": {
+      "today": "What you have today",
+      "savings": "What you add",
+      "depositInterest": "Interest from your deposits and bonds",
+      "growth": "The return you assumed",
+      "property": "Change of your property"
+    },
+    "byDate": "Step by step",
+    "date": "Date",
+    "amount": "Estimate",
+    "todaysMoney": "In today's money",
+    "notes": {
+      "deposits": "Your deposits and bonds with terms pay on their dates. What you're paid then earns the return you assumed, also at maturity: we don't renew them for you.",
+      "fixed": "Debts, and what you're owed after a failure or from late payments, stay as they are.",
+      "rates": "It uses today's exchange rates for every date.",
+      "taxes": "It doesn't take off taxes."
+    }
   }
 }

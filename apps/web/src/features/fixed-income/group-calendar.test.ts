@@ -34,6 +34,7 @@ function payment(
     depositName: "CDA",
     kind: options.kind ?? "coupon",
     dueDate: d(dueDate),
+    unadjustedDate: d(dueDate),
     amount: createMoney(amount, currency(options.currency ?? "PYG")),
     status: options.status ?? "expected",
   };

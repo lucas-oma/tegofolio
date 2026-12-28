@@ -55,6 +55,7 @@ const CLIENT_NAMESPACES = [
   "owners",
   "ownCoverage",
   "products",
+  "projection",
   "ranges",
   "resolutions",
   "settlement",
