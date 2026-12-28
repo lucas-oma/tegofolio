@@ -109,7 +109,17 @@ New tables go in the full copy (ADR-0040), with a new version that still loads o
   of a household at a time. Loading a full copy checks it too.
 - Progress is never stored. It uses today's net worth values: the household's part, at today's exchange rates, without
   subtracting debts. Money at a failed institution doesn't count, and the page names it.
-- What to save each month is what's missing divided by the whole months left. It counts no future interest, so it may be
-  more than what's needed.
+- What to save each month is what's missing divided by the whole months left. A goal can have an expected yearly return
+  (migration 0019), typed by the person and never suggested. The monthly amount then counts what the money there and each
+  saving would earn. Progress never counts it.
 - Accounts that only hold property can't be chosen. Deleting an account takes it out of its goals.
-- The full copy is now version 2. Version 1 copies load without goals.
+- The full copy is now version 3. Version 1 copies load without goals, and version 2 ones without their returns.
+
+**4.4 (retirement calculator):**
+
+- A page of its own, `/retirement`. What's needed is yearly spending minus other income, divided by the withdrawal rate,
+  all typed and in today's money. Nothing is filled in or suggested.
+- When it's reached comes from the same projection as 4.1, up to 50 years ahead: deposits with their real payments, one
+  return for the rest. With inflation, both sides are compared in today's money.
+- Property isn't counted, because a home isn't spent. Debts are subtracted.
+- It doesn't say how long the money lasts; that's step 4.5. The page says so.
