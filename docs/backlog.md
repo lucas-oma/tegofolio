@@ -8,14 +8,7 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
 
 - **Context:** Outside contributors keep the copyright on the code they send. Without a CLA, we only get
   AGPL rights to it, which blocks private cloud modules and commercial licenses for any code they wrote.
-- **To decide:**
-  - Do we accept outside code contributions (e.g. community jurisdiction packs)? Or do we accept only
-    issues and data (rules + sources) and write the code ourselves?
-  - If we accept code: who receives the rights, the owner personally (with a clause allowing transfer to
-    a future company) or a company?
-- **If yes:** base `CLA.md` on the Apache Individual CLA, install CLA Assistant on the repo, and have a
-  lawyer review `CLA.md` and `TRADEMARKS.md` before merging the first outside PR.
-- **If no:** state in `CONTRIBUTING.md` that we accept issues and data, not code. No CLA needed.
+- **Decided** (owner, 2026-12-28): there is one, and it comes first when going online. Plan in ADR-0043, section 1.
 
 ## Later
 
@@ -85,9 +78,7 @@ Open decisions and deferred items. Move an item to an ADR (`docs/adr/`) or an is
   held), and the failure simulator should show a possible delay for those.
 
 - **Cloud deploy (was Phase 0 step 9; moved 2026-11-16, and again 2026-12-26):** the last step, once phases 3 and 4 are
-  done (owner's decision). Until then Tego runs locally. Needs: a Supabase
-  project (São Paulo, Postgres only), a Vercel project from the repo (root `apps/web`), environment
-  variables per `.env.example`, and decisions on custom domain and preview environments.
+  done (owner's decision). Until then Tego runs locally. Plan in ADR-0043.
 
 - **User-defined coverages (Phase 2, ADR-0007):** households define their own coverage with the scheme
   rule format, assign it to accounts or institutions, and see it separately from official coverage.
