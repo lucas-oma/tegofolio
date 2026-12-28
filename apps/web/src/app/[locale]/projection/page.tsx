@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { parseCurrencyCode } from "@tego/core";
-import { Card } from "@tego/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { AppShell } from "../../../components/shell/app-shell";
@@ -8,6 +7,7 @@ import { getServerEnv } from "../../../env";
 import { createCalendarRepository } from "../../../features/fixed-income/calendar-repository";
 import { createCoverageDependencies } from "../../../features/insurance-coverage/create-coverage-dependencies";
 import { ProjectionCalculator } from "../../../features/projection/components/projection-calculator";
+import { ProjectionStartView } from "../../../features/projection/components/projection-start-view";
 import { describeRecentInflation } from "../../../features/projection/describe-inflation";
 import { PROJECTION_YEARS } from "../../../features/projection/projection-data";
 import { getProjectionStart } from "../../../features/projection/projection-service";
@@ -36,6 +36,7 @@ export default async function ProjectionPage() {
     calendar: createCalendarRepository(db),
     baseCurrency: baseCurrency.value,
   });
+  const inflationFact = await describeRecentInflation(baseCurrency.value, asOf);
   const t = await getTranslations();
 
   return (
@@ -52,36 +53,18 @@ export default async function ProjectionPage() {
         >
           {t("rollovers.view")}
         </Link>
+        <Link
+          href="/retirement"
+          className="self-start text-sm text-brand-foreground underline-offset-4 hover:underline"
+        >
+          {t("retirement.view")}
+        </Link>
       </header>
-      {start.status === "empty" ? (
-        <Card className="bg-brand-soft shadow-none">
-          <p>{t("projection.empty")}</p>
-        </Card>
-      ) : start.status === "missing_fx_rate" ? (
-        <Card className="flex flex-col items-start gap-2 bg-uncovered-soft shadow-none">
-          <p className="text-uncovered-foreground">
-            {t("projection.missingRate", { currencies: start.currencies.join(", ") })}
-          </p>
-          <Link href="/" className="text-sm text-brand-foreground underline-offset-4 hover:underline">
-            {t("projection.addRate")}
-          </Link>
-        </Card>
-      ) : (
-        <>
-          {start.leftOut.length === 0 ? null : (
-            <Card className="mb-8 bg-uncovered-soft shadow-none">
-              <p className="text-uncovered-foreground">
-                {t("projection.missingValue", { products: start.leftOut.join(", ") })}
-              </p>
-            </Card>
-          )}
-          <ProjectionCalculator
-            data={start.data}
-            years={PROJECTION_YEARS}
-            inflationFact={await describeRecentInflation(baseCurrency.value, asOf)}
-          />
-        </>
-      )}
+      <ProjectionStartView start={start}>
+        {(data) => (
+          <ProjectionCalculator data={data} years={PROJECTION_YEARS} inflationFact={inflationFact} />
+        )}
+      </ProjectionStartView>
     </AppShell>
   );
 }

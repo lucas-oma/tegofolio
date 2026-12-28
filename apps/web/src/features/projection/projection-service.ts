@@ -25,7 +25,7 @@ import { getNetWorth } from "../net-worth/net-worth-service";
 import { PROJECTION_YEARS, type ProjectionData } from "./projection-data";
 import { loadDepositSchedules, toSentAmount, toSentMonths } from "./scheduled-deposits";
 
-const MAX_MONTHS = Math.max(...PROJECTION_YEARS) * 12;
+const MAX_YEARS = Math.max(...PROJECTION_YEARS);
 
 export type ProjectionStart =
   | { readonly status: "empty" }
@@ -47,6 +47,7 @@ export async function getProjectionStart(
     readonly calendar: CalendarRepository;
     readonly baseCurrency: CurrencyCode;
   },
+  years: number = MAX_YEARS,
 ): Promise<ProjectionStart> {
   const { tenantId } = context;
   const { asOf, baseCurrency } = dependencies;
@@ -122,7 +123,7 @@ export async function getProjectionStart(
       growing: toSentAmount(growing),
       property: toSentAmount(property),
       fixed: toSentAmount(fixed),
-      months: toSentMonths(planScheduledMoney({ holdings: scheduled, asOf, months: MAX_MONTHS })),
+      months: toSentMonths(planScheduledMoney({ holdings: scheduled, asOf, months: years * 12 })),
     },
   };
 }

@@ -4,6 +4,9 @@ import { Decimal, type CurrencyCode, type IsoDate, type ScheduledMonth } from "@
 /** How far ahead a projection can go. */
 export const PROJECTION_YEARS = [1, 5, 10, 20, 30] as const;
 
+/** How far ahead retirement is looked for. */
+export const RETIREMENT_YEARS = 50;
+
 /** A month of `planScheduledMoney`, as sent to the browser. Plain decimals. */
 export type ScheduledMonthData = {
   readonly date: IsoDate;

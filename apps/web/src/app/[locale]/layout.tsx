@@ -59,6 +59,7 @@ const CLIENT_NAMESPACES = [
   "projection",
   "ranges",
   "resolutions",
+  "retirement",
   "rollovers",
   "settlement",
   "shell",
