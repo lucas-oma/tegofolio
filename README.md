@@ -32,10 +32,10 @@ helps you plan: projected net worth, goals and retirement.
 Requirements: Docker with Compose.
 
 ```sh
-git clone <this repository> tegofolio && cd tegofolio
+git clone https://github.com/lucas-oma/tegofolio.git && cd tegofolio
 cp docker/.env.example docker/.env
 # Edit docker/.env: replace POSTGRES_PASSWORD, BETTER_AUTH_SECRET and CRON_SECRET
-# (generate each with: openssl rand -base64 32)
+# (generate each with: openssl rand -hex 32)
 docker compose -f docker/docker-compose.yml up -d --build --wait
 ```
 
