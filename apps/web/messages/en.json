@@ -1589,6 +1589,29 @@
     "created": "Created on {date}",
     "lastOpened": "Last chosen on {date}",
     "current": "Household: {name}",
-    "change": "Change household"
+    "change": "Change household",
+    "delete": "Delete household",
+    "deleteLead": "It deletes everything in “{name}”, with its history and its keys. It can't be undone.",
+    "deleteCopyFirst": "First, download a copy in case you need it:",
+    "deleteName": "Type the household's name",
+    "password": "Your password",
+    "deleteConfirm": "Delete forever"
+  },
+  "householdCopy": {
+    "title": "Full copy",
+    "lead": "One file with everything in your household: accounts, products, history, own coverage and settings. Use it as a backup, or to move to another Tego installation.",
+    "careful": "It has names and amounts, and it isn't encrypted: keep it somewhere safe. It has no passwords or keys.",
+    "shared": "Automatic prices and official exchange rates aren't in the copy: each installation gets them again.",
+    "download": "Download copy",
+    "downloadNamed": "Download a copy of {name}",
+    "goToLoad": "Load a copy",
+    "loadTitle": "Load a copy",
+    "loadLead": "It creates a new household with what's in the file. Your other households don't change.",
+    "file": "Choose the copy's file",
+    "load": "Load as a new household",
+    "loading": "Checking and loading…",
+    "loaded": "Done: we loaded “{name}”. You can open it now.",
+    "missing": "Missing: {names}.",
+    "full": "You have {count} households, the most you can have. To load a copy, delete one first."
   }
 }

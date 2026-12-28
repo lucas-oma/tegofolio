@@ -16,8 +16,6 @@ import {
 export const COPY_FORMAT = "tego-household-copy";
 /** Goes up when what a copy has changes; `parseCopy` then says how older ones are read. */
 export const COPY_VERSION = 1;
-/** The largest file that can be loaded. */
-export const MAX_COPY_BYTES = 20_000_000;
 /** Far more than a household uses; each one is looked up. */
 const MAX_SHARED = 1_000;
 
@@ -125,7 +123,9 @@ function hasValidIds(copy: HouseholdCopy): boolean {
     (COPY_COLUMNS.get(name) ?? [])
       .filter(({ references }) => references !== undefined && !REFERENCES_BY_KEY.has(references))
       .every(({ key, references = "" }) =>
-        rows.every((row) => row[key] === null || ids.get(references)?.set.has(String(row[key])) === true),
+        rows.every(({ [key]: id }) => {
+          return id === null || (typeof id === "string" && ids.get(references)?.set.has(id) === true);
+        }),
       ),
   );
 }

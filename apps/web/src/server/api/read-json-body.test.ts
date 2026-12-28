@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
-import { MAX_BODY_BYTES, readJsonBody } from "./read-json-body";
+import { MAX_BODY_BYTES, readBodyText, readJsonBody } from "./read-json-body";
 
 const post = (body?: BodyInit) =>
   new Request("https://tego.example", { method: "POST", ...(body === undefined ? {} : { body }) });
@@ -32,5 +32,18 @@ describe("readJsonBody", () => {
     } as RequestInit);
     expect((await readJsonBody(request)).ok).toBe(false);
     expect(chunks).toBeLessThan(MAX_BODY_BYTES / 1000 + 5);
+  });
+});
+
+describe("readBodyText", () => {
+  it("stops at its limit, whether or not the size was announced", async () => {
+    expect(await readBodyText(post("12345"), 5)).toEqual({ text: "12345" });
+    expect(await readBodyText(post("123456"), 5)).toBe("too_large");
+    const announced = new Request("http://localhost", {
+      method: "POST",
+      headers: { "content-length": "6" },
+      body: "1",
+    });
+    expect(await readBodyText(announced, 5)).toBe("too_large");
   });
 });

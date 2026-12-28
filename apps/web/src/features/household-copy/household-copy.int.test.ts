@@ -150,7 +150,7 @@ type File = z.infer<typeof fileSchema>;
 /** Changes a file the way someone who knows the format would: with a checksum that matches. */
 function alter(text: string, change: (file: File) => void): string {
   const { checksum: _checksum, ...file } = fileSchema.parse(JSON.parse(text));
-  change(file as File);
+  change(file);
   return JSON.stringify({ ...file, checksum: calculateJsonHash(file) });
 }
 
@@ -279,7 +279,7 @@ describe("a full copy (ADR-0040 §4)", () => {
     expect(stages.map(({ resolutionEventId }) => resolutionEventId)).toEqual([failure.id]);
 
     const elsewhere = alter(text, (file) => {
-      file["shared"] = JSON.parse(
+      file.shared = JSON.parse(
         JSON.stringify(file.shared).replace("2026-12-01", "2026-12-02"),
       ) as File["shared"];
     });

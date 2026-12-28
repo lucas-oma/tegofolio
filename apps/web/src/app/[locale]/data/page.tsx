@@ -23,6 +23,7 @@ export default async function DataPage() {
   }
   const t = await getTranslations("dataTransfer");
   const tApiKeys = await getTranslations("apiKeys");
+  const tCopy = await getTranslations("householdCopy");
   const tHouseholds = await getTranslations("households");
 
   return (
@@ -59,6 +60,30 @@ export default async function DataPage() {
             </Card>
           ))}
         </div>
+      </section>
+
+      <section className="mt-10">
+        <Card className="flex flex-col items-start gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="font-serif text-insight font-medium">{tCopy("title")}</h2>
+            <p className="text-meta text-muted-foreground">{tCopy("lead")}</p>
+          </div>
+          <p className="text-sm">{tCopy("careful")}</p>
+          <p className="text-meta text-muted-foreground">{tCopy("shared")}</p>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={`/api/household-copies/${context.value.tenantId}`}
+              download
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              <Download strokeWidth={1.5} aria-hidden="true" />
+              {tCopy("download")}
+            </a>
+            <Link href="/data/households" className={buttonVariants({ variant: "outline" })}>
+              {tCopy("goToLoad")}
+            </Link>
+          </div>
+        </Card>
       </section>
 
       <section className="mt-10">

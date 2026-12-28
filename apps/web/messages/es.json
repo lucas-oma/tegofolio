@@ -1589,6 +1589,29 @@
     "created": "Creado el {date}",
     "lastOpened": "Elegido por última vez el {date}",
     "current": "Hogar: {name}",
-    "change": "Cambiar de hogar"
+    "change": "Cambiar de hogar",
+    "delete": "Eliminar hogar",
+    "deleteLead": "Se borra todo lo que hay en «{name}», con su historial y sus claves. No se puede deshacer.",
+    "deleteCopyFirst": "Antes, descargá una copia por si la necesitás:",
+    "deleteName": "Escribí el nombre del hogar",
+    "password": "Tu contraseña",
+    "deleteConfirm": "Eliminar para siempre"
+  },
+  "householdCopy": {
+    "title": "Copia completa",
+    "lead": "Un archivo con todo lo de tu hogar: cuentas, productos, historial, cobertura propia y configuración. Sirve de respaldo o para pasarte a otra instalación de Tego.",
+    "careful": "Tiene nombres y montos, y no está cifrado: guardalo en un lugar seguro. No incluye contraseñas ni claves.",
+    "shared": "Los precios automáticos y las cotizaciones oficiales no van en la copia: cada instalación los busca de nuevo.",
+    "download": "Descargar copia",
+    "downloadNamed": "Descargar copia de {name}",
+    "goToLoad": "Cargar una copia",
+    "loadTitle": "Cargar una copia",
+    "loadLead": "Se crea un hogar nuevo con lo que hay en el archivo. Tus otros hogares no cambian.",
+    "file": "Elegí el archivo de la copia",
+    "load": "Cargar como hogar nuevo",
+    "loading": "Revisando y cargando…",
+    "loaded": "Listo: cargamos «{name}». Ya podés abrirlo.",
+    "missing": "Falta: {names}.",
+    "full": "Tenés {count} hogares, que es el máximo. Para cargar una copia, primero eliminá uno."
   }
 }

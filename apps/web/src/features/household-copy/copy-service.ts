@@ -9,10 +9,10 @@ import { type AppError } from "../../server/domain-error-mapping";
 import { type TenantContext } from "../../server/tenant-context";
 import { createAlertRepository } from "../alerts/alert-repository";
 import { refreshAlerts } from "../alerts/alert-service";
-import { calculateReturnsByCurrency } from "../fixed-income/returns-service";
 import { createReturnsRepository } from "../fixed-income/returns-repository";
-import { createHouseholdRepository } from "../households/household-repository";
+import { calculateReturnsByCurrency } from "../fixed-income/returns-service";
 import { MAX_HOUSEHOLDS } from "../households/household-limits";
+import { createHouseholdRepository } from "../households/household-repository";
 import { type CoverageDependencies } from "../insurance-coverage/coverage-service";
 import { createCoverageDependencies } from "../insurance-coverage/create-coverage-dependencies";
 import { listStoppedDeposits } from "../resolutions/claim-payment-service";
@@ -110,17 +110,28 @@ function readInTurn(dependencies: CoverageDependencies): CoverageDependencies {
     ...dependencies,
     balances: {
       ...balances,
-      listPositionsWithLatestBalance: inTurn(balances.listPositionsWithLatestBalance),
+      listPositionsWithLatestBalance: inTurn((tenantId: TenantId, day?: IsoDate) =>
+        balances.listPositionsWithLatestBalance(tenantId, day),
+      ),
     },
     coverage: {
       ...coverage,
-      listAccounts: inTurn(coverage.listAccounts),
-      listInstitutions: inTurn(coverage.listInstitutions),
+      listAccounts: inTurn((tenantId: TenantId) => coverage.listAccounts(tenantId)),
+      listInstitutions: inTurn((tenantId: TenantId) => coverage.listInstitutions(tenantId)),
     },
-    owners: { ...owners, listAccountOwners: inTurn(owners.listAccountOwners) },
-    coverageDetails: { ...coverageDetails, listExclusions: inTurn(coverageDetails.listExclusions) },
-    ownCoverages: { ...ownCoverages, listOwnCoverages: inTurn(ownCoverages.listOwnCoverages) },
-    loadRules: inTurn(loadRules),
+    owners: {
+      ...owners,
+      listAccountOwners: inTurn((tenantId: TenantId) => owners.listAccountOwners(tenantId)),
+    },
+    coverageDetails: {
+      ...coverageDetails,
+      listExclusions: inTurn((tenantId: TenantId) => coverageDetails.listExclusions(tenantId)),
+    },
+    ownCoverages: {
+      ...ownCoverages,
+      listOwnCoverages: inTurn((tenantId: TenantId) => ownCoverages.listOwnCoverages(tenantId)),
+    },
+    loadRules: inTurn(() => loadRules()),
   };
 }
 
