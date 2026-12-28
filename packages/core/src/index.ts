@@ -333,3 +333,13 @@ export {
   type GrowthPoint,
   type PriceRisk,
 } from "./price-risk";
+export {
+  planScheduledMoney,
+  projectNetWorth,
+  type Projection,
+  type ProjectionAssumptions,
+  type ProjectionPoint,
+  type ProjectionSources,
+  type ScheduledHolding,
+  type ScheduledMonth,
+} from "./projection";
