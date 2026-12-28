@@ -1,28 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { parseEntityId, parseIsoDate, type TenantId } from "@tego/core";
+import { parseEntityId, type TenantId } from "@tego/core";
 import {
-  accounts,
   activities,
-  alerts,
-  alertSettings,
   apiKeys,
   auditEvents,
   authSessions,
   createDatabaseConnection,
-  depositorExclusions,
-  fxRates,
-  householdMembers,
-  householdSchemeAssignments,
-  householdSchemes,
-  importTemplates,
-  institutions,
-  institutionStatusEvents,
-  instruments,
-  positions,
-  prices,
-  resolutionEvents,
-  resolutionExchangeRates,
-  resolutionPayoutStages,
   tenantMembers,
   tenants,
   type DatabaseConnection,
@@ -30,16 +13,16 @@ import {
 import { runMigrations, seedReferenceData } from "@tego/db/tooling";
 import { loadJurisdictionRegistry } from "@tego/jurisdictions-loader";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { resolveApiReader } from "../../server/api/resolve-api-context";
 import { createAuth, type Auth } from "../../server/auth/create-auth";
 import { resolveTenantContext, type TenantContext } from "../../server/tenant-context";
+import { fillHousehold } from "../../test-support/fill-household";
 import { createApiKey } from "../api-keys/api-key-service";
 import { createExampleRepository } from "../example-household/example-repository";
-import { openExample } from "../example-household/example-service";
 import { createHouseholdRepository } from "./household-repository";
 import { deleteHousehold, findHouseholdToName, openHousehold } from "./household-service";
 
@@ -244,135 +227,15 @@ async function countRows(tenantId: TenantId): Promise<Map<string, number>> {
   return counts;
 }
 
-/** A real household with something in every table: the example's data, and what the example doesn't have. */
-async function fillHousehold(person: Person): Promise<TenantId> {
-  const { db } = connection;
-  const asOf = parseIsoDate("2026-12-26");
-  if (!asOf.ok) throw new Error("date");
-  const opened = await openExample(
-    person.context,
-    {
-      jurisdictionCode: "py",
-      language: "en",
-      asOf: asOf.value,
-      getLabels: (institution) => ({
-        accountName: `Claims: ${institution}`,
-        insuredClaim: "Insured",
-        uncoveredClaim: "Uncovered",
-      }),
-    },
-    db,
-  );
-  if (!opened.ok) throw new Error(opened.error.code);
-  const { tenantId } = opened.value;
-  await db.update(tenants).set({ isExample: false, name: "Full" }).where(eq(tenants.id, tenantId));
-
-  const first = <Row>(rows: readonly Row[]): Row => {
-    const [row] = rows;
-    if (row === undefined) throw new Error("nothing to fill with");
-    return row;
-  };
-  const date = "2026-12-01";
-  const member = first(
-    await db.select().from(householdMembers).where(eq(householdMembers.tenantId, tenantId)),
-  );
-  const account = first(
-    await db
-      .select()
-      .from(accounts)
-      .where(and(eq(accounts.tenantId, tenantId), isNotNull(accounts.institutionId))),
-  );
-  const instrument = first(await db.select().from(instruments).where(eq(instruments.tenantId, tenantId)));
-  const position = first(await db.select().from(positions).where(eq(positions.tenantId, tenantId)));
-  const institution = first(
-    await db
-      .insert(institutions)
-      .values({ origin: "user", tenantId, jurisdictionCode: "py", name: "Mine", type: "bank" })
-      .returning(),
-  );
-  // An account and a failure at an institution of its own, taken over by another of its own.
-  await db.insert(accounts).values({ ...account, id: uuidv7(), name: "Own", institutionId: institution.id });
-  const status = first(
-    await db
-      .insert(institutionStatusEvents)
-      .values({ tenantId, institutionId: institution.id, status: "in_resolution", effectiveDate: date })
-      .returning(),
-  );
-  const failure = first(
-    await db
-      .insert(resolutionEvents)
-      .values({ tenantId, statusEventId: status.id, acquirerInstitutionId: institution.id })
-      .returning(),
-  );
-  const currencies = { base: "USD", quote: "PYG", rate: "7000" };
-  await db.insert(resolutionExchangeRates).values({ tenantId, resolutionEventId: failure.id, ...currencies });
-  await db.insert(resolutionPayoutStages).values({
-    tenantId,
-    resolutionEventId: failure.id,
-    payableOn: date,
-    cumulativeCeiling: "1000",
-    currency: "PYG",
-  });
-  const scheme = first(
-    await db
-      .insert(householdSchemes)
-      .values({
-        tenantId,
-        name: "Policy",
-        guarantorInstitutionId: institution.id,
-        currency: "PYG",
-        effectiveFrom: date,
-        rules: {},
-        rulesHash: "hash",
-      })
-      .returning(),
-  );
-  await db.insert(householdSchemeAssignments).values([
-    { tenantId, householdSchemeId: scheme.id, institutionId: institution.id },
-    { tenantId, householdSchemeId: scheme.id, accountId: account.id },
-  ]);
-  await db.insert(depositorExclusions).values({
-    tenantId,
-    householdMemberId: member.id,
-    institutionId: institution.id,
-    exclusion: "related_parties",
-  });
-  await db
-    .insert(fxRates)
-    .values({ origin: "manual", source: "manual", tenantId, rateDate: date, ...currencies })
-    .onConflictDoNothing();
-  await db
-    .insert(prices)
-    .values({
-      origin: "manual",
-      source: "manual",
-      tenantId,
-      instrumentId: instrument.id,
-      priceDate: date,
-      price: "1",
-      currency: "PYG",
-    })
-    .onConflictDoNothing();
-  await db.insert(alerts).values({
-    tenantId,
-    rule: "institution_concentration",
-    dedupeKey: "test",
-    institutionId: institution.id,
-    householdMemberId: member.id,
-    positionId: position.id,
-    openedOn: date,
-  });
-  await db.insert(alertSettings).values({ tenantId }).onConflictDoNothing();
-  await db.insert(importTemplates).values({ tenantId, name: "Bank", kind: "deposits", mapping: {} });
-  return tenantId;
-}
+const fill = async ({ context }: Person): Promise<TenantId> =>
+  (await fillHousehold(connection.db, context)).tenantId;
 
 describe("deleting a household (ADR-0040 §5)", () => {
   it("removes everything in it, its keys included, and touches no other household", async () => {
     const { db } = connection;
     const ana = await signUp();
     const bruno = await signUp();
-    const [tenantId, untouched] = [await fillHousehold(ana), await fillHousehold(bruno)];
+    const [tenantId, untouched] = [await fill(ana), await fill(bruno)];
     const before = await countRows(tenantId);
     // A new table has to be added to `fillHousehold`, or this wouldn't prove it's emptied.
     expect([...before].filter(([, count]) => count === 0)).toEqual([]);

@@ -64,6 +64,11 @@ export type AppErrorCode =
   | "wrong_password"
   | "household_name_mismatch"
   | "last_household"
+  | "too_many_households"
+  | "copy_invalid"
+  | "copy_too_large"
+  | "copy_too_new"
+  | "copy_needs_references"
   | "too_many_api_keys"
   | "api_key_read_only"
   | "idempotency_key_reused"
@@ -114,6 +119,8 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "automatic_prices_off":
     case "too_many_api_keys":
     case "last_household":
+    case "too_many_households":
+    case "copy_needs_references":
     case "idempotency_key_reused":
     case "product_valued_from_terms":
       return 409;
@@ -122,6 +129,8 @@ export function toHttpStatus(code: AppErrorCode): number {
     case "invalid_terms":
     case "wrong_password":
     case "household_name_mismatch":
+    case "copy_invalid":
+    case "copy_too_new":
     case "currency_mismatch":
     case "receipt_in_future":
     case "not_matured":
@@ -156,6 +165,8 @@ export function toHttpStatus(code: AppErrorCode): number {
       return 409;
     case "weak_password":
       return 422;
+    case "copy_too_large":
+      return 413;
     case "rate_limited":
       return 429;
     case "unexpected":
