@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
-import { createSeededRandom } from "./random";
+import { createSeededRandom, drawNormal } from "./random";
 
 describe("createSeededRandom", () => {
   it("produces the same sequence for the same seed", () => {
@@ -35,5 +35,17 @@ describe("createSeededRandom", () => {
 
   it("rejects non-integer seeds", () => {
     expect(() => createSeededRandom(1.5)).toThrow();
+  });
+});
+
+describe("drawNormal", () => {
+  it("has mean 0, deviation 1, and 68% of its numbers within one deviation", () => {
+    const random = createSeededRandom(1);
+    const values = Array.from({ length: 500_000 }, () => drawNormal(random));
+    const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+    const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length;
+    expect(mean).toBeCloseTo(0, 1);
+    expect(variance).toBeCloseTo(1, 1);
+    expect(values.filter((value) => Math.abs(value) < 1).length / values.length).toBeCloseTo(0.683, 2);
   });
 });

@@ -53,3 +53,10 @@ export function createSeededRandom(seed: number): RandomSource {
     },
   };
 }
+
+/** A number from the normal distribution with mean 0 and deviation 1 (Box–Muller). */
+export function drawNormal(random: RandomSource): number {
+  // 1 − x is never zero, whose logarithm doesn't exist.
+  const distance = Math.sqrt(-2 * Math.log(1 - random.nextFloat()));
+  return distance * Math.cos(2 * Math.PI * random.nextFloat());
+}
