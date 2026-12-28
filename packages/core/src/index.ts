@@ -344,3 +344,4 @@ export {
   type ScheduledMonth,
 } from "./projection";
 export { simulateRollovers, type RolloverSimulation, type RolloverSources } from "./rollover-simulation";
+export { calculateGoalProgress, type GoalProgress } from "./goal-progress";
