@@ -1765,5 +1765,63 @@
       "property": "No cuenta tus inmuebles ni objetos de valor, porque no se gastan. Las deudas sí se restan.",
       "taxes": "No descuenta impuestos, tampoco sobre lo que saques."
     }
+  },
+  "retirementPlan": {
+    "title": "Simulador de jubilación",
+    "view": "Simular con años buenos y malos",
+    "back": "Volver a jubilación",
+    "lead": "Prueba tu plan en 1.000 futuros posibles, con años buenos y malos, y te dice en cuántos te alcanza el dinero. Es una estimación, no una promesa ni un consejo.",
+    "plan": "Tu plan",
+    "submit": "Guardar y simular",
+    "saved": "El plan se guarda en tu hogar. Las tasas y los montos que dejes vacíos cuentan como cero.",
+    "invalid": "Revisá los datos: los años van con cuatro cifras, el último no puede ser anterior a este año ni al año en que dejás de trabajar, y el gasto tiene que ser mayor que cero.",
+    "over": "El último año de tu plan ya pasó. Poné años nuevos para volver a simular.",
+    "fields": {
+      "retirementYear": "Año en que dejás de trabajar",
+      "lastYear": "Último año que tiene que alcanzar",
+      "yearlySpending": "Cuánto gastarías por año, en {currency}",
+      "yearlyIncome": "Otros ingresos por año, en {currency}",
+      "monthlySaving": "Cuánto agregás por mes, en {currency}",
+      "annualReturn": "Rendimiento anual promedio (%)",
+      "annualVolatility": "Cuánto varía el rendimiento (%)",
+      "inflation": "Inflación anual (%)"
+    },
+    "hints": {
+      "retirementYear": "Si ya dejaste, poné el año en que fue.",
+      "lastYear": "Por ejemplo, cuando cumplirías 95 años.",
+      "yearlySpending": "En dinero de hoy.",
+      "yearlyIncome": "Desde que dejás de trabajar. Por ejemplo, una jubilación, en dinero de hoy.",
+      "monthlySaving": "Hasta que dejes de trabajar. Es el mismo monto siempre.",
+      "annualReturn": "De lo que no es un depósito o bono con condiciones.",
+      "annualVolatility": "Cuánto se aleja un año normal del promedio. Más alto es más incierto; en cero, todos los años son iguales.",
+      "inflation": "Lo que gastás sube con los precios."
+    },
+    "volatilityExample": "Con eso, unos dos de cada tres años rendirían entre {low} y {high}.",
+    "result": "¿Alcanza hasta {year}?",
+    "lasts": "Te alcanza en {count} de {runs} futuros",
+    "runsOut": "En los demás, lo típico es que el dinero se acabe alrededor de {year}.",
+    "chart": "Tu dinero estimado por año, en dinero de hoy: caso malo, del medio y bueno",
+    "stopWorking": "Dejás de trabajar",
+    "cases": {
+      "low": "Malo",
+      "middle": "Medio",
+      "high": "Bueno"
+    },
+    "legend": {
+      "middle": "Caso del medio",
+      "range": "Entre el caso malo y el bueno"
+    },
+    "byYear": "Año por año",
+    "year": "Año",
+    "delete": "Eliminar plan",
+    "deleteHint": "Se elimina el plan. Tus cuentas y tu dinero no cambian.",
+    "deleteSubmit": "Sí, eliminar plan",
+    "notes": {
+      "futures": "En dinero de hoy. En el caso malo, solo 1 de cada 10 futuros termina peor; en el bueno, solo 1 de cada 10 termina mejor.",
+      "deposits": "Tus depósitos y bonos con condiciones pagan lo pactado en sus fechas, sin sorpresas. Lo que cobrás pasa a tener años buenos y malos.",
+      "yearly": "Calcula de a un año: lo que gastás sale al empezar cada año, y lo que agregás o cobrás entra al terminar.",
+      "property": "No cuenta tus inmuebles ni objetos de valor. Las deudas se restan.",
+      "taxes": "No descuenta impuestos y usa los tipos de cambio de hoy. Los años reales pueden ser peores que los simulados."
+    }
   }
 }

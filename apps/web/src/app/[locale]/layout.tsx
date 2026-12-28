@@ -60,6 +60,7 @@ const CLIENT_NAMESPACES = [
   "ranges",
   "resolutions",
   "retirement",
+  "retirementPlan",
   "rollovers",
   "settlement",
   "shell",

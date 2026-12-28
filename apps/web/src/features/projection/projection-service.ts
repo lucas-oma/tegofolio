@@ -27,6 +27,11 @@ import { loadDepositSchedules, toSentAmount, toSentMonths } from "./scheduled-de
 
 const MAX_YEARS = Math.max(...PROJECTION_YEARS);
 
+export type ProjectionDependencies = CoverageDependencies & {
+  readonly calendar: CalendarRepository;
+  readonly baseCurrency: CurrencyCode;
+};
+
 export type ProjectionStart =
   | { readonly status: "empty" }
   | { readonly status: "missing_fx_rate"; readonly currencies: readonly string[] }
@@ -43,10 +48,7 @@ export type ProjectionStart =
  */
 export async function getProjectionStart(
   context: TenantContext,
-  dependencies: CoverageDependencies & {
-    readonly calendar: CalendarRepository;
-    readonly baseCurrency: CurrencyCode;
-  },
+  dependencies: ProjectionDependencies,
   years: number = MAX_YEARS,
 ): Promise<ProjectionStart> {
   const { tenantId } = context;

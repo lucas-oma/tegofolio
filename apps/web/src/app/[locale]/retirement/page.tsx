@@ -51,6 +51,12 @@ export default async function RetirementPage() {
       <header className="mt-4 mb-8 flex flex-col gap-1">
         <h1 className="font-serif text-page-title font-bold">{t("retirement.title")}</h1>
         <p className="text-lead text-muted-foreground">{t("retirement.lead")}</p>
+        <Link
+          href="/retirement/simulator"
+          className="self-start text-sm text-brand-foreground underline-offset-4 hover:underline"
+        >
+          {t("retirementPlan.view")}
+        </Link>
       </header>
       <ProjectionStartView start={start}>
         {(data) => <RetirementCalculator data={data} inflationFact={inflationFact} />}

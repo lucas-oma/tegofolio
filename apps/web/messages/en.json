@@ -1765,5 +1765,63 @@
       "property": "It doesn't count your property or valuables, because they aren't spent. Debts are subtracted.",
       "taxes": "It doesn't take off taxes, including on what you take out."
     }
+  },
+  "retirementPlan": {
+    "title": "Retirement simulator",
+    "view": "Simulate with good and bad years",
+    "back": "Back to retirement",
+    "lead": "Tries your plan in 1,000 possible futures, with good and bad years, and says in how many your money is enough. It's an estimate, not a promise or advice.",
+    "plan": "Your plan",
+    "submit": "Save and simulate",
+    "saved": "The plan is saved in your household. Rates and amounts you leave empty count as zero.",
+    "invalid": "Check the details: years have four digits, the last one can't be before this year or the year you stop working, and spending has to be more than zero.",
+    "over": "The last year of your plan has passed. Enter new years to simulate again.",
+    "fields": {
+      "retirementYear": "Year you stop working",
+      "lastYear": "Last year it has to cover",
+      "yearlySpending": "What you'd spend a year, in {currency}",
+      "yearlyIncome": "Other income a year, in {currency}",
+      "monthlySaving": "What you add each month, in {currency}",
+      "annualReturn": "Average yearly return (%)",
+      "annualVolatility": "How much the return varies (%)",
+      "inflation": "Yearly inflation (%)"
+    },
+    "hints": {
+      "retirementYear": "If you already stopped, enter the year you did.",
+      "lastYear": "For example, when you'd turn 95.",
+      "yearlySpending": "In today's money.",
+      "yearlyIncome": "From when you stop working. For example, a pension, in today's money.",
+      "monthlySaving": "Until you stop working. It's always the same amount.",
+      "annualReturn": "Of what isn't a deposit or bond with terms.",
+      "annualVolatility": "How far a normal year is from the average. Higher is more uncertain; at zero, every year is the same.",
+      "inflation": "What you spend rises with prices."
+    },
+    "volatilityExample": "With that, about two out of three years would return between {low} and {high}.",
+    "result": "Is it enough until {year}?",
+    "lasts": "It's enough in {count} of {runs} futures",
+    "runsOut": "In the others, the money typically runs out around {year}.",
+    "chart": "Your estimated money by year, in today's money: bad, middle and good case",
+    "stopWorking": "You stop working",
+    "cases": {
+      "low": "Bad",
+      "middle": "Middle",
+      "high": "Good"
+    },
+    "legend": {
+      "middle": "Middle case",
+      "range": "Between the bad and the good case"
+    },
+    "byYear": "Year by year",
+    "year": "Year",
+    "delete": "Delete plan",
+    "deleteHint": "The plan is deleted. Your accounts and money don't change.",
+    "deleteSubmit": "Yes, delete plan",
+    "notes": {
+      "futures": "In today's money. In the bad case, only 1 in 10 futures ends worse; in the good one, only 1 in 10 ends better.",
+      "deposits": "Your deposits and bonds with terms pay what was agreed on their dates, without surprises. What you're paid then has good and bad years.",
+      "yearly": "It goes a year at a time: what you spend is taken out when each year starts, and what you add or are paid comes in when it ends.",
+      "property": "It doesn't count your property or valuables. Debts are subtracted.",
+      "taxes": "It doesn't take off taxes, and uses today's exchange rates. Real years can be worse than the simulated ones."
+    }
   }
 }
