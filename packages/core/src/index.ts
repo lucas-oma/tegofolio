@@ -353,3 +353,9 @@ export {
   type RetirementSimulation,
   type SimulatedYear,
 } from "./retirement-simulation";
+export {
+  calculateContributionRoom,
+  type AgeExtra,
+  type ContributionLimit,
+  type ContributionRoom,
+} from "./contribution-limit";
