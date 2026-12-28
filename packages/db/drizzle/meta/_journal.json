@@ -127,6 +127,13 @@
       "when": 1798471924470,
       "tag": "0017_last_opened_household",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798495345556,
+      "tag": "0018_goals",
+      "breakpoints": true
     }
   ]
 }

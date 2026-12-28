@@ -7,6 +7,8 @@ import {
   depositorExclusions,
   fxRates,
   householdMembers,
+  goalAccounts,
+  goals,
   importTemplates,
   institutions,
   institutionStatusEvents,
@@ -220,6 +222,19 @@ export async function fillHousehold(db: Database, person: TenantContext): Promis
     openedOn: date,
   });
   await db.insert(alertSettings).values({ tenantId }).onConflictDoNothing();
+  const goal = first(
+    await db
+      .insert(goals)
+      .values({
+        tenantId,
+        name: "House",
+        targetAmount: "500000000",
+        currency: "PYG",
+        targetDate: "2030-12-31",
+      })
+      .returning(),
+  );
+  await db.insert(goalAccounts).values({ tenantId, goalId: goal.id, accountId: account.id, percent: "60" });
   await db.insert(importTemplates).values({
     tenantId,
     name: "Bank",

@@ -4,6 +4,7 @@ import {
   accountOwners,
   accounts,
   auditEvents,
+  goalAccounts,
   householdMembers,
   householdSchemeAssignments,
   institutions,
@@ -139,7 +140,7 @@ export function createAccountRepository(db: Database) {
 
     /**
      * Hides an account with no products, not even closed ones, and takes it out of the household's own
-     * coverage. Its row stays.
+     * coverage and goals. Its row stays.
      */
     async deleteAccount(
       tenantId: TenantId,
@@ -177,6 +178,9 @@ export function createAccountRepository(db: Database) {
               eq(householdSchemeAssignments.accountId, accountId),
             ),
           );
+        await transaction
+          .delete(goalAccounts)
+          .where(and(eq(goalAccounts.tenantId, tenantId), eq(goalAccounts.accountId, accountId)));
         await transaction.insert(auditEvents).values({
           tenantId,
           userId: deletedBy,

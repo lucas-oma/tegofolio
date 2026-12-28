@@ -2,6 +2,7 @@
 export { auditEvents } from "./audit";
 export * from "./auth";
 export { holidayCalendars, holidays } from "./calendars";
+export { goalAccounts, goals } from "./goals";
 export { IMPORT_KINDS, importTemplates, type ImportKind } from "./import-templates";
 export {
   accountOwners,

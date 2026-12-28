@@ -8,6 +8,8 @@ import {
   depositorExclusions,
   expectedCashflows,
   fxRates,
+  goalAccounts,
+  goals,
   holdingsSnapshots,
   householdMembers,
   householdSchemeAssignments,
@@ -57,9 +59,14 @@ export const COPY_TABLES = {
   activities,
   alertSettings,
   importTemplates,
+  goals,
+  goalAccounts,
 } as const satisfies Record<string, PgTable>;
 
 export type CopyTableName = keyof typeof COPY_TABLES;
+
+/** The first version of the format that has each table; 1 for the rest. Older copies are read without them. */
+export const TABLE_SINCE_VERSION: Partial<Record<CopyTableName, number>> = { goals: 2, goalAccounts: 2 };
 
 /** Tables of a household that a copy leaves out, and why. */
 export const TABLES_LEFT_OUT: Readonly<Record<string, string>> = {

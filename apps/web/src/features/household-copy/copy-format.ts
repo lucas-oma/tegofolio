@@ -5,17 +5,19 @@ import { z } from "zod";
 
 import { type AppError } from "../../server/domain-error-mapping";
 import { importMappingSchema } from "../data-transfer/import-schemas";
+import { sumPercentByAccount } from "../goals/goal-repository";
 import {
   COPY_COLUMNS,
   COPY_TABLE_NAMES,
   createRowsSchema,
+  TABLE_SINCE_VERSION,
   type CopyRow,
   type CopyTableName,
 } from "./copy-tables";
 
 export const COPY_FORMAT = "tego-household-copy";
 /** Goes up when what a copy has changes; `parseCopy` then says how older ones are read. */
-export const COPY_VERSION = 1;
+export const COPY_VERSION = 2;
 /** Far more than a household uses; each one is looked up. */
 const MAX_SHARED = 1_000;
 
@@ -36,7 +38,7 @@ const sharedResolutionSchema = z.strictObject({
 
 const copySchema = z.strictObject({
   format: z.literal(COPY_FORMAT),
-  version: z.literal(COPY_VERSION),
+  version: z.int().min(1).max(COPY_VERSION),
   createdAt: z.iso.datetime(),
   household: z.strictObject({
     name: z.string().refine((name) => name.trim() !== ""),
@@ -78,11 +80,16 @@ export function parseCopy(text: string): Result<HouseholdCopy, AppError> {
     const { checksum, tables: rawTables, ...copy } = copySchema.parse(file);
     if (checksum !== calculateJsonHash({ ...copy, tables: rawTables })) return err({ code: "copy_invalid" });
     const names = Object.keys(rawTables);
-    if (names.length !== COPY_TABLE_NAMES.length) return err({ code: "copy_invalid" });
+    // Version 1 had no goals.
+    const isInFile = (name: CopyTableName) => (TABLE_SINCE_VERSION[name] ?? 1) <= copy.version;
+    if (names.length !== COPY_TABLE_NAMES.filter(isInFile).length) return err({ code: "copy_invalid" });
     const tables = new Map(
-      COPY_TABLE_NAMES.map((name) => [name, createRowsSchema(name).parse(rawTables[name])]),
+      COPY_TABLE_NAMES.map((name) => [
+        name,
+        isInFile(name) ? createRowsSchema(name).parse(rawTables[name]) : [],
+      ]),
     );
-    const parsed = { ...copy, tables };
+    const parsed = { ...copy, version: COPY_VERSION, tables };
     return hasValidIds(parsed) && hasReadableContents(parsed) ? ok(parsed) : err({ code: "copy_invalid" });
   } catch {
     // Reading it changes nothing, so whatever went wrong is the file: not JSON, too deep, a value out of place.
@@ -137,7 +144,12 @@ const schemeRulesRowSchema = z.object({
   effectiveTo: z.string().nullable(),
 });
 
-/** What's kept as JSON has to be readable by the app: terms, own coverage and import templates. */
+const goalAccountRowSchema = z.object({ accountId: z.string(), percent: z.string() });
+
+/**
+ * What the database can't check: that JSON is readable by the app (terms, own coverage, import templates), and
+ * that goals don't count more than all of an account.
+ */
 function hasReadableContents({ tables }: HouseholdCopy): boolean {
   const isInstrumentReadable = (row: CopyRow) => {
     if (row["valuationMode"] !== "accrual") return true;
@@ -153,6 +165,9 @@ function hasReadableContents({ tables }: HouseholdCopy): boolean {
     }) &&
     (tables.get("importTemplates") ?? []).every(
       ({ mapping }) => importMappingSchema.safeParse(mapping).success,
-    )
+    ) &&
+    [
+      ...sumPercentByAccount(z.array(goalAccountRowSchema).parse(tables.get("goalAccounts") ?? [])).values(),
+    ].every((total) => total.lessThanOrEqualTo(100))
   );
 }

@@ -12,6 +12,7 @@ import {
   resolutionEvents,
   resolutionPayoutStages,
   tenantMembers,
+  goals,
   tenants,
   users,
   type DatabaseConnection,
@@ -40,6 +41,7 @@ import { getPerformance } from "../performance/performance-service";
 import { listStoppedDeposits } from "../resolutions/claim-payment-service";
 import { createResolutionRepository } from "../resolutions/resolution-repository";
 import { createSettlementRepository } from "../resolutions/settlement-repository";
+import { COPY_VERSION } from "./copy-format";
 import { downloadCopy, loadCopy } from "./copy-service";
 
 let container: StartedPostgreSqlContainer;
@@ -313,6 +315,24 @@ describe("a full copy (ADR-0040 §4)", () => {
   });
 });
 
+describe("a copy from an older version", () => {
+  it("version 1, from before goals, loads without them", async () => {
+    const text = await download(await fillHousehold(connection.db, await createPerson("Ana")));
+    const old = alter(text, (file) => {
+      file.version = 1;
+      file.tables = Object.fromEntries(
+        Object.entries(file.tables).filter(([name]) => name !== "goals" && name !== "goalAccounts"),
+      );
+    });
+    const loaded = await loadAs(await createPerson("Bruno"), old);
+    const { tenantId } = loaded;
+    expect(await connection.db.select().from(goals).where(eq(goals.tenantId, tenantId))).toEqual([]);
+    expect(
+      (await connection.db.select().from(accounts).where(eq(accounts.tenantId, tenantId))).length,
+    ).toBeGreaterThan(0);
+  });
+});
+
 describe("a file that isn't right writes nothing (ADR-0040 §4)", () => {
   let text: string;
   let victim: TenantContext;
@@ -338,10 +358,22 @@ describe("a file that isn't right writes nothing (ADR-0040 §4)", () => {
     await refuses(text.replace("Everyday savings", "Everyday Savings"));
   });
 
+  it("with goals that count more than all of an account, or an old version that has them", async () => {
+    await refuses(
+      alter(text, (file) => {
+        // 60% of the account in one goal, and 60% in another.
+        const goal = { ...rowOf(file, "goals"), id: uuidv7(), name: "Car" };
+        file.tables["goals"]?.push(goal);
+        file.tables["goalAccounts"]?.push({ ...rowOf(file, "goalAccounts"), id: uuidv7(), goalId: goal.id });
+      }),
+    );
+    await refuses(alter(text, (file) => (file.version = 1)));
+  });
+
   it("from a newer version", async () => {
     await refuses(
       alter(text, (file) => {
-        file.version = 2;
+        file.version = COPY_VERSION + 1;
         file["somethingNew"] = [];
       }),
       "copy_too_new",
