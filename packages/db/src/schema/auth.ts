@@ -92,7 +92,7 @@ export const tenants = pgTable("tenants", {
   logo: text("logo"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   metadata: text("metadata"),
-  /** A household with example data: the only kind that can be deleted whole (ADR-0032). */
+  /** A household with example data: kept apart from a person's own (ADR-0032). */
   isExample: boolean("is_example").default(false).notNull(),
 });
 
@@ -108,6 +108,8 @@ export const tenantMembers = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     role: text("role").default("member").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    /** When this person last opened this household: signing in opens the latest one (ADR-0040 §5). */
+    lastOpenedAt: timestamp("last_opened_at", { withTimezone: true }),
   },
   (table) => [
     index("tenant_members_organization_id_idx").on(table.organizationId),

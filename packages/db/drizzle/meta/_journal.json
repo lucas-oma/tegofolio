@@ -120,6 +120,13 @@
       "when": 1798330561503,
       "tag": "0016_import_templates",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798471924470,
+      "tag": "0017_last_opened_household",
+      "breakpoints": true
     }
   ]
 }
