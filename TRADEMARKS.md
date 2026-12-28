@@ -17,4 +17,7 @@ code. It doesn't grant any rights to these trademarks.
 - Using "Tego" (or a confusingly similar name) in the name of a product, service, company, or domain.
 - Implying endorsement by, or affiliation with, the Tego project.
 
-To ask for permission, open an issue in this repository.
+## Asking for permission
+
+[Open an issue](https://github.com/lucas-oma/tegofolio/issues/new/choose) saying what you'd like to do, where, and for
+how long. Without a written yes, assume the answer is no.

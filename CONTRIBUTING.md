@@ -10,12 +10,28 @@ change in an ADR (`docs/adr/`) or explain the exception in the PR description. D
 
 ## 0. Before you contribute
 
+### What we accept today
+
+- **Yes: problem reports, ideas, and corrections to rules or data**, as
+  [issues](https://github.com/lucas-oma/tegofolio/issues/new/choose). Data needs an official source we can check: a law,
+  a regulator, or the institution itself.
+- **Not yet: outside pull requests**, whether code, data, or docs. We can't merge them until a lawyer has reviewed our
+  contributor agreement. If you'd like to write something, open an issue first so we can tell you when it's possible.
+- **Security problems** are reported in private: see [`SECURITY.md`](SECURITY.md).
+- Never include real financial data, passwords, or keys, not even in screenshots.
+- Everyone follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+The rest of this document applies to all code, including the maintainer's.
+
 ### License and CLA
 
 - The core repository is licensed under **AGPL-3.0** (`LICENSE`).
-- Every external contribution needs a signed **Contributor License Agreement** (`CLA.md`). The CLA bot
-  asks you to sign it on your first PR. We use a CLA and not a DCO because the project has to keep the
-  right to relicense (cloud modules, commercial licenses).
+- Every outside pull request needs a signed **Contributor License Agreement** ([`CLA.md`](CLA.md)): code, data, and docs
+  alike. You keep your copyright. We use a CLA and not a DCO because the project has to keep the right to relicense
+  (cloud modules, commercial licenses).
+- **How to sign, once pull requests open:** a bot comments on your first one with a link. You sign in with GitHub and
+  accept, once. If the text changes, it asks again. A pull request can't be merged until everyone who wrote part of it
+  has signed.
 - New source files start with an SPDX header:
   ```ts
   // SPDX-License-Identifier: AGPL-3.0-only
