@@ -45,7 +45,7 @@ test("coverage a household defines itself", async ({ page, t, fmt }, testInfo) =
   await expect(page.getByText(fmt.money("50000000", "PYG"), { exact: true })).toBeVisible();
 
   // The alert stays, and says how much the policy takes.
-  await page.goto(testInfo.project.metadata["lang"] === "en" ? "/en" : "/");
+  await page.goto(testInfo.project.metadata["lang"] === "es" ? "/es" : "/");
   await page.getByRole("link", { name: t("shell.alerts"), exact: true }).click();
   await expect(
     page.getByRole("heading", { name: t("alerts.rules.over_cap", { institution: "Citibank N.A." }) }),

@@ -7,8 +7,8 @@ export const LOCALES = ["es", "en"] as const;
 /** A supported UI language. */
 export type Locale = (typeof LOCALES)[number];
 
-/** Launch language. */
-export const DEFAULT_LOCALE: Locale = "es";
+/** Language used when the browser asks for one we don't have (ADR-0044). */
+export const DEFAULT_LOCALE: Locale = "en";
 
 /**
  * Regional variant used to format numbers, money and dates for each UI language, until users can pick

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Every message catalog must have exactly the keys of the default (Spanish) catalog, with non-empty
+ * Every message catalog must have exactly the keys of the default (English) catalog, with non-empty
  * strings. Missing keys in code are already compile errors (typed messages); this catches catalogs
  * drifting apart. Usage: `pnpm messages:check`
  */
 import { readdirSync, readFileSync } from "node:fs";
 
 const DIRECTORY = "apps/web/messages";
-const DEFAULT_CATALOG = "es.json";
+const DEFAULT_CATALOG = "en.json";
 
 function flatten(value, prefix = "") {
   return Object.entries(value).flatMap(([key, entry]) =>
