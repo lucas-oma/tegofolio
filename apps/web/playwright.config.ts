@@ -24,8 +24,8 @@ export default defineConfig({
   projects: [
     ...(
       [
-        { lang: "es", browserLocale: "es-PY", path: "/" },
-        { lang: "en", browserLocale: "en-US", path: "/en/" },
+        { lang: "es", browserLocale: "es-PY", path: "/es/" },
+        { lang: "en", browserLocale: "en-US", path: "/" },
       ] as const
     ).flatMap(({ lang, browserLocale, path }) =>
       (
@@ -46,6 +46,9 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       DATABASE_URL: toE2eDatabaseUrl(process.env["DATABASE_URL"] ?? "postgres://localhost/tego"),
+      // The tests' amounts are in guaraníes; the defaults for new installations are others (ADR-0044).
+      DEFAULT_BASE_CURRENCY: "PYG",
+      BUSINESS_TIME_ZONE: "America/Asuncion",
       FX_PROVIDER: "off",
       PRICE_PROVIDER: "off",
       BETTER_AUTH_URL: `http://localhost:${PORT}`,

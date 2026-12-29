@@ -14,8 +14,9 @@ const serverEnvSchema = z
     /** IANA time zone that defines "today" for scheduled jobs (business dates). */
     BUSINESS_TIME_ZONE: z
       .string()
-      .default("America/Asuncion")
-      .refine((zone) => Intl.supportedValuesOf("timeZone").includes(zone), {
+      .default("UTC")
+      // "UTC" is valid, but not every runtime lists it.
+      .refine((zone) => zone === "UTC" || Intl.supportedValuesOf("timeZone").includes(zone), {
         error: "Unknown IANA time zone",
       }),
     /**
@@ -37,7 +38,7 @@ const serverEnvSchema = z
     DEFAULT_BASE_CURRENCY: z
       .string()
       .regex(/^[A-Z]{3}$/)
-      .default("PYG"),
+      .default("USD"),
     /**
      * Official exchange rates (ADR-0022): `frankfurter` fetches each enabled pack's official rates daily;
      * `off` makes no outbound calls (households enter rates themselves).
