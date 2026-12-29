@@ -89,6 +89,8 @@ and the README says outside code isn't accepted yet.
 | Limits per household                            | One person can't use up what everyone shares                   | None            |
 | Errors and uptime                               | Knowing it broke before someone says so, without personal data | None            |
 
+- **Main currency and time zone per household** also go here: today they belong to the whole installation (ADR-0044). It needs a
+  database change, shown to the owner first.
 - Email goes through any standard mail server set in the environment, so a self-hosted Tego can have it or do without.
 - Afterwards, a security review of the whole app.
 

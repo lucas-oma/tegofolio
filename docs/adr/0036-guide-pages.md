@@ -14,8 +14,8 @@ and `docs/how-it-works.es.md`, that only someone with the code can read. Those f
 
 - `/docs` has the introduction ("Before you start") and the list of topics. Then one page per numbered section: accounts and
   deposits, coverage, your own coverage, when an institution fails, debts, alerts, and glossary.
-- Addresses are the same in every language and don't depend on the titles: `/docs/coverage` in Spanish and
-  `/en/docs/coverage` in English. Changing the language keeps the page.
+- Addresses are the same in every language and don't depend on the titles: `/docs/coverage` in English and
+  `/es/docs/coverage` in Spanish (the other way round until ADR-0044). Changing the language keeps the page.
 - Each page has a link to the previous and next topic, and links to its own subsections.
 
 ### 2. Layout

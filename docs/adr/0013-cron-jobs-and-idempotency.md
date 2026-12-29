@@ -17,7 +17,7 @@ yet.
 - **Authentication:** `Authorization: Bearer $CRON_SECRET`, compared in constant time. Missing or wrong →
   401; unknown job → 404.
 - **Business date:** a run works for one `asOf` date. It defaults to "today" in `BUSINESS_TIME_ZONE`
-  (Asunción by default), and `?asOf=YYYY-MM-DD` can be passed for backfills. The clock is read here, at
+  (UTC by default since ADR-0044), and `?asOf=YYYY-MM-DD` can be passed for backfills. The clock is read here, at
   the edge, and passed to core.
 - **Bounded batches:** each job declares a batch size and a maximum number of batches per run, so a run
   fits time limits. If it stops early, the next run continues.

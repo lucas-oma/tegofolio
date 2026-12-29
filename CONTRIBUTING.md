@@ -203,7 +203,7 @@ There's no custody, no trading, no moving money, and the MVP stores no bank cred
 - No user-facing string literals in code, and a lint rule enforces it. That covers every UI string, email,
   alert, error, validation message, CSV/PDF header, and demo label, which all go through `next-intl`
   catalogs.
-- Spanish (`es`) is the launch and default locale. English (`en`) comes next. Adding a language should
+- English (`en`) is the default locale, and Spanish (`es`) is complete too (ADR-0044). Adding a language should
   take only a new catalog file plus pack translations, with no code changes.
 - Message keys are English and namespaced by feature: `positions.form.maturityDate.label`.
 - Use ICU MessageFormat for plurals and selects. Never concatenate translated fragments.

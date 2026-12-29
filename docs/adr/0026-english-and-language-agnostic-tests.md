@@ -12,7 +12,7 @@ formats written into them, so they couldn't check English. They also broke on an
 
 - **English is a full UI language:**
   - `en.json` has every key of `es.json` (enforced by `pnpm messages:check`);
-  - routes live under `/en/…`, with US formats (`en-US`) for money, numbers and dates;
+  - routes live under `/en/…` (without a prefix since ADR-0044), with US formats (`en-US`) for money, numbers and dates;
   - the PY pack has English labels that keep the local product names with their meaning
     ("CDA (savings deposit certificate)").
 - **Language switcher:** a footer on every signed-in page and on sign-in and sign-up. The mobile tab bar

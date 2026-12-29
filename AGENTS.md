@@ -9,7 +9,7 @@ Instructions for AI coding agents working in this repository. Read them at the s
 and net-worth tracker. Fixed income and bank deposits are first-class citizens, and it knows how much of
 your money **deposit insurance covers** at each institution, and what happens when an institution fails.
 For classic portfolio and planning features, Wealthfolio is the product reference (ideas only, see rule 9).
-Paraguay is the launch market (`py` pack). The `us` pack ships alongside it to prove the core is generic.
+It's for people anywhere. Country rules are data packs: Paraguay (`py`) and the United States (`us`) so far.
 
 ## Stack (decided; deviations need an ADR and the owner's approval)
 
@@ -46,7 +46,7 @@ docs/adr/                      architecture decision records
 6. **The ledger is append-only.** Corrections are a reversal plus a new entry. Migrations are forward-only,
    and merged migrations are never edited.
 7. **English code, localized product.** Identifiers, comments, and commits are in English. No hard-coded
-   user-facing strings: everything goes through next-intl (`es` is the default locale). Local names like
+   user-facing strings: everything goes through next-intl (`en` is the default locale). Local names like
    "CDA" exist only as pack data or translations.
 8. **Thin edges.** Validate external input with Zod at the edge. No business logic in components, route
    handlers, or server actions; they call services. Services return `Result<T, DomainError>`.

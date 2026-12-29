@@ -22,10 +22,27 @@ helps you plan: projected net worth, goals and retirement.
 
 - **Global core, local packs.** The engine knows nothing about any one country. Country rules
   (deposit-insurance schemes, institutions, local product names, holidays, FX sources) live in
-  jurisdiction packs, as data with sources. Paraguay is the first pack, with the United States alongside.
+  jurisdiction packs, as data with sources. See
+  [supported countries](#supported-countries).
 - **Correct money math.** Decimal arithmetic only, ISO 4217 minor units, and reproducible point-in-time
   valuations.
 - **Private by default.** Self-hostable, no third-party analytics, and downloads of your data: CSV files or a full copy.
+
+## Supported countries
+
+You can track money held anywhere, in any currency. What depends on the country is the official data:
+
+| Country       | Deposit insurance rules | Institutions listed     | Inflation | Official exchange rates |
+| ------------- | ----------------------- | ----------------------- | --------- | ----------------------- |
+| Paraguay      | Yes                     | Supervised institutions | Yes       | Yes                     |
+| United States | Yes                     | Insured banks           | Yes       | Not yet                 |
+| Other         | Not yet                 | You type them           | Not yet   | You type them           |
+
+Some legal figures still have to be confirmed by a person. They're marked in the app and listed in
+[`docs/verification.md`](docs/verification.md). To add a country, see
+[`docs/adding-a-jurisdiction.md`](docs/adding-a-jurisdiction.md): it's data, not code.
+
+The app is in English and Spanish, and follows the browser's language.
 
 ## Quickstart (self-host)
 
@@ -36,6 +53,7 @@ git clone https://github.com/lucas-oma/tegofolio.git && cd tegofolio
 cp docker/.env.example docker/.env
 # Edit docker/.env: replace POSTGRES_PASSWORD, BETTER_AUTH_SECRET and CRON_SECRET
 # (generate each with: openssl rand -hex 32)
+# Also set DEFAULT_BASE_CURRENCY and BUSINESS_TIME_ZONE if you don't want US dollars and UTC
 docker compose -f docker/docker-compose.yml up -d --build --wait
 ```
 
