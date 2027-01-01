@@ -9,7 +9,7 @@ Regulatory values that aren't confirmed yet. A pack can't become `stable` while 
 
 | File | Field | What to verify |
 |---|---|---|
-| `py/calendars/py_national.yaml` | `source` | Dates after 2027 follow the default rules; holidays moved by decree must be added when announced (re-run pnpm calendars:generate). |
+| `py/calendars/py_national.yaml` | `source` | Dates after 2028 follow the default rules; holidays moved by decree must be added when announced (re-run pnpm calendars:generate). |
 | `py/institutions.yaml` | `source` | Re-check against the SB list after every update (mergers, new licences, interventions). |
 | `py/instrument-aliases.yaml` | `aliases.0.termDefaults.source` | Confirm with the SB rules on CDAs or a sample of bank certificates: the day-count basis (365 or 360), the usual payment frequency, and that early cancellation isn't offered. |
 | `py/pack.yaml` | `officialFx.source` | Link the BCP's own reference-rate page (the BCP site blocks automated access). |
@@ -38,7 +38,7 @@ Regulatory values that aren't confirmed yet. A pack can't become `stable` while 
 
 | File | Field | What to verify |
 |---|---|---|
-| `us/calendars/us_federal.yaml` | `source` | Dates after 2027 follow the default rules; holidays moved by decree must be added when announced (re-run pnpm calendars:generate). The Federal Reserve doesn't close on the Friday before a holiday that falls on a Saturday; check the observed dates against the Federal Reserve holiday schedule. |
+| `us/calendars/us_federal.yaml` | `source` | Dates after 2028 follow the default rules; holidays moved by decree must be added when announced (re-run pnpm calendars:generate). The Federal Reserve doesn't close on the Friday before a holiday that falls on a Saturday; check the observed dates against the Federal Reserve holiday schedule. |
 | `us/contribution-limits.yaml` | `limits.0.years.0.source` | Confirm the 2026 amounts against the notice before shipping. |
 | `us/contribution-limits.yaml` | `limits.0.years.1.source` | Confirm the 2027 amounts against the notice before shipping. |
 | `us/contribution-limits.yaml` | `limits.1.years.0.source` | Confirm the 2026 amounts against the notice before shipping. |
