@@ -35,7 +35,7 @@
     "guide:compile:check": "tsx apps/web/src/features/guide/cli/compile-guide-files.ts --check",
     "packs:compile": "tsx packages/jurisdictions/loader/src/cli/generate-catalog.ts",
     "packs:compile:check": "tsx packages/jurisdictions/loader/src/cli/generate-catalog.ts --check",
-    "calendars:generate": "uv run --quiet --no-project --python 3.13 --with holidays==0.108 python scripts/generate-calendars.py",
+    "calendars:generate": "uv run --quiet --no-project --python 3.13 --with holidays==0.111 python scripts/generate-calendars.py",
     "holidays:add": "tsx --env-file-if-exists=.env packages/db/src/cli/add-holiday.ts",
     "institutions:set-status": "tsx --env-file-if-exists=.env packages/db/src/cli/set-institution-status.ts"
   },
